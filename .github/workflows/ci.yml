@@ -79,3 +79,40 @@ jobs:
       - name: Inspect Home Assistant on failure
         if: failure()
         run: docker logs --tail 80 slm-ha
+
+  browser_update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository and historical installation SHAs
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare disposable configuration and historical component folders
+        run: |
+          fixture="$RUNNER_TEMP/slm-upgrade"
+          mkdir -p "$fixture"/{previous,broken,config/.storage}
+          git archive e9ac4753680f03a541483ddab43277039bb0d39e custom_components/smart_led_manager | tar -x -C "$fixture/previous"
+          git archive 5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872 custom_components/smart_led_manager | tar -x -C "$fixture/broken"
+          printf 'default_config:\n' > "$fixture/config/configuration.yaml"
+          printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$fixture/config/.storage/onboarding"
+      - name: Reproduce, update, reload, and roll back in one browser profile
+        run: |
+          node tests/frontend/ha-upgrade.mjs "$(command -v google-chrome)" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/slm-upgrade" "$RUNNER_TEMP/slm-upgrade-evidence"
+      - name: Upload the browser cache evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ha-browser-cache-evidence
+          path: ${{ runner.temp }}/slm-upgrade-evidence
+      - name: Inspect Home Assistant on failure
+        if: failure()
+        run: |
+          for container in $(docker ps -aq --filter label=slm-upgrade-test=true); do
+            docker logs --tail 80 "$container"
+          done

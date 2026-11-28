@@ -13,7 +13,6 @@ from uuid import uuid4
 
 import probatio
 from homeassistant.components import frontend, panel_custom, websocket_api
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant, callback
@@ -50,6 +49,7 @@ from .core.conditions import (
     validate_condition_tree,
 )
 from .diagnostics import async_get_config_entry_diagnostics
+from .frontend_assets import FrontendAssets
 from .modules.admin_configuration import (
     validate_managed_lights,
     validate_mode,
@@ -76,21 +76,19 @@ from .modules.targeting import (
 _LOGGER = logging.getLogger(__name__)
 
 PANEL_PATH = "smart-led-manager-editor"
-STATIC_URL = "/smart_led_manager_frontend"
 _FRONTEND_PATH = Path(__file__).parent / "frontend"
 
 _DATA_COMMANDS = "visual_editor_commands_registered"
 _DATA_LOCK = "visual_editor_save_lock"
 _DATA_PANEL = "visual_editor_panel_registered"
 _DATA_PANEL_ENTRY = "visual_editor_panel_entry"
-_DATA_STATIC = "visual_editor_static_registered"
+_DATA_MODULE_URL = "visual_editor_module_url"
 _DATA_RELOADING = "visual_editor_reloading"
 _DATA_RELOAD_FAILURES = "visual_editor_reload_failures"
 _DATA_RECEIPTS = "visual_editor_mutation_receipts"
 _DATA_SIDEBAR = "visual_editor_sidebar"
 _EVENT_ENTRY_STATUS = f"{DOMAIN}_editor_entry_status"
 _MAX_MUTATION_RECEIPTS = 32
-_PANEL_ASSETS_REVISION = "c2.6"
 
 _TRANSITION_STATES = {
     ConfigEntryState.SETUP_IN_PROGRESS,
@@ -126,17 +124,11 @@ async def async_setup_visual_editor(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, websocket_admin_mutate)
         websocket_api.async_register_command(hass, websocket_admin_mode)
         domain_data[_DATA_COMMANDS] = True
-    if not domain_data.get(_DATA_STATIC):
-        await hass.http.async_register_static_paths(
-            [
-                StaticPathConfig(
-                    STATIC_URL,
-                    str(_FRONTEND_PATH),
-                    cache_headers=False,
-                )
-            ]
-        )
-        domain_data[_DATA_STATIC] = True
+    async with domain_data[_DATA_LOCK]:
+        if _DATA_MODULE_URL not in domain_data:
+            assets = await hass.async_add_executor_job(FrontendAssets, _FRONTEND_PATH)
+            hass.http.register_view(assets)
+            domain_data[_DATA_MODULE_URL] = assets.module_url
 
 
 async def async_register_visual_editor_panel(
@@ -175,9 +167,7 @@ async def async_register_visual_editor_panel(
         webcomponent_name="smart-led-manager-visual-editor",
         sidebar_title=(NAME if show_sidebar else None),
         sidebar_icon="mdi:led-strip-variant",
-        module_url=(
-            f"{STATIC_URL}/visual-editor-panel.mjs?v={VERSION}-{_PANEL_ASSETS_REVISION}"
-        ),
+        module_url=domain_data[_DATA_MODULE_URL],
         config={"entry_id": entry.entry_id, "version": VERSION},
         require_admin=True,
         handle_safe_area=True,

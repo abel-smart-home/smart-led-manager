@@ -6,7 +6,7 @@ import asyncio
 import unittest
 from copy import deepcopy
 from types import MappingProxyType, SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant.components import frontend
 from homeassistant.exceptions import Unauthorized
@@ -21,8 +21,8 @@ from custom_components.smart_led_manager.const import (
 from custom_components.smart_led_manager.modules.configuration import options_revision
 from custom_components.smart_led_manager.visual_editor import (
     _DATA_LOCK,
+    _DATA_MODULE_URL,
     PANEL_PATH,
-    STATIC_URL,
     async_register_visual_editor_panel,
     async_reload_visual_editor_entry,
     async_remove_visual_editor_panel,
@@ -738,7 +738,8 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
         entry = _Entry()
         hass = _Hass(entry)
         hass.data[frontend.DATA_PANELS] = {}
-        hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
+        hass.http = SimpleNamespace(register_view=Mock())
+        hass.async_add_executor_job = AsyncMock(side_effect=lambda func, *args: func(*args))
         with (
             patch(
                 "custom_components.smart_led_manager.visual_editor.websocket_api.async_register_command"
@@ -758,9 +759,9 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
             async_remove_visual_editor_panel(hass)
 
         self.assertEqual(register_command.call_count, 13)
-        hass.http.async_register_static_paths.assert_awaited_once()
-        static_path = hass.http.async_register_static_paths.await_args.args[0][0]
-        self.assertEqual(static_path.url_path, STATIC_URL)
+        hass.http.register_view.assert_called_once()
+        assets = hass.http.register_view.call_args.args[0]
+        hass.async_add_executor_job.assert_awaited_once()
         register_panel.assert_awaited_once()
         self.assertTrue(register_panel.await_args.kwargs["require_admin"])
         self.assertEqual(
@@ -772,6 +773,7 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             register_panel.await_args.kwargs["frontend_url_path"], PANEL_PATH
         )
+        self.assertEqual(register_panel.await_args.kwargs["module_url"], assets.module_url)
         remove_panel.assert_called_once_with(hass, PANEL_PATH, warn_if_unknown=False)
 
     async def test_sidebar_can_be_hidden_without_removing_panel_route(self) -> None:
@@ -779,6 +781,7 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
         entry.options[CONF_SHOW_SIDEBAR] = False
         hass = _Hass(entry)
         hass.data[frontend.DATA_PANELS] = {}
+        hass.data[DOMAIN][_DATA_MODULE_URL] = "/fixture/visual-editor-panel.mjs"
 
         with patch(
             "custom_components.smart_led_manager.visual_editor.panel_custom.async_register_panel",

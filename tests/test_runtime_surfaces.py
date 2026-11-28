@@ -31,6 +31,7 @@ from custom_components.smart_led_manager.sensor import (
     async_setup_entry as async_setup_sensor_entry,
 )
 from custom_components.smart_led_manager.visual_editor import (
+    _DATA_MODULE_URL,
     PANEL_PATH,
     async_finish_visual_editor_unload,
     async_register_visual_editor_panel,
@@ -61,7 +62,7 @@ class _ConfigEntries:
 
 class _Hass:
     def __init__(self, *, unload_result: bool = True) -> None:
-        self.data: dict[str, object] = {}
+        self.data: dict[str, object] = {DOMAIN: {_DATA_MODULE_URL: "/fixture/visual-editor-panel.mjs"}}
         self.config_entries = _ConfigEntries(unload_result=unload_result)
         self.services = SimpleNamespace(
             supports_response=lambda *_: SupportsResponse.OPTIONAL
@@ -101,7 +102,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         entry = _Entry()
         entry.runtime_data = SimpleNamespace(async_shutdown=AsyncMock())
         hass.data[frontend.DATA_PANELS] = {}
-        hass.data[DOMAIN] = {"entries": {entry.entry_id: entry.runtime_data}}
+        hass.data[DOMAIN]["entries"] = {entry.entry_id: entry.runtime_data}
         hass.bus = SimpleNamespace(async_fire=Mock())
         panels = hass.data[frontend.DATA_PANELS]
         await async_register_visual_editor_panel(hass, entry)
