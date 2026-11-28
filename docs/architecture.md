@@ -69,6 +69,11 @@ El controlador lee `supported_color_modes`, `supported_features`, disponibilidad
 
 Cada luz conserva intención deseada, firma del último comando y una sola tarea pendiente. El intervalo mínimo es configurable; una orden nueva sustituye trabajo obsoleto. Una luz `unavailable` conserva la intención y se resincroniza al reaparecer, siempre que la solicitud siga vigente.
 
+El controlador comprueba el vencimiento antes de despachar una orden y
+cuando termina la espera de red. Una intención retenida puede corresponder a
+un envío ya aceptado por Home Assistant. Diagnóstico muestra por separado
+las tareas en curso y las intenciones conservadas para resincronizar.
+
 Si un envío falla aunque Home Assistant todavía publique `on` u `off`, el controlador invalida tanto su firma como el estado aplicado en caché y el coordinador agenda una única recuperación de fondo. Tras una espera inicial de 5 segundos, esa recuperación realiza como máximo ocho envíos de la intención vigente, con pausas de 5, 10, 20, 40 y después 60 segundos hasta el límite. El último intento ocurre tras un máximo de 260 segundos de espera programada desde el fallo inicial, sin contar la latencia o timeout propio del servicio de luz. Un cambio de ganadora, cancelación, vencimiento o descarga cancela y espera ese trabajo antes de aplicar o liberar la intención; nunca se conserva un comando histórico para reproducirlo después.
 
 ## Persistencia y recuperación

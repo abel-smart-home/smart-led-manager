@@ -120,3 +120,44 @@ solicitudes quedan enmascaradas. El historial conserva el límite existente de
 El diagnóstico refleja decisiones y trabajo interno. La recepción física
 requiere comprobación en el dispositivo. La lectura ocurre al abrir o pulsar
 Actualizar. Si faltan datos del coordinador se muestra **No disponible**.
+
+## Estabilización C.2.6
+
+### Trabajo del controlador de luces
+
+| Campo | Qué representa |
+| --- | --- |
+| `pending_controller_targets` | Luces con una tarea de envío activa. Incluye espera de intervalo, envío o espera dentro de un reintento. |
+| `retained_controller_targets` | Luces cuya última intención se conserva para poder resincronizar. Puede incluir una orden ya aceptada por HA o una luz no disponible. |
+| `recovery_targets` | Luces con una tarea de recuperación programada o en curso en el coordinador. Puede coincidir con una tarea del controlador. |
+| `unavailable_managed_targets` | Luces administradas con estado ausente, `unknown` o `unavailable` al consultar. |
+
+En C.2.5 el primer campo enumeraba las intenciones retenidas. El valor de
+tres destinos del diagnóstico del propietario no permite afirmar que
+hubiera tres envíos pendientes. En C.2.6 la prueba de envío satisfactorio y
+la de deduplicación comprueban cero pendientes con una intención retenida.
+Los casos de desconexión, trabajo en espera y recuperación fallida verifican
+las demás distinciones. Una orden que ya se inició puede terminar después
+del plazo de la solicitud. Se comprueba el vencimiento inmediatamente antes
+de iniciar otro envío, también al recuperar un destino.
+
+### Avisos al cambiar la configuración
+
+| Escenario | Resultado comprobado en ejecución de Core |
+| --- | --- |
+| Guardar una preferencia ajena | Se aplica la revisión sobre un coordinador nuevo. Termina el aviso y se reevalúa la intención anterior vigente. |
+| Editar o renombrar el aviso activo | Finaliza la ejecución. La definición conserva su ID. El nombre nuevo se usa en la siguiente ejecución explícita. |
+| Eliminar el aviso activo | Finaliza la ejecución. `run_notice` devuelve el error de aviso inexistente si se conserva una referencia antigua. |
+| Cambiar destino o autorización | Termina la ejecución anterior. La siguiente invocación calcula destinos con la lista vigente y solo solicita iluminación sobre los permitidos. |
+| Recargar o volver a iniciar el coordinador desde Store | Se limpia el vencimiento del coordinador anterior y se restauran las solicitudes duraderas vigentes. La ejecución de `run_notice` permanece transitoria. |
+| Vencer mientras carga la entrada | El aviso desaparece del motor anterior y no se vuelve a enviar al iniciar el siguiente. |
+
+La recarga estándar aún detiene los avisos, incluso al guardar una preferencia
+visual. Aplicar un cambio puramente visual en vivo podría evitar esa recarga,
+pero necesita una ruta que confirme la revisión de ConfigEntry y del panel sin
+dejar el coordinador desfasado. Para continuar avisos al recargar otros
+cambios habría que transferir intención en memoria con la hora de vencimiento
+original, verificar definición y destinos, y controlar las tareas de ambas
+instancias. Ese cambio de ciclo de vida requiere aprobación adicional.
+
+El selector nativo conserva su política de [recarga de página](#selector-nativo-de-avisos).

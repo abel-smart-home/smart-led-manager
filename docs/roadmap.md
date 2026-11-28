@@ -129,7 +129,7 @@ Assistant. Las etapas son internas a `0.1.0-alpha.3` y comparten una rama.
 | C.2.3 | Inicio compacto y plantillas de temperatura, humedad, energía, seguridad y presencia. R-01–R-12 y recorrido visual aprobados por el propietario en Core 2026.11.3. [Registro](haos-test-plan.md#resultado-de-c23-en-virtualbox). |
 | C.2.4 | Catálogo de avisos por ID, horarios sin sensor y reglas por condiciones. El propietario aprobó 8/8 casos, la revisión visual y 2/2 comprobaciones reales adicionales. [Registro](haos-test-plan.md#resultado-de-c24-en-virtualbox). |
 | C.2.5 | Configuración general y del motor, recuperación informativa, diagnóstico y acceso a Options Flow. El propietario aprobó 7/7 casos y la revisión visual en VirtualBox. [Registro](haos-test-plan.md#resultado-de-c25-en-virtualbox). |
-| C.2.6 | Estabilización integral, acceso directo a Inicio, diagnóstico de órdenes y revisión de vencimiento. Recorridos C-01–C-20 y U-01–U-06 pendientes de validación práctica. |
+| C.2.6 | Estabilización integral, acceso directo a Inicio, diagnóstico de órdenes y revisión de vencimiento. CI y navegador Core aprobados. Recorridos C-01–C-20 y U-01–U-06 pendientes de validación práctica. [Guía y ZIP](haos-c26-checks.md). |
 
 La recarga al guardar o eliminar una definición finaliza los avisos
 temporales activos. C.2.6 verifica ese comportamiento y conserva la política

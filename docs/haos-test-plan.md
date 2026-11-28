@@ -611,3 +611,24 @@ retenidas tras un envío, además de trabajo en curso. La captura por sí sola
 no permite determinar si en ese momento había órdenes esperando.
 
 C-01–C-20, U-01–U-06, M-06 y las demás pruebas físicas conservan sus estados.
+
+## Cierre técnico de C.2.6 y validación práctica pendiente
+
+SHA funcional `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872`. La matriz Linux
+aprobó 264 pruebas por versión de Core (`2026.11.0`, `2026.11.2` y `2026.11.3`),
+con 85,49 % de cobertura con ramas. Pasaron 12 pruebas frontend, Ruff,
+navegador con Core 2026.11.3, Hassfest y HACS/Marketplace.
+[CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46173340005) ·
+[Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46173340063).
+
+| Estado | Entorno y alcance |
+| --- | --- |
+| Completado | CI Linux y navegador Core. Inicio, Volver, diálogo y foco. Vencimiento durante espera o recuperación. Diagnóstico de envío, retención y disponibilidad. Carga, recarga, Store y ciclo de vida de avisos. |
+| Histórico aprobado | El propietario aprobó P-01–P-06, Q-01–Q-10, R-01–R-12, S-01–S-08 y T-01–T-07 en sus respectivas revisiones de laboratorio. El cierre de C.2.4 incluye las dos comprobaciones adicionales de ejecución real en la VM. |
+| Parcial heredado | M-10, M-15, M-17 y las variantes documentadas de Matter Hub/Alexa conservan su alcance. |
+| Pendiente en HAOS | Recorrido C-01–C-20, U-01–U-06, navegación nueva y revisión visual de C.2.6 por el propietario. |
+| Pendiente con Zigbee | Repeticiones físicas de C, A/B/B.1 y de versiones anteriores conservan sus estados. M-06 requiere dos controladores reales. |
+
+[Guía integral en VirtualBox](haos-c26-checks.md) ·
+[Comparación con las 25 referencias](design/c26-evidence/README.md) ·
+[Investigación de avisos y diagnóstico](design/backend-mapping.md#estabilización-c26).

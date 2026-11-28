@@ -1,5 +1,8 @@
 # Guía de laboratorio para C-01 a C-20
 
+Para la estabilización integral, usa el SHA y la preparación de
+[C.2.6](haos-c26-checks.md). Este recorrido conserva los casos del Bloque C.
+
 Realiza los casos en una copia aislada de HAOS VirtualBox. Guarda una copia
 completa antes de empezar y otra cuando termines de preparar el laboratorio.
 Anota el SHA instalado, fecha y hora local, zona horaria, versión de Core,
@@ -27,10 +30,11 @@ histórico 10/10 sobre `6ad79e0`. Los casos de esta guía comienzan pendientes.
    manera normal, usa su tarjeta o su diálogo de más información. En las
    pruebas de estados inválidos usa **Establecer estado** para simular el
    dato. Cambiar ahí el estado de una luz tampoco envía un comando físico.
-5. Abre **Smart LED Manager → Reglas inteligentes** desde la barra lateral.
+5. Abre **Smart LED Manager → Iluminación inteligente → Mis automatizaciones**
+   desde la barra lateral.
    Si el acceso lateral está oculto, abre **Configururar → Centro de
    administración** en la integración y sigue el enlace. En los pasos
-   siguientes, **catálogo** se refiere a **Reglas inteligentes**.
+   siguientes, **catálogo** se refiere a **Mis automatizaciones**.
 
 ### Valores de referencia y registro
 
@@ -59,7 +63,7 @@ Anota el ID de la entrada, los nombres/IDs de selectores y switches y el número
 de reglas. Descarga los diagnósticos de referencia.
 
 **Pasos y comprobación.** Detén Core, sustituye la carpeta completa por el
-SHA C.1 y vuelve a iniciar, siguiendo [Instalación](installation.md). Abre
+SHA del recorrido y vuelve a iniciar, siguiendo [Instalación](installation.md). Abre
 **Integraciones → Smart LED Manager** y luego el catálogo. Confirma una sola
 entrada, ambos modos y las dos reglas, sus IDs, luces y puntos. A 20 Demo B
 debe estar azul y al activar la puerta, Demo A roja. Apaga la puerta y comprueba
@@ -90,8 +94,8 @@ con temperatura, Demo B, prioridad 40, color fijo verde `#00FF00` y activación
 por encima de 26; y **C03 botón** con el aviso base y **Pulsación de un
 ayudante → Lab botón**. Después de cada alta deben aparecer el mensaje de
 guardado y el catálogo en el mismo panel. Edita los nombres y la prioridad a
-62/42/82. Tras guardar debes seguir en el editor, ver el nuevo valor y poder
-volver al catálogo. Duplica cada regla, comprueba que la copia empieza
+62/42/82. Tras guardar, espera la confirmación y reabre la regla en el catálogo
+para ver el nuevo valor. Duplica cada regla, comprueba que la copia empieza
 deshabilitada, actívala, desactívala y elimínala con confirmación. Descarta otra
 edición y comprueba que el nombre anterior sigue vigente. **Aprueba** si el
 panel conserva su URL, los cambios persisten y el descarte no cambia luces ni

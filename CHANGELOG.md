@@ -84,6 +84,7 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - Diagnóstico distingue órdenes en curso, intenciones retenidas, recuperación
   y disponibilidad. El controlador descarta una intención temporal si vence
   mientras espera el envío o antes de recuperarse.
+- [Guía de validación integral en VirtualBox](docs/haos-c26-checks.md).
 
 ### Añadido — Bloque A
 
