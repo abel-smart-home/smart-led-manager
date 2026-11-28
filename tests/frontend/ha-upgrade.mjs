@@ -170,9 +170,9 @@ await withPanelBrowser({
       name: "Cine", zone_id: zone.zone_id, targets: [light], rgb_color: [102, 51, 255], brightness: 64, priority: 60,
     },
   })).item;
-  await edit("smart_rules/mutate", {
+  const notice = (await edit("smart_rules/mutate", {
     operation: "create", rule: { type: "notice", name: "Aviso de prueba", targets: [light], rgb_color: [255, 128, 0], duration: 5 },
-  });
+  })).rule;
   await ws("admin/mode", { revision: (await ready()).applied_revision, mode_id: mode.mode_id, active: true });
   async function savedConfiguration() {
     const { admin } = await ws("admin/get");
@@ -180,12 +180,12 @@ await withPanelBrowser({
     return {
       managed: admin.managed, zones: admin.zones, modes: admin.modes,
       selectedMode: admin.status[zone.zone_id].selected_mode_id,
-      rules: rules.map(({ id, name, type, targets }) => ({ id, name, type, targets })),
+      rules: rules.map(({ rule }) => rule),
     };
   }
   const original = await savedConfiguration();
   assert.equal(original.selectedMode, mode.mode_id);
-  assert.equal(original.rules.length, 1);
+  assert.deepEqual(original.rules.map(({ id }) => id), [notice.id]);
   async function checkConfiguration(preference) {
     await ready();
     assert.deepEqual(await savedConfiguration(), original);
