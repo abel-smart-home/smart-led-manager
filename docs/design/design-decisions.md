@@ -29,5 +29,12 @@ queda pendiente de soporte de HA o una decisión de producto. El catálogo,
 los horarios y las condiciones comparten la navegación del prototipo.
 [Experimento de navegador y contrato del selector](backend-mapping.md#selector-nativo-de-avisos).
 
+## Acceso directo al inicio de C.2.6
+
+El propietario aprobó la revisión visual de C.2.5 y pidió acceso a Inicio
+desde los submenús. Se añadió la acción con icono de casa junto a la
+navegación existente, con protección de borrador y retorno del foco.
+[Navegación](navigation.md) · [Resultado de C.2.5](../haos-test-plan.md#resultado-de-c25-en-virtualbox).
+
 ## No autorizado
 No modificar main, publicar release, etiquetar, cerrar PR, borrar ramas ni enviar a Marketplace sin permiso expreso. No elevar resultados simulados a HAOS o Zigbee. No declarar C.1 ni C.2 aprobados por la maqueta.

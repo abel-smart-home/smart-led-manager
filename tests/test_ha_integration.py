@@ -323,6 +323,11 @@ async def test_notice_definition_updates_action_schema_and_renews_one_request(
     (pending,) = await runtime.engine.async_requests()
     assert pending.expires_at == now + timedelta(seconds=17)
     assert not pending.persistent
+    diagnostics = await runtime.async_diagnostics()
+    assert diagnostics["pending_controller_targets"] == []
+    assert diagnostics["retained_controller_targets"] == ["light.strip"]
+    assert diagnostics["recovery_targets"] == []
+    assert diagnostics["unavailable_managed_targets"] == []
     await hass.services.async_call(
         DOMAIN,
         SERVICE_NOTIFY,
@@ -350,6 +355,160 @@ async def test_notice_definition_updates_action_schema_and_renews_one_request(
         await run(notice_id)
     assert rejected.value.translation_key == "notice_not_found"
     await client.close()
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "preference",
+        "rename",
+        "delete",
+        "retarget",
+        "authorization",
+        "reload",
+        "restart",
+        "expire_during_reload",
+    ],
+)
+async def test_notice_lifetime_across_configuration_and_reload(
+    hass, hass_ws_client, scenario
+) -> None:
+    """An active notice ends with its runtime. Definitions and current lower intent remain."""
+    light, side = "light.strip", "light.side"
+    for target in (light, side):
+        hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    sent = []
+
+    async def record(call):
+        sent.append((call.data["entity_id"], tuple(call.data["rgb_color"])))
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    original = {
+        "id": "saved",
+        "type": "notice",
+        "name": "Aviso",
+        "target_selection": {"all_managed": True},
+        "rgb_color": [255, 80, 0],
+        "priority": 90,
+        "duration": 2 if scenario == "expire_during_reload" else 60,
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [light, side]},
+        options={CONF_RULES: [original], CONF_MIN_COMMAND_INTERVAL: 0.1},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    runtime = entry.runtime_data
+    lower = Request(
+        request_id="background",
+        source="test",
+        module="scene",
+        name="Fondo vigente",
+        targets=frozenset({side}),
+        priority=60,
+        command=LightCommand(color=(0, 0, 255)),
+        persistent=True,
+    )
+    await runtime.async_submit(lower)
+
+    async def run_saved():
+        return await hass.services.async_call(
+            DOMAIN,
+            SERVICE_RUN_NOTICE,
+            {"notice_id": "saved"},
+            blocking=True,
+            return_response=True,
+        )
+
+    started = await run_saved()
+    active = await runtime.engine.async_winner(side)
+    assert active.request_id == started["request_id"] and not active.persistent
+    assert active.expires_at > utc_now()
+    assert (light, (255, 80, 0)) in sent and (side, (255, 80, 0)) in sent
+    initial_sends = len(sent)
+
+    if scenario in {"preference", "rename", "delete", "retarget", "authorization"}:
+        client = await hass_ws_client()
+        command = {
+            "id": 1,
+            "entry_id": entry.entry_id,
+            "revision": options_revision(entry.options),
+        }
+        if scenario in {"preference", "authorization"}:
+            kind, item = (
+                ("general", {CONF_SHOW_SIDEBAR: False})
+                if scenario == "preference"
+                else ("lights", {"targets": [side]})
+            )
+            command.update(
+                type=f"{DOMAIN}/admin/mutate", operation="save", kind=kind, item=item
+            )
+        else:
+            updated = (
+                {**original, "name": "Aviso renombrado"}
+                if scenario == "rename"
+                else {
+                    **original,
+                    "target_selection": {"entities": [side]},
+                }
+            )
+            command.update(
+                type=f"{DOMAIN}/smart_rules/mutate",
+                operation="delete" if scenario == "delete" else "update",
+                rule_id="saved",
+            )
+            if scenario != "delete":
+                command["rule"] = updated
+        await client.send_json(command)
+        response = await client.receive_json()
+        assert response["success"], response
+        await hass.async_block_till_done()
+        assert entry.runtime_data.options_revision == response["result"]["revision"]
+        await client.close()
+    elif scenario == "expire_during_reload":
+        initialize = SmartLEDCoordinator.async_initialize
+
+        async def wait_for_expiry(new_runtime):
+            assert runtime.status == "stopped"
+            await asyncio.sleep(
+                max(0.0, (active.expires_at - utc_now()).total_seconds()) + 0.01
+            )
+            await initialize(new_runtime)
+
+        with patch.object(SmartLEDCoordinator, "async_initialize", wait_for_expiry):
+            assert await hass.config_entries.async_reload(entry.entry_id)
+        assert active.expires_at <= utc_now()
+    elif scenario == "restart":
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    else:
+        assert await hass.config_entries.async_reload(entry.entry_id)
+
+    successor = entry.runtime_data
+    assert successor is not runtime
+    assert runtime.expiry.deadline is None
+    assert not runtime.controller.retained_targets
+    assert not runtime.controller.pending_targets
+    assert (await successor.engine.async_requests()) == (lower,)
+    assert sent[initial_sends:] == [(side, (0, 0, 255))]
+    if scenario == "delete":
+        with pytest.raises(ServiceValidationError) as rejected:
+            await run_saved()
+        assert rejected.value.translation_key == "notice_not_found"
+    else:
+        assert successor.notice_choices() == [
+            {
+                "value": "saved",
+                "label": "Aviso renombrado" if scenario == "rename" else "Aviso",
+            }
+        ]
+    if scenario in {"retarget", "authorization"}:
+        new_run = await run_saved()
+        assert new_run["request_id"] == started["request_id"]
+        assert new_run["targets"] == [side]
+        assert sent[-1] == (side, (255, 80, 0))
 
 
 async def test_panel_and_native_preferences_share_revision_and_live_ranking(
@@ -454,6 +613,9 @@ async def test_panel_and_native_preferences_share_revision_and_live_ranking(
     }
     assert runtime["request_decisions"]["0-low"]["masked_targets"] == ["light.strip"]
     assert runtime["last_error"] == {"kind": "recovery_failed", "target": "light.side"}
+    assert runtime["pending_controller_targets"] == []
+    assert runtime["retained_controller_targets"] == ["light.side", "light.strip"]
+    assert runtime["unavailable_managed_targets"] == ["light.side", "light.strip"]
     assert runtime["history"]
     assert "sensitive-" not in json.dumps(diagnostics)
     assert diagnostics["entry"]["options"]["apiToken"] == "**REDACTED**"

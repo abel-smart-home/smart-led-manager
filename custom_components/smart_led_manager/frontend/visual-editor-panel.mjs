@@ -26,6 +26,7 @@ import {
   newCondition,
   numericControls,
   numberField,
+  panelNavigation,
   picker,
   scheduleControls,
   selectField,
@@ -280,7 +281,7 @@ const RUNTIME_READ_DELAYS = [0, 150, 450, 1000, 2000];
 const detachedEditors = new WeakMap();
 const EDITOR_SESSION_FIELDS = [
   "_view", "_rules", "_selections", "_selected", "_draft", "_original", "_admin", "_adminDraft", "_adminExpanded",
-  "_revision", "_catalogRevision", "_pendingMutation", "_creating", "_notice", "_error", "_exitView", "_exitFocus",
+  "_revision", "_catalogRevision", "_pendingMutation", "_creating", "_notice", "_error", "_exitView", "_exitFocus", "_saveDestination",
   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
   "_recoveryState", "_diagnostics", "_diagError",
@@ -673,14 +674,23 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (SETTINGS_VIEWS.includes(this._view)) return "settings";
     return this._adminDraft || this._view === "notifications" ? this._view : "rules";
   }
-  _goHome() { this._requestExit("home"); }
+  _backDestination() {
+    if (this._fromSmartMenu) return ["power", "energy"].includes(this._draft?.category) ? "energyMenu" : "smart";
+    if (this._draft || SETTINGS_VIEWS.includes(this._view)) return this._editorList();
+    return ["rules", "notifications", "energyMenu"].includes(this._view) ? "smart" : "home";
+  }
 
-  _requestExit(destination) {
+  _goHome(button) { this._requestExit("home", button); }
+
+  _requestExit(destination, button) {
     if (this._saving) return;
+    this._saveDestination = undefined;
     if (this._dirty()) {
       this._exitView = destination;
-      this._exitFocus = this.shadowRoot.activeElement?.hasAttribute("data-discard")
-        ? "[data-discard]" : "[data-back]";
+      const invoker = button ?? this.shadowRoot.activeElement;
+      this._exitFocus = invoker?.hasAttribute("data-home") ? `[data-home="${invoker.dataset.home}"]`
+        : invoker?.hasAttribute("data-back") ? `[data-back="${invoker.dataset.back}"]`
+          : invoker?.hasAttribute("data-discard") ? "[data-discard]" : '[data-back="top"]';
       this._render();
     } else {
       this._exitEditor(destination);
@@ -690,6 +700,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _exitEditor(destination) {
     this._exitView = undefined;
+    this._saveDestination = undefined;
     this._selected = undefined;
     this._draft = undefined;
     this._original = undefined;
@@ -710,7 +721,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _closeExit() {
     this._exitView = undefined;
     this._render();
-    this.shadowRoot.querySelector(this._exitFocus ?? "[data-back]")?.focus();
+    this.shadowRoot.querySelector(this._exitFocus ?? '[data-back="top"]')?.focus();
   }
 
   _resetControls() {
@@ -862,7 +873,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     }
   }
 
-  async _save(destination = this._editorList()) {
+  async _save(destination = this._saveDestination ?? this._editorList()) {
     if (!this._validDraft()) {
       this._error = this._t.invalid; this._render(); return;
     }
@@ -1214,6 +1225,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     *{box-sizing:border-box}main{max-width:1120px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
     h1{margin:0 0 6px;font-size:28px}h2{margin:0;font-size:20px}h3{margin:0 0 14px;font-size:16px}.muted{color:var(--secondary-text-color)}
     .identity,.toolbar,.actions,.row,.rule-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.identity{gap:16px;margin-bottom:22px}.icon{font-size:30px;background:var(--primary-color);color:var(--text-primary-color);padding:12px;border-radius:14px}.version,.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--secondary-background-color);font-size:12px}.badge.on{color:var(--success-color)}
+    .slm-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}.slm-nav-home{grid-column:3;display:inline-flex;align-items:center;gap:6px}.slm-nav-home svg{width:17px;height:17px}.slm-nav-actions{display:flex;gap:8px;flex-wrap:wrap}.slm-nav-actions [data-create]{margin-inline-start:auto}.slm-navigation>button{min-height:44px}
+    @media(max-width:520px){.slm-navigation{grid-template-columns:1fr auto}.slm-navigation>[data-back]{justify-self:start}.slm-nav-home{grid-column:2;grid-row:1}.slm-nav-actions{grid-column:1/-1;grid-row:2}}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.card{padding:18px;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color);box-shadow:var(--ha-card-box-shadow,none);margin:16px 0}.home-card{display:flex;min-height:190px;flex-direction:column}.spacer{flex:1}
     button,.button,select,input,textarea{font:inherit}button,.button{border:1px solid var(--divider-color);border-radius:8px;padding:9px 13px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;text-decoration:none}.primary{background:var(--primary-color);color:var(--text-primary-color);border-color:var(--primary-color)}.danger{color:var(--error-color)}button:disabled{opacity:.55;cursor:not-allowed}
     .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--divider-color)}.rule:last-child{border:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--secondary-text-color);font-size:13px}
@@ -1307,9 +1320,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         <button class="danger" data-delete="${esc(rule.id)}" ${disabled}>${t.remove}</button></div></article>`;
     }).join("");
     const list = this._loading ? `<p>${t.loading}</p>` : rows || (this._error || status ? "" : `<p class="muted">${t.noRules}</p>`);
-    return `<main><div class="toolbar"><button data-smart-menu>← ${t.smart}</button>
-      <button data-reload ${this._loading || this._saving || this._runtimeStatus === "offline" ? "disabled" : ""}>${t.checkStatus}</button>
-      <span class="spacer"></span><button class="primary" data-create ${disabled}>${notices ? t.newNotice : t.create}</button></div>
+    return `<main>${panelNavigation(t, "toolbar", `<button data-reload ${this._loading || this._saving || this._runtimeStatus === "offline" ? "disabled" : ""}>${t.checkStatus}</button>
+      <button class="primary" data-create ${disabled}>${notices ? t.newNotice : t.create}</button>`)}
       <h1>${notices ? t.noticeCatalog : t.smartRules}</h1><p>${notices ? t.noticeHelp : t.smartDescription}</p>
       ${status ? `<div class="message" role="status">${esc(status)}</div>` : ""}
       ${this._error ? `<div class="message error" role="alert">${esc(this._error)}</div>` : ""}
@@ -1484,8 +1496,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const brightness = Math.max(1, Math.round(r.brightness * 100 / 255));
     const sources = sourceList.map((item) => ({ ...item, state: this._stateLabel(item, item.state) }));
     return `<main class="template-editor">
-      <div class="toolbar"><button data-back>← ${t.back}</button>
-        ${status ? `<button data-reload ${this._saving || this._loading ? "disabled" : ""}>${t.checkStatus}</button>` : ""}</div>
+      ${panelNavigation(t, "toolbar", status ? `<button data-reload ${this._saving || this._loading ? "disabled" : ""}>${t.checkStatus}</button>` : "")}
       <h1>${t.templateTitles[r.category]}</h1>
       ${active ? `<p class="message" role="status">${esc(active)}</p>` : ""}
       ${this._error ? `<p class="message error" role="alert">${esc(this._error)}</p>` : ""}
@@ -1645,8 +1656,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       .map(([key, title]) => names(key) ? `<p data-preview-result>${title}: ${esc(names(key))}</p>` : "").join("");
     const status = this._runtimeMessage();
     const ruleError = this._selected?.target_error;
-    return `<main><div class="toolbar"><button data-back>← ${this._fromSmartMenu ? t.smart : t.smartRules}</button>
-      <button data-reload ${this._loading || this._saving || this._runtimeStatus === "offline" ? "disabled" : ""}>${t.checkStatus}</button></div>
+    return `<main>${panelNavigation(t, "toolbar", `<button data-reload ${this._loading || this._saving || this._runtimeStatus === "offline" ? "disabled" : ""}>${t.checkStatus}</button>`)}
       <h1>${esc(r.name || t.create)}</h1>
       ${status ? `<div class="message" role="status">${esc(status)}</div>` : ""}
       ${this._notice ? `<div class="message notice" role="status">${esc(this._notice)}</div>` : ""}
@@ -1726,7 +1736,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         element.addEventListener(event, (e) => handler(element, e)));
     const click = (selector, handler) => on(selector, "click", handler);
     click("[data-rules]", () => this._openRules());
-    click("[data-smart-menu]", () => this._openRules());
     click("[data-smart-category]", (el) => this._openSmartCategory(el.dataset.smartCategory));
     click("[data-admin-view]", (el) => this._openView(el.dataset.adminView));
     click("[data-settings-view]", (el) => this._openView(el.dataset.settingsView));
@@ -1755,7 +1764,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       }
     });
     click("[data-mode-active]", (el) => this._selectAdminMode(el.dataset.modeActive, el.dataset.on !== "true"));
-    click("[data-home]", () => this._goHome());
+    click("[data-home]", (el) => this._goHome(el));
     click("[data-reload]", () => {
       this._error = this._draft && this._revision !== this._catalogRevision ? this._t.conflict : undefined;
       this._load();
@@ -1776,9 +1785,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     click("[data-delete]", (el) => {
       if (window.confirm(this._t.confirmDelete)) this._mutate("delete", { rule_id: el.dataset.delete });
     });
-    click("[data-back]", () => this._requestExit(this._fromSmartMenu ? "smart" : this._editorList()));
+    click("[data-back]", (el) => this._requestExit(this._backDestination(), el));
     click("[data-restore]", () => { if (!this._saving) this._restore(); });
-    click("[data-discard]", () => this._requestExit(this._fromSmartMenu ? "smart" : this._editorList()));
+    click("[data-discard]", (el) => this._requestExit(this._backDestination(), el));
     click("[data-save]", () => this._save());
     click("[data-full-editor]", () => { this._templateEditor = false; this._render(); });
     on("[data-state-simulation]", "change", (el) => { this._simulatedState = el.value; this._render(); });
@@ -1799,9 +1808,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._render();
     });
     click("[data-exit-save]", () => {
-      const destination = this._exitView;
+      this._saveDestination = this._exitView;
       this._closeExit();
-      this._save(destination);
+      this._save();
     });
     for (const details of root.querySelectorAll("[data-admin-expanded]")) {
       const open = this._adminExpanded.get(details.dataset.adminExpanded);

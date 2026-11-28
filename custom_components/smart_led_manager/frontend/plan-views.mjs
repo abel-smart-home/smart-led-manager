@@ -1,4 +1,4 @@
-import { escapeHtml as esc, inputField, numberField, scheduleControls, selectField } from "./rule-controls.mjs";
+import { escapeHtml as esc, inputField, numberField, panelNavigation, scheduleControls, selectField } from "./rule-controls.mjs";
 import { rgbToHex } from "./visual-editor-model.mjs";
 
 export const PLAN_TEXT = {
@@ -65,8 +65,7 @@ export function renderPlan(model) {
   const advanced = !isNotice && Boolean(r.conditions);
   const percent = Math.max(1, Math.round(r.brightness * 100 / 255));
   return `<main class="template-editor plan-editor">
-    <div class="toolbar"><button data-back>← ${t.back}</button>
-    ${status && !busy ? `<button data-reload>${t.checkStatus}</button>` : ""}</div>
+    ${panelNavigation(t, "toolbar", status && !busy ? `<button data-reload>${t.checkStatus}</button>` : "")}
     <h1>${isNotice ? t.noticeCatalog : planTitle(r, t)}</h1>
     ${status ? `<p role="status" class="message">${esc(status)}</p>` : ""}
     ${error ? `<p role="alert" class="message error">${esc(error)}</p>` : ""}

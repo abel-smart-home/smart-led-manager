@@ -3,6 +3,16 @@
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g,
   (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
+export function panelNavigation(t, className, actions = "") {
+  return `<div class="${className} slm-navigation">
+    <button data-back="top">← ${t.back}</button>
+    ${actions ? `<div class="slm-nav-actions">${actions}</div>` : ""}
+    <button data-home="top" class="slm-nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="m3 11 9-8 9 8M5 10v10h5v-5h4v5h5V10"/></svg>${t.home}</button>
+  </div>`;
+}
+
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const NUMERIC_DOMAINS = ["number", "input_number", "counter"];
 const INVALID_STATES = new Set(["unknown", "unavailable"]);

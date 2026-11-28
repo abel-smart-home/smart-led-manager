@@ -74,6 +74,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - El diagnóstico muestra las solicitudes vigentes y la ganadora por luz,
   con descarga redactada. Recuperación incluye una demostración en pantalla.
 - [Guía de instalación y validación práctica en VirtualBox](docs/haos-c25-checks.md).
+- El propietario aprobó T-01–T-07 y la revisión visual en HAOS VirtualBox.
+  [Registro](docs/haos-test-plan.md#resultado-de-c25-en-virtualbox).
+
+### Estabilización — C.2.6
+
+- **Inicio** vuelve al centro de administración desde los submenús y
+  formularios. Mantiene el destino al guardar y el foco al seguir editando.
+- Diagnóstico distingue órdenes en curso, intenciones retenidas, recuperación
+  y disponibilidad. El controlador descarta una intención temporal si vence
+  mientras espera el envío o antes de recuperarse.
 
 ### Añadido — Bloque A
 

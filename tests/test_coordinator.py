@@ -65,7 +65,7 @@ class _TrackingController:
         self.frame_applied = asyncio.Event()
 
     @property
-    def pending_targets(self) -> frozenset[str]:
+    def retained_targets(self) -> frozenset[str]:
         return frozenset(self.desired)
 
     async def async_apply(
@@ -74,8 +74,9 @@ class _TrackingController:
         command: LightCommand,
         *,
         allow_turn_on: bool,
+        expires_at=None,
     ) -> ApplyResult:
-        del allow_turn_on
+        del allow_turn_on, expires_at
         self.desired[target] = command
         self.applied.append((target, command))
         self.frame_applied.set()
@@ -748,7 +749,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(coordinator._winners["light.strip"], lower.request_id)
         self.assertEqual(controller.cancelled, ["light.strip"])
         self.assertNotIn("light.strip", coordinator.animations.active_targets)
-        self.assertEqual(controller.pending_targets, frozenset({"light.strip"}))
+        self.assertEqual(controller.retained_targets, frozenset({"light.strip"}))
         self.assertEqual(controller.desired["light.strip"], lower.command)
         self.assertEqual(controller.applied[-1], ("light.strip", lower.command))
         self.assertEqual(await coordinator.engine.async_winner("light.strip"), lower)
@@ -1009,7 +1010,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         )
         await asyncio.wait_for(controller.frame_applied.wait(), timeout=1)
         self.assertIn("light.strip", coordinator.animations.active_targets)
-        self.assertIn("light.strip", controller.pending_targets)
+        self.assertIn("light.strip", controller.retained_targets)
 
         controller.cancelled.clear()
         clock.value = expires_at + timedelta(seconds=1)
@@ -1019,7 +1020,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertNotIn("light.strip", coordinator.animations.active_targets)
         self.assertEqual(controller.cancelled, ["light.strip"])
-        self.assertNotIn("light.strip", controller.pending_targets)
+        self.assertNotIn("light.strip", controller.retained_targets)
         self.assertNotIn("light.strip", coordinator._winners)
         self.assertEqual(len(controller.applied), applied_count)
 

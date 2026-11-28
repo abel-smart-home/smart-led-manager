@@ -90,7 +90,7 @@ _DATA_RECEIPTS = "visual_editor_mutation_receipts"
 _DATA_SIDEBAR = "visual_editor_sidebar"
 _EVENT_ENTRY_STATUS = f"{DOMAIN}_editor_entry_status"
 _MAX_MUTATION_RECEIPTS = 32
-_PANEL_ASSETS_REVISION = "c2.5"
+_PANEL_ASSETS_REVISION = "c2.6"
 
 _TRANSITION_STATES = {
     ConfigEntryState.SETUP_IN_PROGRESS,
@@ -754,7 +754,7 @@ def _selection_catalog(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any
         ]
         devices = [
             {"id": item.id, "name": item.name_by_user or item.name or item.id}
-            for item in dr.async_get(hass).devices.values()
+            for item in dr.async_get(hass).devices
             if not item.disabled_by
         ]
     groups = [

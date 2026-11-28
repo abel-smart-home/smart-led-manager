@@ -37,3 +37,16 @@ General y Prioridades usan el mismo diálogo de borrador y la misma
 confirmación de guardado que los demás formularios. Con la barra lateral
 oculta, el enlace de **Centro de administración** en Options Flow sigue
 entrando al mismo panel.
+
+Desde C.2.6, cada submenú, listado y formulario muestra **Volver** a la
+izquierda e **Inicio**, con un icono de casa, a la derecha. Volver sigue
+la jerarquía del panel. Potencia instantánea y Energía acumulada vuelven al
+menú Energía cuando se abrieron desde allí. Inicio abre directamente las
+cinco tarjetas de Smart LED Manager; la URL del panel se conserva. El menú
+principal muestra las tarjetas sin un botón Inicio adicional.
+
+En un borrador, Inicio abre el mismo diálogo que Volver o Cancelar.
+Continuar editando devuelve el foco al control que lo abrió. Descartar
+vuelve al destino elegido. Guardar y salir conserva ese destino hasta que
+el coordinador confirma la revisión aplicada. Un fallo deja el borrador y
+el formulario abiertos, y se puede reintentar el guardado.

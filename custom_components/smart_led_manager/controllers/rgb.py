@@ -6,6 +6,7 @@ import asyncio
 import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from time import monotonic
 
 from homeassistant.components.light import (
@@ -29,7 +30,7 @@ from homeassistant.const import (
 from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 
-from ..models import LightCommand
+from ..models import LightCommand, utc_now
 from ..modules.targeting import is_aggregate_light
 from .base import ApplyResult, ApplyStatus, UnsupportedLightCommandError
 
@@ -49,6 +50,10 @@ class _Desired:
     command: LightCommand
     allow_turn_on: bool
     generation: int
+    expires_at: datetime | None
+
+    def expired(self) -> bool:
+        return self.expires_at is not None and self.expires_at <= utc_now()
 
 
 class RGBLightController:
@@ -97,7 +102,14 @@ class RGBLightController:
 
     @property
     def pending_targets(self) -> frozenset[str]:
-        """Return targets with desired state waiting or retained offline."""
+        """Return targets with a live worker, including waits before dispatch."""
+        return frozenset(
+            target for target, task in self._workers.items() if not task.done()
+        )
+
+    @property
+    def retained_targets(self) -> frozenset[str]:
+        """Return last desired states retained for resync, even after a send."""
         return frozenset(self._desired)
 
     def update_minimum_interval(self, value: float) -> None:
@@ -110,12 +122,13 @@ class RGBLightController:
         command: LightCommand,
         *,
         allow_turn_on: bool = True,
+        expires_at: datetime | None = None,
     ) -> ApplyResult:
         """Set the latest desired command and wait for its target worker."""
         if self._stopping:
             return ApplyResult(target, ApplyStatus.SUPERSEDED, "controller stopping")
         self._generation += 1
-        desired = _Desired(command, allow_turn_on, self._generation)
+        desired = _Desired(command, allow_turn_on, self._generation, expires_at)
         self._desired[target] = desired
 
         return await self._async_wait_for_worker(target, desired)
@@ -221,6 +234,9 @@ class RGBLightController:
                 await asyncio.sleep(delay)
             if self._desired.get(target) is not desired:
                 continue
+            if desired.expired():
+                self._desired.pop(target, None)
+                return ApplyResult(target, ApplyStatus.SUPERSEDED)
 
             state = self._hass.states.get(target)
             if state is None or state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
@@ -249,8 +265,10 @@ class RGBLightController:
                         await asyncio.sleep(global_delay)
                     if self._desired.get(target) is not desired:
                         continue
-                    if is_aggregate_light(self._hass, target) or (
-                        self._may_send is not None and not self._may_send(target)
+                    if (
+                        desired.expired()
+                        or is_aggregate_light(self._hass, target)
+                        or (self._may_send is not None and not self._may_send(target))
                     ):
                         self._desired.pop(target, None)
                         _LOGGER.debug(

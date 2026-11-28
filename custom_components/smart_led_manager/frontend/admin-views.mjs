@@ -1,4 +1,4 @@
-import { escapeHtml as esc, inputField, selectField } from "./rule-controls.mjs";
+import { escapeHtml as esc, inputField, panelNavigation, selectField } from "./rule-controls.mjs";
 import { renderSettings, settingsMenu, SETTINGS_VIEWS } from "./settings-views.mjs";
 import { rgbToHex } from "./visual-editor-model.mjs";
 
@@ -134,14 +134,13 @@ const ICONS = {
 
 const PALETTE = ["#6633ff", "#0000ff", "#00ffff", "#00cc66", "#ffcc80", "#ff8800", "#ff0000", "#ffffff"];
 
-function frame(title, content, t, status, back = "", home = false) {
+function frame(title, content, t, status, home = false) {
   return `<main class="slm-admin${home ? " slm-home" : ""}"><section class="slm-shell">
-    ${back ? `<div class="slm-bar">${back}</div>` : ""}
+    ${home ? "" : panelNavigation(t, "slm-bar")}
     <h1>${esc(title)}</h1>${status}${content}
   </section></main>`;
 }
 
-const homeButton = (t) => `<button data-home>← ${t.home}</button>`;
 const checkBox = (field, label, checked) =>
   `<label class="slm-check"><input type="checkbox" data-admin-boolean="${field}" ${checked ? "checked" : ""}> ${label}</label>`;
 
@@ -152,7 +151,7 @@ export function renderAdminHome(t, version, status) {
     </button>`).join("");
   return frame("Smart LED Manager",
     `<p class="slm-sub">${t.admin}</p><div class="slm-grid">${cards}</div><p class="slm-version">${esc(version)}</p>`,
-    t, status, "", true);
+    t, status, true);
 }
 
 function targetPicker(t, title, lights, selected) {
@@ -175,14 +174,13 @@ function formActions(t, canSave, saving, deleting = "", cancel = t.cancel) {
 }
 
 function adminEditor({ kind, draft, data, t, status, ready, canSave, saving, effect }) {
-  const back = `<button data-back>← ${kind === "lights" ? t.home : t.back}</button>`;
   const lock = saving ? "disabled" : "";
   const managed = data.lights.filter((light) => data.managed.includes(light.entity_id));
   if (kind === "lights") {
     return frame(t.lights, `<p>${t.lightsHelp}</p><div class="slm-form">
         <fieldset ${lock}>${targetPicker(t, "", data.lights, draft.targets)}
         <p class="muted">${t.lightsLimit}</p></fieldset>
-        ${formActions(t, canSave, saving, "", t.back)}</div>`, t, status, back);
+        ${formActions(t, canSave, saving, "", t.back)}</div>`, t, status);
   }
   if (kind === "zone") {
     const areas = data.areas.map((area) => [area.id, area.name]);
@@ -193,7 +191,7 @@ function adminEditor({ kind, draft, data, t, status, ready, canSave, saving, eff
         ${selectField(t.area, "area_id", [["", t.noArea], ...areas], draft.area_id ?? "")}
         ${targetPicker(t, t.zoneLights, managed, draft.targets)}
       </fieldset>${formActions(t, canSave, saving,
-        draft.zone_id ? `<button data-admin-delete="${esc(draft.zone_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteZone}</button>` : "")}</div>`, t, status, back);
+        draft.zone_id ? `<button data-admin-delete="${esc(draft.zone_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteZone}</button>` : "")}</div>`, t, status);
   }
   const color = draft.rgb_color ? rgbToHex(draft.rgb_color) : "#ffffff";
   const animation = draft.animation ?? "fixed";
@@ -236,7 +234,7 @@ function adminEditor({ kind, draft, data, t, status, ready, canSave, saving, eff
         ${targetPicker(t, t.modeLights, managed.filter((light) => zone?.targets.includes(light.entity_id)), draft.targets)}
       </details>
     </fieldset>${formActions(t, canSave, saving,
-      draft.mode_id ? `<button data-admin-delete="${esc(draft.mode_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteMode}</button>` : "")}</div>`, t, status, back);
+      draft.mode_id ? `<button data-admin-delete="${esc(draft.mode_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteMode}</button>` : "")}</div>`, t, status);
 }
 
 function modeGroups(data, t, ready) {
@@ -267,23 +265,23 @@ function modeGroups(data, t, ready) {
 
 export function renderAdministration(model) {
   const { view, t, data, draft, status, ready } = model;
-  if (view === "settings") return frame(t.settings, settingsMenu(t), t, status, homeButton(t));
-  if (SETTINGS_VIEWS.includes(view)) return frame(t[view], renderSettings(model), t, status, `<button data-back>← ${t.back}</button>`);
+  if (view === "settings") return frame(t.settings, settingsMenu(t), t, status);
+  if (SETTINGS_VIEWS.includes(view)) return frame(t[view], renderSettings(model), t, status);
   if (draft && data) return adminEditor(model);
-  if (!data || view === "lights") return frame(t[view], "", t, status, homeButton(t));
+  if (!data || view === "lights") return frame(t[view], "", t, status);
   if (view === "zones") {
     const names = new Map(data.lights.map((light) => [light.entity_id, light.name]));
     const rows = data.zones.map((zone) => `<button class="slm-row slm-link" data-admin-edit="${esc(zone.zone_id)}" ${ready ? "" : "disabled"}>
       <strong>${esc(zone.name)}</strong><small>${esc(zone.targets.map((id) => names.get(id) ?? id).join(", "))}</small>
       <span aria-hidden="true">›</span></button>`).join("");
     return frame(t.zones, `<p>${t.zonesHelp}</p>${rows || `<p class="muted">${t.noZones}</p>`}
-      <button class="primary slm-create" data-admin-create ${ready ? "" : "disabled"}>+ ${t.newZone}</button>`, t, status, homeButton(t));
+      <button class="primary slm-create" data-admin-create ${ready ? "" : "disabled"}>+ ${t.newZone}</button>`, t, status);
   }
   const content = data.zones.length ? modeGroups(data, t, ready) :
     `<p class="muted">${t.zoneFirst}</p><button data-admin-view="zones">${t.zones}</button>`;
   return frame(t.modes, `<div class="slm-list-top"><p>${t.modesHelp}</p>
       ${data.zones.length ? `<button class="primary" data-admin-create ${ready ? "" : "disabled"}>+ ${t.newMode}</button>` : ""}
-      </div>${content}${data.zones.length ? `<p class="muted">${t.modesExclusive}</p>` : ""}`, t, status, homeButton(t));
+      </div>${content}${data.zones.length ? `<p class="muted">${t.modesExclusive}</p>` : ""}`, t, status);
 }
 
 export const ADMIN_STYLES = `

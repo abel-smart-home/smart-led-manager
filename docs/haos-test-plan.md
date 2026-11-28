@@ -564,7 +564,7 @@ físicas pendientes conservan sus estados.
 [Guía de instalación, recuperación y recorrido](haos-c24-checks.md) ·
 [Comparación visual y capturas de Core](design/c24-evidence/README.md).
 
-## Validación pendiente de C.2.5 en VirtualBox
+## Resultado de C.2.5 en VirtualBox
 
 SHA funcional `e9ac4753680f03a541483ddab43277039bb0d39e`.
 Linux pasó 254 pruebas por versión de Core (`2026.11.0`, `2026.11.2` y
@@ -575,6 +575,39 @@ Options Flow y la descarga nativa del diagnóstico.
 [CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46033976627) ·
 [Validadores de HA](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46033976616).
 
-Quedan pendientes los casos T-01–T-07, la comprobación visual en HAOS y
-la comprobación física. [Guía de instalación y recuperación](haos-c25-checks.md) ·
-[Referencias y capturas](design/c25-evidence/README.md).
+El propietario aprobó **7/7 casos y la revisión visual** con ese SHA en
+HAOS 18.4, Core 2026.11.3 y Supervisor 2026.11.0, sobre VirtualBox x86_64.
+La instalación usó Python 3.14.10, zona `America/Tijuana` y Smart LED
+Manager 0.1.0-alpha.3.
+
+| Caso | Prueba | Resultado |
+| --- | --- | --- |
+| T-01 | General y barra lateral | Aprobada |
+| T-02 | Prioridades y protección de red | Aprobada |
+| T-03 | Restablecer y descartar | Aprobada |
+| T-04 | Configuración nativa | Aprobada |
+| T-05 | Recuperación | Aprobada |
+| T-06 | Diagnóstico | Aprobada |
+| T-07 | Persistencia y revisión visual | Aprobada |
+
+El propietario pidió un acceso directo al inicio en los submenús tras
+aprobar el recorrido. La solicitud se incorpora como mejora de navegación
+de C.2.6. [Guía de C.2.5](haos-c25-checks.md) · [Capturas de C.2.5](design/c25-evidence/README.md).
+
+### Evidencia adicional del diagnóstico del propietario
+
+La entrada estaba cargada y el coordinador activo. El diagnóstico informó
+cuatro luces administradas, tres zonas, tres modos configurados y activos,
+dos definiciones habilitadas (una regla continua y un aviso) y tres solicitudes
+activas al capturar. `last_error` era `null` e `issues` estaba vacío. El
+desempate era `newest`, con intervalo de 0,80 s y control manual `service_only`.
+
+El historial del motor registró que un aviso P92 desplazó un modo P80. El
+aviso venció unos cinco segundos después y volvió a ganar el modo vigente.
+Esto acredita las decisiones del motor en VirtualBox. La validación física
+Zigbee mantiene su registro separado. Los tres destinos de
+`pending_controller_targets` procedían de un campo que incluía intenciones
+retenidas tras un envío, además de trabajo en curso. La captura por sí sola
+no permite determinar si en ese momento había órdenes esperando.
+
+C-01–C-20, U-01–U-06, M-06 y las demás pruebas físicas conservan sus estados.

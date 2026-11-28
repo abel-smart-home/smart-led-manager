@@ -1,5 +1,9 @@
 # Instalar y probar Smart LED Manager C.2.5 en VirtualBox
 
+El propietario aprobó T-01–T-07 y la revisión visual en HAOS VirtualBox.
+Después pidió un acceso directo al inicio en los submenús.
+[Registro del propietario](haos-test-plan.md#resultado-de-c25-en-virtualbox).
+
 Usa la máquina de laboratorio con HAOS y Home Assistant Core 2026.11.3.
 La versión visible es **0.1.0-alpha.3**. El SHA para este recorrido es
 `e9ac4753680f03a541483ddab43277039bb0d39e`.

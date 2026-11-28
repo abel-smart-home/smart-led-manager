@@ -199,8 +199,24 @@ try {
   await waitFor(() => pick('[data-edit="one"]') && pick(".notice"), "Reconnect did not recover the receipt");
   check(mutations === sent && rule.priority === 66, "Reconnect resent or lost the mutation");
   loseResponse = false;
-  pick("[data-smart-menu]").click();
-  pick("[data-home]").click();
+  pick('[data-edit="one"]').click();
+  change('[data-path="priority"]', "67", "input");
+  pick('[data-home="top"]').click();
+  check(pick('[data-exit-dialog]').open, "Home bypassed the exit dialog");
+  pick('[data-exit-continue]').click();
+  check(root.activeElement === pick('[data-home="top"]'), "Continue editing did not restore focus to Home");
+  conflict = true;
+  pick('[data-home="top"]').click();
+  pick('[data-exit-save]').click();
+  await waitFor(() => pick('[role="alert"]') && pick('[data-save]:enabled'), "Failed save through Home was not shown");
+  check(pick('[data-path="priority"]').value === "67" && !pick('.slm-tile'), "Failed save through Home discarded the draft or left the form");
+  conflict = false;
+  pick('[data-save]').click();
+  await tick();
+  check(!pick('.slm-tile'), "The form left before the revision was applied");
+  runtime = "ready"; applied = revision;
+  await waitFor(() => pick('.slm-tile') && pick('.notice'), "Retry lost the requested Home destination");
+  check(rule.priority === 67 && !pick('[data-home="top"]'), "The root contained a redundant Home action or lost the write");
   check(root.querySelectorAll(".slm-tile").length === 5, "Expected exactly five home cards");
   pick('[data-admin-view="lights"]').click();
   await waitFor(() => pick("[data-admin-search]"), "Lights did not load");
@@ -278,6 +294,9 @@ try {
   change('[data-path="release_seconds"]', "20", "input");
   pick("[data-full-editor]").click();
   check(pick('[data-path="release_seconds"]').value === "20", "Advanced editor dropped the delay");
+  await openTemplate("power");
+  pick('[data-back="top"]').click();
+  check(pick('[data-smart-category="power"]') && pick('[data-smart-category="energy"]'), "Back skipped the Energy submenu");
   await openTemplate("power");
   check(pick('[data-path="source"] option[value="sensor.power"]') &&
     !pick('[data-path="source"] option[value="sensor.energy"]'), "Energy leaked into the power selector");

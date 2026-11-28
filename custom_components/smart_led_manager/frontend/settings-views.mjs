@@ -36,6 +36,7 @@ export const SETTINGS_TEXT = {
     enabledRules: "Reglas habilitadas", activeModes: "Modos activos", engineState: "Estado del coordinador", entryState: "Estado de la integración",
     activeRequests: "Solicitudes activas", idleRequests: "No hay solicitudes activas.", perLight: "Ganadoras por luz", noWinners: "Sin solicitudes ganadoras.",
     maskedFor: "Enmascarada en", winsFor: "Ganadora en", animations: "Animaciones activas", queued: "Órdenes pendientes", latestError: "Último error", noError: "Sin error registrado",
+    retainedIntent: "Intenciones retenidas", recovering: "Recuperaciones en curso", unavailableLights: "Luces no disponibles",
     activity: "Actividad reciente", emptyActivity: "Sin cambios registrados.", noData: "No disponible", noItems: "Ninguno", refreshDiagnostics: "Actualizar",
     downloadDiagnostics: "Descargar diagnóstico", diagnosticsFailed: "No se pudo consultar el diagnóstico.", downloadFailed: "No se pudo descargar el diagnóstico.",
     engineStates: { idle: "En espera", active: "Activo", error: "Con error", stopped: "Detenido" },
@@ -76,6 +77,7 @@ export const SETTINGS_TEXT = {
     enabledRules: "Enabled rules", activeModes: "Active modes", engineState: "Coordinator status", entryState: "Integration status",
     activeRequests: "Active requests", idleRequests: "There are no active requests.", perLight: "Winners by light", noWinners: "No winning requests.",
     maskedFor: "Masked on", winsFor: "Winning on", animations: "Active animations", queued: "Pending commands", latestError: "Latest error", noError: "No error recorded",
+    retainedIntent: "Retained intentions", recovering: "Recoveries in progress", unavailableLights: "Unavailable lights",
     activity: "Recent activity", emptyActivity: "No changes recorded.", noData: "Unavailable", noItems: "None", refreshDiagnostics: "Refresh",
     downloadDiagnostics: "Download diagnostics", diagnosticsFailed: "Could not read diagnostics.", downloadFailed: "Could not download diagnostics.",
     engineStates: { idle: "Idle", active: "Active", error: "Error", stopped: "Stopped" },
@@ -105,7 +107,7 @@ function preferenceForm({ view, t, draft, status, version, ready, canSave, savin
   const optionRows = (labels) => Object.entries(labels);
   const controls = general ? `<label class="slm-check"><input type="checkbox" data-admin-boolean="show_sidebar" ${draft.show_sidebar ? "checked" : ""}>${t.sidebar}</label>
     <p class="slm-settings-hint">${t.nativeCenter}</p><p>${t.versionLabel} · ${esc(version)}</p>
-    <div><button data-home ${saving ? "disabled" : ""}>${t.openCenter}</button></div>` : `<section class="slm-settings-section">
+    <div><button data-home="center" ${saving ? "disabled" : ""}>${t.openCenter}</button></div>` : `<section class="slm-settings-section">
       <h2>${t.equalPriority}</h2><p>${t.priorityHelp}</p>
       ${selectField(t.tieLabel, "tie_breaker", optionRows(t.tieChoices), draft.tie_breaker)}
       <p class="slm-settings-note">${t.tieExample[draft.tie_breaker] ?? t.noData}</p></section>
@@ -163,7 +165,9 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
       `<div><strong>${count ?? t.noData}</strong><span>${label}</span></div>`).join("")}</div>
     <h2>${t.activeModes}</h2><p>${esc(activeModes?.map((mode) => mode.name).join(", ") || (activeModes ? t.noItems : t.noData))}</p>
     <h2>${t.entryState}</h2>${rows([[t.versionLabel, runtime?.version ?? version], [t.engineState, t.engineStates[runtime?.status] ?? t.noData],
-      [t.latestError, error], [t.animations, listLights(runtime?.animation_targets)], [t.queued, listLights(runtime?.pending_controller_targets)]])}
+      [t.latestError, error], [t.animations, listLights(runtime?.animation_targets)], [t.queued, listLights(runtime?.pending_controller_targets)],
+      [t.retainedIntent, listLights(runtime?.retained_controller_targets)], [t.recovering, listLights(runtime?.recovery_targets)],
+      [t.unavailableLights, listLights(runtime?.unavailable_managed_targets)]])}
     <h2>${t.activeRequests}</h2>${requests.length ? `<ul class="slm-diagnostic-list">${requests.map(([id, decision]) => {
       const request = requestsById.get(id);
       return `<li><strong>${esc(requestName(id))} · ${t.priority} ${esc(request?.priority ?? t.noData)}</strong>
@@ -186,7 +190,7 @@ export function renderSettings(details) {
   if (view === "recovery") return recoveryForm(t, details.recoveryState);
   if (view === "diagnostics") return diagnosticsForm(details);
   return `<div class="slm-form slm-settings-form"><p>${t.nativeIntro}</p><p class="slm-settings-note">${t.nativePath}</p>
-    <div class="slm-actions"><button data-back>${t.backSettings}</button>
+    <div class="slm-actions"><button data-back="native-footer">${t.backSettings}</button>
     <a class="slm-native-action" href="/config/integrations/integration/smart_led_manager">${t.openNative}</a></div></div>`;
 }
 

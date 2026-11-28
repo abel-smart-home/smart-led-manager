@@ -22,5 +22,6 @@ SHA-256 `35ef9b8ecf4399af4605cd1bbd4687d9ff85770beb24109f62cae8153dd0f62b`.
 
 El diagnóstico de las capturas usa una luz de laboratorio de Core. La CI
 observó la ganadora, la solicitud enmascarada y el JSON descargado. El
-recorrido visual en HAOS VirtualBox y la comprobación física corresponden
-al propietario. [Guía práctica](../../haos-c25-checks.md).
+propietario aprobó el recorrido visual en HAOS VirtualBox y pidió añadir
+Inicio en los submenús. La comprobación física conserva su registro separado.
+[Resultado en VirtualBox](../../haos-test-plan.md#resultado-de-c25-en-virtualbox).

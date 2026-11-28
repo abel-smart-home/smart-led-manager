@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import unittest
+from datetime import timedelta
 from time import monotonic
 from unittest.mock import AsyncMock, call, patch
 
@@ -27,7 +28,7 @@ from custom_components.smart_led_manager.controllers.base import (
     UnsupportedLightCommandError,
 )
 from custom_components.smart_led_manager.controllers.rgb import RGBLightController
-from custom_components.smart_led_manager.models import LightCommand
+from custom_components.smart_led_manager.models import LightCommand, utc_now
 
 
 class _States:
@@ -94,6 +95,8 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(hass.services.calls), 1)
         self.assertEqual(hass.services.calls[0][2][ATTR_RGB_COLOR], (1, 2, 3))
         self.assertEqual(hass.services.calls[0][2][ATTR_BRIGHTNESS], 100)
+        self.assertEqual(controller.pending_targets, frozenset())
+        self.assertEqual(controller.retained_targets, {"light.strip"})
         await controller.async_shutdown()
 
     async def test_retains_offline_intent_and_retries_once_available(self) -> None:
@@ -103,11 +106,14 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         result = await controller.async_apply(
             "light.strip", LightCommand(color=(4, 5, 6))
         )
+        self.assertEqual(controller.pending_targets, frozenset())
+        self.assertEqual(controller.retained_targets, {"light.strip"})
         hass.states.values["light.strip"] = _state()
         retry = await controller.async_retry("light.strip")
 
         self.assertEqual(result.status, ApplyStatus.OFFLINE)
         self.assertEqual(retry.status, ApplyStatus.APPLIED)
+        self.assertEqual(controller.pending_targets, frozenset())
         self.assertEqual(len(hass.services.calls), 1)
         await controller.async_shutdown()
 
@@ -126,7 +132,7 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             target, STATE_OFF, {**_state().attributes, "entity_id": ["light.other"]}
         )
         assert (await controller.async_retry(target)).status is ApplyStatus.SUPERSEDED
-        assert not controller.pending_targets
+        assert not controller.retained_targets
         permitted = False
         hass.states.values[target] = _state()
         assert (
@@ -197,7 +203,8 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("failed after 3 attempts", result.detail)
         self.assertEqual(len(hass.services.calls), 3)
         self.assertEqual(sleep.await_args_list, [call(1.0), call(2.0)])
-        self.assertIn("light.strip", controller.pending_targets)
+        self.assertEqual(controller.pending_targets, frozenset())
+        self.assertIn("light.strip", controller.retained_targets)
         await controller.async_shutdown()
 
     @patch(
@@ -224,7 +231,8 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             sleep.await_args_list,
             [call(5.0), call(10.0), call(20.0), call(40.0)] + [call(60.0)] * 3,
         )
-        self.assertIn("light.strip", controller.pending_targets)
+        self.assertEqual(controller.pending_targets, frozenset())
+        self.assertIn("light.strip", controller.retained_targets)
         await controller.async_shutdown()
 
     async def test_cancel_during_retry_backoff_discards_current_intent(self) -> None:
@@ -384,6 +392,70 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("light.strip", controller.pending_targets)
         self.assertEqual(hass.services.calls, [])
         await controller.async_shutdown()
+
+    async def test_command_expiring_before_dispatch_is_never_sent(self) -> None:
+        hass = _Hass(_state())
+        controller = RGBLightController(hass)
+        self.addAsyncCleanup(controller.async_shutdown)
+        queued = asyncio.Event()
+        target = "light.strip"
+        deadline = utc_now() + timedelta(seconds=1)
+        build = controller._build_service_call
+
+        def build_and_signal(*args):
+            queued.set()
+            return build(*args)
+
+        with (
+            patch.object(
+                controller, "_build_service_call", side_effect=build_and_signal
+            ),
+            patch(
+                "custom_components.smart_led_manager.controllers.rgb.utc_now"
+            ) as clock,
+        ):
+            clock.return_value = deadline - timedelta(seconds=1)
+            async with controller._global_lock:
+                pending = asyncio.create_task(
+                    controller.async_apply(
+                        target,
+                        LightCommand(color=(255, 128, 0)),
+                        expires_at=deadline,
+                    )
+                )
+                await asyncio.wait_for(queued.wait(), timeout=2)
+                self.assertEqual(controller.pending_targets, {target})
+                clock.return_value = deadline
+            result = await pending
+
+        self.assertEqual(result.status, ApplyStatus.SUPERSEDED)
+        self.assertEqual(hass.services.calls, [])
+        self.assertFalse(controller.pending_targets)
+        self.assertFalse(controller.retained_targets)
+
+    async def test_recovery_drops_an_expired_retained_intent(self) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(STATE_UNAVAILABLE))
+        controller = RGBLightController(hass)
+        self.addAsyncCleanup(controller.async_shutdown)
+        deadline = utc_now() + timedelta(seconds=1)
+        with patch(
+            "custom_components.smart_led_manager.controllers.rgb.utc_now"
+        ) as clock:
+            clock.return_value = deadline - timedelta(seconds=1)
+            result = await controller.async_apply(
+                target, LightCommand(color=(4, 5, 6)), expires_at=deadline
+            )
+            self.assertEqual(result.status, ApplyStatus.OFFLINE)
+            self.assertIn(target, controller.retained_targets)
+            self.assertFalse(controller.pending_targets)
+            hass.states.values[target] = _state()
+            clock.return_value = deadline
+            retry = await controller.async_retry(target)
+
+        self.assertEqual(retry.status, ApplyStatus.SUPERSEDED)
+        self.assertFalse(controller.retained_targets)
+        self.assertEqual(hass.services.calls, [])
 
     async def test_context_cache_is_pruned_without_event_context(self) -> None:
         """Platforms that drop Context cannot grow attribution memory forever."""

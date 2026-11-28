@@ -1,4 +1,4 @@
-import { escapeHtml as esc } from "./rule-controls.mjs";
+import { escapeHtml as esc, panelNavigation } from "./rule-controls.mjs";
 
 export const SMART_TEXT = {
   es: {
@@ -85,20 +85,18 @@ export const SMART_TEXT = {
 export const NUMERIC_CATEGORIES = ["temperature", "humidity", "power", "energy"];
 const CATEGORIES = ["smartRules", "temperature", "humidity", "energyMenu", "security", "presence", "notifications", "scheduleTemplate", "advancedTemplate"];
 
-export function smartFrame(title, back, body) {
-  return `<main class="slm-admin"><section class="slm-shell"><div class="slm-bar">${back}</div>
+function smartFrame(t, title, body) {
+  return `<main class="slm-admin"><section class="slm-shell">${panelNavigation(t, "slm-bar")}
     <h1>${esc(title)}</h1>${body}</section></main>`;
 }
 
 export function renderSmartMenu(t, view) {
-  const home = `<button data-home>← ${t.home}</button>`;
-  const back = `<button data-smart-menu>← ${t.smart}</button>`;
   const row = (key, label, hint) => `<button class="slm-row slm-link" data-smart-category="${key}">
     <strong>${label}</strong><small>${hint}</small><span aria-hidden="true">›</span></button>`;
   if (view === "energyMenu") {
-    return smartFrame(t.energyMenu, back, row("power", t.power, t.powerHelp) + row("energy", t.energy, t.energyHelp));
+    return smartFrame(t, t.energyMenu, row("power", t.power, t.powerHelp) + row("energy", t.energy, t.energyHelp));
   }
-  return smartFrame(t.smart, home, `<p>${t.smartQuestion}</p>` +
+  return smartFrame(t, t.smart, `<p>${t.smartQuestion}</p>` +
     CATEGORIES.map((key, index) => row(key, t[key], t.categories[index])).join(""));
 }
 

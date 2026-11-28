@@ -171,15 +171,29 @@ try {
   await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the initial authenticated panel", 50);
   const entryId = await run("panel()._entryId");
   const planViews = {notice:"notifications", schedule:"scheduleTemplate", advanced:"advancedTemplate"};
+  const smartViews = ["home", "smart", "energyMenu", "smartRules", "notifications", ...Object.keys(sources), ...Object.keys(planViews)];
   await mkdir(output, { recursive: true });
   const sets = [
-    ["desktop", "light", 1280, 900, ["home", "smart", "smartRules", ...Object.keys(sources), ...Object.keys(planViews)]],
-    ["mobile", "dark", 390, 844, ["home", "smart", "temperature", "energy", "security", "presence", ...Object.keys(planViews)]],
+    ["desktop", "light", 1280, 900],
+    ["mobile", "dark", 390, 844],
   ];
-  for (const [device, theme, width, height, views] of sets) {
+  async function checkNavigation(view) {
+    const info = await run(`(() => {
+      const left = pick('[data-back=top]'), right = pick('[data-home=top]');
+      return { count: panel().shadowRoot.querySelectorAll('[data-home=top]').length,
+        position: left && right && right.getBoundingClientRect().left > left.getBoundingClientRect().left,
+        icon: !!right?.querySelector('svg[aria-hidden=true]'),
+        label: right?.textContent.trim(),
+        width: pick('main').scrollWidth <= pick('main').clientWidth + 1 };
+    })()`);
+    if (view === "home") assert.equal(info.count, 0);
+    else assert.ok(info.count === 1 && info.position && info.icon && info.label === "Inicio", `Invalid navigation in ${view}`);
+    assert.ok(info.width, `Horizontal overflow in ${view}`);
+  }
+  for (const [device, theme, width, height] of sets) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
-    for (const view of views) {
+    for (const view of smartViews) {
       await send("Page.navigate", { url: panelUrl });
       try {
         await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the installed panel", 40);
@@ -190,10 +204,11 @@ try {
         throw error;
       }
       if (view !== "home") await run("click('[data-rules]')");
-      if (view === "smartRules") {
-        await run("click('[data-smart-category=smartRules]')");
+      if (view === "smartRules" || view === "notifications") {
+        await run(`click('[data-smart-category=${view}]')`);
         await waitFor(() => run("!!pick('[data-create]:enabled')"), "the shared catalog");
       }
+      if (view === "energyMenu") await run("click('[data-smart-category=energyMenu]')");
       if (Object.hasOwn(sources, view)) {
         if (["power", "energy"].includes(view)) await run("click('[data-smart-category=energyMenu]')");
         await run("click('[data-smart-category=" + view + "]')");
@@ -229,6 +244,7 @@ try {
       }
       await run("document.fonts.ready.then(() => true)");
       await delay(700); // Allow the native startup overlay to finish fading.
+      await checkNavigation(view);
       const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
       await writeFile(join(output, device + "-" + view + ".png"), Buffer.from(screenshot.data, "base64"));
       console.log(device, view, await run("pick('h1').textContent"));
@@ -395,18 +411,19 @@ try {
   await api("/api/services/smart_led_manager/notify", {request_id:"sample-alert",name:"Aviso de prueba",targets:[light],rgb_color:[255,204,128],priority:80,duration:150});
 
   const settingsViews = ["settings", "general", "priorities", "recovery", "diagnostics", "nativeSettings"];
+  const adminViews = ["lights", "zones", "edit-zone", "modes", "create-mode", "edit-mode", "exit-dialog", "compatible"];
   async function captureSetting(device, view) {
     const screenshot = await send("Page.captureScreenshot", {format:"png",fromSurface:true});
     await writeFile(join(output, `${device}-${view}.png`), Buffer.from(screenshot.data, "base64"));
   }
-  for (const [device, theme, width, height] of [["desktop", "light", 1280, 900], ["mobile", "dark", 390, 844]]) {
+  for (const [device, theme, width, height] of sets) {
     await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
     await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
     for (const view of settingsViews) {
       await openSettings(view);
       await run("document.fonts.ready.then(() => true)");
       await delay(400);
-      assert.ok(await run("pick('main').scrollWidth <= pick('main').clientWidth + 1"), `Horizontal overflow in ${view}`);
+      await checkNavigation(view);
       await captureSetting(device, view);
       console.log(device, view, await run("pick('h1').textContent"));
       if (view === "recovery") {
@@ -438,11 +455,54 @@ try {
           }, "the downloaded diagnostics");
           assert.equal(diagnostic.data.runtime.winners[light], "sample-alert");
           assert.equal(diagnostic.data.runtime.version, "0.1.0-alpha.3");
+          assert.deepEqual(diagnostic.data.runtime.pending_controller_targets, []);
+          assert.deepEqual(diagnostic.data.runtime.retained_controller_targets, [light]);
+          assert.deepEqual(diagnostic.data.runtime.unavailable_managed_targets, [light]);
           console.log("Native diagnostic download verified with its current winner and version");
         }
       }
     }
+    for (const view of adminViews) {
+      await openPanel();
+      if (view === "compatible") {
+        await run("click('[data-rules]'); click('[data-smart-category=advancedTemplate]')");
+        await waitFor(() => run("!!pick('[data-plan-advanced]')"), "the compatible editor link");
+        await run("pick('[data-admin-expanded=plan-advanced]').open = true; click('[data-plan-advanced]')");
+        assert.ok(await run("!!pick('[data-path=type]')"));
+      } else {
+        const section = ["edit-zone", "exit-dialog"].includes(view) ? "zones" : ["create-mode", "edit-mode"].includes(view) ? "modes" : view;
+        await run(`click('[data-admin-view=${section}]')`);
+        const ready = section === "lights" ? "[data-save]:enabled" : "[data-admin-edit]:enabled";
+        await waitFor(() => run(`!!pick(${JSON.stringify(ready)})`), `the ${section} view`);
+        if (view === "create-mode") await run("click('[data-admin-create]')");
+        if (["edit-zone", "edit-mode", "exit-dialog"].includes(view)) await run("click('[data-admin-edit]')");
+        if (view === "exit-dialog") {
+          await run("change('[data-path=name]', 'Oficina temporal', 'input'); click('[data-home=top]')");
+          assert.ok(await run("pick('[data-exit-dialog]').open && panel().shadowRoot.activeElement === pick('[data-exit-continue]')"));
+        }
+      }
+      await run("document.fonts.ready.then(() => true)");
+      await delay(400);
+      await checkNavigation(view);
+      await captureSetting(device, view);
+      console.log(device, view, await run("pick('h1').textContent"));
+      if (view === "exit-dialog") {
+        await run("click('[data-exit-continue]')");
+        assert.ok(await run("panel().shadowRoot.activeElement === pick('[data-home=top]') && pick('[data-path=name]').value === 'Oficina temporal'"));
+        await run("click('[data-home=top]'); click('[data-exit-discard]')");
+        assert.ok(await run("!!pick('.slm-tile') && location.pathname === '/smart-led-manager-editor'"));
+        assert.equal((await ws("admin/get")).admin.zones[0].name, "Oficina");
+      } else if (view === "edit-zone") {
+        await run("click('[data-back=top]')");
+        assert.ok(await run("!!pick('[data-admin-edit]') && !pick('[data-path=name]')"));
+      }
+    }
   }
+  await openSettings("priorities");
+  await run("change('[data-path=tie_breaker]', 'newest', 'change'); click('[data-home=top]'); click('[data-exit-save]')");
+  await waitFor(() => run("!!pick('.slm-tile') && !!pick('.notice') && location.pathname === '/smart-led-manager-editor'"), "confirmed save and return to Smart LED Manager home");
+  assert.equal((await ws("admin/get")).admin.preferences.tie_breaker, "newest");
+  console.log("Home and Back, focus restoration, confirmed save and discard verified");
 } finally {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ id: 999999, method: "Browser.close" }));
   socket?.close();

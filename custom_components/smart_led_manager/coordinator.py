@@ -432,6 +432,18 @@ class SmartLEDCoordinator:
             "winners": winners,
             "animation_targets": sorted(self.animations.active_targets),
             "pending_controller_targets": sorted(self.controller.pending_targets),
+            "retained_controller_targets": sorted(self.controller.retained_targets),
+            "recovery_targets": sorted(
+                target
+                for target, task in self._recovery_tasks.items()
+                if not task.done()
+            ),
+            "unavailable_managed_targets": [
+                target
+                for target in targets
+                if (state := self.hass.states.get(target)) is None
+                or state.state in {STATE_UNKNOWN, STATE_UNAVAILABLE}
+            ],
             "last_error": self._diagnostic_issue if self.last_error else None,
             "history": list(self.history),
         }
@@ -520,6 +532,7 @@ class SmartLEDCoordinator:
                         change.target,
                         command,
                         allow_turn_on=current.allow_turn_on,
+                        expires_at=current.expires_at,
                     )
                 except (HomeAssistantError, TimeoutError) as err:
                     self.controller.invalidate_applied_state(change.target)

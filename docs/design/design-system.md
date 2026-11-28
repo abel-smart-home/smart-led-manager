@@ -23,4 +23,9 @@ Configuración, margen interno de 18 px, separación de 12 px, radio de 16 px e
 iconos de 28 px. Hasta 520 px se usa una columna y las tarjetas principales
 tienen al menos 110 px. El ajuste se limita al menú principal.
 
+En C.2.6 los encabezados interiores incorporan **Volver** a la izquierda e
+**Inicio** con su icono a la derecha. En móvil las acciones auxiliares del
+encabezado pasan a una segunda fila y ambos controles de navegación quedan
+arriba. El centro conserva las dimensiones aprobadas.
+
 Colores de los iconos: luces #d5a13b, zonas #438aca, modos #8b5cce, inteligente #299b65, configuración #84909d. Mantener el orden, iconos reconocibles, densidad y alineación. En HA priorizar variables del tema y contrastes accesibles; no forzar tema del sistema operativo. Conservar vista previa de tira sobre fondo oscuro, etiquetas legibles, estados explícitos (no solo color), botones primarios y secundarios diferenciados. Navegación y selección accesibles por teclado, lectores de pantalla y táctil. Español e inglés; usar textos del prototipo como referencia española.
