@@ -106,16 +106,27 @@ await withPanelBrowser({
     await send("Page.navigate", { url: panelUrl });
   }
   async function reload() {
+    await run("window.slmUpgradeBeforeReload = true");
     responses.clear();
     finished.clear();
     errors.length = 0;
     await send("Page.reload");
+    await waitFor(async () => {
+      try {
+        return await run("location.href === " + JSON.stringify(panelUrl) + " && !window.slmUpgradeBeforeReload");
+      } catch (error) {
+        if (!/Cannot find (?:default )?execution context|Cannot find context|Execution context was destroyed|Inspected target navigated/.test(error.message)) throw error;
+        return false;
+      }
+    }, "a new document after the normal reload");
   }
   async function loaded() {
-    await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the five cards", 60);
-    assert.equal(await run("panel().shadowRoot.querySelectorAll('.slm-tile').length"), 5);
-    assert.equal(await run("location.href"), panelUrl);
-    assert.equal(await run("panel()._entryId"), entryId);
+    const page = await waitFor(() => run(`(() => {
+      const editor = typeof panel === "function" && panel();
+      if (!editor?.shadowRoot?.querySelector(".slm-tile")) return null;
+      return { cards: editor.shadowRoot.querySelectorAll(".slm-tile").length, url: location.href, entryId: editor._entryId };
+    })()`), "the five cards", 60);
+    assert.deepEqual(page, { cards: 5, url: panelUrl, entryId });
     await ready();
   }
   async function fetchedAsset(path) {
