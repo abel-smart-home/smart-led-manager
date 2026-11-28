@@ -447,6 +447,9 @@ try {
       if (view === "diagnostics") {
         assert.match(await run("pick('.slm-diagnostic-list').textContent"), /Aviso de prueba[\s\S]*80|80[\s\S]*Aviso de prueba/);
         const readAt = await run("panel()._diagnostics.runtime.captured_at");
+        assert.ok(await run(`pick('.slm-settings-hint[role=status]').textContent ===
+          new Date(panel()._diagnostics.runtime.captured_at).toLocaleString('es', {timeZone: panel()._hass.config.time_zone})`),
+        "Diagnostics did not use the Home Assistant language and time zone");
         await run("click('[data-refresh-diagnostics]')");
         await waitFor(() => run(`!!pick('[data-refresh-diagnostics]:enabled') && panel()._diagnostics.runtime.captured_at !== ${JSON.stringify(readAt)}`), "the refreshed diagnostics");
         await run("pick('[data-download-diagnostics]').scrollIntoView({block:'end'})");

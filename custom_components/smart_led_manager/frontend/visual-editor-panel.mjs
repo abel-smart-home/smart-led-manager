@@ -1262,6 +1262,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       saving: this._saving, effect: this._effectPreview,
       version: this._version, recoveryState: this._recoveryState,
       diagnostics: this._diagnostics, diagError: this._diagError, diagBusy: Boolean(this._diagBusy),
+      locale: this._language, timeZone: this._hass?.config?.time_zone,
       friendly: (id) => this._hass?.states?.[id]?.attributes?.friendly_name ?? id,
       status: this._adminStatus(this._readsCatalog()),
     });

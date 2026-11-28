@@ -138,7 +138,7 @@ function recoveryForm(t, stage) {
     <div class="slm-settings-note"><strong>${t.recoveryPending}</strong><p>${t.recoveryPendingHelp}</p></div></div>`;
 }
 
-function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendly }) {
+function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendly, locale, timeZone }) {
   const runtime = diagnostics?.runtime;
   const options = diagnostics?.entry?.options;
   const requestsById = new Map(runtime?.requests?.map((request) => [request.request_id, request]));
@@ -152,7 +152,7 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
   const error = !runtime ? t.noData : issue ? [t.issueKinds[issue.kind] ?? t.noData, issue.target && friendly(issue.target)].filter(Boolean).join(" · ") : t.noError;
   const requests = Object.entries(runtime?.request_decisions ?? {});
   const winners = Object.entries(runtime?.winners ?? {});
-  const displayTime = (value) => value ? new Date(value).toLocaleString() : t.noData;
+  const displayTime = (value) => value ? new Date(value).toLocaleString(locale, { timeZone }) : t.noData;
   const summary = [
     [t.lights, runtime?.managed_targets?.length],
     [t.zones, diagnostics ? options?.zones?.length ?? 0 : undefined],
@@ -215,5 +215,5 @@ export const SETTINGS_STYLES = `
   .slm-diagnostic-rows dd{margin:0;text-align:end}
   .slm-native-action{border:1px solid var(--divider-color);border-radius:8px;display:inline-flex;align-items:center;padding:8px 12px;color:var(--primary-text-color);text-decoration:none;text-align:center}
   .slm-native-action:hover,.slm-native-action:focus-visible{outline:2px solid var(--primary-color)}
-  @media(max-width:520px){.slm-settings-form [data-reset-preferences]{flex-basis:100%;margin:0}.slm-diagnostic-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.slm-settings-form [data-reset-preferences]{flex-basis:100%;margin:0}.slm-diagnostic-summary,.slm-diagnostic-rows div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
