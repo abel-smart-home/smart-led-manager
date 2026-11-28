@@ -79,6 +79,9 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ### Estabilización — C.2.6
 
+- El panel y todos sus módulos comparten una ruta basada en el contenido del
+  frontend. Una actualización con la misma versión oficial evita reutilizar
+  módulos incompatibles almacenados por el navegador.
 - **Inicio** vuelve al centro de administración desde los submenús y
   formularios. Mantiene el destino al guardar y el foco al seguir editando.
 - Diagnóstico distingue órdenes en curso, intenciones retenidas, recuperación

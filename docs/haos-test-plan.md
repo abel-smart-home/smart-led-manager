@@ -614,7 +614,7 @@ C-01–C-20, U-01–U-06, M-06 y las demás pruebas físicas conservan sus estad
 
 ## Cierre técnico de C.2.6 y validación práctica pendiente
 
-SHA funcional `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872`. La matriz Linux
+SHA anterior `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872`. La matriz Linux
 aprobó 264 pruebas por versión de Core (`2026.11.0`, `2026.11.2` y `2026.11.3`),
 con 85,49 % de cobertura con ramas. Pasaron 12 pruebas frontend, Ruff,
 navegador con Core 2026.11.3, Hassfest y HACS/Marketplace.
@@ -632,3 +632,35 @@ navegador con Core 2026.11.3, Hassfest y HACS/Marketplace.
 [Guía integral en VirtualBox](haos-c26-checks.md) ·
 [Comparación con las 25 referencias](design/c26-evidence/README.md) ·
 [Investigación de avisos y diagnóstico](design/backend-mapping.md#estabilización-c26).
+
+### Incidente de actualización de C.2.5 a C.2.6
+
+| Entorno | Resultado |
+| --- | --- |
+| HAOS VirtualBox del propietario, Core 2026.11.3, SHA `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872` | El panel quedó vacío en Chrome habitual. La barra lateral y la ruta seguían disponibles. Falló **Ctrl + Mayús + R** y funcionó incógnito. La consola informó que `rule-controls.mjs` carecía de la exportación `panelNavigation`. El propietario detuvo la validación antes de iniciar los recorridos integrales. |
+| Chrome en CI Linux, Core 2026.11.3, SHA `9aead4411229496bea0133e9a6c55da9a4d243d2` | Instalación limpia aprobada. La prueba con el mismo perfil reprodujo el fallo original y verificó actualización desde C.2.5, recarga normal, vuelta a C.2.5 y segunda actualización. Cargaron las cinco tarjetas y los siete módulos de la misma revisión. Pasaron Inicio, Volver, conservación y descarte del borrador, guardado confirmado y persistencia de luces, zona, modo activo, aviso y preferencia. Cero excepciones JavaScript en los recorridos corregidos. |
+| HAOS VirtualBox del propietario, SHA corregido | Pendientes la actualización con caché, la recarga normal, la vuelta a C.2.5, la segunda actualización y los casos C-01–C-20 y U-01–U-06. Las pruebas físicas conservan su registro. |
+
+El archivo principal antiguo cambiaba su parámetro de revisión. Las
+importaciones relativas de JavaScript conservaban las URL de los módulos
+secundarios. El *service worker* del frontend de Home Assistant aplicaba
+`StaleWhileRevalidate` a esas rutas y podía entregar los bytes de C.2.5
+mientras renovaba la caché en segundo plano. Chrome confirmó que la
+respuesta incompatible procedía de `CacheStorage`. La huella del módulo
+entregado a Chrome coincidió con C.2.5 y la respuesta directa de Core
+coincidió con C.2.6.
+[Service worker de Home Assistant](https://github.com/home-assistant/frontend/blob/20261028.8/src/entrypoints/service-worker.ts#L186-L231).
+
+La corrección registra en Core una copia inmutable de los archivos del
+frontend. La huella SHA-256 de todo el conjunto forma parte de la ruta del
+archivo principal y de las dependencias, incluidas las indirectas. La
+regresión con Chrome y Core reinicia Core entre instalaciones, mantiene la
+misma configuración y la misma caché y comprueba las respuestas de cada
+módulo. [Evidencia de Chrome](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46176426082/artifacts/15276250924)
+· [Pasos en HAOS VirtualBox](haos-c26-checks.md#primero--actualización-con-la-caché-existente).
+
+Ruff y 266 pruebas con 85,59 % de cobertura con ramas pasaron en cada
+versión de la matriz Linux (Core 2026.11.0, 2026.11.2 y 2026.11.3).
+Pasaron las 12 pruebas frontend, Hassfest y HACS/Marketplace.
+[CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46176426082)
+· [Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46176426024).

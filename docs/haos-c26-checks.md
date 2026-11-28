@@ -2,8 +2,8 @@
 
 Usa una copia de laboratorio con HAOS y Core 2026.11.3. La versión de la
 integración sigue siendo **0.1.0-alpha.3**. Instala el SHA
-`5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872`.
-[Descargar el ZIP exacto](https://github.com/abel-smart-home/smart-led-manager/archive/5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872.zip).
+`9aead4411229496bea0133e9a6c55da9a4d243d2`.
+[Descargar el ZIP exacto](https://github.com/abel-smart-home/smart-led-manager/archive/9aead4411229496bea0133e9a6c55da9a4d243d2.zip).
 
 ## Preparar la copia
 
@@ -14,7 +14,7 @@ integración sigue siendo **0.1.0-alpha.3**. Instala el SHA
 2. Descomprime el ZIP. En la consola de VirtualBox, en `ha >`, ejecuta
    `core stop`. Sustituye la carpeta completa
    `custom_components/smart_led_manager` por la del ZIP. Comprueba que
-   contiene `manifest.json`, `controllers/rgb.py` y
+   contiene `manifest.json`, `frontend_assets.py`, `controllers/rgb.py` y
    `frontend/visual-editor-panel.mjs`. Conserva la entrada de la integración
    y deja `.storage` y `configuration.yaml` intactos. Ejecuta `core start` y
    recarga la página al volver Home Assistant.
@@ -28,6 +28,32 @@ iniciarlo. Para recuperar también los datos anteriores, restaura la copia
 completa. Haz C-01 con una copia que todavía tenga una configuración B.1.
 Reserva otra copia aislada para la eliminación y reinstalación de C-20.
 [Restaurar una copia](https://www.home-assistant.io/integrations/backup/#restoring-a-backup).
+
+## Primero · Actualización con la caché existente
+
+1. Para repetir el salto original, instala C.2.5 en la copia de laboratorio
+   siguiendo el mismo procedimiento y abre el panel en tu perfil habitual de
+   Chrome. Entra en una zona o una regla, anota su nombre, las luces
+   administradas y una preferencia guardada. Conserva ese perfil, la misma
+   dirección de Home Assistant y la caché durante toda la prueba.
+   [ZIP de C.2.5](https://github.com/abel-smart-home/smart-led-manager/archive/e9ac4753680f03a541483ddab43277039bb0d39e.zip).
+2. Instala el SHA corregido de arriba y vuelve a arrancar Core. Abre
+   `/smart-led-manager-editor` desde la barra lateral en ese mismo Chrome.
+   Debes ver cinco tarjetas. Abre cada una y comprueba Inicio y Volver.
+   En Configuración cambia una preferencia y prueba **Continuar editando**,
+   **Descartar cambios y salir** y **Guardar y salir** como se describe abajo.
+   Anota el valor confirmado y revisa la zona, la regla y las luces anotadas.
+3. Pulsa **Ctrl + R** y vuelve a abrir el panel. Repite el cambio de carpeta y
+   reinicio para volver a C.2.5 y luego para instalar de nuevo la corrección.
+   Tras cada paso comprueba que abre el panel y que la preferencia guardada,
+   la zona, la regla y las luces se conservan. Para probar una instalación
+   limpia, usa una segunda copia de laboratorio con una entrada de prueba.
+4. Si el panel queda vacío, abre **F12 → Consola**. Anota el mensaje, el SHA,
+   la versión de Core y la hora. En **Red**, busca `.mjs`. En la revisión
+   corregida, los siete módulos usan el mismo prefijo
+   `/api/smart_led_manager/frontend/<huella>/`. Si puedes, captura la consola y
+   las rutas sin mostrar datos privados. Revisa también **Ajustes → Sistema →
+   Registros** o `core logs` y busca `smart_led_manager`.
 
 ## Grupo 1 · Navegación, configuración y borradores
 
