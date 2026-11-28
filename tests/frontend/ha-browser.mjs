@@ -170,6 +170,11 @@ try {
   await send("Page.navigate", { url: redirect.href });
   await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the initial authenticated panel", 50);
   const entryId = await run("panel()._entryId");
+  const referenceRule = await mutate("create", {rule:{
+    type:"numeric", name:"Temperatura de Oficina", source:sources.temperature[0],
+    targets:[light], mode:"interpolate", points:[{value:16,rgb:[0,0,255]},{value:36,rgb:[255,0,0]}],
+    activation:{operator:"above",threshold:30}, priority:40,
+  }});
   const planViews = {notice:"notifications", schedule:"scheduleTemplate", advanced:"advancedTemplate"};
   const smartViews = ["home", "smart", "energyMenu", "smartRules", "notifications", ...Object.keys(sources), ...Object.keys(planViews)];
   await mkdir(output, { recursive: true });
@@ -207,6 +212,7 @@ try {
       if (view === "smartRules" || view === "notifications") {
         await run(`click('[data-smart-category=${view}]')`);
         await waitFor(() => run("!!pick('[data-create]:enabled')"), "the shared catalog");
+        if (view === "smartRules") assert.match(await run("pick('.rule').textContent"), /Temperatura de Oficina/);
       }
       if (view === "energyMenu") await run("click('[data-smart-category=energyMenu]')");
       if (Object.hasOwn(sources, view)) {
@@ -326,6 +332,7 @@ try {
   }
   const storedAutomation = await api(automationPath);
   assert.equal(storedAutomation.actions[0].data.notice_id, saved.id);
+  await mutate("delete", {rule_id:referenceRule.id});
 
   const ws = (type, fields = {}) => run(`document.querySelector('home-assistant').hass.callWS(${JSON.stringify({
     type: `smart_led_manager/${type}`, entry_id: entryId, ...fields,
