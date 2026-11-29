@@ -1,5 +1,9 @@
 # Instalar y validar Smart LED Manager C.2.6 en VirtualBox
 
+Esta guía conserva el recorrido del SHA aprobado por el propietario.
+Para probar las mejoras posteriores, usa la
+[guía corta de la revisión final](haos-c26-final-checks.md).
+
 Usa una copia de laboratorio con HAOS y Core 2026.11.3. La versión de la
 integración sigue siendo **0.1.0-alpha.3**. Instala el SHA
 `9aead4411229496bea0133e9a6c55da9a4d243d2`.
@@ -123,7 +127,7 @@ prueba explícita y recuperación de la intención vigente tras el vencimiento.
 | Entorno | Alcance y estado |
 | --- | --- |
 | CI Linux y navegador en Core | Comprueban integración, configuraciones, seguridad de destinos, vencimiento, permisos, concurrencia, traducciones y vistas. El resultado está en el plan de pruebas. |
-| HAOS VirtualBox del propietario | C-01–C-20, U-01–U-06 y la navegación de C.2.6 quedan pendientes. C.2.1–C.2.5 conservan las aprobaciones registradas con sus SHA. |
+| HAOS VirtualBox del propietario | Aprobados C-01–C-20, U-01–U-06, navegación, revisión visual y las seis comprobaciones de actualización para el SHA de esta guía. [Registro](haos-test-plan.md#cierre-de-c26-en-virtualbox). |
 | Una luz Zigbee | Repeticiones físicas de C-12, C-13, C-17, C-18 y C-20 cuando proceda. Registra el envío/recepción y la recuperación física por separado. |
 | Dos controladores Zigbee | M-06 sigue pendiente. Repite las variantes físicas con varias zonas o cambios de destino de C-04 y C-08. |
 | Matter Hub o Alexa | Comprueba exposición opcional, selección y estado de los interruptores donde ya los uses. El alcance parcial de pruebas anteriores conserva su registro. |

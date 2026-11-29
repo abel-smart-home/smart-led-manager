@@ -14,6 +14,7 @@ const origin = "http://localhost:8123"; // HA registers its worker on localhost 
 const light = "light.office";
 const previous = join(fixture, "previous", "custom_components");
 const broken = join(fixture, "broken", "custom_components");
+const validated = join(fixture, "validated", "custom_components");
 const fixed = join(workspace, "custom_components");
 const assetDirectory = (root) => join(root, "smart_led_manager", "frontend");
 const entry = "visual-editor-panel.mjs";
@@ -269,4 +270,16 @@ await withPanelBrowser({
   assert.deepEqual(await graph(fixed, true), upgraded);
   await checkConfiguration("oldest");
   await record("second update", { ...upgraded, cards: 5, preservedConfiguration: true, javascriptErrors: errors.length });
+
+  await restart("validated", validated);
+  const approved = await graph(validated, true);
+  assert.notEqual(approved.prefix, upgraded.prefix);
+  await checkConfiguration("oldest");
+  await restart("final-c26", fixed);
+  assert.deepEqual(await graph(fixed, true), upgraded);
+  await checkConfiguration("oldest");
+  await record("update between versioned C.2.6 revisions", {
+    previousPrefix: approved.prefix, prefix: upgraded.prefix, modules: upgraded.modules,
+    cards: 5, preservedConfiguration: true, javascriptErrors: errors.length,
+  });
 });

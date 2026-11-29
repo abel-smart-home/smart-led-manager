@@ -79,6 +79,12 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ### Estabilización — C.2.6
 
+- **Regla avanzada** abre directamente el editor completo de reglas continuas.
+  Permite combinar y simular condiciones anidadas. Las reglas que sólo
+  tienen horario conservan su formulario.
+- Los selectores muestran los estados traducidos y las opciones publicadas
+  por cada entidad. Los valores de reglas guardadas se conservan y los
+  catálogos incompletos ofrecen un valor personalizado.
 - El panel y todos sus módulos comparten una ruta basada en el contenido del
   frontend. Una actualización con la misma versión oficial evita reutilizar
   módulos incompatibles almacenados por el navegador.

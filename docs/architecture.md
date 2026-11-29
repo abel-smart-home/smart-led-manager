@@ -158,8 +158,9 @@ liberación; el color puede seguir siendo fijo, interpolado o por rangos.
 ## Centro de administración y editor de reglas
 
 El Bloque B.1 añade una superficie de configuración; no añade otro motor de
-reglas. Home Assistant sirve los módulos ES incluidos en `frontend/` mediante
-`StaticPathConfig` y registra un panel personalizado local con
+reglas. Desde la corrección de C.2.6, Home Assistant sirve una copia inmutable
+de los recursos de `frontend/` en una ruta que contiene el SHA-256 del
+conjunto. Registra el panel personalizado local con
 `panel_custom.async_register_panel`. La ruta exige administrador; el título
 lateral puede omitirse mediante una opción persistente sin retirar el panel ni
 duplicar backend. Cada comando WebSocket también aplica `require_admin`, por lo
@@ -171,7 +172,8 @@ eliminar, previsualizar destinos o simular puntos usa contratos WebSocket
 administrativos compartidos con el validador del Options Flow. El frontend
 mantiene un borrador completo. Ninguna previsualización toca ConfigEntry,
 Store, motor ni servicios `light.*`; el cálculo numérico continúa delegado a
-`core/color.py`, sin una segunda implementación.
+`core/color.py`. La simulación de reglas continuas envía al mismo evaluador
+de Core el árbol completo, el horario y los valores hipotéticos.
 
 Al guardar, `visual_editor.py` construye un `RuleCatalog`, vuelve a validar la
 regla completa, expande sus destinos y, para eventos, delega la validación al

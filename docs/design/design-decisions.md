@@ -38,3 +38,19 @@ navegación existente, con protección de borrador y retorno del foco.
 
 ## No autorizado
 No modificar main, publicar release, etiquetar, cerrar PR, borrar ramas ni enviar a Marketplace sin permiso expreso. No elevar resultados simulados a HAOS o Zigbee. No declarar C.1 ni C.2 aprobados por la maqueta.
+
+## Ajustes finales aprobados para C.2.6
+
+El propietario aprobó abrir **Regla avanzada** directamente en el editor
+completo tras validar el recorrido de VirtualBox. Los árboles AND/OR/NOT y
+la simulación comparten el evaluador de Core y la misma definición de regla
+continua. El formulario de horarios se conserva para reglas de sólo
+horario. La captura de referencia 16 muestra el recorrido anterior y se
+conserva como referencia histórica. [Navegación](navigation.md).
+
+Los selectores priorizan las opciones publicadas por Home Assistant y
+formatean estados según el dominio y la clase de entidad. Los estados
+guardados conservan su valor original. Los catálogos incompletos permiten
+introducir un valor personalizado. El nombre de un evento del bus se puede
+escribir libremente. Las sugerencias proceden de los tipos con oyentes
+activos. [API de eventos de Home Assistant](https://contributors.home-assistant.io/core/internals/rest-api/).

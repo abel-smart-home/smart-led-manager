@@ -612,7 +612,7 @@ no permite determinar si en ese momento había órdenes esperando.
 
 C-01–C-20, U-01–U-06, M-06 y las demás pruebas físicas conservan sus estados.
 
-## Cierre técnico de C.2.6 y validación práctica pendiente
+## Cierre técnico inicial de C.2.6
 
 SHA anterior `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872`. La matriz Linux
 aprobó 264 pruebas por versión de Core (`2026.11.0`, `2026.11.2` y `2026.11.3`),
@@ -626,7 +626,7 @@ navegador con Core 2026.11.3, Hassfest y HACS/Marketplace.
 | Completado | CI Linux y navegador Core. Inicio, Volver, diálogo y foco. Vencimiento durante espera o recuperación. Diagnóstico de envío, retención y disponibilidad. Carga, recarga, Store y ciclo de vida de avisos. |
 | Histórico aprobado | El propietario aprobó P-01–P-06, Q-01–Q-10, R-01–R-12, S-01–S-08 y T-01–T-07 en sus respectivas revisiones de laboratorio. El cierre de C.2.4 incluye las dos comprobaciones adicionales de ejecución real en la VM. |
 | Parcial heredado | M-10, M-15, M-17 y las variantes documentadas de Matter Hub/Alexa conservan su alcance. |
-| Pendiente en HAOS | Recorrido C-01–C-20, U-01–U-06, navegación nueva y revisión visual de C.2.6 por el propietario. |
+| Pendiente al publicar el SHA inicial | Los resultados posteriores del propietario están en el [cierre en VirtualBox](#cierre-de-c26-en-virtualbox). |
 | Pendiente con Zigbee | Repeticiones físicas de C, A/B/B.1 y de versiones anteriores conservan sus estados. M-06 requiere dos controladores reales. |
 
 [Guía integral en VirtualBox](haos-c26-checks.md) ·
@@ -639,7 +639,7 @@ navegador con Core 2026.11.3, Hassfest y HACS/Marketplace.
 | --- | --- |
 | HAOS VirtualBox del propietario, Core 2026.11.3, SHA `5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872` | El panel quedó vacío en Chrome habitual. La barra lateral y la ruta seguían disponibles. Falló **Ctrl + Mayús + R** y funcionó incógnito. La consola informó que `rule-controls.mjs` carecía de la exportación `panelNavigation`. El propietario detuvo la validación antes de iniciar los recorridos integrales. |
 | Chrome en CI Linux, Core 2026.11.3, SHA `9aead4411229496bea0133e9a6c55da9a4d243d2` | Instalación limpia aprobada. La prueba con el mismo perfil reprodujo el fallo original y verificó actualización desde C.2.5, recarga normal, vuelta a C.2.5 y segunda actualización. Cargaron las cinco tarjetas y los siete módulos de la misma revisión. Pasaron Inicio, Volver, conservación y descarte del borrador, guardado confirmado y persistencia de luces, zona, modo activo, aviso y preferencia. Cero excepciones JavaScript en los recorridos corregidos. |
-| HAOS VirtualBox del propietario, SHA corregido | Pendientes la actualización con caché, la recarga normal, la vuelta a C.2.5, la segunda actualización y los casos C-01–C-20 y U-01–U-06. Las pruebas físicas conservan su registro. |
+| HAOS VirtualBox del propietario, SHA corregido | Incidente cerrado tras aprobar las seis comprobaciones en el navegador habitual. [Resultados AC-01–AC-06](#cierre-de-c26-en-virtualbox). |
 
 El archivo principal antiguo cambiaba su parámetro de revisión. Las
 importaciones relativas de JavaScript conservaban las URL de los módulos
@@ -664,3 +664,91 @@ versión de la matriz Linux (Core 2026.11.0, 2026.11.2 y 2026.11.3).
 Pasaron las 12 pruebas frontend, Hassfest y HACS/Marketplace.
 [CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46176426082)
 · [Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46176426024).
+
+## Cierre de C.2.6 en VirtualBox
+
+Resultados comunicados por el propietario el 29 de noviembre de 2026.
+Entorno HAOS VirtualBox con Core 2026.11.3. SHA validado
+`9aead4411229496bea0133e9a6c55da9a4d243d2`, versión `0.1.0-alpha.3`.
+Validación visual aprobada. El recorrido integral obtuvo **29/29**.
+El incidente de actualización queda cerrado después de **6/6** comprobaciones
+en el navegador habitual, sin observaciones.
+
+| Caso | Comprobación | Resultado |
+| --- | --- | --- |
+| AC-01 | Actualización desde C.2.5 | Aprobada |
+| AC-02 | Navegación | Aprobada |
+| AC-03 | Protección de borradores | Aprobada |
+| AC-04 | Recarga normal | Aprobada |
+| AC-05 | Regreso a C.2.5 | Aprobada |
+| AC-06 | Segunda actualización | Aprobada |
+| N-01 | Inicio y Volver | Aprobada |
+| N-02 | Protección de borradores | Aprobada |
+| N-03 | Configuración y diagnóstico | Aprobada |
+| C-01 | Migración desde B.1 | Aprobada |
+| C-02 | Reglas heredadas | Aprobada |
+| C-03 | Crear, editar, duplicar y eliminar | Aprobada |
+| C-04 | Destinos superpuestos | Aprobada |
+| C-05 | Áreas y etiquetas | Aprobada |
+| C-06 | Grupos de luces | Aprobada |
+| C-07 | Todas las administradas | Aprobada |
+| C-08 | Destinos dinámicos | Aprobada |
+| C-09 | Condiciones anidadas | Aprobada |
+| C-10 | Horarios reales | Aprobada |
+| C-11 | Permanencia | Aprobada |
+| C-12 | Umbrales y colores | Aprobada |
+| C-13 | Histéresis | Aprobada |
+| C-14 | Botón y cambio de estado | Aprobada |
+| C-15 | Eventos de Home Assistant | Aprobada |
+| C-16 | Disparador de dispositivo | Aprobada |
+| C-17 | Vencimiento y repetición | Aprobada |
+| C-18 | Edición bajo prioridad superior | Aprobada |
+| C-19 | Conflictos y permisos | Aprobada |
+| C-20 | Reinicio y limpieza definitiva | Aprobada |
+| U-01 | Configuración sencilla | Aprobada |
+| U-02 | Modos independientes | Aprobada |
+| U-03 | Temperatura real | Aprobada |
+| U-04 | Aviso desde automatización | Aprobada |
+| U-05 | Prioridades combinadas | Aprobada |
+| U-06 | Persistencia integral | Aprobada |
+
+### Repetición de C-06, C-08 y C-15
+
+C-06 y C-08 fueron inicialmente parciales. El propietario confirmó que
+`light.bed_light` estaba autorizada. La retiró de **Luces administradas**
+y comprobó el rechazo del grupo mixto en C-06 y la liberación al incorporar
+la luz externa durante una regla activa en C-08.
+
+C-15 falló en el primer intento y su causa exacta queda indeterminada. El
+propietario repitió el evento del bus sin condiciones (C-15-A), el mismo
+evento con condición de presencia (C-15-B) y el disparador mediante una
+entidad `event` (C-15-C). Los tres pasaron. Las cinco comprobaciones de C-06,
+C-08 y C-15 pasaron con el mismo código y sin observaciones adicionales.
+[Procedimiento actualizado](haos-block-c-walkthrough.md).
+
+Este registro corresponde a VirtualBox. Las repeticiones físicas, en
+particular M-06 con dos controladores Zigbee, y las variantes de Alexa/Matter
+Hub conservan su estado. Los casos especiales de grupos que sólo se pueden
+construir en CI mantienen su evidencia automatizada. Los ajustes de interfaz
+posteriores tienen su [propio recorrido corto](haos-c26-final-checks.md).
+
+## Pruebas técnicas de los ajustes finales de C.2.6
+
+SHA de instalación `20912ce42f62552068a4ebf5cd2367c416acabed`. Pasaron
+Ruff, 266 pruebas con 85,59 % de cobertura de ramas en cada Core de la
+matriz Linux (2026.11.0, 2026.11.2 y 2026.11.3), 15 pruebas frontend,
+navegador con Core 2026.11.3, `browser_update`, Hassfest y HACS/Marketplace.
+[CI del SHA de instalación](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46243648610)
+· [Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46243648554).
+
+El navegador comprobó la apertura directa, la reapertura conservando el ID,
+la simulación de condiciones anidadas, el formulario de sólo horario, la
+selección por teclado, el guardado y el descarte. Comprobó el rechazo de un
+grupo con una luz ajena y el guardado de un evento del bus personalizado.
+[Comparación visual en escritorio y móvil](design/c26-final-evidence/README.md).
+
+La prueba `browser_update` incluye el salto desde el SHA que aprobó el
+propietario hasta esta revisión. Comprueba que los siete módulos cambian
+de ruta juntos y que las definiciones y el modo activo se conservan.
+El [recorrido UX-01–UX-06](haos-c26-final-checks.md) de esta revisión queda
+pendiente en VirtualBox.

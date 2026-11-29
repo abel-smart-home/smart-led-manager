@@ -15,7 +15,7 @@ Smart LED Manager
 │  ├─ Presencia → editor de estados
 │  ├─ Notificaciones → catálogo de avisos → crear / editar / duplicar / eliminar / simular / probar
 │  ├─ Horarios → editor temporal
-│  └─ Regla avanzada → condiciones simples + horario opcional
+│  └─ Regla avanzada → editor completo de regla continua
 └─ Configuración
    ├─ General → barra lateral, versión y acceso al centro
    ├─ Prioridades → desempate, control manual y protección de la red
@@ -30,9 +30,7 @@ C.2.3 abre **Iluminación inteligente** con las nueve entradas del árbol.
 **Energía** ofrece potencia instantánea y energía acumulada por separado.
 **Mis automatizaciones** usa el catálogo común. Desde C.2.4,
 **Notificaciones** muestra los avisos guardados de ese catálogo, **Horarios**
-abre el formulario sin fuente y **Regla avanzada** abre el editor de
-condiciones. El editor compatible sigue disponible para árboles anidados y
-configuraciones avanzadas. En C.2.5, **Configuración** reúne cinco opciones.
+abre el formulario sin fuente. En C.2.5, **Configuración** reúne cinco opciones.
 General y Prioridades usan el mismo diálogo de borrador y la misma
 confirmación de guardado que los demás formularios. Con la barra lateral
 oculta, el enlace de **Centro de administración** en Options Flow sigue
@@ -50,3 +48,18 @@ Continuar editando devuelve el foco al control que lo abrió. Descartar
 vuelve al destino elegido. Guardar y salir conserva ese destino hasta que
 el coordinador confirma la revisión aplicada. Un fallo deja el borrador y
 el formulario abiertos, y se puede reintentar el guardado.
+
+En la revisión final de C.2.6, **Regla avanzada** abre directamente el
+editor completo. Crea una **Regla continua** sin sensor principal. Los
+botones **Editar** de **Mis automatizaciones** abren el mismo editor para
+reglas continuas con condiciones. Las reglas de sólo horario siguen en
+**Horarios**. Las demás plantillas conservan sus formularios. Donde se
+ofrece el editor completo como paso opcional, el botón se llama
+**Edición avanzada**.
+
+Selecciona entidades y dispositivos por nombre. Las listas de estados
+muestran las opciones del dispositivo o del ayudante. Al cambiar de entidad,
+el campo conserva las opciones compatibles y pide elegir de nuevo si el
+estado previo no está disponible. Un valor guardado sigue visible al abrir
+la regla. Cuando Home Assistant no publica una lista completa, puedes usar
+**Valor personalizado**.

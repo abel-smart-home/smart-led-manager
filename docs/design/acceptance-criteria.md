@@ -21,3 +21,26 @@
 
 ## Puertas técnicas
 Codex ejecuta Ruff, pytest con branch coverage, frontend, Hassfest y HACS/Marketplace según AGENTS.md; conservar casos A/B/B.1, M y C-01–C-20 con sus estados originales. Repetir C-03/C-07/C-08/C-09/C-19 específicamente; U no sustituye C ni pruebas físicas. Separar resultados automatizados, VirtualBox y Raspberry Pi/ZHA/GLEDOPTO/Matter Hub/Alexa. M-06 sigue pendiente con dos controladores físicos. Informar fallos y no declarar aprobación hasta evidencia real. Capturas del prototipo no equivalen a pruebas HAOS.
+
+## Ajustes finales de C.2.6
+
+1. **UX-01** Crear una Regla avanzada y reabrirla desde Mis automatizaciones.
+   El editor completo muestra el tipo continuo y conserva el ID. Una regla
+   de sólo horario sigue abriendo el formulario especializado.
+2. **UX-02** Simular un árbol anidado con estados reales o de prueba. Ver
+   el resultado en pantalla y comprobar que las luces siguen igual.
+3. **UX-03** Elegir estados traducidos por dominio o clase y las opciones
+   publicadas por un ayudante. Cambiar de entidad, comprobar la selección y
+   conservar un valor heredado al volver a abrir la regla.
+4. **UX-04** Dejar vacíos los filtros anterior y nuevo y guardar un evento
+   propio con datos. Comprobar que su nombre y sus datos se conservan.
+5. **UX-05** Verificar teclado, foco, Inicio, Volver, descarte y confirmación
+   de guardado. Capturar el editor y los selectores en escritorio claro
+   1280×900 y móvil oscuro 390×844.
+6. **UX-06** Validar que se rechaza un grupo mixto y que sigue funcionando
+   un evento del bus. Ejecutar `browser_update` con la caché de C.2.5 y comprobar
+   la huella común de todos los módulos.
+
+Los 29 casos y las seis comprobaciones de actualización corresponden al SHA
+validado por el propietario. Para la revisión final se repiten las variantes
+directamente afectadas. [Guía corta](../haos-c26-final-checks.md).

@@ -129,7 +129,7 @@ Assistant. Las etapas son internas a `0.1.0-alpha.3` y comparten una rama.
 | C.2.3 | Inicio compacto y plantillas de temperatura, humedad, energía, seguridad y presencia. R-01–R-12 y recorrido visual aprobados por el propietario en Core 2026.11.3. [Registro](haos-test-plan.md#resultado-de-c23-en-virtualbox). |
 | C.2.4 | Catálogo de avisos por ID, horarios sin sensor y reglas por condiciones. El propietario aprobó 8/8 casos, la revisión visual y 2/2 comprobaciones reales adicionales. [Registro](haos-test-plan.md#resultado-de-c24-en-virtualbox). |
 | C.2.5 | Configuración general y del motor, recuperación informativa, diagnóstico y acceso a Options Flow. El propietario aprobó 7/7 casos y la revisión visual en VirtualBox. [Registro](haos-test-plan.md#resultado-de-c25-en-virtualbox). |
-| C.2.6 | Estabilización integral, acceso directo a Inicio, diagnóstico de órdenes y revisión de vencimiento. Corrección del panel vacío tras actualizar con caché de C.2.5. Validación de la actualización y recorridos C-01–C-20 y U-01–U-06 pendientes en HAOS del propietario. [Guía y ZIP](haos-c26-checks.md). |
+| C.2.6 | Estabilización integral y corrección de caché. El propietario aprobó 29/29 casos, 6/6 comprobaciones de actualización y la revisión visual en VirtualBox con `9aead44`. La revisión final añade acceso directo a Regla avanzada y selectores de estado. [Registro](haos-test-plan.md#cierre-de-c26-en-virtualbox) · [Guía corta y ZIP](haos-c26-final-checks.md). |
 
 La recarga al guardar o eliminar una definición finaliza los avisos
 temporales activos. C.2.6 verifica ese comportamiento y conserva la política
@@ -138,8 +138,9 @@ aprobar el diseño del nuevo ciclo de vida. El selector nativo requiere
 recargar la página del editor para ver las novedades del catálogo.
 [Contrato y limitación](design/backend-mapping.md#selector-nativo-de-avisos).
 
-La implementación autorizada llega a C.2.6. C-01–C-20 y las repeticiones
-Zigbee conservan su estado en el [plan HAOS](haos-test-plan.md).
+La implementación autorizada llega a C.2.6. Las repeticiones físicas
+Zigbee y las variantes de Alexa/Matter Hub tienen su registro en el
+[plan HAOS](haos-test-plan.md).
 El Bloque D mantiene la recuperación configurable, la pausa/reanudación y la
 verificación física. Las animaciones multicolor avanzadas, secuencias
 personalizadas e iluminación adaptativa permanecen en beta.1.

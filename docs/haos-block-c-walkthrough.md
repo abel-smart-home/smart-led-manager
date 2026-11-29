@@ -136,7 +136,10 @@ el área y la etiqueta temporales.
 **Objetivo y preparación.** Crea un **Grupo de luces** en **Ayudantes → Crear
 ayudante → Grupo** llamado **Lab grupo interno** con B y **Lab grupo
 externo** con A y el grupo interno, si HA permite seleccionarlo. Usa además
-**Lab no autorizado** con A y Demo externa.
+**Lab no autorizado** con A y Demo externa. Antes de probar el grupo mixto,
+abre **Luces administradas** y confirma que Demo externa queda fuera de la
+selección guardada. Comprueba su ID de entidad si el nombre se parece al de
+una luz administrada.
 
 **Pasos y comprobación.** Crea **C06 grupos** con la regla base, sólo el
 grupo externo como destino, y previsualiza. Debe resolver A y B. Guarda y
@@ -166,12 +169,14 @@ seguir con la selección anterior. **Aprueba** si los resultados se cumplen.
 **Objetivo y preparación.** Crea **Lab C08 grupo** con A. Si se pueden crear
 grupos anidados en esta instancia, crea **Lab C08 interno** con B pero no lo
 añadas aún. Crea la regla base **C08 dinámico** sólo sobre el primer grupo.
+Confirma que Demo externa está fuera de **Luces administradas**.
 
 **Pasos y comprobación.** Activa la puerta y confirma A roja y B azul. Desde
 **Ayudantes**, cambia los miembros del grupo a B o a **Lab C08 interno**.
 Sin tocar la puerta, A debe volver a azul y B pasar a rojo. Si hay grupo
-interno, cambia su composición a A y comprueba el cambio inverso. Añade una
-luz ajena al grupo y comprueba liberación. Retírala y comprueba recuperación.
+interno, cambia su composición a A y comprueba el cambio inverso. Añade
+Demo externa al grupo con la regla activa y comprueba que el grupo se
+libera. Retírala y comprueba recuperación sobre las luces autorizadas.
 Si se renombra un miembro, revisa que sólo vuelvan a aplicarse destinos
 resolubles y autorizados. La misma prueba se puede hacer cambiando la
 etiqueta de A a B en las fichas de entidad, con una regla sobre esa etiqueta.
@@ -277,17 +282,20 @@ de manera persistente.
 ## C-15 · Bus, entidad de evento y descarte irreversible
 
 **Objetivo y preparación.** Crea **C15 bus** con el aviso base y
-**Evento del bus → slm_lab_c15**, sin datos adicionales. Añade la
-condición **Lab presencia = on**. Si tienes una entidad del dominio
+**Evento del bus → slm_lab_c15**, sin datos adicionales ni condiciones.
+Si tienes una entidad del dominio
 `event`, crea **C15 entidad** con esa entidad, color verde y 8 s.
 
-**Pasos y comprobación.** Con presencia apagada abre **Herramientas de
-desarrollo → Eventos → Disparar un evento**, escribe `slm_lab_c15` en
-**Tipo de evento**, deja datos vacíos y pulsa **Disparar evento**. No debe
-aparecer naranja. Enciende presencia, espera 10 s y confirma que no aparece
-el aviso anterior. Dispara uno nuevo, comprueba naranja y luego azul. Para
+**Pasos y comprobación.** Abre **Herramientas de desarrollo → Eventos →
+Disparar un evento**, escribe `slm_lab_c15` en **Tipo de evento**, deja datos
+vacíos y dispara el evento. Comprueba naranja y luego azul (C-15-A). Edita
+la regla, agrega **Lab presencia → Presencia detectada** (o **Encendido**
+si usas un interruptor) y espera el guardado confirmado. Con presencia
+apagada dispara el mismo evento y comprueba que se mantiene azul.
+Enciende presencia, espera 10 s y confirma que no aparece el aviso anterior.
+Dispara uno nuevo, comprueba naranja y luego azul (C-15-B). Para
 la entidad `event`, acciona su fuente legítima y comprueba verde y vuelta
-a azul. Si la única opción es un origen simulado, registra esa evidencia por
+a azul (C-15-C). Si la única opción es un origen simulado, registra esa evidencia por
 separado. **Aprueba** ambos orígenes si se ejecutaron. Marca la parte de
 entidad pendiente de hardware si no existe en la instancia.
 **Limpieza.** Elimina las reglas y apaga presencia.
