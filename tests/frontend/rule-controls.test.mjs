@@ -3,10 +3,12 @@ import test from "node:test";
 import {
   CONTROL_TEXT,
   conditionControls,
+  conditionSources,
   entityItems,
   newCondition,
   picker,
   scheduleControls,
+  stateControl,
   stateOptions,
   treeSize,
   triggerKind,
@@ -16,6 +18,7 @@ const t = {
   ...CONTROL_TEXT.es, entity: "Entidad", remove: "Eliminar",
   type: "Tipo", state: "Estado", numeric: "Numérica", operator: "Operador",
   equals: "Igual", notEquals: "Distinto", expected: "Valor",
+  stateUnknown: "Desconocido", stateUnavailable: "No disponible",
 };
 
 test("catalog retains temporarily unavailable numeric entities and filters button kinds", () => {
@@ -27,9 +30,51 @@ test("catalog retains temporarily unavailable numeric entities and filters butto
   const registered = [{ entity_id: "number.late", name: "Temperatura ausente" }];
   const numeric = entityItems(states, registered, "numeric");
   assert.deepEqual(numeric.map((item) => item.entity_id), ["sensor.temp", "number.late"]);
-  assert.deepEqual(stateOptions(numeric[0]), []);
+  assert.deepEqual(stateOptions(numeric[0]), { values: [], complete: false });
   assert.deepEqual(entityItems(states, registered, "input_button").map((item) => item.entity_id), ["input_button.test"]);
+  assert.ok(!entityItems(states, registered, "trigger_state").some((item) => item.entity_id === "input_button.test"));
   assert.match(picker("Origen", "source", numeric, "sensor.temp", t), /Temperatura \(unavailable · °C · sensor.temp\)/);
+});
+
+test("state controls use translated native states and retain saved values", () => {
+  const door = { entity_id: "binary_sensor.door", deviceClass: "door", state: "on" };
+  const fields = stateControl("state", door, "off", t);
+  assert.match(fields, /<select data-path="state">/);
+  assert.match(fields, /value="on"[^>]*>Abierta/);
+  assert.match(fields, /value="off" selected>Cerrada/);
+  assert.doesNotMatch(fields, /datalist|data-custom-state/);
+  assert.match(stateControl("state", { entity_id: "switch.x" }, "on", t), />Encendido</);
+  assert.match(stateControl("state", { ...door, deviceClass: "presence" }, "off", t), />Sin presencia</);
+  assert.match(stateControl("state", { ...door, deviceClass: "motion" }, "on", t), />Movimiento detectado</);
+  assert.match(stateControl("state", { entity_id: "lock.front" }, "locked", t), />Bloqueada</);
+  assert.match(stateControl("state", door, "on", { ...CONTROL_TEXT.en, expected: "Expected state" }), />Open</);
+
+  const power = { entity_id: "input_select.scene", options: ["home", "Cine"], state: "Retirado" };
+  const retained = stateControl("trigger.from", power, power.state, t, { empty: t.anyState });
+  assert.match(retained, /value="home"[^>]*>home</);
+  assert.match(retained, /value="Retirado" selected>Retirado \(valor conservado\)</);
+  assert.doesNotMatch(retained, /data-custom-state/);
+  assert.match(stateControl("trigger.from", power, null, t, { empty: t.anyState }), /value="" selected>Cualquier estado/);
+
+  const custom = { entity_id: "sensor.phase", state: "Inactivo" };
+  assert.match(stateControl("state", custom, "<&", t), /data-custom-state="state" value="&lt;&amp;"/);
+  assert.deepEqual(stateOptions({ entity_id: "alarm_control_panel.home", supportedFeatures: 2, state: "pending" }),
+    { values: ["disarmed", "armed_away", "pending"], complete: false });
+  assert.deepEqual(stateOptions(entityItems({
+    "climate.room": { state: "off", attributes: { hvac_modes: ["off", "heat"], preset_modes: ["eco"] } },
+  }, [], "state")[0]), { values: ["off", "heat"], complete: true });
+});
+
+test("simulation sources include nested entities, prefer state input for mixed comparisons and ignore time", () => {
+  const tree = { type: "and", conditions: [
+    { type: "numeric", entity_id: "sensor.level" },
+    { type: "not", condition: { type: "or", conditions: [
+      { type: "state", entity_id: "sensor.level" },
+      { type: "numeric", entity_id: "sensor.temperature" },
+      { type: "time" },
+    ] } },
+  ] };
+  assert.deepEqual([...conditionSources(tree)], [["sensor.level", "state"], ["sensor.temperature", "numeric"]]);
 });
 
 test("nested condition controls use the shared tree paths and time fields", () => {

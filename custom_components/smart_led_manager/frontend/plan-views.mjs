@@ -14,15 +14,13 @@ export const PLAN_TEXT = {
     previewNotice: "Simular aviso en pantalla", stopNotice: "Detener simulación",
     noticeDuration: "Duración del aviso (s)", noticePeriod: "Periodo del efecto (s)",
     continuous: "Regla continua", scheduleTitle: "Iluminación por horarios",
-    matchAll: "Todas las condiciones", matchAny: "Cualquiera de las condiciones",
-    when: "¿Cuándo debe activarse?", previewActivation: "Simular las condiciones",
+    previewActivation: "Simular las condiciones",
     activationTime: "Fecha y hora local de prueba", useLive: "Usar el estado actual",
     plan_true: "Solicitaría la iluminación.", plan_false: "La regla no solicitaría iluminación.",
     plan_unknown: "Faltan datos válidos para activar la regla.",
     invalid_schedule: "Selecciona días y horas de inicio y fin diferentes.",
     invalid_conditions: "Completa las condiciones, sus entidades y valores.",
     empty_activation: "Agrega al menos una condición o un horario.",
-    planCompatibleEditor: "Abrir editor compatible",
   },
   en: {
     notice: "Light notice", noticeCatalog: "Notifications and light notices",
@@ -36,15 +34,13 @@ export const PLAN_TEXT = {
     previewNotice: "Simulate notice on screen", stopNotice: "Stop simulation",
     noticeDuration: "Notice duration (s)", noticePeriod: "Effect period (s)",
     continuous: "Continuous rule", scheduleTitle: "Scheduled lighting",
-    matchAll: "All conditions", matchAny: "Any condition",
-    when: "When should it activate?", previewActivation: "Simulate conditions",
+    previewActivation: "Simulate conditions",
     activationTime: "Test date and local time", useLive: "Use the current state",
     plan_true: "Would request lighting.", plan_false: "The rule would not request lighting.",
     plan_unknown: "Valid data is required before the rule can activate.",
     invalid_schedule: "Select weekdays and different start and end times.",
     invalid_conditions: "Complete the conditions, entities, and values.",
     empty_activation: "Add at least one condition or a schedule.",
-    planCompatibleEditor: "Open compatible editor",
   },
 };
 
@@ -54,15 +50,9 @@ export function planTitle(rule, t) {
   return rule.conditions ? t.advancedTemplate : t.scheduleTitle;
 }
 
-export function simpleConditions(rule) {
-  return ["and", "or"].includes(rule.conditions?.type) &&
-    rule.conditions.conditions.every((child) => ["state", "numeric"].includes(child.type));
-}
-
 export function renderPlan(model) {
-  const { rule: r, t, conditions, targets, preview, busy, status, error, canSave, canRun, simulating } = model;
+  const { rule: r, t, targets, preview, busy, status, error, canSave, canRun, simulating } = model;
   const isNotice = r.type === "notice";
-  const advanced = !isNotice && Boolean(r.conditions);
   const percent = Math.max(1, Math.round(r.brightness * 100 / 255));
   return `<main class="template-editor plan-editor">
     ${panelNavigation(t, "toolbar", status && !busy ? `<button data-reload>${t.checkStatus}</button>` : "")}
@@ -72,8 +62,6 @@ export function renderPlan(model) {
     <fieldset class="editor-fields" ${busy ? "disabled" : ""}>
       <section class="card">${isNotice ? `<p class="muted">${t.noticeHelp}</p>` : ""}
         ${inputField(isNotice ? t.noticeName : t.automationName, "name", r.name)}</section>
-      ${advanced ? `<section class="card"><h3>${t.when}</h3>${conditions}
-        <label class="check"><input type="checkbox" data-schedule-enabled ${r.schedule ? "checked" : ""}>${t.scheduled}</label></section>` : ""}
       ${r.schedule ? `<section class="card"><h3>${t.scheduleTemplate}</h3>${scheduleControls("schedule", r.schedule, t)}
         ${r.schedule.after === r.schedule.before ? `<p role="alert">${t.invalid_schedule}</p>` : ""}</section>` : ""}
       <section class="card"><h3>${t.templateTargets}</h3>${targets}</section>
@@ -96,7 +84,7 @@ export function renderPlan(model) {
           ${numberField(t.transition, "transition", r.transition, 'min="0" max="300" step="any"')}
           ${!isNotice ? numberField(t.activationDelay, "for_seconds", r.for_seconds, 'min="0" max="604800" step="any"') : ""}
         </div>${model.advancedTargets}
-          ${!isNotice ? `<button data-plan-advanced>${t.planCompatibleEditor}</button>` : ""}
+          ${!isNotice ? `<button data-plan-advanced>${t.compatibleEditor}</button>` : ""}
       </details>
     </fieldset>
     <div class="actions"><button data-discard>${t.cancel}</button>

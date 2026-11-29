@@ -2,7 +2,7 @@ import {
   ADMIN_STYLES, ADMIN_TEXT, renderAdminHome, renderAdministration,
 } from "./admin-views.mjs";
 import { NUMERIC_CATEGORIES, SMART_STYLES, SMART_TEXT, renderSmartMenu } from "./smart-views.mjs";
-import { PLAN_TEXT, planTitle, renderPlan, simpleConditions } from "./plan-views.mjs";
+import { PLAN_TEXT, planTitle, renderPlan } from "./plan-views.mjs";
 import { PREFERENCE_VIEWS, SETTINGS_STYLES, SETTINGS_TEXT, SETTINGS_VIEWS, validInterval } from "./settings-views.mjs";
 import {
   cssGradient,
@@ -20,6 +20,7 @@ import {
 import {
   CONTROL_TEXT,
   conditionControls,
+  conditionSources,
   defaultSchedule,
   entityItems,
   inputField,
@@ -31,6 +32,7 @@ import {
   scheduleControls,
   selectField,
   stateControl,
+  stateLabel,
   stateOptions,
   treeSize,
   triggerKind,
@@ -451,7 +453,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   get _t() {
     const language = this._hass?.locale?.language ?? this._hass?.language ?? "en";
     const locale = String(language).toLowerCase().startsWith("es") ? "es" : "en";
-    return { ...TEXT[locale], ...CONTROL_TEXT[locale], ...ADMIN_TEXT[locale], ...SMART_TEXT[locale], ...PLAN_TEXT[locale], ...SETTINGS_TEXT[locale] };
+    return {
+      ...TEXT[locale], ...CONTROL_TEXT[locale], ...ADMIN_TEXT[locale], ...SMART_TEXT[locale], ...PLAN_TEXT[locale], ...SETTINGS_TEXT[locale],
+      formatState: (entity, value) => {
+        const state = this._hass?.states?.[entity?.entity_id];
+        return state && this._hass?.formatEntityState?.(state, value);
+      },
+    };
   }
 
   _readsCatalog() { return ["rules", "notifications", "lights", "zones", "modes", ...PREFERENCE_VIEWS].includes(this._view); }
@@ -769,8 +777,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._revision = this._catalogRevision ?? this._revision;
     this._draft = this._draftFromRule(selected.rule);
     const rule = this._draft;
-    this._planEditor = rule.type === "notice" || rule.type === "continuous" &&
-      (!rule.conditions || simpleConditions(rule));
+    this._planEditor = rule.type === "notice" || rule.type === "continuous" && !rule.conditions;
     this._templateEditor = Boolean(rule.category) && !rule.conditions && !rule.schedule &&
       !["areas", "labels", "groups"].some((key) => rule.target_selection[key]?.length) &&
       (rule.type === "numeric" ? Boolean(rule.points) && rule.animation === "fixed" : rule.operator === "equals");
@@ -802,7 +809,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._fromSmartMenu = category !== "notifications";
       this._draft.target_selection.entities = [];
       if (["notifications", "scheduleTemplate", "advancedTemplate"].includes(category)) {
-        this._planEditor = true;
+        this._planEditor = category !== "advancedTemplate";
         const rule = this._draft;
         delete rule.source; delete rule.state; delete rule.operator;
         rule.type = category === "notifications" ? "notice" : "continuous";
@@ -924,10 +931,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       const selection = draft.target_selection;
       if (!source || !Object.values(selection).some((value) => value === true || value?.length)) return false;
       if (draft.type === "numeric" && (!draft.source_unit || source.unit !== draft.source_unit)) return false;
-      if (draft.type === "state" && !stateOptions(source, undefined).includes(draft.state)) return false;
       if (![draft.for_seconds, draft.release_seconds ?? 0].every((delay) =>
         Number.isFinite(delay) && delay >= 0 && delay <= 604800)) return false;
     }
+    if (draft?.type === "state" && (!draft.source || !draft.state?.trim())) return false;
     return Boolean(draft?.name?.trim()) && !this._invalidNumeric();
   }
 
@@ -1050,12 +1057,25 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._set(path, path === "area_id" ? value || null : value, render);
       return;
     }
-    if (path === "source" && this._draft.category) {
-      const source = this._templateSources().find((item) => item.entity_id === value);
-      if (!source) { this._render(); return; }
+    if (path === "simulated_state") {
+      this._simulatedState = value;
+      if (render) this._render();
+      else this._updateStateSimulation();
+      return;
+    }
+    if (path.startsWith("preview_state.")) {
+      this._planValues[path.slice("preview_state.".length)] = value;
+      this._invalidatePreviews();
+      if (render) this._render();
+      return;
+    }
+    if (path === "source") {
+      const source = (this._draft.category ? this._templateSources() : this._entities(this._draft.type))
+        .find((item) => item.entity_id === value);
+      if (this._draft.category && !source) { this._render(); return; }
       if (this._draft.type === "numeric") {
         const previous = this._draft.source_unit;
-        if (previous && source.unit !== previous) {
+        if (this._draft.category && previous && source.unit !== previous) {
           if (!window.confirm(this._t.recalibrate)) { this._render(); return; }
           this._draft.points = [];
           this._draft.activation = null;
@@ -1063,9 +1083,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
           this._pointInput.clear();
           this._simulateValue = "";
         }
-        this._draft.source_unit = source.unit;
+        if (this._draft.category) this._draft.source_unit = source.unit;
       } else if (this._draft.source !== value) {
-        this._draft.state = "";
+        if (!stateOptions(source).values.includes(this._draft.state)) this._draft.state = "";
         this._simulatedState = undefined;
       }
       this._set(path, value);
@@ -1129,14 +1149,30 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._eventPairs[Number(index)][Number(part)] = value;
       return;
     }
-    if (this._planEditor && path === "conditions.type" && ["and", "or"].includes(value)) {
-      this._set("conditions", { ...this._draft.conditions, type: value });
+    if (path === "trigger.entity_id" && value !== this._draft.trigger.entity_id &&
+        (this._triggerKind ?? triggerKind(this._draft.trigger)) === "trigger_state") {
+      const entity = this._entities("trigger_state").find((item) => item.entity_id === value);
+      const valid = [...stateOptions(entity).values, "unknown", "unavailable"];
+      const { from, to } = this._draft.trigger;
+      if (!valid.includes(from)) delete this._draft.trigger.from;
+      if (!valid.includes(to)) this._draft.trigger.to = null;
+      this._set(path, value);
       return;
+    }
+    if (path.startsWith("conditions.") && path.endsWith(".entity_id")) {
+      const node = this._get(path.slice(0, -".entity_id".length));
+      if (node.type === "state" && node.entity_id !== value) {
+        const entity = this._entities("state").find((item) => item.entity_id === value);
+        if (!stateOptions(entity).values.includes(node.state)) node.state = "";
+      }
     }
     if (path.startsWith("conditions") && path.endsWith(".type")) {
       const key = path.slice(0, -5);
-      const replacement = newCondition(value);
-      if (treeSize(this._draft.conditions) - treeSize(this._get(key)) + treeSize(replacement) <= 32) {
+      const current = this._get(key);
+      if (current.type === value) return;
+      const replacement = Array.isArray(current.conditions) && ["and", "or"].includes(value)
+        ? { ...current, type: value } : newCondition(value);
+      if (treeSize(this._draft.conditions) - treeSize(current) + treeSize(replacement) <= 32) {
         this._set(key, replacement);
       }
       return;
@@ -1153,10 +1189,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       return;
     }
     if ((path === "trigger.from" || path === "trigger.to") && !value) {
-      const key = path.split(".")[1];
-      if (key === "to") this._draft.trigger.to = null;
-      else delete this._draft.trigger.from;
-      this._invalidatePreviews(); return;
+      if (path === "trigger.to") this._set(path, null, render);
+      else {
+        delete this._draft.trigger.from;
+        this._invalidatePreviews();
+        if (render) this._render();
+      }
+      return;
     }
     this._set(path, value, render);
   }
@@ -1349,15 +1388,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     return this._entities(this._draft.type).filter((entity) => types[entity.entity_id] === this._draft.category);
   }
 
-  _stateLabel(entity, value) {
-    const t = this._t;
-    if (value === "unknown") return t.stateUnknown;
-    if (value === "unavailable") return t.stateUnavailable;
-    const state = this._hass?.states?.[entity?.entity_id];
-    const formatted = state && this._hass?.formatEntityState?.(state, value);
-    return formatted || t.stateLabels[value] || value;
-  }
-
   _renderOrigin() {
     const t = this._t, r = this._draft;
     if (r.type === "event") return this._renderTrigger();
@@ -1395,7 +1425,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         ${inputField(t.eventKey, `event_pairs.${index}.0`, key)}
         ${inputField(t.eventValue, `event_pairs.${index}.1`, value)}
         <button data-remove-event-pair="${index}">${t.remove}</button></div>`).join("");
-      return `${mode}${inputField(t.eventName, "trigger.event_type", trigger.event_type)}
+      return `${mode}${inputField(t.eventName, "trigger.event_type", trigger.event_type, "text", 'list="slm-event-names"')}
+        <datalist id="slm-event-names"></datalist>
         ${fields}<button data-add-event-pair>${t.add} · ${t.eventKey}</button>`;
     }
     const entityKind = kind === "event_entity" ? "event" : kind;
@@ -1404,8 +1435,20 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     return `<div class="form-grid">${mode}
       ${picker(t.entity, "trigger.entity_id", items, trigger.entity_id, t)}
       ${kind === "trigger_state" ? stateControl("trigger.from", entity, trigger.from,
-        { ...t, expected: t.triggerFrom }) + stateControl("trigger.to", entity, trigger.to,
-        { ...t, expected: t.triggerTo }) : ""}</div>`;
+        t, { label: t.triggerFrom, empty: t.anyState, allowUnavailable: true }) +
+        stateControl("trigger.to", entity, trigger.to,
+          t, { label: t.triggerTo, empty: t.anyState, allowUnavailable: true }) : ""}</div>`;
+  }
+
+  async _loadEventSuggestions(field) {
+    try {
+      const events = await this._hass.callApi("GET", "events");
+      if (!field.isConnected) return;
+      const names = events.map(({ event }) => event).filter((event) => typeof event === "string" && event && event !== "*");
+      field.list.replaceChildren(...[...new Set(names)].sort().map((name) => new Option(name, name)));
+    } catch {
+      // The REST list contains active listeners. The event name remains editable if it is unavailable.
+    }
   }
 
   _renderTime() {
@@ -1488,14 +1531,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const sourceList = this._templateSources();
     const source = sourceList.find((item) => item.entity_id === r.source);
     const unit = this._unit();
-    const stateChoices = stateOptions(source, r.state).map((value) => [value, this._stateLabel(source, value)]);
-    const simulation = this._simulatedState ?? "";
-    const simValid = simulation && !["unknown", "unavailable"].includes(simulation);
-    const simulatedMatch = simValid && simulation === r.state;
     const status = this._runtimeMessage();
     const active = status || this._notice;
     const brightness = Math.max(1, Math.round(r.brightness * 100 / 255));
-    const sources = sourceList.map((item) => ({ ...item, state: this._stateLabel(item, item.state) }));
+    const sources = sourceList.map((item) => ({ ...item, state: stateLabel(item, item.state, t) }));
     return `<main class="template-editor">
       ${panelNavigation(t, "toolbar", status ? `<button data-reload ${this._saving || this._loading ? "disabled" : ""}>${t.checkStatus}</button>` : "")}
       <h1>${t.templateTitles[r.category]}</h1>
@@ -1511,7 +1550,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         </details>
         ${numeric && unit ? `<p>${t.actualUnit} <strong>${esc(unit)}</strong></p>` : ""}
         ${numeric && r.source_unit && source?.unit !== r.source_unit ? `<p role="alert">${t.rule_unit_changed}</p>` : ""}
-        ${numeric ? "" : selectField(t.activationState, "state", [["", t.choose], ...stateChoices], r.state)}
+        ${numeric ? "" : stateControl("state", source, r.state, t, { label: t.activationState })}
       </section>
       <section class="card"><h3>${t.templateTargets}</h3><div class="form-grid">
         ${this._targetSelect(t.zones, "zones", items.zones)}
@@ -1527,10 +1566,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         ${numberField(t.releaseDelay, "release_seconds", r.release_seconds ?? 0, 'min="0" max="604800" step="any"')}
         <p class="muted">${t.releaseHelp}</p></section>`}
       ${numeric ? this._renderNumeric(true) : `<section class="card"><h3>${t.stateSimulate}</h3>
-        <label>${t.stateSimulate}<select data-state-simulation>${[["", t.choose], ...stateChoices, ["unknown", t.stateUnknown], ["unavailable", t.stateUnavailable]].map(([value, label]) =>
-          `<option value="${esc(value)}" ${value === simulation ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
-        ${this._previewStrip(r.rgb_color, simulatedMatch, simulatedMatch ? r.animation : "")}
-        ${simulation ? `<p role="status">${!simValid ? t.stateUnknownResult : simulatedMatch ? t.stateActive : t.stateInactive}</p>` : ""}
+        ${stateControl("simulated_state", source, this._simulatedState, t, { label: t.stateSimulate, allowUnavailable: true })}
+        <div data-state-simulation-result>${this._renderStateSimulation()}</div>
         <p class="muted">${t.simulationHelp}</p></section>`}
       <details class="card" data-admin-expanded="template-advanced"><summary>${t.advancedOptions}</summary>
         <div class="form-grid">
@@ -1548,18 +1585,25 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         <button class="primary" data-save ${this._canWrite() && this._validDraft() ? "" : "disabled"}>${this._saving ? t.saving : t.save}</button></div></main>`;
   }
 
+  _renderStateSimulation() {
+    const t = this._t, r = this._draft, value = this._simulatedState;
+    const valid = value && !["unknown", "unavailable"].includes(value);
+    const active = valid && value === r.state;
+    return this._previewStrip(r.rgb_color, active, active ? r.animation : "") +
+      (value ? `<p role="status">${!valid ? t.stateUnknownResult : active ? t.stateActive : t.stateInactive}</p>` : "");
+  }
+
+  _updateStateSimulation() {
+    this.shadowRoot.querySelector("[data-state-simulation-result]").innerHTML = this._renderStateSimulation();
+  }
+
   _renderPlan() {
     const t = this._t, r = this._draft, items = this._selections;
-    const result = this._planPreview;
     const playing = Boolean(this._noticeTimer);
-    const preview = r.type === "notice" ? this._previewStrip(r.rgb_color, playing, playing ? r.animation : "", playing) :
-      `${inputField(t.activationTime, "preview_at", this._planAt, "datetime-local")}
-        ${this._renderPlanInputs(r.conditions)}
-        ${this._previewStrip(r.rgb_color, result === "true", result === "true" ? r.animation : "", true)}
-        ${result ? `<p data-preview-result role="status">${t["plan_" + result]}</p>` : ""}`;
+    const preview = r.type === "notice" ? this._previewStrip(r.rgb_color, playing, playing ? r.animation : "", playing)
+      : this._renderActivationPreview();
     return renderPlan({
       rule: r, t, preview, simulating: playing,
-      conditions: conditionControls(r.conditions, {t, entities: this._entities("state"), numeric: this._entities("numeric"), simple: true}),
       targets: `<div class="form-grid">${this._targetSelect(t.zones, "zones", items.zones)}
           ${this._targetSelect(t.individual, "entities", items.managed_lights)}</div>
         <label class="check"><input type="checkbox" data-target-all ${r.target_selection.all_managed ? "checked" : ""}>${t.allManaged}</label>`,
@@ -1571,29 +1615,32 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     });
   }
 
+  _renderActivationPreview() {
+    const t = this._t, r = this._draft, result = this._planPreview;
+    return `${inputField(t.activationTime, "preview_at", this._planAt, "datetime-local")}
+      ${this._renderPlanInputs(r.conditions)}
+      ${this._previewStrip(r.rgb_color, result === "true", result === "true" ? r.animation : "", true)}
+      ${result ? `<p data-preview-result role="status">${t["plan_" + result]}</p>` : ""}`;
+  }
+
   _renderPlanInputs(tree) {
-    const t = this._t, sources = new Map();
-    for (const node of tree?.conditions ?? []) {
-      if (node.entity_id) sources.set(node.entity_id, node.type);
-    }
-    const entities = this._entities("state");
-    return [...sources].map(([id, type]) => {
+    const t = this._t, entities = this._entities("state");
+    return [...conditionSources(tree)].map(([id, type]) => {
       const entity = entities.find((item) => item.entity_id === id);
       const label = esc(entity?.name ?? id);
       const value = this._planValues[id] ?? "";
       if (type === "numeric") return `<label>${label}<input type="text" inputmode="decimal"
         data-plan-value="${esc(id)}" value="${esc(value)}" placeholder="${t.useLive}"></label>`;
-      const options = [["", t.useLive], ...stateOptions(entity).map((item) => [item, this._stateLabel(entity, item)]),
-        ["unknown", t.stateUnknown], ["unavailable", t.stateUnavailable]];
-      return `<label>${label}<select data-plan-value="${esc(id)}">${options.map(([id, name]) =>
-        `<option value="${esc(id)}" ${value === id ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`;
+      return stateControl("preview_state." + id, entity, value, t, {
+        label, empty: t.useLive, allowUnavailable: true,
+      });
     }).join("");
   }
 
   async _previewActivation() {
     const request = ++this._previewRequest;
     const { conditions, schedule } = this._draft;
-    const valid = new Set((conditions?.conditions ?? []).map((item) => item.entity_id));
+    const valid = conditionSources(conditions);
     const values = Object.fromEntries(Object.entries(this._planValues).filter(([id, value]) => valid.has(id) && value !== ""));
     try {
       const response = await this._hass.callWS({
@@ -1658,14 +1705,14 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const status = this._runtimeMessage();
     const ruleError = this._selected?.target_error;
     return `<main>${panelNavigation(t, "toolbar", `<button data-reload ${this._loading || this._saving || this._runtimeStatus === "offline" ? "disabled" : ""}>${t.checkStatus}</button>`)}
-      <h1>${esc(r.name || t.create)}</h1>
+      <h1>${esc(r.name || planTitle(r, t) || t.create)}</h1>
       ${status ? `<div class="message" role="status">${esc(status)}</div>` : ""}
       ${this._notice ? `<div class="message notice" role="status">${esc(this._notice)}</div>` : ""}
       ${this._error ? `<div class="message error" role="alert">${esc(this._error)}</div>` : ""}
       <fieldset class="editor-fields" ${this._saving ? "disabled" : ""}>
       <section class="card"><h3>${t.general}</h3><div class="form-grid">
         ${inputField(t.name, "name", r.name)}
-        ${this._creating ? selectField(t.type, "type", ["state", "numeric", "event"].map((kind) => [kind, t[kind]]), r.type)
+        ${this._creating && r.type !== "continuous" ? selectField(t.type, "type", ["state", "numeric", "event"].map((kind) => [kind, t[kind]]), r.type)
           : `<p>${t[r.type]}</p>`}
         <label class="check"><input type="checkbox" data-boolean="enabled" ${r.enabled !== false ? "checked" : ""}>${t.enabled}</label>
       </div></section>
@@ -1673,6 +1720,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       <section class="card"><h3>${t.conditionSection}</h3>${conditionControls(r.conditions,
         { t, entities: this._entities("state"), numeric: this._entities("numeric"), hysteresis: r.type === "continuous" })}</section>
       <section class="card"><h3>${t.timeSection}</h3>${this._renderTime()}</section>
+      ${r.type === "continuous" ? `<section class="card"><h3>${t.previewActivation}</h3>
+        <p class="muted">${t.simulationHelp}</p>${this._renderActivationPreview()}
+        <button data-simulate-plan ${r.conditions || r.schedule ? "" : "disabled"}>${t.previewActivation}</button></section>` : ""}
       <section class="card"><h3>${t.targetSection}</h3><div class="form-grid">
         ${this._targetSelect(t.individual, "entities", items.managed_lights)}
         ${this._targetSelect(t.zones, "zones", items.zones)}
@@ -1791,11 +1841,23 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     click("[data-discard]", (el) => this._requestExit(this._backDestination(), el));
     click("[data-save]", () => this._save());
     click("[data-full-editor]", () => { this._templateEditor = false; this._render(); });
-    on("[data-state-simulation]", "change", (el) => { this._simulatedState = el.value; this._render(); });
+    on('[data-path="trigger.event_type"]', "focus", (el) => this._loadEventSuggestions(el));
+    on("[data-custom-state]", "input", (el) => {
+      const select = el.parentElement.previousElementSibling.querySelector("select");
+      select.querySelector("[data-typed-state]")?.remove();
+      const option = [...select.options].find((item) => item.value === el.value);
+      if (option) option.selected = true;
+      else {
+        const typed = new Option(el.value, el.value, false, true);
+        typed.dataset.typedState = "";
+        select.add(typed);
+      }
+      this._changeField(el.dataset.customState, el.value, false);
+    });
     on("[data-template-brightness]", "input", (el) => {
       this._set("brightness", Math.round(Number(el.value) * 255 / 100), false);
       root.querySelector("[data-template-brightness-label]").textContent = el.value + "%";
-      if (this._simulatedState === this._draft.state) {
+      if (this._simulatedState && this._simulatedState === this._draft.state) {
         root.querySelector(".template-strip span")?.style.setProperty("--preview-intensity", Number(el.value) / 100);
       }
     });

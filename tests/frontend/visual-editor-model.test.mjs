@@ -283,6 +283,63 @@ test("panel renders unified rules and uses preview/CRUD contracts", async () => 
   assert.equal(editor._view, "home");
 });
 
+test("advanced rules stay continuous in the full editor and use Core to preview nested overrides", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  const calls = [];
+  editor._hass = {
+    language: "en",
+    states: {
+      "binary_sensor.door": { state: "on", attributes: { device_class: "door" } },
+      "input_select.scene": { state: "Office", attributes: { options: ["Office", "Away"] } },
+    },
+    callWS: async (message) => {
+      calls.push(message);
+      return { result: "false" };
+    },
+  };
+  editor._panel = { config: { entry_id: "lab" } };
+  editor._view = "rules";
+  editor._create("advancedTemplate");
+  assert.equal(editor._draft.type, "continuous");
+  assert.match(editor.shadowRoot.innerHTML, /Continuous rule/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-path="type"|data-path="source"|data-plan-advanced/);
+
+  const path = "conditions.conditions.0";
+  editor._changeField(path + ".entity_id", "binary_sensor.door");
+  editor._changeField(path + ".state", "on");
+  editor._changeField(path + ".entity_id", "input_select.scene");
+  assert.equal(editor._get(path + ".state"), "");
+  editor._changeField(path + ".state", "Office");
+  editor._changeField("conditions.type", "or");
+  assert.equal(editor._get(path + ".state"), "Office");
+  editor._changeField(path + ".type", "not");
+  editor._changeField(path + ".condition.entity_id", "binary_sensor.door");
+  editor._changeField(path + ".condition.state", "on");
+  editor._changeField("preview_state.binary_sensor.door", "off");
+  editor._changeField("preview_state.input_select.scene", "Away");
+  const stored = { ...editor._draft, id: "continuous-1" };
+  await editor._previewActivation();
+  assert.deepEqual(calls, [{
+    type: "smart_led_manager/smart_rules/preview_activation", entry_id: "lab",
+    conditions: stored.conditions, values: { "binary_sensor.door": "off" },
+  }]);
+  assert.match(editor.shadowRoot.innerHTML, /The rule would not request lighting/);
+
+  const schedule = { id: "timed-1", type: "continuous", name: "Time", rgb_color: [0, 0, 255], brightness: 255, schedule: {
+    weekdays: ["mon"], after: "19:00", before: "23:00",
+  } };
+  editor._rules = [{ rule: stored }, { rule: schedule }];
+  editor._edit(stored.id);
+  assert.equal(editor._draft.id, stored.id);
+  assert.equal(editor._planEditor, false);
+  assert.equal(editor._dirty(), false);
+  editor._edit(schedule.id);
+  assert.equal(editor._planEditor, true);
+  assert.match(editor.shadowRoot.innerHTML, /Advanced editing/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-path="conditions/);
+});
+
 test("an accepted save stays a draft until a status read confirms the applied revision", async () => {
   const Panel = await panelComponent();
   const editor = new Panel();
@@ -295,7 +352,7 @@ test("an accepted save stays a draft until a status read confirms the applied re
   editor._revision = "before";
   editor._runtimeStatus = "ready";
   editor._creating = true;
-  editor._draft = { type: "state", name: "Puerta" };
+  editor._draft = { type: "state", name: "Puerta", source: "binary_sensor.door", state: "on" };
   editor._hass = {
     language: "es",
     callWS: async ({ type }) => {
@@ -336,7 +393,7 @@ test("an interrupted save is recovered by its receipt without resending a mutati
   editor._revision = "before";
   editor._runtimeStatus = "ready";
   editor._creating = true;
-  editor._draft = { type: "state", name: rule.name };
+  editor._draft = { type: "state", name: rule.name, source: "binary_sensor.presence", state: "on" };
   editor._hass = {
     callWS: async (message) => {
       if (message.type.endsWith("/mutate")) {

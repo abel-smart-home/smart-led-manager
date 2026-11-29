@@ -16,6 +16,8 @@ export function panelNavigation(t, className, actions = "") {
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const NUMERIC_DOMAINS = ["number", "input_number", "counter"];
 const INVALID_STATES = new Set(["unknown", "unavailable"]);
+const BINARY_DOMAINS = new Set(["binary_sensor", "input_boolean", "light", "switch", "automation", "fan", "siren", "humidifier"]);
+const ALARM_FEATURES = ["armed_home", "armed_away", "armed_night", "triggered", "armed_custom_bypass", "armed_vacation"];
 
 export const CONTROL_TEXT = {
   es: {
@@ -32,6 +34,22 @@ export const CONTROL_TEXT = {
     event_bus: "Evento del bus", event_entity: "Entidad de evento", input_button: "Pulsación de un ayudante",
     device: "Disparador de dispositivo", deviceName: "Dispositivo", deviceTrigger: "Disparador publicado",
     triggerFrom: "Estado anterior (opcional)", triggerTo: "Estado nuevo (opcional)",
+    anyState: "Cualquier estado", customState: "Valor personalizado",
+    retainedState: "{state} (valor conservado)",
+    binaryLabels: {
+      default: ["Encendido", "Apagado"], binary_sensor: ["Detectado", "Sin detección"],
+      door: ["Abierta", "Cerrada"], garage_door: ["Abierta", "Cerrada"], window: ["Abierta", "Cerrada"],
+      opening: ["Abierta", "Cerrada"], presence: ["Presencia detectada", "Sin presencia"],
+      occupancy: ["Ocupado", "Libre"], motion: ["Movimiento detectado", "Sin movimiento"],
+      lock: ["Desbloqueada", "Bloqueada"],
+    },
+    stateLabels: {
+      home: "En casa", not_home: "Fuera de casa", locked: "Bloqueada", unlocked: "Desbloqueada",
+      disarmed: "Desarmada", armed_home: "Armada en casa", armed_away: "Armada fuera",
+      armed_night: "Armada de noche", armed_vacation: "Armada en vacaciones",
+      armed_custom_bypass: "Armada con omisión personalizada", pending: "Pendiente", arming: "Armando",
+      disarming: "Desarmando", triggered: "Disparada", above_horizon: "Sobre el horizonte", below_horizon: "Bajo el horizonte",
+    },
     eventName: "Nombre del evento", eventKey: "Clave", eventValue: "Valor",
     advanced: "Disparador avanzado (conservado)", replaceTrigger: "Reemplazar disparador",
     advancedHelp: "El disparador guardado conserva sus parámetros. Puedes reemplazarlo de forma explícita.",
@@ -53,6 +71,22 @@ export const CONTROL_TEXT = {
     event_bus: "Bus event", event_entity: "Event entity", input_button: "Helper button press",
     device: "Device trigger", deviceName: "Device", deviceTrigger: "Published trigger",
     triggerFrom: "Previous state (optional)", triggerTo: "New state (optional)",
+    anyState: "Any state", customState: "Custom value",
+    retainedState: "{state} (retained value)",
+    binaryLabels: {
+      default: ["On", "Off"], binary_sensor: ["Detected", "Not detected"],
+      door: ["Open", "Closed"], garage_door: ["Open", "Closed"], window: ["Open", "Closed"],
+      opening: ["Open", "Closed"], presence: ["Presence detected", "No presence"],
+      occupancy: ["Occupied", "Clear"], motion: ["Motion detected", "No motion"],
+      lock: ["Unlocked", "Locked"],
+    },
+    stateLabels: {
+      home: "Home", not_home: "Away", locked: "Locked", unlocked: "Unlocked",
+      disarmed: "Disarmed", armed_home: "Armed home", armed_away: "Armed away",
+      armed_night: "Armed night", armed_vacation: "Armed vacation",
+      armed_custom_bypass: "Armed with custom bypass", pending: "Pending", arming: "Arming",
+      disarming: "Disarming", triggered: "Triggered", above_horizon: "Above horizon", below_horizon: "Below horizon",
+    },
     eventName: "Event name", eventKey: "Key", eventValue: "Value",
     advanced: "Advanced trigger (preserved)", replaceTrigger: "Replace trigger",
     advancedHelp: "The saved trigger keeps its parameters. You can explicitly replace it.",
@@ -70,7 +104,8 @@ export function entityItems(states, registered, kind) {
       ...byId.get(id), entity_id: id,
       name: attributes.friendly_name ?? byId.get(id)?.name ?? id,
       state: entity.state, unit: attributes.unit_of_measurement,
-      icon: attributes.icon, options: attributes.options ?? attributes.hvac_modes ?? attributes.preset_modes,
+      icon: attributes.icon, options: id.startsWith("climate.") ? attributes.hvac_modes : attributes.options,
+      supportedFeatures: attributes.supported_features,
       deviceClass: attributes.device_class, stateClass: attributes.state_class,
     });
   }
@@ -83,21 +118,43 @@ export function entityItems(states, registered, kind) {
       return Boolean(item.unit || item.stateClass || !item.state || INVALID_STATES.has(item.state));
     }
     if (kind === "input_button" || kind === "event") return domain === kind;
-    return !["event", "input_button", "button"].includes(domain) || kind === "trigger_state";
+    return !["event", "input_button", "button"].includes(domain);
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function stateOptions(entity, current) {
-  const domain = entity?.entity_id.split(".")[0];
+function stateDomain(entity) {
+  return entity?.entity_id?.split(".")[0];
+}
+
+export function stateOptions(entity) {
+  const domain = stateDomain(entity);
   const known = {
-    binary_sensor: ["on", "off"], input_boolean: ["on", "off"],
-    light: ["on", "off"], switch: ["on", "off"], lock: ["locked", "unlocked"],
+    lock: ["locked", "unlocked"],
     person: ["home", "not_home"], device_tracker: ["home", "not_home"],
     sun: ["above_horizon", "below_horizon"],
-    alarm_control_panel: ["disarmed", "armed_home", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "pending", "arming", "disarming", "triggered"],
+    alarm_control_panel: ["disarmed", ...ALARM_FEATURES.filter((_, index) => entity?.supportedFeatures & (1 << index))],
   };
-  return [...new Set([...(Array.isArray(entity?.options) ? entity.options : known[domain] ?? []),
-    entity?.state, current].filter((value) => value && !INVALID_STATES.has(value)))];
+  const published = Array.isArray(entity?.options);
+  const complete = published || BINARY_DOMAINS.has(domain) || domain === "sun";
+  const choices = published ? entity.options : BINARY_DOMAINS.has(domain) ? ["on", "off"] : known[domain] ?? [];
+  const values = [...new Set([...choices, ...(!complete ? [entity?.state] : [])]
+    .filter((value) => typeof value === "string" && value && !INVALID_STATES.has(value)))];
+  return { values, complete };
+}
+
+export function stateLabel(entity, value, t) {
+  if (value === "unknown") return t.stateUnknown;
+  if (value === "unavailable") return t.stateUnavailable;
+  const formatted = t.formatState?.(entity, value);
+  if (formatted && formatted !== value) return formatted;
+  const domain = stateDomain(entity);
+  if (BINARY_DOMAINS.has(domain) && ["on", "off"].includes(value)) {
+    const labels = t.binaryLabels[domain === "binary_sensor" ? entity.deviceClass : domain] ??
+      t.binaryLabels[domain === "binary_sensor" ? "binary_sensor" : "default"];
+    return labels[value === "on" ? 0 : 1];
+  }
+  return ["person", "device_tracker", "lock", "alarm_control_panel", "sun"].includes(domain)
+    ? t.stateLabels[value] ?? value : value;
 }
 
 const idFor = (item) => item.id ?? item.entity_id;
@@ -124,7 +181,7 @@ export function picker(text, path, items, selected, t, multiple = false) {
 }
 
 export function selectField(label, path, items, value) {
-  return `<label>${label}<select data-path="${path}">${items.map(([id, text]) =>
+  return `<label>${label}<select data-path="${escapeHtml(path)}">${items.map(([id, text]) =>
     `<option value="${escapeHtml(id)}" ${id === value ? "selected" : ""}>${escapeHtml(text)}</option>`
   ).join("")}</select></label>`;
 }
@@ -180,28 +237,42 @@ export function numericControls(path, data, t, unit, hysteresis = false, allowEm
     </div>`;
 }
 
-export function stateControl(path, entity, value, t) {
-  return `<label>${t.expected}<input data-path="${path}" value="${escapeHtml(value)}"
-    list="state-${path}"><datalist id="state-${path}">
-    ${stateOptions(entity, value).map((item) => `<option value="${escapeHtml(item)}"></option>`).join("")}
-    </datalist></label>`;
+export function stateControl(path, entity, value, t, {
+  label = t.expected, empty = t.choose, allowUnavailable = false,
+} = {}) {
+  const { values, complete } = stateOptions(entity);
+  const choices = values.map((item) => [item, stateLabel(entity, item, t)]);
+  if (entity && allowUnavailable) choices.push(["unknown", t.stateUnknown], ["unavailable", t.stateUnavailable]);
+  const retained = value && !choices.some(([choice]) => choice === value);
+  const selector = selectField(label, path, [["", empty], ...choices,
+    ...(retained ? [[value, t.retainedState.replace("{state}", () => stateLabel(entity, value, t))]] : [])], value ?? "");
+  return selector + (entity && !complete
+    ? `<label>${t.customState}<input data-custom-state="${escapeHtml(path)}" value="${escapeHtml(retained ? value : "")}"></label>`
+    : "");
+}
+
+export function conditionSources(tree, sources = new Map()) {
+  if (!tree) return sources;
+  if (tree.type === "not") return conditionSources(tree.condition, sources);
+  if (tree.type === "and" || tree.type === "or") {
+    for (const child of tree.conditions) conditionSources(child, sources);
+  } else if (tree.entity_id && (tree.type === "state" || !sources.has(tree.entity_id))) {
+    sources.set(tree.entity_id, tree.type);
+  }
+  return sources;
 }
 
 export function conditionControls(root, context) {
-  const { t, entities, numeric, simple = false, hysteresis = false } = context;
+  const { t, entities, numeric, hysteresis = false } = context;
   if (!root) return `<button data-add-root>${t.addCondition}</button>`;
   function render(node, path, depth, index, count) {
     const kinds = ["state", "numeric", "time"];
-    if (simple) {
-      kinds.pop();
-      if (depth === 1) kinds.splice(0, 2, "and", "or");
-    } else if (depth < 5) kinds.push("and", "or", "not");
-    const kind = selectField(t.type, path + ".type", kinds.map((key) =>
-      [key, simple && key === "and" ? t.matchAll : simple && key === "or" ? t.matchAny : t[key]]), node.type);
+    if (depth < 5) kinds.push("and", "or", "not");
+    const kind = selectField(t.type, path + ".type", kinds.map((key) => [key, t[key]]), node.type);
     const buttons = `<div class="chips">
       ${index > 0 ? `<button data-move-condition="${path}" data-delta="-1" aria-label="${t.moveUp}">↑</button>` : ""}
       ${index < count - 1 ? `<button data-move-condition="${path}" data-delta="1" aria-label="${t.moveDown}">↓</button>` : ""}
-      ${count > 1 || depth === 1 && !simple ? `<button data-remove-condition="${path}">${t.remove}</button>` : ""}
+      ${count > 1 || depth === 1 ? `<button data-remove-condition="${path}">${t.remove}</button>` : ""}
       </div>`;
     let body = "";
     if (node.type === "and" || node.type === "or") {

@@ -31,6 +31,16 @@ await withPanelBrowser({
         state, attributes: { friendly_name: name, device_class: deviceClass, ...(unit && { unit_of_measurement: unit }) },
       });
     }
+    await api("/api/states/input_select.office_scene", {
+      state: "Lectura", attributes: { friendly_name: "Escena Oficina", options: ["Lectura", "Reposo"] },
+    });
+    await api("/api/states/sensor.office_phase", {
+      state: "Inactivo", attributes: { friendly_name: "Fase Oficina" },
+    });
+    await api("/api/states/light.external", { state: "off", attributes: { friendly_name: "Luz externa" } });
+    await api("/api/states/light.mixed_group", {
+      state: "off", attributes: { friendly_name: "Grupo mixto", entity_id: [light, "light.external"] },
+    });
     return [light];
   },
   onEvent(event) {
@@ -112,7 +122,8 @@ await withPanelBrowser({
           await waitFor(() => run("!!pick('[data-create]:enabled')"), "the notice catalog");
           await run("click('[data-create]')");
         }
-        await waitFor(() => run("!!pick('.plan-editor')"), view);
+        const editor = view === "advanced" ? '[data-path="conditions.type"]' : ".plan-editor";
+        await waitFor(() => run(`!!pick(${JSON.stringify(editor)})`), view);
         const title = {notice:"Límite de energía", schedule:"Iluminación nocturna", advanced:"Iluminar si hay presencia"}[view];
         await run(`change('[data-path="name"]', ${JSON.stringify(title)}, 'input');
           change('[data-add-choice="target_selection.entities"]', "${light}", 'change');`);
@@ -121,7 +132,9 @@ await withPanelBrowser({
         } else {
           if (view === "advanced") {
             await run(`change('[data-path="conditions.conditions.0.entity_id"]', '${sources.presence[0]}', 'change');
-              change('[data-path="conditions.conditions.0.state"]', 'on', 'input')`);
+              change('[data-path="conditions.conditions.0.state"]', 'on', 'change')`);
+            assert.ok(await run(`!pick('.plan-editor') && !pick('[data-plan-advanced]') &&
+              !pick('[data-path=source]') && pick('main').textContent.includes('Regla continua')`));
           }
           await run("click('[data-simulate-plan]')");
           await waitFor(() => run("!!pick('[data-preview-result][role=status]')"), "the local activation preview");
@@ -355,9 +368,8 @@ await withPanelBrowser({
       await openPanel();
       if (view === "compatible") {
         await run("click('[data-rules]'); click('[data-smart-category=advancedTemplate]')");
-        await waitFor(() => run("!!pick('[data-plan-advanced]')"), "the compatible editor link");
-        await run("pick('[data-admin-expanded=plan-advanced]').open = true; click('[data-plan-advanced]')");
-        assert.ok(await run("!!pick('[data-path=type]')"));
+        await waitFor(() => run(`!!pick('[data-path="conditions.type"]')`), "the direct advanced editor");
+        assert.ok(await run("!pick('.plan-editor') && !pick('[data-plan-advanced]')"));
       } else {
         const section = ["edit-zone", "exit-dialog"].includes(view) ? "zones" : ["create-mode", "edit-mode"].includes(view) ? "modes" : view;
         await run(`click('[data-admin-view=${section}]')`);
@@ -392,4 +404,113 @@ await withPanelBrowser({
   await waitFor(() => run("!!pick('.slm-tile') && !!pick('.notice') && location.pathname === '/smart-led-manager-editor'"), "confirmed save and return to Smart LED Manager home");
   assert.equal((await ws("admin/get")).admin.preferences.tie_breaker, "newest");
   console.log("Home and Back, focus restoration, confirmed save and discard verified");
+
+  await openPanel();
+  await run("click('[data-rules]'); click('[data-smart-category=advancedTemplate]')");
+  const field = (path, value, event = "change") => run(`change(${JSON.stringify(`[data-path="${path}"]`)}, ${JSON.stringify(value)}, ${JSON.stringify(event)})`);
+  await waitFor(() => run(`!!pick('[data-path="conditions.type"]')`), "the direct advanced editor");
+  await field("name", "Regla continua de prueba", "input");
+  await field("conditions.conditions.0.entity_id", sources.presence[0]);
+  await field("conditions.conditions.0.state", "on");
+  await run("click('[data-add-condition=conditions]')");
+  await field("conditions.conditions.1.type", "not");
+  await field("conditions.conditions.1.condition.entity_id", sources.security[0]);
+  await field("conditions.conditions.1.condition.state", "off");
+  const lightBefore = await api("/api/states/" + light);
+  await run("click('[data-simulate-plan]')");
+  await waitFor(() => run("pick('[data-preview-result][role=status]')?.textContent.includes('Solicitaría')"), "the nested preview using live states");
+  await field("preview_state." + sources.security[0], "off");
+  await run("click('[data-simulate-plan]')");
+  await waitFor(() => run("pick('[data-preview-result][role=status]')?.textContent.includes('no solicitaría')"), "the nested preview using a state override");
+  assert.deepEqual(await api("/api/states/" + light), lightBefore);
+  await run(`change('[data-add-choice="target_selection.groups"]', "light.mixed_group", 'change'); click('[data-preview-targets]')`);
+  await waitFor(() => run("!!pick('.message.error')"), "Core to reject a group with an unmanaged member");
+  await run(`click('[data-remove-choice="target_selection.groups"][data-choice="light.mixed_group"]')`);
+  await run(`change('[data-add-choice="target_selection.entities"]', "${light}", 'change'); click('[data-boolean=enabled]'); click('[data-save]')`);
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-create]')"), "confirmed continuous rule");
+  const advanced = (await ws("smart_rules/get")).rules.find(({ rule }) => rule.name === "Regla continua de prueba").rule;
+  assert.equal(advanced.type, "continuous");
+  assert.equal(advanced.conditions.conditions[1].type, "not");
+  assert.ok(!("source" in advanced));
+  const schedule = await mutate("create", { rule: {
+    type: "continuous", name: "Solo horario de prueba", enabled: false, targets: [light],
+    schedule: { weekdays: ["mon"], after: "19:00", before: "23:00" }, rgb_color: [255, 136, 0],
+  } });
+  async function openCatalog() {
+    await openPanel();
+    await run("click('[data-rules]'); click('[data-smart-category=smartRules]')");
+    await waitFor(() => run("!!pick('[data-create]:enabled')"), "the common rule catalog");
+  }
+  const editRule = (id) => run(`click(${JSON.stringify(`[data-edit="${id}"]`)})`);
+  await openCatalog();
+  await editRule(schedule.id);
+  assert.ok(await run("!!pick('.plan-editor') && !pick('[data-path=source]')"));
+  await run("pick('[data-admin-expanded=plan-advanced]').open = true");
+  assert.equal(await run("pick('[data-plan-advanced]').textContent.trim()"), "Edición avanzada");
+
+  async function captureControl(device, title, path) {
+    await run(`pick(${JSON.stringify(`[data-path="${path}"]`)}).scrollIntoView({block:'center'})`);
+    await checkNavigation(title);
+    const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
+    await writeFile(join(output, device + "-" + title + ".png"), Buffer.from(screenshot.data, "base64"));
+  }
+  for (const [device, theme, width, height] of sets) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    await openCatalog();
+    await editRule(advanced.id);
+    assert.ok(await run(`!pick('.plan-editor') && !!pick('[data-path="conditions.conditions.1.condition.state"]')`));
+    const operator = "conditions.conditions.0.operator";
+    await run(`pick('[data-path="${operator}"]').focus()`);
+    const tab = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 };
+    await send("Input.dispatchKeyEvent", { type: "keyDown", ...tab });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...tab });
+    assert.equal(await run("panel().shadowRoot.activeElement.dataset.path"), "conditions.conditions.0.state");
+    await captureControl(device, "advanced-conditions", "conditions.conditions.1.condition.state");
+    await field("name", "Borrador que se descarta", "input");
+    await run("click('[data-home=top]'); click('[data-exit-continue]')");
+    assert.ok(await run("pick('[data-path=name]').value === 'Borrador que se descarta' && panel().shadowRoot.activeElement === pick('[data-home=top]')"));
+    await run("click('[data-home=top]'); click('[data-exit-discard]')");
+    assert.equal((await ws("smart_rules/get")).rules.find(({ rule }) => rule.id === advanced.id).rule.name, advanced.name);
+
+    await openCatalog();
+    await run("click('[data-create]')");
+    await field("type", "event");
+    await field("trigger_kind", "trigger_state");
+    await field("trigger.entity_id", sources.security[0]);
+    const previousState = 'pick(\'[data-path="trigger.from"]\')';
+    const nextState = 'pick(\'[data-path="trigger.to"]\')';
+    assert.equal(await run(previousState + ".value"), "");
+    assert.equal(await run(nextState + ".value"), "");
+    assert.match(await run(previousState + ".options[1].text"), /Abiert[ao]/);
+    assert.match(await run(previousState + ".options[2].text"), /Cerrad[ao]/);
+    await field("trigger.from", "off");
+    await field("trigger.to", "on");
+    await captureControl(device, "state-selectors", "trigger.to");
+
+    await field("trigger.entity_id", "input_select.office_scene");
+    assert.equal(await run(previousState + ".value"), "");
+    assert.equal(await run(nextState + ".value"), "");
+    assert.deepEqual(await run(`Array.from(${nextState}.options, (option) => option.value).slice(1, 3)`), ["Lectura", "Reposo"]);
+    await field("trigger.to", "Lectura");
+    await field("trigger.to", "");
+    assert.equal(await run(nextState + ".value"), "");
+    await field("trigger.entity_id", "sensor.office_phase");
+    await run(`change('[data-custom-state="trigger.to"]', 'valor local', 'input')`);
+    assert.equal(await run(nextState + ".value"), "valor local");
+  }
+  await field("trigger_kind", "event_bus");
+  await run(`pick('[data-path="trigger.event_type"]').focus()`);
+  await waitFor(() => run("!!pick('#slm-event-names option[value=state_changed]')"), "event suggestions from Core");
+  await field("trigger.event_type", "slm_c26_custom_event", "input");
+  await run("click('[data-add-event-pair]')");
+  await field("event_pairs.0.0", "source", "input");
+  await field("event_pairs.0.1", "virtualbox", "input");
+  await field("name", "Evento personalizado de prueba", "input");
+  await run("click('[data-boolean=enabled]'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-create]')"), "confirmed custom bus event");
+  const event = (await ws("smart_rules/get")).rules.find(({ rule }) => rule.name === "Evento personalizado de prueba").rule;
+  assert.deepEqual(event.trigger, { platform: "event", event_type: "slm_c26_custom_event", event_data: { source: "virtualbox" } });
+  for (const rule of [advanced, schedule, event]) await mutate("delete", { rule_id: rule.id });
+  console.log("Direct and reopened advanced forms, nested preview, keyboard, state selectors, and custom bus event verified");
 });

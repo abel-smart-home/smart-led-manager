@@ -272,7 +272,7 @@ try {
       change("[data-template-brightness]", category === "security" ? "70" : "50", "input");
       change('[data-path="animation"]', category === "security" ? "blink" : "fixed");
       change('[data-path="release_seconds"]', category === "security" ? "8" : "0", "input");
-      change("[data-state-simulation]", "on");
+      change('[data-path="simulated_state"]', "on");
     } else {
       const values = {temperature:[16,36],humidity:[20,80],power:[0,3000],energy:[0,8]}[category];
       change('[data-point-value="0"]', String(values[0]), "input");
@@ -285,9 +285,9 @@ try {
   await openTemplate("security");
   fillTemplate("security");
   const beforeSimulation = mutations;
-  change('[data-state-simulation]', "on");
+  change('[data-path="simulated_state"]', "on");
   check(pick(".template-strip span").style.getPropertyValue("--preview-intensity") === "1", "State simulation did not light the preview");
-  change('[data-state-simulation]', "unavailable");
+  change('[data-path="simulated_state"]', "unavailable");
   check(pick(".template-strip span").style.getPropertyValue("--preview-intensity") === "0", "Unavailable simulation kept the preview active");
   check(mutations === beforeSimulation, "State simulation wrote to the catalog");
   pick('[data-admin-expanded="template-advanced"]').open = true;
@@ -320,7 +320,8 @@ try {
       await waitFor(() => pick("[data-create]:enabled"), "Notice catalog did not open");
       pick("[data-create]").click();
     }
-    await waitFor(() => pick(".plan-editor"), "C.2.4 form did not open");
+    await waitFor(() => pick(category === "advancedTemplate"
+      ? '[data-path="conditions.type"]' : ".plan-editor"), "Form did not open: " + category);
   };
   await openPlan("notifications");
   const beforeNotice = mutations;
@@ -339,7 +340,7 @@ try {
   await waitFor(() => root.textContent.includes("Solicitaría la iluminación"), "Schedule preview did not render");
   await openPlan("advancedTemplate");
   change('[data-path="conditions.conditions.0.entity_id"]', "input_boolean.door");
-  change('[data-path="conditions.conditions.0.state"]', "on", "input");
+  change('[data-path="conditions.conditions.0.state"]', "on");
   change('[data-path="conditions.type"]', "or");
   check(pick('[data-path="conditions.conditions.0.entity_id"]').value === "input_boolean.door", "Changing all/any dropped the conditions");
   editor._openView("home");
@@ -404,7 +405,7 @@ try {
       } else {
         if (name === "advanced") {
           change('[data-path="conditions.conditions.0.entity_id"]', "input_boolean.door");
-          change('[data-path="conditions.conditions.0.state"]', "on", "input");
+          change('[data-path="conditions.conditions.0.state"]', "on");
           pick("[data-schedule-enabled]").click();
           change('[data-path="schedule.after"]', "19:00");
           change('[data-path="schedule.before"]', "23:00");
