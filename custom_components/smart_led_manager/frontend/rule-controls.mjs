@@ -145,12 +145,15 @@ export function stateOptions(entity) {
 export function stateLabel(entity, value, t) {
   if (value === "unknown") return t.stateUnknown;
   if (value === "unavailable") return t.stateUnavailable;
+  const domain = stateDomain(entity);
+  const binary = value === "on" || value === "off";
+  const specific = domain === "binary_sensor" && Object.hasOwn(t.binaryLabels, entity.deviceClass)
+    ? t.binaryLabels[entity.deviceClass] : undefined;
+  if (binary && specific) return specific[value === "on" ? 0 : 1];
   const formatted = t.formatState?.(entity, value);
   if (formatted && formatted !== value) return formatted;
-  const domain = stateDomain(entity);
-  if (BINARY_DOMAINS.has(domain) && ["on", "off"].includes(value)) {
-    const labels = t.binaryLabels[domain === "binary_sensor" ? entity.deviceClass : domain] ??
-      t.binaryLabels[domain === "binary_sensor" ? "binary_sensor" : "default"];
+  if (binary && BINARY_DOMAINS.has(domain)) {
+    const labels = t.binaryLabels[domain === "binary_sensor" ? "binary_sensor" : "default"];
     return labels[value === "on" ? 0 : 1];
   }
   return ["person", "device_tracker", "lock", "alarm_control_panel", "sun"].includes(domain)
@@ -173,7 +176,7 @@ export function picker(text, path, items, selected, t, multiple = false) {
       <option value="">${multiple ? t.add : t.choose}</option>
       ${choices.map((item) => {
         const id = idFor(item);
-        const details = [item.icon, item.state, item.unit, item.entity_id].filter(Boolean).join(" · ");
+        const details = [item.icon, stateLabel(item, item.state, t), item.unit, item.entity_id].filter(Boolean).join(" · ");
         const label = details ? `${item.name} (${details})` : item.name;
         return `<option value="${escapeHtml(id)}" ${!multiple && id === selected ? "selected" : ""}>${escapeHtml(label)}</option>`;
       }).join("")}

@@ -32,7 +32,6 @@ import {
   scheduleControls,
   selectField,
   stateControl,
-  stateLabel,
   stateOptions,
   treeSize,
   triggerKind,
@@ -83,7 +82,7 @@ const TEXT = {
     expected: "Estado esperado",
     equals: "Es igual",
     notEquals: "Es distinto",
-    trigger: "Disparador oficial de Home Assistant (JSON)",
+    trigger: "Disparador",
     conditionJson: "Árbol AND/OR/NOT (JSON, opcional)",
     scheduleJson: "Horario (JSON, opcional)",
     dwell: "Permanencia mínima (segundos)",
@@ -194,7 +193,7 @@ const TEXT = {
     expected: "Expected state",
     equals: "Equals",
     notEquals: "Does not equal",
-    trigger: "Official Home Assistant trigger (JSON)",
+    trigger: "Trigger",
     conditionJson: "AND/OR/NOT tree (optional JSON)",
     scheduleJson: "Schedule (optional JSON)",
     dwell: "Minimum dwell (seconds)",
@@ -1534,7 +1533,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const status = this._runtimeMessage();
     const active = status || this._notice;
     const brightness = Math.max(1, Math.round(r.brightness * 100 / 255));
-    const sources = sourceList.map((item) => ({ ...item, state: stateLabel(item, item.state, t) }));
     return `<main class="template-editor">
       ${panelNavigation(t, "toolbar", status ? `<button data-reload ${this._saving || this._loading ? "disabled" : ""}>${t.checkStatus}</button>` : "")}
       <h1>${t.templateTitles[r.category]}</h1>
@@ -1545,8 +1543,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       <section class="card">${inputField(t.automationName, "name", r.name)}
         <details class="template-source" data-admin-expanded="template-source">
           <summary>${t.sensor} · ${esc(source?.name ?? (r.source || t.noSelectedSource))}</summary>
-          ${picker(t.sensor, "source", sources, r.source, t)}
-          ${sources.length ? "" : `<p class="muted">${t.noSources}</p>`}
+          ${picker(t.sensor, "source", sourceList, r.source, t)}
+          ${sourceList.length ? "" : `<p class="muted">${t.noSources}</p>`}
         </details>
         ${numeric && unit ? `<p>${t.actualUnit} <strong>${esc(unit)}</strong></p>` : ""}
         ${numeric && r.source_unit && source?.unit !== r.source_unit ? `<p role="alert">${t.rule_unit_changed}</p>` : ""}

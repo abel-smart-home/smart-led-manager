@@ -482,8 +482,8 @@ await withPanelBrowser({
     const nextState = 'pick(\'[data-path="trigger.to"]\')';
     assert.equal(await run(previousState + ".value"), "");
     assert.equal(await run(nextState + ".value"), "");
-    assert.match(await run(previousState + ".options[1].text"), /Abiert[ao]/);
-    assert.match(await run(previousState + ".options[2].text"), /Cerrad[ao]/);
+    assert.equal(await run(previousState + ".options[1].text"), "Abierta");
+    assert.equal(await run(previousState + ".options[2].text"), "Cerrada");
     await field("trigger.from", "off");
     await field("trigger.to", "on");
     await captureControl(device, "state-selectors", "trigger.to");

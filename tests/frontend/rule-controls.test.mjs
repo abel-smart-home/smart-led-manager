@@ -33,7 +33,7 @@ test("catalog retains temporarily unavailable numeric entities and filters butto
   assert.deepEqual(stateOptions(numeric[0]), { values: [], complete: false });
   assert.deepEqual(entityItems(states, registered, "input_button").map((item) => item.entity_id), ["input_button.test"]);
   assert.ok(!entityItems(states, registered, "trigger_state").some((item) => item.entity_id === "input_button.test"));
-  assert.match(picker("Origen", "source", numeric, "sensor.temp", t), /Temperatura \(unavailable · °C · sensor.temp\)/);
+  assert.match(picker("Origen", "source", numeric, "sensor.temp", t), /Temperatura \(No disponible · °C · sensor.temp\)/);
 });
 
 test("state controls use translated native states and retain saved values", () => {
@@ -46,6 +46,8 @@ test("state controls use translated native states and retain saved values", () =
   assert.match(stateControl("state", { entity_id: "switch.x" }, "on", t), />Encendido</);
   assert.match(stateControl("state", { ...door, deviceClass: "presence" }, "off", t), />Sin presencia</);
   assert.match(stateControl("state", { ...door, deviceClass: "motion" }, "on", t), />Movimiento detectado</);
+  assert.match(stateControl("state", { ...door, deviceClass: "motion" }, "on", { ...t, formatState: () => "Detectado" }),
+    />Movimiento detectado</);
   assert.match(stateControl("state", { entity_id: "lock.front" }, "locked", t), />Bloqueada</);
   assert.match(stateControl("state", door, "on", { ...CONTROL_TEXT.en, expected: "Expected state" }), />Open</);
 
