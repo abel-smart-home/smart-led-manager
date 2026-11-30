@@ -1,5 +1,9 @@
 # Probar los ajustes finales de C.2.6 en VirtualBox
 
+Esta guía conserva los seis casos aprobados en el SHA indicado. Para la
+corrección de Kitchen Window, sigue la
+[comprobación corta de selectores](haos-c26-state-checks.md).
+
 Usa tu copia de laboratorio con Core 2026.11.3. La versión sigue siendo
 `0.1.0-alpha.3`. Instala el SHA
 `20912ce42f62552068a4ebf5cd2367c416acabed`.
@@ -25,8 +29,9 @@ anterior. [Pasos de instalación y recuperación](haos-c26-checks.md#preparar-la
 | UX-05 · Navegación | Desde un borrador usa **Inicio**. Al continuar, verifica que se conserva el borrador y vuelve el foco. Cambia un campo y descártalo. Repite con **Volver**. Prueba el selector con Tab y flechas en escritorio claro y revisa el formulario en móvil oscuro. |
 | UX-06 · Autorización y caché | Previsualiza un grupo que incluya una luz realmente fuera de **Luces administradas**. Debe rechazarse. Recarga con **Ctrl + R** y comprueba que siguen visibles las cinco tarjetas y que la regla guardada vuelve a abrir. [C-06](haos-block-c-walkthrough.md#c-06--grupos-transparentes-e-inseguros). |
 
-Registra sólo estos casos para el nuevo SHA. Los **29/29** casos y las
-**6/6** comprobaciones de actualización ya aprobados se conservan en su
+Los resultados de estos seis casos se conservan en el
+[registro de los ajustes](haos-test-plan.md#validación-de-los-ajustes-finales-de-c26-en-virtualbox).
+Los **29/29** casos y las **6/6** comprobaciones de actualización se conservan en su
 [registro histórico](haos-test-plan.md#cierre-de-c26-en-virtualbox).
 M-06 sigue pendiente con dos controladores Zigbee reales. Los avisos
 temporales activos finalizan si se recarga la integración. El selector

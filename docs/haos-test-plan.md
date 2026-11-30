@@ -750,5 +750,66 @@ grupo con una luz ajena y el guardado de un evento del bus personalizado.
 La prueba `browser_update` incluye el salto desde el SHA que aprobó el
 propietario hasta esta revisión. Comprueba que los siete módulos cambian
 de ruta juntos y que las definiciones y el modo activo se conservan.
-El [recorrido UX-01–UX-06](haos-c26-final-checks.md) de esta revisión queda
-pendiente en VirtualBox.
+El [recorrido UX-01–UX-06](haos-c26-final-checks.md) se realizó después de
+publicar esa revisión.
+
+## Validación de los ajustes finales de C.2.6 en VirtualBox
+
+Resultados comunicados por el propietario el 30 de noviembre de 2026.
+Entorno HAOS VirtualBox con Core 2026.11.3. SHA validado
+`20912ce42f62552068a4ebf5cd2367c416acabed`, versión `0.1.0-alpha.3`.
+Las seis pruebas UX quedaron aprobadas. UX-03 tiene una observación.
+
+| Caso | Comprobación | Resultado |
+| --- | --- | --- |
+| UX-01 | Acceso directo al editor avanzado | Aprobada. El tipo fijo Regla continua es intencional. |
+| UX-02 | Simulación de condiciones anidadas | Aprobada |
+| UX-03 | Selectores de estados y valores | Aprobada con observación. Kitchen Window ofrecía sólo el estado Cerrada. |
+| UX-04 | Disparadores y eventos personalizados | Aprobada |
+| UX-05 | Navegación y borradores | Aprobada |
+| UX-06 | Autorización y caché | Aprobada |
+| VF-01 | Identidad de Kitchen Window | Confirmada como `cover.kitchen_window` de Demo. |
+| VF-02 | Movement Backyard | Aprobada |
+| VF-03 | Basement Floor Wet | Aprobada |
+| VF-04 | Revisión visual | Aprobada |
+
+El propietario comunicó que no hubo observaciones adicionales. Las
+29/29 aprobaciones integrales y las 6/6 comprobaciones de actualización
+conservan el SHA de su [registro](#cierre-de-c26-en-virtualbox).
+
+Kitchen Window es una entidad `cover`, con estados base `open` y `closed`.
+El selector anterior recurría únicamente al estado actual para este dominio.
+La corrección permite elegir Abierta o Cerrada independientemente de la
+posición actual. Los estados Abriendo y Cerrando se incluyen al recibirlos
+de la entidad o al restaurar un valor guardado. La lista completa y las
+sugerencias dependen del contrato de cada dominio. [Implementación de
+Demo](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/components/demo/cover.py)
+· [Revisión de dominios y evidencia](design/c26-state-evidence/README.md).
+
+La única comprobación práctica pendiente para la corrección es el
+[recorrido de selectores, actualización, guardado y persistencia](haos-c26-state-checks.md).
+Las pruebas físicas, M-06 con dos controladores Zigbee y las variantes de
+Alexa/Matter Hub conservan su propio estado. La recarga de la integración
+finaliza los avisos temporales. El selector nativo de avisos actualiza
+su catálogo al recargar su página.
+
+## Pruebas técnicas de cobertura de estados de C.2.6
+
+SHA para instalar `fa0c947fa2cdc7a03214d325edef6c0348f775cf`. Pasaron
+Ruff, **266 pruebas** con **85,59 % de cobertura de ramas** por versión de
+Core (2026.11.0, 2026.11.2 y 2026.11.3), **18 pruebas frontend**, el
+navegador con Home Assistant instalado, `browser_update`, Hassfest y
+HACS/Marketplace. [CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46478239774)
+· [Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46478239763).
+
+El navegador verificó el origen Demo de Kitchen Window, Movement Backyard
+y Basement Floor Wet en el registro de entidades de Core. Kitchen Window
+ofreció ambos estados en cada posición. La regla deshabilitada conservó
+el mismo ID al guardar el estado inverso y reabrirla. Los filtros fueron
+opcionales y la simulación dejó intactos el estado de la ventana y el de
+la luz de prueba.
+[Capturas de escritorio y móvil](design/c26-state-evidence/README.md).
+
+La prueba `browser_update` del cierre toma `20912ce` como punto de
+partida del salto entre revisiones versionadas. Conserva la comprobación
+del fallo original de C.2.5 a C.2.6 y la vuelta a la versión anterior.

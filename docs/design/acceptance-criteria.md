@@ -44,3 +44,11 @@ Codex ejecuta Ruff, pytest con branch coverage, frontend, Hassfest y HACS/Market
 Los 29 casos y las seis comprobaciones de actualización corresponden al SHA
 validado por el propietario. Para la revisión final se repiten las variantes
 directamente afectadas. [Guía corta](../haos-c26-final-checks.md).
+
+La corrección posterior de UX-03 emplea Kitchen Window de la integración
+Demo instalada en Core. El selector ofrece Abierta cuando la ventana está
+cerrada y Cerrada cuando está abierta. Los filtros permiten Cualquier
+estado y las simulaciones conservan el tratamiento de Desconocido y No
+disponible. La comprobación práctica abarca los selectores, la actualización
+con el navegador habitual y el guardado y reapertura del mismo registro.
+[Guía de esta comprobación](../haos-c26-state-checks.md).

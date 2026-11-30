@@ -54,3 +54,11 @@ guardados conservan su valor original. Los catálogos incompletos permiten
 introducir un valor personalizado. El nombre de un evento del bus se puede
 escribir libremente. Las sugerencias proceden de los tipos con oyentes
 activos. [API de eventos de Home Assistant](https://contributors.home-assistant.io/core/internals/rest-api/).
+
+La validación en VirtualBox confirmó que Kitchen Window de Demo es una
+entidad `cover`. La revisión definitiva muestra sus dos estados base
+independientemente del estado actual. Las transiciones se ofrecen con
+evidencia de la entidad o de la regla guardada. El editor avanzado indica
+**Tipo · Regla continua** junto a una explicación breve. El tipo fijo
+corresponde al flujo de creación aprobado.
+[Revisión de dominios y evidencia del selector](c26-state-evidence/README.md).

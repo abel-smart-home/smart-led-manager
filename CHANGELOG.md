@@ -79,6 +79,11 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ### Estabilización — C.2.6
 
+- **Kitchen Window** y otras cubiertas ofrecen **Abierta** y **Cerrada**
+  cualquiera sea su estado actual. Se distinguen opciones publicadas,
+  estados base y sugerencias del dominio. Los valores heredados se conservan.
+- **Tipo** identifica la regla continua en el editor avanzado e indica
+  cuándo controla la iluminación.
 - **Regla avanzada** abre directamente el editor completo de reglas continuas.
   Permite combinar y simular condiciones anidadas. Las reglas que sólo
   tienen horario conservan su formulario.
