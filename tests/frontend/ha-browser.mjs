@@ -348,9 +348,13 @@ await withPanelBrowser({
   await applied();
   await waitFor(() => run("!!pick('[data-save]:enabled')"), "the dirty recovery draft after native save");
   await run("click('[data-save]')");
-  await waitFor(() => run("pick('.message.error')?.textContent.includes('otra sesión')"), "the recovery conflict");
+  await waitFor(() => run(
+    "pick('.message.error')?.textContent.includes('otra sesión') && !!pick('[data-discard]:enabled')",
+  ), "the recovery conflict and enabled Cancel button");
   assert.equal(await run("pick('[data-path=profile]').value"), "balanced");
-  await run("click('[data-discard]'); click('[data-exit-discard]')");
+  await run("click('[data-discard]')");
+  await waitFor(() => run("!!pick('[data-exit-dialog]')?.open"), "the recovery discard dialog");
+  await run("click('[data-exit-discard]')");
   await openSettings("recovery");
   assert.deepEqual((await ws("admin/get")).admin.recovery, persistent);
   assert.equal(await run("pick('[data-path=profile]').value"), "persistent");
