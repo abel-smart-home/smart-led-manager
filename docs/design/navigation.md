@@ -19,7 +19,7 @@ Smart LED Manager
 └─ Configuración
    ├─ General → barra lateral, versión y acceso al centro
    ├─ Prioridades → desempate, control manual y protección de la red
-   ├─ Recuperación → explicación y demostración en pantalla
+   ├─ Recuperación → reconexión, perfil, verificación y demostración con el borrador
    ├─ Diagnóstico → lectura, actualización y descarga
    └─ Configuración nativa → ajustes de la misma entrada en Home Assistant
 ```
@@ -42,6 +42,11 @@ la jerarquía del panel. Potencia instantánea y Energía acumulada vuelven al
 menú Energía cuando se abrieron desde allí. Inicio abre directamente las
 cinco tarjetas de Smart LED Manager; la URL del panel se conserva. El menú
 principal muestra las tarjetas sin un botón Inicio adicional.
+
+En D.1, **Restablecer valores** cambia el borrador de Recuperación. **Guardar**
+confirma el guardado cuando el coordinador aplica la revisión. La demostración
+refleja inmediatamente el borrador. Los mismos ajustes se encuentran en
+**Configuración nativa → Avanzado**.
 
 En un borrador, Inicio abre el mismo diálogo que Volver o Cancelar.
 Continuar editando devuelve el foco al control que lo abrió. Descartar

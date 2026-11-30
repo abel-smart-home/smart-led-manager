@@ -18,3 +18,5 @@ Orden de referencia: políticas vigentes de AGENTS.md y seguridad del backend > 
 - [Comparación integral de C.2.6](c26-evidence/README.md)
 - [Comparación de los ajustes finales de C.2.6](c26-final-evidence/README.md)
 - [Revisión de estados por dominio y Kitchen Window](c26-state-evidence/README.md)
+- [Referencias y diseño aprobado de Recuperación D.1](d1-reference/README.md)
+- [Comparación de Recuperación D.1 instalada en Core](d1-evidence/README.md)

@@ -67,14 +67,41 @@ mismo modo se detecta antes de mutar el motor.
 
 El controlador lee `supported_color_modes`, `supported_features`, disponibilidad y efectos de la entidad. Envía solo atributos representables. RGB se proyecta sobre modos RGB/RGBW/RGBWW compatibles; si una luz no puede representar color, el error queda diagnosticado sin un bucle de reintentos.
 
-Cada luz conserva intención deseada, firma del último comando y una sola tarea pendiente. El intervalo mínimo es configurable; una orden nueva sustituye trabajo obsoleto. Una luz `unavailable` conserva la intención y se resincroniza al reaparecer, siempre que la solicitud siga vigente.
+Cada luz conserva la intención deseada, la firma del último comando y una
+sola tarea de envío. Los intervalos por luz y global están separados de la
+espera de reportes. Una luz ausente, `unavailable` o `unknown` conserva la
+intención vigente. **Recuperar al reconectar** permite volver a aplicarla
+cuando la entidad vuelve de verdad a un estado disponible.
 
 El controlador comprueba el vencimiento antes de despachar una orden y
 cuando termina la espera de red. Una intención retenida puede corresponder a
 un envío ya aceptado por Home Assistant. Diagnóstico muestra por separado
 las tareas en curso y las intenciones conservadas para resincronizar.
 
-Si un envío falla aunque Home Assistant todavía publique `on` u `off`, el controlador invalida tanto su firma como el estado aplicado en caché y el coordinador agenda una única recuperación de fondo. Tras una espera inicial de 5 segundos, esa recuperación realiza como máximo ocho envíos de la intención vigente, con pausas de 5, 10, 20, 40 y después 60 segundos hasta el límite. El último intento ocurre tras un máximo de 260 segundos de espera programada desde el fallo inicial, sin contar la latencia o timeout propio del servicio de luz. Un cambio de ganadora, cancelación, vencimiento o descarga cancela y espera ese trabajo antes de aplicar o liberar la intención; nunca se conserva un comando histórico para reproducirlo después.
+Un error de envío con estado aparentemente disponible y una discrepancia
+comparable consumen el mismo presupuesto de reintentos adicionales por luz.
+Equilibrado conserva las ocho esperas de 5, 5, 10, 20, 40, 60, 60 y 60
+segundos de C.2.6. Los 260 segundos excluyen latencia de servicio, transición,
+confirmación y limitación de tasa. Con cero reintentos siguen disponibles el
+envío inicial y la resincronización habilitada. La animación puede actualizar
+la intención retenida durante un fallo, sin reabrir el presupuesto por cada
+fotograma. El cambio de ganador, cancelación, vencimiento o descarga invalida
+el trabajo anterior. Antes de despachar se comprueban destino autorizado,
+disponibilidad, vencimiento, `allow_turn_on` y capacidades.
+
+La verificación opcional escucha eventos de estado cambiado y reportado de
+Home Assistant. Usa `last_reported` y acepta datos posteriores al envío y a
+la transición efectiva dentro de la ventana configurada de 2 a 20 segundos.
+Compara encendido exacto, brillo ±3, RGB nativo ±5 por canal y efecto
+reportado. Una conversión de modo de color o la falta de atributos comparables
+puede dejar el envío en **Sin confirmar**. La falta de evidencia, por sí
+sola, no genera órdenes adicionales. Si el mismo reporte contiene una
+discrepancia en un atributo comparable, se conserva esa discrepancia.
+Los reportes sin contexto que llegan mientras un envío fijo se
+verifica pasan por la misma observación con la política `service_only`.
+La verificación carece de sondeo periódico y excluye los fotogramas de
+animación. Un reporte coincidente describe el estado publicado por HA.
+[API de eventos de Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/helpers/event.py#L278-L302)
 
 ## Persistencia y recuperación
 

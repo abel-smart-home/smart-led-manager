@@ -100,6 +100,20 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   mientras espera el envío o antes de recuperarse.
 - [Guía de validación integral en VirtualBox](docs/haos-c26-checks.md).
 
+### Añadido — D.1
+
+- **Configuración → Recuperación** permite decidir si se reaplica el ganador
+  al volver una luz, elegir el perfil de reintentos y habilitar la comparación
+  opcional de estados de Home Assistant. Los ajustes también están en
+  **Configuración nativa → Avanzado**. Una instalación anterior conserva
+  Equilibrado, recuperación al reconectar y verificación desactivada.
+- Cada luz tiene un presupuesto compartido para fallos de envío y discrepancias
+  comparables. Diagnóstico distingue el estado reportado coincidente, sin
+  confirmar, recuperación, agotado, no disponible y bloqueado. La demostración
+  usa el borrador y funciona sin enviar órdenes.
+- [Diseño aprobado](docs/design/d1-reference/README.md) y
+  [validación práctica en HAOS VirtualBox](docs/haos-d1-checks.md).
+
 ### Añadido — Bloque A
 
 - Un dispositivo virtual estable por zona, identificado por `entry_id` y

@@ -138,21 +138,28 @@ aprobar el diseño del nuevo ciclo de vida. El selector nativo requiere
 recargar la página del editor para ver las novedades del catálogo.
 [Contrato y limitación](design/backend-mapping.md#selector-nativo-de-avisos).
 
-La implementación autorizada llega a C.2.6. Las repeticiones físicas
-Zigbee y las variantes de Alexa/Matter Hub tienen su registro en el
+El propietario cerró C.2.6 en HAOS VirtualBox. Las repeticiones físicas Zigbee
+y las variantes de Alexa/Matter Hub tienen su registro en el
 [plan HAOS](haos-test-plan.md).
-El Bloque D mantiene la recuperación configurable, la pausa/reanudación y la
-verificación física. Las animaciones multicolor avanzadas, secuencias
-personalizadas e iluminación adaptativa permanecen en beta.1.
+Las animaciones multicolor avanzadas, secuencias personalizadas e iluminación
+adaptativa permanecen en beta.1.
 
-### Bloque D — alcance aprobado pendiente
+### Bloque D
 
-- Política de reintento y verificación física configurables.
-- Política temporal opcional de pausa/reanudación además del vencimiento en
-  tiempo real.
-- Nombres y aliases naturales para voz, breves y opcionalmente cualificados por
-  zona, sin cambiar los `unique_id` existentes; el Bloque A cubre los nombres
-  nativos y deja pendiente la gestión explícita de aliases.
+- **D.1 implementado, pendiente de validación práctica del propietario.**
+  Recuperación al reconectar, reintentos configurables y verificación
+  conservadora de reportes de HA. La [guía D.1](haos-d1-checks.md) contiene los
+  casos de VirtualBox. La comprobación física se registra aparte.
+- **D.2 pendiente.** Política temporal opcional de pausa/reanudación además
+  del vencimiento en tiempo real.
+- **D.3 pendiente.** Nombres y aliases naturales de voz, breves y
+  opcionalmente cualificados por zona, conservando los `unique_id`.
+  El propietario usó anteriormente guiones como «a dormir», «modo pasión»
+  y «luz ambiente» con Matter Hub y Alexa, pronunciando la frase sin prefijo.
+  Alexa veía un interruptor momentáneo que volvía a apagado mientras el modo
+  persistente seguía activo. Se registra como antecedente para estudiar una
+  opción futura. Falta comprobar compatibilidad con Smart LED Manager.
+- **D.4 pendiente.** Validación integral del Bloque D.
 
 ## `0.1.0-beta.1` — módulos funcionales
 

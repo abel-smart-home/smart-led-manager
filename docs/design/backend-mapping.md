@@ -12,12 +12,27 @@ Auditoría inicial en `a0df3c48711f8b40fe48f8ded122d5a572906c83`. Contratos de C
 | Horario | time condition/schedule y RuleManager | Regla `continuous` con horario local asociado a los días de inicio |
 | Avanzada | condition tree, rule_schema.py | Regla `continuous` con árbol de condiciones, horario opcional y editor compatible para árboles anidados |
 | General/motor | `config_flow.py`, `modules/configuration.py`, `visual_editor.py` | Las dos superficies leen y validan las mismas preferencias. Guardado con revisión aplicada. |
-| Recuperación | Coordinador, controlador y planificador existentes | Pantalla informativa y simulación en navegador. Ajustes editables en el Bloque D. |
+| Recuperación | Coordinador, controlador y planificador existentes | Preferencias D.1 compartidas con Options Flow, confirmación de la revisión y simulación local con el borrador. |
 | Diagnóstico | `diagnostics.py`, `coordinator.async_diagnostics` | Resumen administrador, decisiones por luz, historial acotado y descarga redactada. |
 
 `visual_editor.py` contiene registro del panel, WebSocket autenticado, revisión optimista y mutación de reglas. Investigar causa de `Smart LED Manager config entry is not loaded` durante recarga/configuración. No eludir permisos o validaciones. Mantener coordinador, PriorityEngine, catálogo, Store, entry_id, entity IDs y lógica de recuperación. Toda mutación debe revalidar autorización y evitar listeners/tareas duplicadas o comandos obsoletos. Deduplicar destinos y mantener rate limit por luz. No introducir backend paralelo ni dependencias externas innecesarias.
 
 El HTML usa datos ficticios y funciones directas. La implementación usa las APIs asíncronas de HA y traducciones en/es.
+
+## Contrato de recuperación D.1
+
+- `admin/get` devuelve `recovery`, `recovery_defaults` y `recovery_profiles`
+  dentro de `admin`. `admin/mutate` acepta `kind: "recovery"` y
+  `operation: "save"` con la revisión aplicada, para administradores.
+- `options.recovery` almacena `profile`, `attempts`, `initial`, `max`,
+  `resync`, `verify` y `settle`. El validador común normaliza presets,
+  exige enteros y comprueba límites antes de escribir. La ausencia de la
+  clave aplica los valores históricos. El Store y la versión de ConfigEntry
+  conservan sus esquemas.
+- En el panel, `admin/diagnostics` expone la entrega para luces autorizadas,
+  con el número de intentos adicionales consumidos y la próxima fecha UTC
+  cuando hay espera programada. La descarga de diagnósticos conserva su
+  formato redactado.
 
 ## Contrato de reglas de C.2.3
 

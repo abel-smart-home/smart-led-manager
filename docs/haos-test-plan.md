@@ -827,3 +827,37 @@ registró 266 pruebas por versión de Core, 85,59 % de cobertura de ramas
 y 18 pruebas frontend. M-06 sigue pendiente con dos controladores Zigbee
 reales. M-10, M-15 y M-17 conservan el estado parcial. Las repeticiones
 físicas y las variantes de Alexa y Matter Hub mantienen sus registros.
+
+## Recuperación D.1 en HAOS VirtualBox
+
+**Pendiente de validación por el propietario.** La
+[guía D.1](haos-d1-checks.md) reúne la instalación, la reversión y los diez
+casos D1-01 a D1-10. Consigna los resultados observados por caso y el SHA
+instalado. Los resultados históricos de C.2.6 se mantienen arriba.
+
+### Pruebas técnicas de D.1
+
+| Casos | Pruebas que los cubren |
+| --- | --- |
+| D1-01, D1-02 | Las pruebas de opciones y el navegador verifican la configuración histórica, presets, valores personalizados, validación, restablecimiento, guardado aplicado, conflicto y borradores. |
+| D1-03–D1-06 | Las pruebas de controlador y coordinador cubren reconexión con ambas configuraciones, vencimiento y cancelación, fallo de servicio con estado disponible, presupuesto compartido, deduplicación y retención en animaciones. |
+| D1-07, D1-08 | pytest comprueba frescura, estado reportado repetido, transiciones, tolerancias, color convertido, rechazo de permiso y restricciones de encendido. La prueba de integración entrega un reporte sin contexto durante el envío sin generar un segundo envío. |
+| D1-09 | En Core 2026.11.3, el navegador autorizó dos luces de Demo, cambió la disponibilidad de RGBW mediante la API de estados y comprobó el efecto en RGBW y RGBWW por separado. La repetición M-06 con dos Zigbee reales conserva su estado pendiente. |
+| D1-10 | Se comprueba descarga de tareas. Chromium conserva un perfil de navegador durante el fallo histórico, las actualizaciones y la reversión. Verifica módulos, las cinco tarjetas, navegación, confirmación de guardado y persistencia de la configuración. |
+
+Las pruebas técnicas inyectan fallos y reportes para observar estados y
+carreras reproducibles. El resultado de hardware se registra aparte. Los
+avisos activos siguen finalizando al recargar la entrada.
+
+El SHA de instalación `2735c9765c7c2629b8fcabb5f201b087b52b25d8` superó Ruff
+y 277 pruebas por versión de Core en Linux, con 85,81 % de cobertura total
+con ramas habilitadas. Pasaron las 18 pruebas frontend, `browser`,
+`browser_update`, Hassfest y HACS/Marketplace. La prueba de actualización
+observó el defecto histórico de caché y comprobó el ciclo C.2.6 → D.1 →
+C.2.6 → D.1 en un mismo perfil. La revisión previa `43a19ea` descubrió un
+fallo de sincronización de la prueba Chromium. El recorrido final esperó
+el botón habilitado después del conflicto y conservó todas las aserciones.
+[CI](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46493689036) ·
+[Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46493689143) ·
+[Caché y reversión](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46493689036/artifacts/15412714872) ·
+[Comparación visual](design/d1-evidence/README.md).
