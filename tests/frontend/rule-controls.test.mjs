@@ -30,7 +30,7 @@ test("catalog retains temporarily unavailable numeric entities and filters butto
   const registered = [{ entity_id: "number.late", name: "Temperatura ausente" }];
   const numeric = entityItems(states, registered, "numeric");
   assert.deepEqual(numeric.map((item) => item.entity_id), ["sensor.temp", "number.late"]);
-  assert.deepEqual(stateOptions(numeric[0]), { values: [], complete: false });
+  assert.deepEqual(stateOptions(numeric[0]), { values: [], complete: false, suggestions: [] });
   assert.deepEqual(entityItems(states, registered, "input_button").map((item) => item.entity_id), ["input_button.test"]);
   assert.ok(!entityItems(states, registered, "trigger_state").some((item) => item.entity_id === "input_button.test"));
   assert.match(picker("Origen", "source", numeric, "sensor.temp", t), /Temperatura \(No disponible · °C · sensor.temp\)/);
@@ -61,10 +61,69 @@ test("state controls use translated native states and retain saved values", () =
   const custom = { entity_id: "sensor.phase", state: "Inactivo" };
   assert.match(stateControl("state", custom, "<&", t), /data-custom-state="state" value="&lt;&amp;"/);
   assert.deepEqual(stateOptions({ entity_id: "alarm_control_panel.home", supportedFeatures: 2, state: "pending" }),
-    { values: ["disarmed", "armed_away", "pending"], complete: false });
+    { values: ["disarmed", "armed_away", "pending"], complete: false, suggestions: [] });
   assert.deepEqual(stateOptions(entityItems({
     "climate.room": { state: "off", attributes: { hvac_modes: ["off", "heat"], preset_modes: ["eco"] } },
-  }, [], "state")[0]), { values: ["off", "heat"], complete: true });
+  }, [], "state")[0]), { values: ["off", "heat"], complete: true, suggestions: [] });
+});
+
+test("covers always offer both endpoints and do not infer transitions from command flags", () => {
+  const window = { entity_id: "cover.kitchen_window", name: "Kitchen Window", supportedFeatures: 255 };
+  for (const state of ["closed", "open", "unknown", "unavailable"]) {
+    assert.deepEqual(stateOptions({ ...window, state }), { values: ["open", "closed"], complete: false, suggestions: [] });
+  }
+  assert.deepEqual(stateOptions({ ...window, state: "opening" }).values, ["open", "closed", "opening"]);
+  assert.match(stateControl("state", { ...window, state: "closed" }, "open", t), /value="open" selected>Abierta/);
+  assert.match(stateControl("state", { ...window, state: "open" }, "closed", t), /value="closed" selected>Cerrada/);
+  const legacy = stateControl("state", { ...window, state: "closed" }, "closing", t);
+  assert.match(legacy, /value="closing" selected>Cerrando \(valor conservado\)/);
+  assert.match(legacy, /data-custom-state="state" value="closing"/);
+  assert.doesNotMatch(legacy, /value="unknown"|value="unavailable"|value="opening"/);
+  assert.match(stateControl("trigger.to", window, "", t, { empty: t.anyState, allowUnavailable: true }), /value="" selected>Cualquier estado[\s\S]*value="unavailable"/);
+});
+
+test("entity metadata separates published states from operational attributes", () => {
+  const states = {
+    "climate.room": { state: "heat", attributes: { hvac_modes: ["heat", "cool"], hvac_action: "heating", preset_modes: ["eco"] } },
+    "select.scene": { state: "read", attributes: { options: ["read", "movie", "unknown"] } },
+    "input_select.scene": { state: "movie", attributes: { options: ["movie", "read"] } },
+    "sensor.mode": { state: "normal", attributes: { device_class: "enum", options: ["normal", "quiet"] } },
+    "sensor.raw": { state: "sample", attributes: { options: ["unrelated"] } },
+    "media_player.tv": { state: "on", attributes: { options: ["HDMI"], source_list: ["HDMI"], supported_features: 16384 } },
+    "vacuum.floor": { state: "docked", attributes: { fan_speed_list: ["high"], supported_features: 4096 } },
+  };
+  const entities = Object.fromEntries(entityItems(states, [], "state").map((item) => [item.entity_id, item]));
+  const metadata = (id) => stateOptions(entities[id]);
+  assert.deepEqual(metadata("climate.room"), { values: ["heat", "cool"], complete: true, suggestions: [] });
+  assert.deepEqual(metadata("select.scene").values, ["read", "movie"]);
+  assert.deepEqual(metadata("input_select.scene").values, ["movie", "read"]);
+  assert.deepEqual(metadata("sensor.mode").values, ["normal", "quiet"]);
+  assert.deepEqual(metadata("sensor.raw"), { values: ["sample"], complete: false, suggestions: [] });
+  assert.deepEqual(metadata("media_player.tv"), { values: ["on"], complete: false, suggestions: ["off", "idle", "playing", "paused", "buffering"] });
+  assert.deepEqual(metadata("vacuum.floor"), { values: ["docked"], complete: false, suggestions: ["cleaning", "idle", "paused", "returning", "error"] });
+  const media = stateControl("state", entities["media_player.tv"], "playing", t);
+  assert.match(media, /<optgroup label="Sugerencias del dominio">[\s\S]*value="playing" selected>Reproduciendo/);
+  assert.match(media, /data-custom-state="state"/);
+  assert.doesNotMatch(media, /HDMI|value="standby"/);
+  assert.match(stateControl("state", entities["vacuum.floor"], "docked", { ...t, formatState: () => "En estación" }), /value="docked" selected>En estación/);
+});
+
+test("common contracts offer fixed states and retain device-dependent states separately", () => {
+  for (const domain of ["switch", "input_boolean", "binary_sensor", "light", "calendar", "update"]) {
+    assert.deepEqual(stateOptions({ entity_id: domain + ".test", state: "unavailable" }),
+      { values: ["on", "off"], complete: true, suggestions: [] });
+  }
+  assert.deepEqual(stateOptions({ entity_id: "timer.test", state: "idle" }),
+    { values: ["idle", "active", "paused"], complete: true, suggestions: [] });
+  assert.deepEqual(stateOptions({ entity_id: "valve.test", state: "closing" }).values, ["open", "closed", "closing"]);
+  assert.deepEqual(stateOptions({ entity_id: "lock.test", state: "jammed", supportedFeatures: 1 }).values,
+    ["locked", "unlocked", "jammed"]);
+  assert.deepEqual(stateOptions({ entity_id: "alarm_control_panel.test", state: "triggered", supportedFeatures: 5 }).values,
+    ["disarmed", "armed_home", "armed_night", "triggered"]);
+  assert.match(stateControl("state", { entity_id: "binary_sensor.wet", deviceClass: "moisture" }, "off", {
+    ...t, formatState: (_, state) => state === "on" ? "Húmedo" : "Seco",
+  }),
+    /value="on"[^>]*>Húmedo[\s\S]*value="off" selected>Seco/);
 });
 
 test("simulation sources include nested entities, prefer state input for mixed comparisons and ignore time", () => {

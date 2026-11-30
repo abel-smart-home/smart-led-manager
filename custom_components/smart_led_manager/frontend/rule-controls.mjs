@@ -16,8 +16,27 @@ export function panelNavigation(t, className, actions = "") {
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const NUMERIC_DOMAINS = ["number", "input_number", "counter"];
 const INVALID_STATES = new Set(["unknown", "unavailable"]);
-const BINARY_DOMAINS = new Set(["binary_sensor", "input_boolean", "light", "switch", "automation", "fan", "siren", "humidifier"]);
-const ALARM_FEATURES = ["armed_home", "armed_away", "armed_night", "triggered", "armed_custom_bypass", "armed_vacation"];
+const BINARY_DOMAINS = new Set(["binary_sensor", "input_boolean", "light", "switch", "automation", "fan", "siren", "humidifier", "calendar", "update"]);
+const FIXED_STATES = new Map([
+  ["sun", ["above_horizon", "below_horizon"]],
+  ["timer", ["idle", "active", "paused"]],
+]);
+const BASE_STATES = new Map([
+  ["cover", ["open", "closed"]],
+  ["valve", ["open", "closed"]],
+  ["lock", ["locked", "unlocked"]],
+  ["person", ["home", "not_home"]],
+  ["device_tracker", ["home", "not_home"]],
+]);
+// The domain defines possible states; the individual entity does not publish a list.
+const DOMAIN_STATES = new Map([
+  ["media_player", ["off", "on", "idle", "playing", "paused", "buffering"]],
+  ["vacuum", ["cleaning", "docked", "idle", "paused", "returning", "error"]],
+]);
+const ALARM_FEATURES = [
+  [1, "armed_home"], [2, "armed_away"], [4, "armed_night"], [16, "armed_custom_bypass"], [32, "armed_vacation"],
+];
+const OPTION_DOMAINS = new Set(["select", "input_select"]);
 
 export const CONTROL_TEXT = {
   es: {
@@ -34,7 +53,7 @@ export const CONTROL_TEXT = {
     event_bus: "Evento del bus", event_entity: "Entidad de evento", input_button: "Pulsación de un ayudante",
     device: "Disparador de dispositivo", deviceName: "Dispositivo", deviceTrigger: "Disparador publicado",
     triggerFrom: "Estado anterior (opcional)", triggerTo: "Estado nuevo (opcional)",
-    anyState: "Cualquier estado", customState: "Valor personalizado",
+    anyState: "Cualquier estado", customState: "Valor personalizado", domainStates: "Sugerencias del dominio",
     retainedState: "{state} (valor conservado)",
     binaryLabels: {
       default: ["Encendido", "Apagado"], binary_sensor: ["Detectado", "Sin detección"],
@@ -42,13 +61,20 @@ export const CONTROL_TEXT = {
       opening: ["Abierta", "Cerrada"], presence: ["Presencia detectada", "Sin presencia"],
       occupancy: ["Ocupado", "Libre"], motion: ["Movimiento detectado", "Sin movimiento"],
       lock: ["Desbloqueada", "Bloqueada"],
+      calendar: ["Evento activo", "Sin evento activo"], update: ["Actualización disponible", "Al día"],
     },
+    openingLabels: { open: "Abierta", closed: "Cerrada" },
     stateLabels: {
       home: "En casa", not_home: "Fuera de casa", locked: "Bloqueada", unlocked: "Desbloqueada",
       disarmed: "Desarmada", armed_home: "Armada en casa", armed_away: "Armada fuera",
       armed_night: "Armada de noche", armed_vacation: "Armada en vacaciones",
       armed_custom_bypass: "Armada con omisión personalizada", pending: "Pendiente", arming: "Armando",
       disarming: "Desarmando", triggered: "Disparada", above_horizon: "Sobre el horizonte", below_horizon: "Bajo el horizonte",
+      open: "Abierta", opening: "Abriendo", closing: "Cerrando", jammed: "Atascada", locking: "Bloqueando", unlocking: "Desbloqueando",
+      off: "Apagado", on: "Encendido", idle: "En reposo", playing: "Reproduciendo", paused: "En pausa", buffering: "Cargando",
+      standby: "En espera", cleaning: "Limpiando", docked: "En la base", returning: "Volviendo a la base", error: "Error", active: "Activo",
+      heat: "Calefacción", cool: "Refrigeración", heat_cool: "Calefacción y refrigeración", auto: "Automático",
+      dry: "Deshumidificación", fan_only: "Sólo ventilador",
     },
     eventName: "Nombre del evento", eventKey: "Clave", eventValue: "Valor",
     advanced: "Disparador avanzado (conservado)", replaceTrigger: "Reemplazar disparador",
@@ -71,7 +97,7 @@ export const CONTROL_TEXT = {
     event_bus: "Bus event", event_entity: "Event entity", input_button: "Helper button press",
     device: "Device trigger", deviceName: "Device", deviceTrigger: "Published trigger",
     triggerFrom: "Previous state (optional)", triggerTo: "New state (optional)",
-    anyState: "Any state", customState: "Custom value",
+    anyState: "Any state", customState: "Custom value", domainStates: "States suggested by domain",
     retainedState: "{state} (retained value)",
     binaryLabels: {
       default: ["On", "Off"], binary_sensor: ["Detected", "Not detected"],
@@ -79,13 +105,19 @@ export const CONTROL_TEXT = {
       opening: ["Open", "Closed"], presence: ["Presence detected", "No presence"],
       occupancy: ["Occupied", "Clear"], motion: ["Motion detected", "No motion"],
       lock: ["Unlocked", "Locked"],
+      calendar: ["Event active", "No active event"], update: ["Update available", "Up to date"],
     },
+    openingLabels: { open: "Open", closed: "Closed" },
     stateLabels: {
       home: "Home", not_home: "Away", locked: "Locked", unlocked: "Unlocked",
       disarmed: "Disarmed", armed_home: "Armed home", armed_away: "Armed away",
       armed_night: "Armed night", armed_vacation: "Armed vacation",
       armed_custom_bypass: "Armed with custom bypass", pending: "Pending", arming: "Arming",
       disarming: "Disarming", triggered: "Triggered", above_horizon: "Above horizon", below_horizon: "Below horizon",
+      open: "Open", opening: "Opening", closing: "Closing", jammed: "Jammed", locking: "Locking", unlocking: "Unlocking",
+      off: "Off", on: "On", idle: "Idle", playing: "Playing", paused: "Paused", buffering: "Buffering",
+      standby: "Standby", cleaning: "Cleaning", docked: "Docked", returning: "Returning to dock", error: "Error", active: "Active",
+      heat: "Heating", cool: "Cooling", heat_cool: "Heating and cooling", auto: "Automatic", dry: "Dry", fan_only: "Fan only",
     },
     eventName: "Event name", eventKey: "Key", eventValue: "Value",
     advanced: "Advanced trigger (preserved)", replaceTrigger: "Replace trigger",
@@ -100,11 +132,15 @@ export function entityItems(states, registered, kind) {
   const byId = new Map((registered ?? []).map((item) => [item.entity_id, item]));
   for (const [id, entity] of Object.entries(states ?? {})) {
     const attributes = entity.attributes ?? {};
+    const domain = id.split(".")[0];
+    const options = domain === "climate" ? attributes.hvac_modes
+      : OPTION_DOMAINS.has(domain) || domain === "sensor" && attributes.device_class === "enum" ? attributes.options
+        : undefined;
     byId.set(id, {
       ...byId.get(id), entity_id: id,
       name: attributes.friendly_name ?? byId.get(id)?.name ?? id,
       state: entity.state, unit: attributes.unit_of_measurement,
-      icon: attributes.icon, options: id.startsWith("climate.") ? attributes.hvac_modes : attributes.options,
+      icon: attributes.icon, options,
       supportedFeatures: attributes.supported_features,
       deviceClass: attributes.device_class, stateClass: attributes.state_class,
     });
@@ -128,18 +164,17 @@ function stateDomain(entity) {
 
 export function stateOptions(entity) {
   const domain = stateDomain(entity);
-  const known = {
-    lock: ["locked", "unlocked"],
-    person: ["home", "not_home"], device_tracker: ["home", "not_home"],
-    sun: ["above_horizon", "below_horizon"],
-    alarm_control_panel: ["disarmed", ...ALARM_FEATURES.filter((_, index) => entity?.supportedFeatures & (1 << index))],
-  };
   const published = Array.isArray(entity?.options);
-  const complete = published || BINARY_DOMAINS.has(domain) || domain === "sun";
-  const choices = published ? entity.options : BINARY_DOMAINS.has(domain) ? ["on", "off"] : known[domain] ?? [];
+  const fixed = BINARY_DOMAINS.has(domain) ? ["on", "off"] : FIXED_STATES.get(domain);
+  const complete = published || Boolean(fixed);
+  const alarm = domain === "alarm_control_panel"
+    ? ["disarmed", ...ALARM_FEATURES.filter(([feature]) => entity.supportedFeatures & feature).map(([, state]) => state)]
+    : undefined;
+  const choices = published ? entity.options : fixed ?? alarm ?? BASE_STATES.get(domain) ?? [];
   const values = [...new Set([...choices, ...(!complete ? [entity?.state] : [])]
     .filter((value) => typeof value === "string" && value && !INVALID_STATES.has(value)))];
-  return { values, complete };
+  const suggestions = complete ? [] : (DOMAIN_STATES.get(domain) ?? []).filter((state) => !values.includes(state));
+  return { values, complete, suggestions };
 }
 
 export function stateLabel(entity, value, t) {
@@ -150,14 +185,15 @@ export function stateLabel(entity, value, t) {
   const specific = domain === "binary_sensor" && Object.hasOwn(t.binaryLabels, entity.deviceClass)
     ? t.binaryLabels[entity.deviceClass] : undefined;
   if (binary && specific) return specific[value === "on" ? 0 : 1];
+  if (["cover", "valve"].includes(domain) && Object.hasOwn(t.openingLabels, value)) return t.openingLabels[value];
   const formatted = t.formatState?.(entity, value);
   if (formatted && formatted !== value) return formatted;
   if (binary && BINARY_DOMAINS.has(domain)) {
-    const labels = t.binaryLabels[domain === "binary_sensor" ? "binary_sensor" : "default"];
+    const labels = t.binaryLabels[domain] ?? t.binaryLabels.default;
     return labels[value === "on" ? 0 : 1];
   }
-  return ["person", "device_tracker", "lock", "alarm_control_panel", "sun"].includes(domain)
-    ? t.stateLabels[value] ?? value : value;
+  return BASE_STATES.has(domain) || FIXED_STATES.has(domain) || DOMAIN_STATES.has(domain) ||
+    domain === "alarm_control_panel" || domain === "climate" ? t.stateLabels[value] ?? value : value;
 }
 
 const idFor = (item) => item.id ?? item.entity_id;
@@ -183,10 +219,12 @@ export function picker(text, path, items, selected, t, multiple = false) {
     </select><div class="chips">${chips}</div></div>`;
 }
 
-export function selectField(label, path, items, value) {
-  return `<label>${label}<select data-path="${escapeHtml(path)}">${items.map(([id, text]) =>
+export function selectField(label, path, items, value, group) {
+  const options = (choices) => choices.map(([id, text]) =>
     `<option value="${escapeHtml(id)}" ${id === value ? "selected" : ""}>${escapeHtml(text)}</option>`
-  ).join("")}</select></label>`;
+  ).join("");
+  return `<label>${label}<select data-path="${escapeHtml(path)}">${options(items)}
+    ${group ? `<optgroup label="${escapeHtml(group.label)}">${options(group.items)}</optgroup>` : ""}</select></label>`;
 }
 
 export function inputField(label, path, value, type = "text", attributes = "") {
@@ -243,12 +281,15 @@ export function numericControls(path, data, t, unit, hysteresis = false, allowEm
 export function stateControl(path, entity, value, t, {
   label = t.expected, empty = t.choose, allowUnavailable = false,
 } = {}) {
-  const { values, complete } = stateOptions(entity);
+  const { values, complete, suggestions } = stateOptions(entity);
   const choices = values.map((item) => [item, stateLabel(entity, item, t)]);
   if (entity && allowUnavailable) choices.push(["unknown", t.stateUnknown], ["unavailable", t.stateUnavailable]);
-  const retained = value && !choices.some(([choice]) => choice === value);
+  const retained = value && !choices.some(([choice]) => choice === value) && !suggestions.includes(value);
+  const group = suggestions.length ? {
+    label: t.domainStates, items: suggestions.map((item) => [item, stateLabel(entity, item, t)]),
+  } : undefined;
   const selector = selectField(label, path, [["", empty], ...choices,
-    ...(retained ? [[value, t.retainedState.replace("{state}", () => stateLabel(entity, value, t))]] : [])], value ?? "");
+    ...(retained ? [[value, t.retainedState.replace("{state}", () => stateLabel(entity, value, t))]] : [])], value ?? "", group);
   return selector + (entity && !complete
     ? `<label>${t.customState}<input data-custom-state="${escapeHtml(path)}" value="${escapeHtml(retained ? value : "")}"></label>`
     : "");

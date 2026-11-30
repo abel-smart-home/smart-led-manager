@@ -9,6 +9,9 @@ const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
 assert.ok(chrome && output, "Pass the browser executable and an output directory");
 const light = "light.office";
+const kitchenWindow = "cover.kitchen_window";
+const backyard = "binary_sensor.movement_backyard";
+const basement = "binary_sensor.basement_floor_wet";
 const sources = {
   temperature: ["sensor.office_temperature", "Temperatura Oficina", "temperature", "°C", "23"],
   humidity: ["sensor.office_humidity", "Humedad Oficina", "humidity", "%", "55"],
@@ -23,6 +26,12 @@ await withPanelBrowser({
   chrome,
   origin,
   async prepare(api) {
+    await waitFor(async () => {
+      try {
+        await Promise.all([kitchenWindow, backyard, basement].map((entity) => api("/api/states/" + entity)));
+        return true;
+      } catch { return false; }
+    }, "the installed Demo integration", 90);
     await api("/api/states/" + light, {
       state: "off", attributes: { friendly_name: "Luz Oficina", supported_color_modes: ["rgb"] },
     });
@@ -513,4 +522,83 @@ await withPanelBrowser({
   assert.deepEqual(event.trigger, { platform: "event", event_type: "slm_c26_custom_event", event_data: { source: "virtualbox" } });
   for (const rule of [advanced, schedule, event]) await mutate("delete", { rule_id: rule.id });
   console.log("Direct and reopened advanced forms, nested preview, keyboard, state selectors, and custom bus event verified");
+
+  for (const entityId of [kitchenWindow, backyard, basement]) {
+    const entry = await run(`document.querySelector('home-assistant').hass.callWS({
+      type: "config/entity_registry/get", entity_id: ${JSON.stringify(entityId)}
+    })`);
+    assert.equal(entry.platform, "demo", entityId);
+  }
+  assert.equal((await api("/api/states/" + kitchenWindow)).state, "closed");
+  const draftStates = (path) => run(`Array.from(pick(${JSON.stringify(`[data-path="${path}"]`)}).options, o => [o.value, o.text])`);
+  const coverStates = [["open", "Abierta"], ["closed", "Cerrada"]];
+  for (const [device, theme, width, height] of sets) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    await openCatalog();
+    await run("click('[data-create]')");
+    await field("type", "event");
+    await field("trigger_kind", "trigger_state");
+    await field("trigger.entity_id", kitchenWindow);
+    assert.deepEqual((await draftStates("trigger.from")).slice(0, 3), [["", "Cualquier estado"], ...coverStates]);
+    assert.deepEqual((await draftStates("trigger.to")).map(([value]) => value), ["", "open", "closed", "unknown", "unavailable"]);
+    await field("trigger.from", "closed");
+    await field("trigger.to", "open");
+    await captureControl(device, "demo-kitchen-window", "trigger.to");
+    await field("trigger.entity_id", backyard);
+    assert.ok(await run(`pick('[data-path="trigger.from"]').value === "" && pick('[data-path="trigger.to"]').value === ""`));
+    assert.deepEqual((await draftStates("trigger.to")).slice(1, 3), [["on", "Movimiento detectado"], ["off", "Sin movimiento"]]);
+    await field("trigger.entity_id", basement);
+    assert.deepEqual((await draftStates("trigger.to")).slice(1, 3).map(([value]) => value), ["on", "off"]);
+  }
+
+  await openCatalog();
+  await run("click('[data-create]')");
+  await field("source", kitchenWindow);
+  assert.deepEqual((await draftStates("state")).slice(1), coverStates);
+  await field("state", "open");
+  await field("name", "Ventana Demo de prueba", "input");
+  await run("click('[data-boolean=enabled]'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-create]')"), "confirmed Kitchen Window rule");
+  const fetchCoverRule = async () => (await ws("smart_rules/get")).rules
+    .find(({ rule }) => rule.name === "Ventana Demo de prueba").rule;
+  const coverRule = await fetchCoverRule();
+  assert.equal(coverRule.source, kitchenWindow);
+  assert.equal(coverRule.state, "open");
+  await openCatalog();
+  await editRule(coverRule.id);
+  assert.equal(await run("pick('[data-path=state]').value"), "open");
+
+  // Operate only the Demo cover through Home Assistant to verify the reverse state.
+  await api("/api/services/cover/open_cover", { entity_id: kitchenWindow });
+  await waitFor(async () => (await api("/api/states/" + kitchenWindow)).state === "open", "Demo Kitchen Window open");
+  await openCatalog();
+  await editRule(coverRule.id);
+  assert.deepEqual((await draftStates("state")).slice(1), coverStates);
+  await field("state", "closed");
+  await run("click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-create]')"), "confirmed closed state on the same rule");
+  assert.deepEqual(await fetchCoverRule(), { ...coverRule, state: "closed" });
+  await openCatalog();
+  await editRule(coverRule.id);
+  assert.equal(await run("pick('[data-path=state]').value"), "closed");
+
+  await openPanel();
+  await run("click('[data-rules]'); click('[data-smart-category=advancedTemplate]')");
+  await waitFor(() => run(`!!pick('[data-path="conditions.type"]')`), "the Demo window preview form");
+  await field("conditions.conditions.0.entity_id", kitchenWindow);
+  await field("conditions.conditions.0.state", "closed");
+  const previewPath = "preview_state." + kitchenWindow;
+  assert.deepEqual((await draftStates(previewPath)).slice(1, 3), coverStates);
+  const beforeDemoPreview = await api("/api/states/" + light);
+  await field(previewPath, "closed");
+  await run("click('[data-simulate-plan]')");
+  await waitFor(() => run("pick('[data-preview-result][role=status]')?.textContent.includes('Solicitaría')"), "the hypothetical closed Demo window");
+  await field(previewPath, "unavailable");
+  await run("click('[data-simulate-plan]')");
+  await waitFor(() => run("pick('[data-preview-result][role=status]')?.textContent.includes('Faltan datos')"), "the unavailable Demo window preview");
+  assert.equal((await api("/api/states/" + kitchenWindow)).state, "open");
+  assert.deepEqual(await api("/api/states/" + light), beforeDemoPreview);
+  await mutate("delete", { rule_id: coverRule.id });
+  console.log("Real Demo Kitchen Window open/closed, saved rule, optional trigger filters, binary sensors and simulation verified");
 });

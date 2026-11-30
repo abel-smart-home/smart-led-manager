@@ -1710,7 +1710,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       <fieldset class="editor-fields" ${this._saving ? "disabled" : ""}>
       <section class="card"><h3>${t.general}</h3><div class="form-grid">
         ${inputField(t.name, "name", r.name)}
-        ${this._creating && r.type !== "continuous" ? selectField(t.type, "type", ["state", "numeric", "event"].map((kind) => [kind, t[kind]]), r.type)
+        ${r.type === "continuous" ? `<div><strong>${t.type}</strong><div>${t.continuous}</div>
+          <small class="muted">${t.continuousTypeHelp}</small></div>`
+          : this._creating ? selectField(t.type, "type", ["state", "numeric", "event"].map((kind) => [kind, t[kind]]), r.type)
           : `<p>${t[r.type]}</p>`}
         <label class="check"><input type="checkbox" data-boolean="enabled" ${r.enabled !== false ? "checked" : ""}>${t.enabled}</label>
       </div></section>
