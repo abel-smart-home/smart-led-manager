@@ -75,8 +75,9 @@ class _TrackingController:
         *,
         allow_turn_on: bool,
         expires_at=None,
+        animated: bool = False,
     ) -> ApplyResult:
-        del allow_turn_on, expires_at
+        del allow_turn_on, expires_at, animated
         self.desired[target] = command
         self.applied.append((target, command))
         self.frame_applied.set()
@@ -444,7 +445,8 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         release_retry = asyncio.Event()
         tasks: list[asyncio.Task[None]] = []
 
-        async def _retry(target: str) -> ApplyResult:
+        async def _retry(target: str, *, reconnect: bool = False) -> ApplyResult:
+            self.assertTrue(reconnect)
             retry_started.set()
             await release_retry.wait()
             return ApplyResult(target, ApplyStatus.APPLIED)

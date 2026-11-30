@@ -12,6 +12,7 @@ import probatio
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .const import (
@@ -46,12 +47,15 @@ from .modules.admin_configuration import (
 )
 from .modules.configuration import (
     COMMAND_INTERVAL_STEP,
+    CONF_RECOVERY,
     MANUAL_POLICIES,
     MAX_COMMAND_INTERVAL,
     MIN_COMMAND_INTERVAL,
+    RECOVERY_PROFILES,
     PreferenceError,
     options_revision,
     read_preferences,
+    read_recovery,
     validate_preferences,
 )
 from .modules.modes import ModeDefinition, ModeValidationError, ZoneDefinition
@@ -84,6 +88,44 @@ _STATE_SOURCE_DOMAINS = [
     "switch",
 ]
 _NUMERIC_SOURCE_DOMAINS = ["counter", "input_number", "number", "sensor"]
+
+
+def _recovery_section(values: Mapping[str, Any]) -> section:
+    return section(
+        probatio.Schema(
+            {
+                probatio.Required(
+                    "profile", default=values["profile"]
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[*RECOVERY_PROFILES, "custom"],
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                        translation_key="recovery_profile",
+                    )
+                ),
+                probatio.Required(
+                    "resync", default=values["resync"]
+                ): selector.BooleanSelector(),
+                probatio.Required(
+                    "verify", default=values["verify"]
+                ): selector.BooleanSelector(),
+                **{
+                    probatio.Required(key, default=values[key]): _number_selector(
+                        low, high, step=1
+                    )
+                    for key, low, high in (
+                        ("attempts", 0, 12),
+                        ("initial", 2, 30),
+                        ("max", 2, 120),
+                        ("settle", 2, 20),
+                    )
+                },
+            }
+        ),
+        {"collapsed": True},
+    )
+
+
 _POINT_RE = re.compile(
     r"^\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*:\s*"
     r"(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$"
@@ -351,16 +393,22 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
     def _engine_form(
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
-        options = read_preferences(self._options())
+        stored = self._options()
+        options = read_preferences(stored)
+        recovery = read_recovery(stored)
         errors = {}
         if user_input is not None:
             try:
-                return self._create_options_entry(
-                    validate_preferences("priorities", user_input)
-                )
+                changes = validate_preferences("priorities", user_input)
+                if step_id == "advanced" and CONF_RECOVERY in user_input:
+                    changes.update(
+                        validate_preferences(CONF_RECOVERY, user_input[CONF_RECOVERY])
+                    )
+                return self._create_options_entry(changes)
             except PreferenceError as err:
                 errors["base"] = str(err)
                 options.update(user_input)
+                recovery.update(user_input.get(CONF_RECOVERY, {}))
         return self.async_show_form(
             step_id=step_id,
             data_schema=probatio.Schema(
@@ -392,6 +440,11 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                             mode=selector.SelectSelectorMode.DROPDOWN,
                             translation_key="manual_policy",
                         )
+                    ),
+                    **(
+                        {probatio.Optional(CONF_RECOVERY): _recovery_section(recovery)}
+                        if step_id == "advanced"
+                        else {}
                     ),
                 }
             ),

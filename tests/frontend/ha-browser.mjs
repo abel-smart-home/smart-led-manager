@@ -255,6 +255,8 @@ await withPanelBrowser({
     await run(`click('[data-settings-view=${view}]')`);
     if (view === "general" || view === "priorities") {
       await waitFor(() => run("!!pick('[data-save]:enabled')"), `the ${view} preferences`);
+    } else if (view === "recovery") {
+      await waitFor(() => run("!!pick('[data-path=profile]:enabled')"), "the recovery preferences");
     } else if (view === "diagnostics") {
       await waitFor(() => run("!!pick('[data-refresh-diagnostics]:enabled') && !!panel()._diagnostics?.runtime"), "the loaded diagnostics");
     }
@@ -305,6 +307,58 @@ await withPanelBrowser({
   await applied();
   console.log("Settings shared the native entry, retained drafts, and confirmed panel writes");
 
+  const standard = {profile:"balanced", attempts:8, initial:5, max:60, resync:true, verify:false, settle:5};
+  await openSettings("recovery");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, standard);
+  assert.match(await run("pick('[data-recovery-summary]').textContent"), /4 min 20 s/);
+  assert.ok(await run("pick('[data-save]').disabled"));
+  await run("change('[data-path=profile]', 'basic', 'change')");
+  assert.match(await run("pick('[data-recovery-summary]').textContent"), /10 · 10 · 20 s/);
+  await run("change('[data-path=profile]', 'persistent', 'change'); change('[data-path=profile]', 'custom', 'change')");
+  await run(`change('[data-path=attempts]', '0', 'input'); change('[data-path=initial]', '6', 'input');
+    change('[data-path=max]', '5', 'input')`);
+  assert.ok(await run("pick('[data-save]').disabled && !!pick('[data-recovery-summary] [role=alert]')"));
+  await run("change('[data-path=max]', '12', 'input'); click('[data-admin-boolean=verify]')");
+  await run("change('[data-path=settle]', '21', 'input')");
+  assert.ok(await run("pick('[data-save]').disabled"));
+  await run("change('[data-path=settle]', '2', 'input'); click('[data-admin-boolean=resync]')");
+  assert.match(await run("pick('[data-recovery-summary]').textContent"), /Sin reintentos adicionales/);
+  await run("click('[data-recovery-step=lost]'); click('[data-recovery-step=restored]')");
+  assert.match(await run("pick('.slm-recovery-preview').textContent"), /sin resincronización/);
+  await run("click('[data-home=top]'); click('[data-exit-continue]')");
+  assert.ok(await run("pick('[data-path=attempts]').value === '0' && panel().shadowRoot.activeElement === pick('[data-home=top]')"));
+  await run("click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=recovery]')"), "confirmed recovery save");
+  const custom = {profile:"custom", attempts:0, initial:6, max:12, resync:false, verify:true, settle:2};
+  assert.deepEqual((await ws("admin/get")).admin.recovery, custom);
+
+  await openSettings("recovery");
+  await run("click('[data-reset-preferences]')");
+  assert.equal(await run("pick('[data-path=profile]').value"), "balanced");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, custom);
+  const flow = await api(optionsFlowUrl, {handler:entryId});
+  const nativeRecovery = optionsFlowUrl + "/" + flow.flow_id;
+  await api(nativeRecovery, {next_step_id:"advanced"});
+  const options = (await ws("admin/get")).admin.preferences;
+  const persistent = { ...standard, profile:"persistent", attempts:12, initial:10, max:120 };
+  assert.equal((await api(nativeRecovery, {
+    tie_breaker:options.tie_breaker, manual_policy:options.manual_policy,
+    min_command_interval:options.min_command_interval, recovery:persistent,
+  })).type, "create_entry");
+  await applied();
+  await waitFor(() => run("!!pick('[data-save]:enabled')"), "the dirty recovery draft after native save");
+  await run("click('[data-save]')");
+  await waitFor(() => run("pick('.message.error')?.textContent.includes('otra sesión')"), "the recovery conflict");
+  assert.equal(await run("pick('[data-path=profile]').value"), "balanced");
+  await run("click('[data-discard]'); click('[data-exit-discard]')");
+  await openSettings("recovery");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, persistent);
+  assert.equal(await run("pick('[data-path=profile]').value"), "persistent");
+  await run("click('[data-reset-preferences]'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=recovery]')"), "confirmed recovery defaults");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, standard);
+  console.log("Recovery preset and custom limits, no-I/O demonstration, conflict, discard, native settings, and confirmed save verified");
+
   await api("/api/states/" + light, {state:"unavailable",attributes:{friendly_name:"Luz Oficina",supported_color_modes:["rgb"]}});
   async function saveAdmin(kind, item) {
     const {applied_revision: revision} = await applied();
@@ -335,6 +389,9 @@ await withPanelBrowser({
       await captureSetting(device, view);
       console.log(device, view, await run("pick('h1').textContent"));
       if (view === "recovery") {
+        await run("pick('.slm-recovery-demo').scrollIntoView({block:'end'})");
+        await captureSetting(device, "recovery-demo");
+        await run("pick('[data-path=profile]').scrollIntoView({block:'center'})");
         const catalogBefore = await ws("admin/get");
         const lightBefore = await api("/api/states/" + light);
         await run("click('[data-recovery-step=lost]')");

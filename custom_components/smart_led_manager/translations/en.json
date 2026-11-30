@@ -59,6 +59,20 @@
           "tie_breaker": "Equal-priority tie-breaker",
           "min_command_interval": "Minimum interval per light",
           "manual_policy": "Direct manual-control policy"
+        },
+        "sections": {
+          "recovery": {
+            "name": "Automatic recovery",
+            "data": {
+              "profile": "Recovery profile",
+              "resync": "Recover on reconnect",
+              "verify": "Check the light's response",
+              "attempts": "Additional attempts",
+              "initial": "Initial wait (s)",
+              "max": "Maximum wait (s)",
+              "settle": "Additional confirmation time (s)"
+            }
+          }
         }
       },
       "zones": {
@@ -565,7 +579,9 @@
       "area_not_found": "The selected Home Assistant area no longer exists",
       "reserved_mode_name": "That name is reserved by the zone selector's No mode option",
       "group_not_authorized": "Select individual lights. Groups cannot be authorized as lights.",
-      "unsupported_condition": "Use the supported condition types or edit this rule in the administration panel."
+      "unsupported_condition": "Use the supported condition types or edit this rule in the administration panel.",
+      "invalid_recovery_profile": "Choose a valid recovery profile.",
+      "invalid_recovery_window": "Check the retry limits and the wait and confirmation times."
     },
     "abort": {
       "no_rules": "There are no configured rules",
@@ -641,6 +657,14 @@
         "sat": "Saturday",
         "sun": "Sunday"
       }
+    },
+    "recovery_profile": {
+      "options": {
+        "basic": "Basic",
+        "balanced": "Balanced",
+        "persistent": "Persistent",
+        "custom": "Custom"
+      }
     }
   },
   "entity": {
@@ -665,11 +689,21 @@
     }
   },
   "exceptions": {
-    "notice_not_found": { "message": "The saved notice no longer exists." },
-    "notice_disabled": { "message": "The saved notice is disabled." },
-    "notice_invalid": { "message": "Check the notice and its authorized targets." },
-    "notice_entry_not_ready": { "message": "Wait for Smart LED Manager to apply the current configuration." },
-    "managed_notice_request": { "message": "This request ID belongs to the saved notice catalog." },
+    "notice_not_found": {
+      "message": "The saved notice no longer exists."
+    },
+    "notice_disabled": {
+      "message": "The saved notice is disabled."
+    },
+    "notice_invalid": {
+      "message": "Check the notice and its authorized targets."
+    },
+    "notice_entry_not_ready": {
+      "message": "Wait for Smart LED Manager to apply the current configuration."
+    },
+    "managed_notice_request": {
+      "message": "This request ID belongs to the saved notice catalog."
+    },
     "not_configured": {
       "message": "Smart LED Manager is not configured."
     },

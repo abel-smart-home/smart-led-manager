@@ -3,7 +3,10 @@ import {
 } from "./admin-views.mjs";
 import { NUMERIC_CATEGORIES, SMART_STYLES, SMART_TEXT, renderSmartMenu } from "./smart-views.mjs";
 import { PLAN_TEXT, planTitle, renderPlan } from "./plan-views.mjs";
-import { PREFERENCE_VIEWS, SETTINGS_STYLES, SETTINGS_TEXT, SETTINGS_VIEWS, validInterval } from "./settings-views.mjs";
+import {
+  PREFERENCE_VIEWS, SETTINGS_STYLES, SETTINGS_TEXT, SETTINGS_VIEWS,
+  recoveryMetrics, validInterval, validRecovery,
+} from "./settings-views.mjs";
 import {
   cssGradient,
   deepClone,
@@ -545,7 +548,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       if (PREFERENCE_VIEWS.includes(this._view) && (!this._draft ||
           (this._revision !== response.revision && !this._dirty() && !this._pendingMutation))) {
         const keys = this._view === "general" ? ["show_sidebar"] : Object.keys(this._admin.engine_defaults);
-        const draft = Object.fromEntries(keys.map((key) => [key, this._admin.preferences[key]]));
+        const draft = this._view === "recovery" ? deepClone(this._admin.recovery)
+          : Object.fromEntries(keys.map((key) => [key, this._admin.preferences[key]]));
         if (this._draft) {
           this._draft = draft;
           this._original = deepClone(draft);
@@ -910,6 +914,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (this._adminDraft === "general") return typeof draft.show_sidebar === "boolean";
     if (this._adminDraft === "priorities") return validInterval(draft.min_command_interval) &&
       Object.hasOwn(this._t.tieChoices, draft.tie_breaker) && Object.hasOwn(this._t.manualChoices, draft.manual_policy);
+    if (this._adminDraft === "recovery") return this._dirty() && validRecovery(draft);
     if (this._adminDraft === "lights") return draft.targets.length > 0;
     if (this._adminDraft === "zone") return Boolean(draft.name.trim() && draft.targets.length);
     if (this._adminDraft === "mode") return Boolean(draft.name.trim() && draft.zone_id &&
@@ -1027,6 +1032,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (button) button.disabled = !this._canWrite() || !this._validDraft();
     const intervalError = this.shadowRoot.querySelector("[data-interval-error]");
     if (intervalError) intervalError.hidden = validInterval(this._draft.min_command_interval);
+    const recovery = this.shadowRoot.querySelector("[data-recovery-summary]");
+    if (recovery) recovery.innerHTML = recoveryMetrics(this._t, this._draft);
   }
 
   _filterPicker(input) {
@@ -1049,6 +1056,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _changeField(path, value, render = true) {
     if (this._adminDraft) {
+      if (this._adminDraft === "recovery" && path === "profile") {
+        const preset = this._admin.recovery_profiles[value];
+        if (preset) {
+          const [attempts, initial, max] = preset;
+          Object.assign(this._draft, { attempts, initial, max });
+        }
+      }
       if (path === "zone_id") {
         const zone = this._admin.zones.find((item) => item.zone_id === value);
         this._draft.targets = [...(zone?.targets ?? [])];
@@ -1792,7 +1806,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     click("[data-settings-view]", (el) => this._openView(el.dataset.settingsView));
     click("[data-reset-preferences]", () => {
       if (!this._canWrite()) return;
-      this._draft = deepClone(this._admin.engine_defaults);
+      this._draft = deepClone(this._adminDraft === "recovery" ? this._admin.recovery_defaults : this._admin.engine_defaults);
       this._notice = undefined;
       this._render();
     });

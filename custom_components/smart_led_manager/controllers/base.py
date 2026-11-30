@@ -14,6 +14,8 @@ class ApplyStatus(StrEnum):
     ALREADY_MATCHED = "already_matched"
     OFFLINE = "offline"
     TURN_ON_BLOCKED = "turn_on_blocked"
+    BLOCKED = "blocked"
+    RETAINED = "retained"
     SUPERSEDED = "superseded"
 
 
@@ -24,6 +26,8 @@ class ApplyResult:
     target: str
     status: ApplyStatus
     detail: str | None = None
+    verify_pending: bool = False
+    retry_exhausted: bool = False
 
 
 class UnsupportedLightCommandError(ValueError):

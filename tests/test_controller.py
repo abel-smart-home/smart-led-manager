@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, call, patch
 
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
+    ATTR_COLOR_MODE,
     ATTR_RGB_COLOR,
     ATTR_SUPPORTED_COLOR_MODES,
     ColorMode,
@@ -21,13 +22,16 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
 )
 from homeassistant.core import State
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from custom_components.smart_led_manager.controllers.base import (
     ApplyStatus,
     UnsupportedLightCommandError,
 )
-from custom_components.smart_led_manager.controllers.rgb import RGBLightController
+from custom_components.smart_led_manager.controllers.rgb import (
+    RGBLightController,
+    _Confirmation,
+)
 from custom_components.smart_led_manager.models import LightCommand, utc_now
 
 
@@ -80,6 +84,148 @@ def _state(value: str = STATE_OFF, modes: list[str | ColorMode] | None = None) -
 
 
 class ControllerTests(unittest.IsolatedAsyncioTestCase):
+    def _use_retry_clock(self, sleep: AsyncMock) -> None:
+        now = 10.0
+
+        async def tick(delay: float) -> None:
+            nonlocal now
+            now += delay
+
+        sleep.side_effect = tick
+        self.enterContext(
+            patch(
+                "custom_components.smart_led_manager.controllers.rgb.monotonic",
+                side_effect=lambda: now,
+            )
+        )
+
+    async def test_zero_retries_keeps_initial_and_real_reconnection(self) -> None:
+        target = "light.strip"
+        hass = _Hass(_state())
+        hass.services = _Services([TimeoutError("send failed"), None])
+        controller = RGBLightController(
+            hass, max_recovery_attempts=0, minimum_interval=0.1
+        )
+        self.addAsyncCleanup(controller.async_shutdown)
+        first = await controller.async_apply(target, LightCommand(color=(11, 20, 30)))
+        self.assertTrue(first.retry_exhausted)
+        self.assertEqual(
+            controller.delivery_diagnostics()[target]["state"], "exhausted"
+        )
+        self.assertEqual(
+            (await controller.async_retry(target)).status, ApplyStatus.RETAINED
+        )
+        self.assertEqual(len(hass.services.calls), 1)
+        controller.mark_unavailable(target)
+        self.assertEqual(
+            (await controller.async_retry(target, reconnect=True)).status,
+            ApplyStatus.APPLIED,
+        )
+        self.assertEqual(len(hass.services.calls), 2)
+
+    async def test_permission_failure_is_terminal_and_redacted(self) -> None:
+        hass = _Hass(_state())
+        hass.services = _Services([Unauthorized()])
+        controller = RGBLightController(hass)
+        self.addAsyncCleanup(controller.async_shutdown)
+        result = await controller.async_apply("light.strip", LightCommand())
+        self.assertEqual(result.status, ApplyStatus.BLOCKED)
+        self.assertEqual(
+            controller.delivery_diagnostics(), {"light.strip": {"state": "blocked"}}
+        )
+        self.assertEqual(
+            (await controller.async_retry("light.strip")).status, ApplyStatus.RETAINED
+        )
+        self.assertEqual(len(hass.services.calls), 1)
+
+    @patch(
+        "custom_components.smart_led_manager.controllers.rgb.asyncio.sleep",
+        new_callable=AsyncMock,
+    )
+    async def test_fresh_disagreement_and_send_failure_share_budget(
+        self, sleep: AsyncMock
+    ) -> None:
+        self._use_retry_clock(sleep)
+        target = "light.strip"
+        hass = _Hass(_state())
+        hass.services = _Services([None, TimeoutError("send lost"), None])
+        controller = RGBLightController(
+            hass, max_recovery_attempts=2, confirmation_window=5, retry_base_delay=2
+        )
+        self.addAsyncCleanup(controller.async_shutdown)
+        first = await controller.async_apply(target, LightCommand())
+        self.assertTrue(first.verify_pending)
+        with patch.object(controller, "_async_confirm", side_effect=[False, False]):
+            result = await controller.async_retry(target)
+        self.assertTrue(result.retry_exhausted)
+        self.assertEqual(len(hass.services.calls), 3)
+        self.assertEqual(sleep.await_args_list, [call(2.0), call(2.0)])
+        self.assertEqual(
+            controller.delivery_diagnostics()[target],
+            {"state": "exhausted", "attempts": 2},
+        )
+
+    async def test_animation_keeps_latest_frame_without_reopening_exhaustion(
+        self,
+    ) -> None:
+        target = "light.strip"
+        hass = _Hass(_state())
+        hass.services = _Services([TimeoutError("send lost")])
+        controller = RGBLightController(
+            hass, max_recovery_attempts=0, confirmation_window=5
+        )
+        self.addAsyncCleanup(controller.async_shutdown)
+        first = await controller.async_apply(
+            target, LightCommand(color=(1, 2, 3)), animated=True
+        )
+        self.assertTrue(first.retry_exhausted)
+        for brightness in (20, 50, 70):
+            result = await controller.async_apply(
+                target, LightCommand(brightness=brightness), animated=True
+            )
+            self.assertEqual(result.status, ApplyStatus.RETAINED)
+        self.assertEqual(len(hass.services.calls), 1)
+        resumed = await controller.async_retry(target, reconnect=True)
+        self.assertEqual(resumed.status, ApplyStatus.APPLIED)
+        self.assertFalse(resumed.verify_pending)
+        self.assertEqual(hass.services.calls[-1][2][ATTR_BRIGHTNESS], 70)
+
+    def test_report_freshness_transition_tolerances_and_color_mode(self) -> None:
+        start = utc_now()
+        after = start + timedelta(seconds=10)
+        deadline = after + timedelta(seconds=5)
+        direct = _Confirmation(
+            after,
+            deadline,
+            True,
+            {ATTR_BRIGHTNESS: 100, ATTR_RGB_COLOR: (30, 40, 50)},
+            True,
+        )
+        attributes = {
+            ATTR_COLOR_MODE: ColorMode.RGB,
+            ATTR_BRIGHTNESS: 103,
+            ATTR_RGB_COLOR: (35, 35, 55),
+        }
+
+        def report(at, attrs=attributes, state=STATE_ON):
+            return State("light.strip", state, attrs, last_reported=at)
+
+        self.assertIsNone(direct.compare(report(after - timedelta(milliseconds=1))))
+        self.assertIsNone(direct.compare(report(deadline + timedelta(milliseconds=1))))
+        self.assertTrue(direct.compare(report(deadline)))
+        self.assertFalse(
+            direct.compare(report(deadline, {**attributes, ATTR_BRIGHTNESS: 104}))
+        )
+        self.assertFalse(direct.compare(report(deadline, state=STATE_OFF)))
+        self.assertIsNone(direct.compare(report(deadline, {ATTR_BRIGHTNESS: 103})))
+        self.assertIsNone(
+            direct.compare(
+                report(deadline, {**attributes, ATTR_COLOR_MODE: ColorMode.RGBW})
+            )
+        )
+        converted = _Confirmation(after, deadline, True, direct.projection, False)
+        self.assertIsNone(converted.compare(report(deadline)))
+
     """Exercise deduplication, offline retention, and stale work replacement."""
 
     async def test_applies_and_deduplicates_command(self) -> None:
@@ -148,6 +294,7 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def test_transient_send_failures_use_bounded_progressive_retry(
         self, sleep: AsyncMock
     ) -> None:
+        self._use_retry_clock(sleep)
         hass = _Hass(_state(STATE_UNAVAILABLE))
         hass.services = _Services(
             [
@@ -183,6 +330,7 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def test_retry_exhaustion_retains_current_intent(
         self, sleep: AsyncMock
     ) -> None:
+        self._use_retry_clock(sleep)
         hass = _Hass(_state(STATE_UNAVAILABLE))
         hass.services = _Services(
             [HomeAssistantError("device did not respond") for _ in range(3)]
@@ -214,6 +362,7 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_recovery_window_is_bounded_and_progressive(
         self, sleep: AsyncMock
     ) -> None:
+        self._use_retry_clock(sleep)
         hass = _Hass(_state(STATE_UNAVAILABLE))
         hass.services = _Services(
             [HomeAssistantError("device did not respond") for _ in range(8)]
@@ -272,9 +421,11 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         release_backoff = asyncio.Event()
 
         async def _wait_for_release(delay: float) -> None:
-            self.assertEqual(delay, 1.0)
-            backoff_started.set()
-            await release_backoff.wait()
+            if delay == 1.0:
+                backoff_started.set()
+                await release_backoff.wait()
+            else:
+                self.assertLessEqual(delay, 0.1)
 
         with patch(
             "custom_components.smart_led_manager.controllers.rgb.asyncio.sleep",
@@ -400,15 +551,15 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         queued = asyncio.Event()
         target = "light.strip"
         deadline = utc_now() + timedelta(seconds=1)
-        build = controller._build_service_call
+        dispatch = controller._async_dispatch
 
-        def build_and_signal(*args):
+        async def dispatch_and_signal(*args):
             queued.set()
-            return build(*args)
+            return await dispatch(*args)
 
         with (
             patch.object(
-                controller, "_build_service_call", side_effect=build_and_signal
+                controller, "_async_dispatch", side_effect=dispatch_and_signal
             ),
             patch(
                 "custom_components.smart_led_manager.controllers.rgb.utc_now"

@@ -55,7 +55,7 @@ from .models import (
     TieBreaker,
     utc_now,
 )
-from .modules.configuration import options_revision
+from .modules.configuration import options_revision, read_recovery
 from .modules.modes import ModeManager, ModeValidationError
 from .modules.rule_schema import RuleValidationError, normalize_rule
 from .modules.rules import RuleManager
@@ -64,7 +64,6 @@ from .storage import SmartLEDStorage
 
 _LOGGER = logging.getLogger(__name__)
 
-_FAILED_SEND_RECOVERY_DELAY = 5.0
 _NOTICE_REQUEST_PREFIX = "smart_led_manager:notice:"
 
 CoordinatorListener = Callable[[], None]
@@ -73,11 +72,14 @@ CoordinatorListener = Callable[[], None]
 class SmartLEDCoordinator:
     """Own the engine, physical controller, subscriptions, and persistence."""
 
+    _resync_on_available = True
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
         options = dict(entry.options)
         self.options_revision = options_revision(options)
+        recovery = read_recovery(options)
         lights = options.get(CONF_LIGHTS, entry.data.get(CONF_LIGHTS, []))
         self.targets = TargetResolver(lights)
         self.engine = PriorityEngine(
@@ -89,6 +91,10 @@ class SmartLEDCoordinator:
             minimum_interval=float(
                 options.get(CONF_MIN_COMMAND_INTERVAL, DEFAULT_MIN_COMMAND_INTERVAL)
             ),
+            max_recovery_attempts=recovery["attempts"],
+            retry_base_delay=recovery["initial"],
+            retry_max_delay=recovery["max"],
+            confirmation_window=recovery["settle"] if recovery["verify"] else None,
         )
         self.animations = AnimationScheduler()
         self.expiry = DeadlineScheduler()
@@ -137,7 +143,8 @@ class SmartLEDCoordinator:
         self._manual_activated: dict[str, Any] = {}
         self._persisted_request_ids: set[str] = set()
         self._recovery_tasks: dict[str, asyncio.Task[None]] = {}
-        self._failed_send_recovery_delay = _FAILED_SEND_RECOVERY_DELAY
+        self._failed_send_recovery_delay = recovery["initial"]
+        self._resync_on_available = recovery["resync"]
         self._mutation_lock = asyncio.Lock()
         self._started = False
 
@@ -438,6 +445,11 @@ class SmartLEDCoordinator:
                 for target, task in self._recovery_tasks.items()
                 if not task.done()
             ),
+            "delivery": {
+                target: report
+                for target, report in self.controller.delivery_diagnostics().items()
+                if target in self.targets.authorized
+            },
             "unavailable_managed_targets": [
                 target
                 for target in targets
@@ -533,6 +545,11 @@ class SmartLEDCoordinator:
                         command,
                         allow_turn_on=current.allow_turn_on,
                         expires_at=current.expires_at,
+                        **(
+                            {"animated": True}
+                            if current.command.animation.kind is not AnimationKind.NONE
+                            else {}
+                        ),
                     )
                 except (HomeAssistantError, TimeoutError) as err:
                     self.controller.invalidate_applied_state(change.target)
@@ -561,6 +578,8 @@ class SmartLEDCoordinator:
                     self.status = "error"
                     _LOGGER.error("Unable to apply %s: %s", change.target, err)
                     return
+                if result.verify_pending:
+                    self._schedule_recovery(change.target, "verify")
                 if result.status is ApplyStatus.OFFLINE:
                     if result.detail is not None:
                         self._set_issue(
@@ -574,11 +593,12 @@ class SmartLEDCoordinator:
                             change.target,
                             result.detail,
                         )
-                        self._schedule_recovery(
-                            change.target,
-                            "send_failure",
-                            delay=self._failed_send_recovery_delay,
-                        )
+                        if not result.retry_exhausted:
+                            self._schedule_recovery(
+                                change.target,
+                                "send_failure",
+                                delay=self._failed_send_recovery_delay,
+                            )
                     else:
                         _LOGGER.info(
                             "Managed light %s is unavailable; intent retained",
@@ -606,15 +626,20 @@ class SmartLEDCoordinator:
         target = event.data.get("entity_id")
         old_state = event.data.get("old_state")
         new_state = event.data.get("new_state")
-        if target not in self.targets.authorized or new_state is None:
+        if target not in self.targets.authorized:
             return
-        if new_state.state not in {STATE_UNAVAILABLE, STATE_UNKNOWN} and (
-            old_state is None or old_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}
+        if new_state is None or new_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
+            self.controller.mark_unavailable(target)
+            return
+        if old_state is None or old_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
+            if self._resync_on_available:
+                self.controller.invalidate_applied_state(target)
+                self._schedule_recovery(target, "resync")
+            return
+        if (
+            old_state.state == new_state.state
+            and old_state.attributes == new_state.attributes
         ):
-            self.controller.invalidate_applied_state(target)
-            self._schedule_recovery(target, "resync")
-            return
-        if new_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
             return
         if self.controller.is_own_context(event.context):
             return
@@ -634,14 +659,13 @@ class SmartLEDCoordinator:
         """Own one safe recovery task per target."""
         existing = self._recovery_tasks.get(target)
         if existing is not None and not existing.done():
-            _LOGGER.debug(
-                "Recovery for %s is already active; ignoring duplicate %s event",
-                target,
-                operation,
-            )
-            return
+            if operation != "resync":
+                return
+            existing.cancel()
+        else:
+            existing = None
         task = self.hass.async_create_task(
-            self._async_retry_target(target, operation, delay=delay),
+            self._async_retry_target(target, operation, delay=delay, after=existing),
             f"smart_led_manager_{operation}_{target}",
         )
         self._recovery_tasks[target] = task
@@ -663,13 +687,22 @@ class SmartLEDCoordinator:
         )
 
     async def _async_retry_target(
-        self, target: str, operation: str, *, delay: float = 0.0
+        self,
+        target: str,
+        operation: str,
+        *,
+        delay: float = 0.0,
+        after: asyncio.Task[None] | None = None,
     ) -> None:
         """Retry retained intent and contain every recovery-task failure."""
         try:
+            if after is not None:
+                await asyncio.gather(after, return_exceptions=True)
             if delay > 0:
                 await asyncio.sleep(delay)
-            result = await self.controller.async_retry(target)
+            result = await self.controller.async_retry(
+                target, reconnect=operation == "resync"
+            )
         except asyncio.CancelledError:
             raise
         except Exception as err:
@@ -683,7 +716,11 @@ class SmartLEDCoordinator:
             )
             return
 
-        if result is None or result.status is ApplyStatus.SUPERSEDED:
+        if result is None or result.status in {
+            ApplyStatus.SUPERSEDED,
+            ApplyStatus.RETAINED,
+            ApplyStatus.BLOCKED,
+        }:
             return
         if result.status is ApplyStatus.OFFLINE:
             if result.detail is None:

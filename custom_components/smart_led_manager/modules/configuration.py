@@ -26,6 +26,21 @@ ENGINE_DEFAULTS = {
     CONF_MIN_COMMAND_INTERVAL: DEFAULT_MIN_COMMAND_INTERVAL,
 }
 PREFERENCE_DEFAULTS = {CONF_SHOW_SIDEBAR: DEFAULT_SHOW_SIDEBAR, **ENGINE_DEFAULTS}
+CONF_RECOVERY = "recovery"
+RECOVERY_PROFILES = {
+    "basic": (3, 10, 60),
+    "balanced": (8, 5, 60),
+    "persistent": (12, 10, 120),
+}
+RECOVERY_DEFAULTS = {
+    "profile": "balanced",
+    "attempts": 8,
+    "initial": 5,
+    "max": 60,
+    "resync": True,
+    "verify": False,
+    "settle": 5,
+}
 MANUAL_POLICIES = ("service_only", "respect", "temporary")
 MIN_COMMAND_INTERVAL = 0.1
 MAX_COMMAND_INTERVAL = 10
@@ -43,6 +58,17 @@ def read_preferences(options: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def read_recovery(options: Mapping[str, Any]) -> dict[str, Any]:
+    """Use the historical defaults if an entry has no valid saved policy."""
+    raw = options.get(CONF_RECOVERY)
+    if isinstance(raw, Mapping):
+        try:
+            return validate_preferences(CONF_RECOVERY, raw)[CONF_RECOVERY]
+        except PreferenceError:
+            pass
+    return dict(RECOVERY_DEFAULTS)
+
+
 def validate_preferences(kind: str, values: Mapping[str, Any]) -> dict[str, Any]:
     """Validate one form without allowing it to update any other options."""
     if kind == "general":
@@ -50,6 +76,33 @@ def validate_preferences(kind: str, values: Mapping[str, Any]) -> dict[str, Any]
         if type(visible) is not bool:
             raise PreferenceError("invalid_sidebar_preference")
         return {CONF_SHOW_SIDEBAR: visible}
+    if kind == CONF_RECOVERY:
+        profile = values.get("profile")
+        if not isinstance(profile, str) or profile not in (
+            *RECOVERY_PROFILES,
+            "custom",
+        ):
+            raise PreferenceError("invalid_recovery_profile")
+        if profile == "custom":
+            attempts = _recovery_integer(values, "attempts", 0, 12)
+            initial = _recovery_integer(values, "initial", 2, 30)
+            maximum = _recovery_integer(values, "max", initial, 120)
+        else:
+            attempts, initial, maximum = RECOVERY_PROFILES[profile]
+        resync, verify = values.get("resync"), values.get("verify")
+        if type(resync) is not bool or type(verify) is not bool:
+            raise PreferenceError("invalid_recovery_profile")
+        return {
+            CONF_RECOVERY: {
+                "profile": profile,
+                "attempts": attempts,
+                "initial": initial,
+                "max": maximum,
+                "resync": resync,
+                "verify": verify,
+                "settle": _recovery_integer(values, "settle", 2, 20),
+            }
+        }
     tie = values.get(CONF_TIE_BREAKER)
     manual = values.get(CONF_MANUAL_POLICY)
     if tie not in tuple(TieBreaker) or manual not in MANUAL_POLICIES:
@@ -68,6 +121,15 @@ def validate_preferences(kind: str, values: Mapping[str, Any]) -> dict[str, Any]
         CONF_MANUAL_POLICY: manual,
         CONF_MIN_COMMAND_INTERVAL: round(interval, 2),
     }
+
+
+def _recovery_integer(
+    values: Mapping[str, Any], key: str, minimum: int, maximum: int
+) -> int:
+    value = values.get(key)
+    if type(value) not in (int, float) or not minimum <= value <= maximum or value % 1:
+        raise PreferenceError("invalid_recovery_window")
+    return int(value)
 
 
 def mutable_json(value: object) -> Any:

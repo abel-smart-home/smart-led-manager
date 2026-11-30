@@ -1,7 +1,7 @@
 import { escapeHtml as esc, numberField, selectField } from "./rule-controls.mjs";
 
-export const PREFERENCE_VIEWS = ["general", "priorities"];
-export const SETTINGS_VIEWS = [...PREFERENCE_VIEWS, "recovery", "diagnostics", "nativeSettings"];
+export const PREFERENCE_VIEWS = ["general", "priorities", "recovery"];
+export const SETTINGS_VIEWS = [...PREFERENCE_VIEWS, "diagnostics", "nativeSettings"];
 
 export const SETTINGS_TEXT = {
   es: {
@@ -26,12 +26,29 @@ export const SETTINGS_TEXT = {
     invalid_command_interval: "Introduce entre 0,10 y 10 segundos en pasos de 0,05.",
     invalid_sidebar_preference: "Selecciona si el panel aparece en la barra lateral.",
     invalid_engine_preference: "Elige opciones válidas de desempate y control manual.",
-    recoveryTitle: "Recuperación automática", recoveryIntro: "Si una luz deja de estar disponible, el motor sigue evaluando las solicitudes. Al volver la luz, recupera la intención que siga vigente en ese momento.",
-    recoveryExisting: "Comportamiento actual", recoveryDetail: "La integración reintenta fallos de envío de forma limitada y cancela el trabajo que queda obsoleto. La entrega y respuesta de la luz deben comprobarse en el dispositivo.",
-    recoveryDemo: "Demostración de recuperación", recoveryDemoHelp: "Simulación en pantalla. No envía órdenes a las luces.",
+    recoveryTitle: "Recuperación automática", recoveryIntro: "Si una luz pierde la conexión, Smart LED Manager sigue evaluando los modos, reglas y avisos. Recupera únicamente la iluminación que corresponda cuando la luz vuelva.",
+    recoveryResync: "Recuperar al reconectar", recoveryResyncHelp: "Volver a aplicar la intención vigente al recuperar la disponibilidad de la luz.",
+    recoveryProfile: "Perfil de recuperación", recoveryProfiles: { basic: "Básico · pocos reintentos", balanced: "Equilibrado (recomendado)", persistent: "Persistente · más reintentos", custom: "Personalizado" },
+    recoveryHints: { basic: "Reduce la cantidad de reintentos en instalaciones estables.", balanced: "Conserva los tiempos de recuperación de C.2.6.", persistent: "Amplía la recuperación ante fallos de envío prolongados.", custom: "Ajusta los límites sin eliminar las protecciones de red." },
+    recoveryAttempts: "Intentos adicionales", recoveryInitial: "Espera inicial (s)", recoveryMax: "Espera máxima (s)",
+    recoveryZero: "Con 0 intentos se deshabilitan los reintentos por fallo de envío. No se desactiva el envío inicial.",
+    recoveryCount: "Reintentos adicionales por fallo", recoveryTime: "Espera acumulada programada",
+    recoverySchedule: "Esperas entre intentos", recoveryNoRetries: "Sin reintentos adicionales.",
+    recoveryWaitHelp: "No incluye latencia de los servicios, transiciones, verificación ni limitación de comandos.",
+    verificationTitle: "Verificación de estados", verificationToggle: "Comprobar respuesta de la luz",
+    verificationHelp: "Comparar el estado reportado por Home Assistant con la iluminación solicitada.",
+    verificationWindow: "Tiempo adicional de confirmación (segundos)",
+    verificationWindowHelp: "La espera comienza después de considerar la transición. No se verifican todos los fotogramas de animación.",
+    verificationLimit: "La comprobación no garantiza la respuesta física",
+    verificationLimitHelp: "Algunos dispositivos reportan estados estimados o almacenados. No se añade sondeo periódico de luces.",
+    invalid_recovery_profile: "Elige un perfil de recuperación válido.",
+    invalid_recovery_window: "Revisa los reintentos y los tiempos. La espera máxima debe cubrir la inicial y la confirmación debe durar entre 2 y 20 segundos.",
+    recoveryReset: "Restablecer valores", recoveryNoResync: "Luz disponible · sin resincronización automática específica",
+    recoveryDemo: "Demostración de recuperación", recoveryDemoHelp: "Simulación con el borrador actual. No envía órdenes a las luces ni modifica ajustes reales.",
     loseLight: "Simular desconexión", restoreLight: "Simular reconexión", resetDemo: "Reiniciar demostración",
     recoveryState: { available: "Luz disponible · modo Cine de ejemplo", lost: "Luz desconectada · ahora corresponde el modo Lectura", restored: "Luz disponible · se aplica el modo Lectura vigente" },
-    recoveryPending: "Pendiente del Bloque D", recoveryPendingHelp: "Parámetros de reintentos, tiempos de recuperación y verificación física.",
+    deliveryTitle: "Envío y recuperación por luz", attemptsLabel: "Intentos adicionales", nextAttempt: "Próximo intento",
+    deliveryStates: { sent: "Enviado (sin verificar)", awaiting: "Esperando confirmación", matched: "Estado reportado coincidente", retrying: "Recuperación en curso", unavailable: "No disponible", unconfirmed: "Sin confirmar", exhausted: "Agotado", blocked: "Bloqueado por permiso, capacidad o política" },
     diagHelp: "Las solicitudes ganadoras describen la intención del motor. Home Assistant puede aceptar una orden sin confirmar que la luz física la recibió.",
     enabledRules: "Reglas habilitadas", activeModes: "Modos activos", engineState: "Estado del coordinador", entryState: "Estado de la integración",
     activeRequests: "Solicitudes activas", idleRequests: "No hay solicitudes activas.", perLight: "Ganadoras por luz", noWinners: "Sin solicitudes ganadoras.",
@@ -67,12 +84,29 @@ export const SETTINGS_TEXT = {
     invalid_command_interval: "Enter 0.10 to 10 seconds in increments of 0.05.",
     invalid_sidebar_preference: "Select whether the panel appears in the sidebar.",
     invalid_engine_preference: "Choose valid tie-break and manual control options.",
-    recoveryTitle: "Automatic recovery", recoveryIntro: "If a light becomes unavailable, the engine keeps evaluating requests. When it returns, the engine applies the intent that is still current.",
-    recoveryExisting: "Current behavior", recoveryDetail: "The integration retries failed sends a limited number of times and cancels obsolete work. Delivery and response must be checked on the device.",
-    recoveryDemo: "Recovery demonstration", recoveryDemoHelp: "On-screen simulation. It sends no commands to lights.",
+    recoveryTitle: "Automatic recovery", recoveryIntro: "If a light loses its connection, Smart LED Manager keeps evaluating modes, rules, and notices. It applies the lighting that is current when the light returns.",
+    recoveryResync: "Recover on reconnect", recoveryResyncHelp: "Reapply the current intent when the light becomes available again.",
+    recoveryProfile: "Recovery profile", recoveryProfiles: { basic: "Basic · fewer retries", balanced: "Balanced (recommended)", persistent: "Persistent · more retries", custom: "Custom" },
+    recoveryHints: { basic: "Uses fewer retries for stable installations.", balanced: "Keeps the C.2.6 recovery timing.", persistent: "Extends recovery for longer send failures.", custom: "Adjust the limits while keeping network protection." },
+    recoveryAttempts: "Additional attempts", recoveryInitial: "Initial wait (s)", recoveryMax: "Maximum wait (s)",
+    recoveryZero: "Zero disables retries after a failed send. The initial send still runs.",
+    recoveryCount: "Additional retries per failure", recoveryTime: "Total scheduled wait",
+    recoverySchedule: "Waits between attempts", recoveryNoRetries: "No additional retries.",
+    recoveryWaitHelp: "Excludes service latency, transitions, verification, and command rate limiting.",
+    verificationTitle: "State verification", verificationToggle: "Check the light's response",
+    verificationHelp: "Compare the state reported by Home Assistant with the requested lighting.",
+    verificationWindow: "Additional confirmation time (seconds)",
+    verificationWindowHelp: "The wait accounts for the transition. Verification does not check every animation frame.",
+    verificationLimit: "Verification does not guarantee a physical response",
+    verificationLimitHelp: "Some devices report estimated or cached states. Verification does not poll lights.",
+    invalid_recovery_profile: "Choose a valid recovery profile.",
+    invalid_recovery_window: "Check retries and timing. The maximum wait must cover the initial wait, and confirmation must take 2 to 20 seconds.",
+    recoveryReset: "Restore defaults", recoveryNoResync: "Light available · automatic resync disabled",
+    recoveryDemo: "Recovery demonstration", recoveryDemoHelp: "Simulation uses the current draft. It sends no commands to lights and does not change saved settings.",
     loseLight: "Simulate disconnection", restoreLight: "Simulate reconnection", resetDemo: "Reset demonstration",
     recoveryState: { available: "Light available · example Cinema mode", lost: "Light disconnected · Reading mode is now scheduled", restored: "Light available · the current Reading mode is applied" },
-    recoveryPending: "Planned for Block D", recoveryPendingHelp: "Retry settings, recovery timing, and physical verification.",
+    deliveryTitle: "Delivery and recovery by light", attemptsLabel: "Additional attempts", nextAttempt: "Next attempt",
+    deliveryStates: { sent: "Sent (unverified)", awaiting: "Waiting for confirmation", matched: "Reported state matches", retrying: "Recovery in progress", unavailable: "Unavailable", unconfirmed: "Unconfirmed", exhausted: "Exhausted", blocked: "Blocked by permission, capability, or policy" },
     diagHelp: "Winning requests are the engine's desired state. A command accepted by Home Assistant does not confirm delivery to the physical light.",
     enabledRules: "Enabled rules", activeModes: "Active modes", engineState: "Coordinator status", entryState: "Integration status",
     activeRequests: "Active requests", idleRequests: "There are no active requests.", perLight: "Winners by light", noWinners: "No winning requests.",
@@ -125,17 +159,54 @@ function preferenceForm({ view, t, draft, status, version, ready, canSave, savin
     <button class="primary" data-save ${canSave ? "" : "disabled"}>${saving ? t.saving : t.save}</button></div></div>`;
 }
 
-function recoveryForm(t, stage) {
-  const color = { available: "#6633ff", lost: "#455061", restored: "#ffcc80" }[stage];
-  return `<div class="slm-form slm-settings-form"><h2>${t.recoveryTitle}</h2><p>${t.recoveryIntro}</p>
-    <div class="slm-settings-note"><strong>${t.recoveryExisting}</strong><p>${t.recoveryDetail}</p></div>
+export function validRecovery(draft) {
+  const inRange = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  return Boolean(draft && inRange(draft.attempts, 0, 12) && inRange(draft.initial, 2, 30) &&
+    inRange(draft.max, draft.initial, 120) && inRange(draft.settle, 2, 20));
+}
+
+export function recoveryMetrics(t, draft) {
+  if (!validRecovery(draft)) return `<p role="alert">${t.invalid_recovery_window}</p>`;
+  const waits = Array.from({ length: draft.attempts }, (_, index) =>
+    Math.min(draft.max, draft.initial * 2 ** Math.max(0, index - 1)));
+  const total = waits.reduce((sum, value) => sum + value, 0);
+  return `<div class="slm-recovery-metrics">
+    <div><small>${t.recoveryCount}</small><strong>${draft.attempts}</strong></div>
+    <div><small>${t.recoveryTime}</small><strong>${Math.floor(total / 60)} min ${total % 60} s</strong></div>
+    </div><p class="slm-settings-hint">${waits.length ? `${t.recoverySchedule} · ${waits.join(" · ")} s` : t.recoveryNoRetries}</p>`;
+}
+
+function recoveryForm({ t, draft, ready, canSave, saving, recoveryState: stage }) {
+  if (!draft) return "";
+  const inactive = stage === "lost" || (stage === "restored" && !draft.resync);
+  const color = inactive ? "#455061" : stage === "restored" ? "#ffcc80" : "#6633ff";
+  const checkbox = (key, title, hint) => `<label class="slm-check"><input type="checkbox"
+      data-admin-boolean="${key}" ${draft[key] ? "checked" : ""}><span><strong>${title}</strong>
+      <small class="slm-settings-hint">${hint}</small></span></label>`;
+  const number = (label, key, min, max) => numberField(label, key, draft[key], `min="${min}" max="${max}" step="1"`);
+  return `<div class="slm-form slm-settings-form"><fieldset ${!ready || saving ? "disabled" : ""}>
+    <div><h2>${t.recoveryTitle}</h2><p>${t.recoveryIntro}</p></div>
+    ${checkbox("resync", t.recoveryResync, t.recoveryResyncHelp)}
+    ${selectField(t.recoveryProfile, "profile", Object.entries(t.recoveryProfiles), draft.profile)}
+    <div><p class="slm-settings-hint">${t.recoveryHints[draft.profile]}</p>
+    ${draft.profile === "custom" ? `<div class="form-grid">${number(t.recoveryAttempts, "attempts", 0, 12)}
+      ${number(t.recoveryInitial, "initial", 2, 30)}${number(t.recoveryMax, "max", 2, 120)}</div>
+      <p class="slm-settings-hint">${t.recoveryZero}</p>` : ""}
+    <div data-recovery-summary>${recoveryMetrics(t, draft)}</div><p class="slm-settings-hint">${t.recoveryWaitHelp}</p></div>
+    <section class="slm-settings-section"><h2>${t.verificationTitle}</h2>
+      ${checkbox("verify", t.verificationToggle, t.verificationHelp)}
+      ${draft.verify ? `${number(t.verificationWindow, "settle", 2, 20)}<p class="slm-settings-hint">${t.verificationWindowHelp}</p>` : ""}
+      <div class="slm-settings-note"><strong>${t.verificationLimit}</strong><p>${t.verificationLimitHelp}</p></div></section></fieldset>
+    <div class="slm-actions"><button data-reset-preferences ${!ready || saving ? "disabled" : ""}>${t.recoveryReset}</button>
+    <button data-discard ${saving ? "disabled" : ""}>${t.cancel}</button>
+    <button data-save class="primary" ${canSave ? "" : "disabled"}>${saving ? t.saving : t.save}</button></div>
+    <section class="slm-settings-section slm-recovery-demo">
     <h2>${t.recoveryDemo}</h2><p>${t.recoveryDemoHelp}</p>
-    <div class="slm-preview slm-recovery-preview" role="status"><div class="slm-strip" style="--strip:${color};--intensity:${stage === "lost" ? ".22" : "1"}"></div>
-    <span>${t.recoveryState[stage]}</span></div>
+    <div class="slm-preview slm-recovery-preview" role="status"><div class="slm-strip" style="--strip:${color};--intensity:${inactive ? ".22" : "1"}"></div>
+    <span>${stage === "restored" && !draft.resync ? t.recoveryNoResync : t.recoveryState[stage]}</span></div>
     <div class="slm-actions"><button data-recovery-step="lost" ${stage === "lost" ? "disabled" : ""}>${t.loseLight}</button>
     <button class="primary" data-recovery-step="restored" ${stage === "lost" ? "" : "disabled"}>${t.restoreLight}</button>
-    <button data-recovery-step="available">${t.resetDemo}</button></div>
-    <div class="slm-settings-note"><strong>${t.recoveryPending}</strong><p>${t.recoveryPendingHelp}</p></div></div>`;
+    <button data-recovery-step="available">${t.resetDemo}</button></div></section></div>`;
 }
 
 function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendly, locale, timeZone }) {
@@ -175,6 +246,13 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
         <small>${t.maskedFor} · ${esc(listLights(decision.masked_targets))}</small></li>`;
     }).join("")}</ul>` : `<p>${runtime ? t.idleRequests : t.noData}</p>`}
     <h2>${t.perLight}</h2>${winners.length ? rows(winners.map(([light, id]) => [friendly(light), requestName(id)])) : `<p>${runtime ? t.noWinners : t.noData}</p>`}
+    ${runtime?.delivery && Object.keys(runtime.delivery).length ? `<h2>${t.deliveryTitle}</h2>${rows(
+      Object.entries(runtime.delivery).map(([light, report]) => [friendly(light), [
+        t.deliveryStates[report.state] ?? t.noData,
+        Number.isInteger(report.attempts) ? `${t.attemptsLabel} · ${report.attempts}` : null,
+        report.next_at ? `${t.nextAttempt} · ${displayTime(report.next_at)}` : null,
+      ].filter(Boolean).join(" · ")])
+    )}` : ""}
     <details class="slm-picker" data-admin-expanded="diagnostic-activity"><summary>${t.activity}</summary>
       ${runtime?.history?.length ? `<ol class="slm-diagnostic-list">${[...runtime.history].reverse().map((entry) =>
         `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.current ? requestName(entry.current) : t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
@@ -186,8 +264,8 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
 
 export function renderSettings(details) {
   const { view, t } = details;
+  if (view === "recovery") return recoveryForm(details);
   if (PREFERENCE_VIEWS.includes(view)) return preferenceForm(details);
-  if (view === "recovery") return recoveryForm(t, details.recoveryState);
   if (view === "diagnostics") return diagnosticsForm(details);
   return `<div class="slm-form slm-settings-form"><p>${t.nativeIntro}</p><p class="slm-settings-note">${t.nativePath}</p>
     <div class="slm-actions"><button data-back="native-footer">${t.backSettings}</button>
@@ -205,6 +283,10 @@ export const SETTINGS_STYLES = `
   .slm-settings-form [data-reset-preferences]{margin-inline-end:auto}
   .slm-recovery-preview{grid-template-rows:1fr auto auto 1fr;gap:10px;color:#f2f5fb;text-align:center;padding:14px}
   .slm-recovery-preview .slm-strip{grid-row:2}.slm-recovery-preview span{grid-row:3}
+  .slm-recovery-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .slm-recovery-metrics div{border:1px solid var(--divider-color);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+  .slm-recovery-metrics strong,.slm-settings-form .slm-check small{display:block;margin-top:4px}
+  .slm-recovery-demo{margin-top:16px}
   .slm-diagnostic-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
   .slm-diagnostic-summary div,.slm-diagnostic-list li,.slm-diagnostic-rows div{border:1px solid var(--divider-color);border-radius:9px;padding:10px;overflow-wrap:anywhere}
   .slm-diagnostic-summary strong,.slm-diagnostic-summary span,.slm-diagnostic-list :is(small,span){display:block}

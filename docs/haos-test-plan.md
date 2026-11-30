@@ -786,7 +786,7 @@ sugerencias dependen del contrato de cada dominio. [Implementación de
 Demo](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/components/demo/cover.py)
 · [Revisión de dominios y evidencia](design/c26-state-evidence/README.md).
 
-La única comprobación práctica pendiente para la corrección es el
+El propietario completó después el
 [recorrido de selectores, actualización, guardado y persistencia](haos-c26-state-checks.md).
 Las pruebas físicas, M-06 con dos controladores Zigbee y las variantes de
 Alexa/Matter Hub conservan su propio estado. La recarga de la integración
@@ -813,3 +813,17 @@ la luz de prueba.
 La prueba `browser_update` del cierre toma `20912ce` como punto de
 partida del salto entre revisiones versionadas. Conserva la comprobación
 del fallo original de C.2.5 a C.2.6 y la vuelta a la versión anterior.
+
+## Cierre definitivo de C.2.6 comunicado por el propietario
+
+El propietario aprobó **EF-01, EF-02, EF-03 y EF-04** y la revisión visual,
+sin observaciones, en HAOS VirtualBox con Core 2026.11.3 y el SHA
+`fa0c947fa2cdc7a03214d325edef6c0348f775cf`. Su cierre informa **88/88
+aprobaciones históricas**. Los casos y entornos documentados conservan sus
+resultados individuales. [Guía del SHA validado](haos-c26-state-checks.md).
+
+La evidencia técnica de ese SHA se mantiene por separado. La matriz Linux
+registró 266 pruebas por versión de Core, 85,59 % de cobertura de ramas
+y 18 pruebas frontend. M-06 sigue pendiente con dos controladores Zigbee
+reales. M-10, M-15 y M-17 conservan el estado parcial. Las repeticiones
+físicas y las variantes de Alexa y Matter Hub mantienen sus registros.

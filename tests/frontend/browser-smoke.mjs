@@ -66,6 +66,9 @@ const demo = {
   status:{},
   engine_defaults: {tie_breaker:"newest",manual_policy:"service_only",min_command_interval:0.75},
   preferences: {show_sidebar:true,tie_breaker:"oldest",manual_policy:"temporary",min_command_interval:0.5},
+  recovery: {profile:"balanced",attempts:8,initial:5,max:60,resync:true,verify:false,settle:5},
+  recovery_defaults: {profile:"balanced",attempts:8,initial:5,max:60,resync:true,verify:false,settle:5},
+  recovery_profiles: {basic:[3,10,60],balanced:[8,5,60],persistent:[12,10,120]},
 };
 let admin = structuredClone(demo);
 let modeCalls = 0;
@@ -371,6 +374,7 @@ try {
   check(!admin.preferences.show_sidebar && admin.preferences.tie_breaker === "oldest", "General overwrote engine preferences");
   const beforeRecovery = mutations;
   pick('[data-settings-view="recovery"]').click();
+  await waitFor(() => pick('[data-path="profile"]:enabled'), "Recovery preferences did not load");
   pick('[data-recovery-step="lost"]').click();
   check(pick('.slm-recovery-preview').textContent.includes('desconectada'), "Disconnect simulation did not update");
   pick('[data-recovery-step="restored"]').click();

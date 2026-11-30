@@ -57,11 +57,15 @@ from .modules.admin_configuration import (
     validate_zone_removal,
 )
 from .modules.configuration import (
+    CONF_RECOVERY,
     ENGINE_DEFAULTS,
+    RECOVERY_DEFAULTS,
+    RECOVERY_PROFILES,
     PreferenceError,
     mutable_json,
     options_revision,
     read_preferences,
+    read_recovery,
     validate_preferences,
 )
 from .modules.modes import ModeDefinition, ModeValidationError, ZoneDefinition
@@ -1109,6 +1113,9 @@ def websocket_admin_get(hass, connection, msg) -> None:
             "admin": {
                 "preferences": read_preferences(entry.options),
                 "engine_defaults": ENGINE_DEFAULTS,
+                "recovery": read_recovery(entry.options),
+                "recovery_defaults": RECOVERY_DEFAULTS,
+                "recovery_profiles": RECOVERY_PROFILES,
                 "managed": sorted(managed),
                 "lights": _available_lights(hass, managed),
                 "areas": [
@@ -1183,14 +1190,18 @@ async def _async_prepare_admin_edit(hass, entry, msg):
     kind = msg["kind"]
     operation = msg["operation"]
     item = msg.get("item", {})
-    if kind in {"general", "priorities"} and operation == "save":
+    if kind in {"general", "priorities", CONF_RECOVERY} and operation == "save":
         try:
             updates = validate_preferences(kind, item)
         except PreferenceError as err:
             raise VisualEditorError(
                 str(err), "Invalid configuration preference"
             ) from err
-        return updates, {"item": updates}, {}
+        return (
+            updates,
+            {"item": updates[CONF_RECOVERY] if kind == CONF_RECOVERY else updates},
+            {},
+        )
     managed = _authorized_targets(entry)
     zones = _configured_definitions(entry, CONF_ZONES)
     modes = _configured_definitions(entry, CONF_MODES)

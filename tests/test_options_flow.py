@@ -19,6 +19,13 @@ from custom_components.smart_led_manager.const import (
     CONF_SHOW_SIDEBAR,
     CONF_ZONES,
 )
+from custom_components.smart_led_manager.modules.configuration import (
+    CONF_RECOVERY,
+    RECOVERY_DEFAULTS,
+    PreferenceError,
+    read_recovery,
+    validate_preferences,
+)
 
 
 class _ConfigEntries:
@@ -46,6 +53,46 @@ def _flow(
     )
     flow.handler = "entry-1"
     return flow, entry
+
+
+class RecoveryOptionsTests(unittest.IsolatedAsyncioTestCase):
+    def test_legacy_and_profile_defaults(self) -> None:
+        self.assertEqual(read_recovery({}), RECOVERY_DEFAULTS)
+        saved = validate_preferences(
+            "recovery", {**RECOVERY_DEFAULTS, "profile": "basic", "attempts": 11}
+        )
+        self.assertEqual(saved[CONF_RECOVERY]["attempts"], 3)
+        self.assertEqual(
+            read_recovery({CONF_RECOVERY: {"profile": "broken"}}), RECOVERY_DEFAULTS
+        )
+
+    async def test_native_advanced_validates_custom_profile_and_merges_options(
+        self,
+    ) -> None:
+        flow, entry = _flow(options={"protected": "keep"})
+        choices = {
+            "tie_breaker": "newest",
+            "manual_policy": "service_only",
+            "min_command_interval": 0.75,
+        }
+        custom = {
+            **RECOVERY_DEFAULTS,
+            "profile": "custom",
+            "attempts": 0.0,
+            "initial": 6.0,
+            "max": 6.0,
+        }
+        with self.assertRaisesRegex(PreferenceError, "invalid_recovery_window"):
+            validate_preferences("recovery", {**custom, "max": 5})
+        invalid = await flow.async_step_advanced(
+            {**choices, "recovery": {**custom, "settle": 1}}
+        )
+        self.assertEqual(invalid["errors"], {"base": "invalid_recovery_window"})
+        saved = await flow.async_step_advanced({**choices, "recovery": custom})
+        self.assertEqual(saved["type"], FlowResultType.CREATE_ENTRY)
+        self.assertEqual(saved["data"]["protected"], "keep")
+        self.assertEqual(saved["data"][CONF_RECOVERY]["attempts"], 0)
+        self.assertEqual(entry.options, {"protected": "keep"})
 
 
 def _zone() -> dict[str, object]:

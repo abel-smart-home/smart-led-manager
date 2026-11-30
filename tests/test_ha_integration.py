@@ -12,6 +12,7 @@ import probatio
 import pytest
 from homeassistant.components import frontend
 from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
     ATTR_SUPPORTED_COLOR_MODES,
     ColorMode,
 )
@@ -52,7 +53,11 @@ from custom_components.smart_led_manager.const import (
 )
 from custom_components.smart_led_manager.coordinator import SmartLEDCoordinator
 from custom_components.smart_led_manager.models import LightCommand, Request, utc_now
-from custom_components.smart_led_manager.modules.configuration import options_revision
+from custom_components.smart_led_manager.modules.configuration import (
+    CONF_RECOVERY,
+    RECOVERY_DEFAULTS,
+    options_revision,
+)
 from custom_components.smart_led_manager.modules.rules import RuleManager
 from custom_components.smart_led_manager.registry import (
     central_device_identifier,
@@ -101,6 +106,63 @@ async def test_config_flow_creates_allowlisted_entry(hass) -> None:
     assert result["options"][CONF_TIE_BREAKER] == "newest"
     assert result["options"][CONF_MANUAL_POLICY] == "service_only"
     assert result["options"][CONF_MIN_COMMAND_INTERVAL] > 0
+
+
+async def test_recovery_real_report_verifies_without_blocking_another_light(
+    hass,
+) -> None:
+    """Subscribe to HA reports and keep dispatch independent during verification."""
+    strip, side = "light.strip", "light.side"
+    attributes = {
+        ATTR_SUPPORTED_COLOR_MODES: [ColorMode.RGB],
+        ATTR_SUPPORTED_FEATURES: 0,
+        ATTR_BRIGHTNESS: 100,
+    }
+    hass.states.async_set(strip, STATE_ON, attributes)
+    hass.states.async_set(side, STATE_OFF, attributes)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [strip, side]},
+        options={CONF_RECOVERY: {**RECOVERY_DEFAULTS, "verify": True}},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    calls = {}
+
+    async def record(call):
+        calls[call.data["entity_id"]] = call.context
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    runtime = entry.runtime_data
+    runtime.controller.invalidate_applied_state(strip)
+    for target in (strip, side):
+        await runtime.async_submit(
+            Request(
+                request_id=target,
+                source="test",
+                name="Verification",
+                module="scene",
+                priority=50,
+                targets=frozenset({target}),
+                command=LightCommand(brightness=100),
+                activated_at=utc_now(),
+            )
+        )
+    assert set(calls) == {strip, side}
+    assert runtime.controller.delivery_diagnostics()[strip]["state"] == "awaiting"
+    # The same state and attributes produce EVENT_STATE_REPORTED, not a
+    # STATE_CHANGED event. A cached snapshot from before dispatch was ignored.
+    hass.states.async_set(strip, STATE_ON, attributes, context=calls[strip])
+    hass.states.async_set(side, STATE_ON, attributes, context=calls[side])
+    await hass.async_block_till_done()
+    assert runtime.controller.delivery_diagnostics() == {
+        strip: {"state": "matched"},
+        side: {"state": "matched"},
+    }
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert runtime._recovery_tasks == {}
 
 
 @pytest.mark.parametrize("language", ["es", "es-419"])
