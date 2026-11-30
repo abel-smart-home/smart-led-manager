@@ -74,11 +74,13 @@ class _Confirmation:
     projection: Mapping[str, object]
     direct_rgb: bool
 
-    def compare(self, state: State | None) -> bool | None:
+    def compare(
+        self, state: State | None, *, deadline: datetime | None = None
+    ) -> bool | None:
         """Compare a fresh HA report with the command sent to HA."""
         if (
             state is None
-            or not self.not_before < state.last_reported <= self.deadline
+            or not self.not_before < state.last_reported <= (deadline or self.deadline)
             or state.state not in (STATE_ON, STATE_OFF)
         ):
             return None
@@ -159,7 +161,7 @@ class RGBLightController:
         self._desired: dict[str, _Desired] = {}
         self._workers: dict[str, asyncio.Task[ApplyResult]] = {}
         self._retrying: set[str] = set()
-        self._initial_resync: set[str] = set()
+        self._initial_attempt: set[str] = set()
         self._held: set[str] = set()
         self._offline: set[str] = set()
         self._stalled: set[str] = set()
@@ -194,6 +196,20 @@ class RGBLightController:
         """Return safe delivery results, without payloads or service errors."""
         return {target: dict(row) for target, row in self._delivery.items()}
 
+    def is_confirming(self, target: str) -> bool:
+        """Keep unattributed reports in the confirmation path during fixed sends."""
+        desired = self._desired.get(target)
+        worker = self._workers.get(target)
+        return (
+            self._confirmation_window is not None
+            and desired is not None
+            and not desired.animated
+            and (
+                target in self._confirmations
+                or (worker is not None and not worker.done())
+            )
+        )
+
     def mark_unavailable(self, target: str) -> None:
         """Forget any outstanding confirmation when a device disappears."""
         self._offline.add(target)
@@ -225,7 +241,7 @@ class RGBLightController:
         return await self._async_wait_for_worker(target, desired)
 
     async def async_retry(
-        self, target: str, *, reconnect: bool = False
+        self, target: str, *, reconnect: bool = False, reassert: bool = False
     ) -> ApplyResult | None:
         """Retry the retained current intent without creating a new generation."""
         desired = self._desired.get(target)
@@ -242,9 +258,11 @@ class RGBLightController:
             self._offline.discard(target)
             self._stalled.discard(target)
             self._confirmations.pop(target, None)
-            self._initial_resync.add(target)
+            self._initial_attempt.add(target)
         elif target in self._stalled:
             return ApplyResult(target, ApplyStatus.RETAINED)
+        elif reassert and target not in self._held and target not in self._offline:
+            self._initial_attempt.add(target)
         self._retrying.add(target)
         return await self._async_wait_for_worker(target, desired, recovery=True)
 
@@ -289,7 +307,7 @@ class RGBLightController:
         """
         self._desired.pop(target, None)
         self._retrying.discard(target)
-        self._initial_resync.discard(target)
+        self._initial_attempt.discard(target)
         self._held.discard(target)
         self._offline.discard(target)
         self._stalled.discard(target)
@@ -328,7 +346,7 @@ class RGBLightController:
         self._held.clear()
         self._offline.clear()
         self._stalled.clear()
-        self._initial_resync.clear()
+        self._initial_attempt.clear()
         self._confirmations.clear()
         self._delivery.clear()
         self._force_send.clear()
@@ -342,7 +360,7 @@ class RGBLightController:
             return await self._async_worker_loop(target)
         finally:
             self._retrying.discard(target)
-            self._initial_resync.discard(target)
+            self._initial_attempt.discard(target)
 
     async def _async_worker_loop(self, target: str) -> ApplyResult:
         tracked: _Desired | None = None
@@ -372,10 +390,18 @@ class RGBLightController:
                     return self._exhausted(
                         target, "fresh report differs from the order"
                     )
-                self.invalidate_applied_state(target)
                 await self._async_backoff(target, attempts)
                 if not self._current(target, desired):
                     continue
+                if target in self._offline:
+                    return ApplyResult(target, ApplyStatus.OFFLINE)
+                latest = expected.compare(self._hass.states.get(target), deadline=utc_now())
+                if latest is not False:
+                    self._delivery[target] = {
+                        "state": "matched" if latest else "unconfirmed"
+                    }
+                    return ApplyResult(target, ApplyStatus.APPLIED)
+                self.invalidate_applied_state(target)
 
             if not self._current(target, desired):
                 if self._desired.get(target) is not desired:
@@ -383,7 +409,7 @@ class RGBLightController:
                 self._desired.pop(target, None)
                 return ApplyResult(target, ApplyStatus.SUPERSEDED)
 
-            initial = target in self._initial_resync or not recovering
+            initial = target in self._initial_attempt or not recovering
             if not initial and attempts >= self._max_recovery_attempts:
                 return self._exhausted(target, "retry budget exhausted")
             try:
@@ -403,7 +429,7 @@ class RGBLightController:
                 ):
                     continue
                 self._held.add(target)
-                self._initial_resync.discard(target)
+                self._initial_attempt.discard(target)
                 attempts += int(not initial)
                 detail = f"{type(error).__name__}: {error}"
                 if (
@@ -441,7 +467,7 @@ class RGBLightController:
                 continue
             if result.status is not ApplyStatus.APPLIED:
                 return result
-            self._initial_resync.discard(target)
+            self._initial_attempt.discard(target)
             self._held.discard(target)
             attempts += int(not initial)
             if not recovering or not result.verify_pending:

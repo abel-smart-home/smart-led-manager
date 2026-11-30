@@ -129,10 +129,16 @@ async def test_recovery_real_report_verifies_without_blocking_another_light(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    calls = {}
+    calls = []
 
     async def record(call):
-        calls[call.data["entity_id"]] = call.context
+        target = call.data["entity_id"]
+        calls.append((target, call.context))
+        if target == side:
+            # Some integrations report during the blocking call without
+            # propagating its Context. It must not start a parallel reassert.
+            hass.states.async_set(side, STATE_ON, attributes)
+            await asyncio.sleep(0)
 
     hass.services.async_register("light", SERVICE_TURN_ON, record)
     runtime = entry.runtime_data
@@ -150,17 +156,17 @@ async def test_recovery_real_report_verifies_without_blocking_another_light(
                 activated_at=utc_now(),
             )
         )
-    assert set(calls) == {strip, side}
+    assert [target for target, _ in calls] == [strip, side]
     assert runtime.controller.delivery_diagnostics()[strip]["state"] == "awaiting"
     # The same state and attributes produce EVENT_STATE_REPORTED, not a
     # STATE_CHANGED event. A cached snapshot from before dispatch was ignored.
-    hass.states.async_set(strip, STATE_ON, attributes, context=calls[strip])
-    hass.states.async_set(side, STATE_ON, attributes, context=calls[side])
+    hass.states.async_set(strip, STATE_ON, attributes, context=calls[0][1])
     await hass.async_block_till_done()
     assert runtime.controller.delivery_diagnostics() == {
         strip: {"state": "matched"},
         side: {"state": "matched"},
     }
+    assert len(calls) == 2
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert runtime._recovery_tasks == {}
 

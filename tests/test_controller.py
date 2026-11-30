@@ -115,6 +115,10 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (await controller.async_retry(target)).status, ApplyStatus.RETAINED
         )
+        self.assertEqual(
+            (await controller.async_retry(target, reassert=True)).status,
+            ApplyStatus.RETAINED,
+        )
         self.assertEqual(len(hass.services.calls), 1)
         controller.mark_unavailable(target)
         self.assertEqual(
@@ -122,6 +126,12 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             ApplyStatus.APPLIED,
         )
         self.assertEqual(len(hass.services.calls), 2)
+        controller.invalidate_applied_state(target)
+        self.assertEqual(
+            (await controller.async_retry(target, reassert=True)).status,
+            ApplyStatus.APPLIED,
+        )
+        self.assertEqual(len(hass.services.calls), 3)
 
     async def test_permission_failure_is_terminal_and_redacted(self) -> None:
         hass = _Hass(_state())
@@ -155,7 +165,11 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(controller.async_shutdown)
         first = await controller.async_apply(target, LightCommand())
         self.assertTrue(first.verify_pending)
-        with patch.object(controller, "_async_confirm", side_effect=[False, False]):
+        async def disagree(*_args) -> bool:
+            hass.states.values[target] = _state(STATE_OFF)
+            return False
+
+        with patch.object(controller, "_async_confirm", side_effect=disagree):
             result = await controller.async_retry(target)
         self.assertTrue(result.retry_exhausted)
         self.assertEqual(len(hass.services.calls), 3)
@@ -164,6 +178,30 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             controller.delivery_diagnostics()[target],
             {"state": "exhausted", "attempts": 2},
         )
+
+    @patch(
+        "custom_components.smart_led_manager.controllers.rgb.asyncio.sleep",
+        new_callable=AsyncMock,
+    )
+    async def test_late_matching_report_avoids_a_corrective_send(
+        self, sleep: AsyncMock
+    ) -> None:
+        target = "light.strip"
+        hass = _Hass(_state())
+        controller = RGBLightController(hass, confirmation_window=5)
+        self.addAsyncCleanup(controller.async_shutdown)
+        await controller.async_apply(target, LightCommand())
+
+        async def report(_delay: float) -> None:
+            hass.states.values[target] = _state(STATE_ON)
+
+        sleep.side_effect = report
+        with patch.object(controller, "_async_confirm", return_value=False):
+            self.assertEqual(
+                (await controller.async_retry(target)).status, ApplyStatus.APPLIED
+            )
+        self.assertEqual(len(hass.services.calls), 1)
+        self.assertEqual(controller.delivery_diagnostics()[target], {"state": "matched"})
 
     async def test_animation_keeps_latest_frame_without_reopening_exhaustion(
         self,

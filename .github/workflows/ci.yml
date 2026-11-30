@@ -98,7 +98,7 @@ jobs:
           mkdir -p "$fixture"/{previous,broken,validated,config/.storage}
           git archive e9ac4753680f03a541483ddab43277039bb0d39e custom_components/smart_led_manager | tar -x -C "$fixture/previous"
           git archive 5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872 custom_components/smart_led_manager | tar -x -C "$fixture/broken"
-          git archive 20912ce42f62552068a4ebf5cd2367c416acabed custom_components/smart_led_manager | tar -x -C "$fixture/validated"
+          git archive fa0c947fa2cdc7a03214d325edef6c0348f775cf custom_components/smart_led_manager | tar -x -C "$fixture/validated"
           printf 'default_config:\n' > "$fixture/config/configuration.yaml"
           printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$fixture/config/.storage/onboarding"
       - name: Reproduce, update, reload, and roll back in one browser profile

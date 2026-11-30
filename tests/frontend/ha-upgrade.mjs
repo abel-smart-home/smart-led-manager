@@ -275,11 +275,31 @@ await withPanelBrowser({
   const approved = await graph(validated, true);
   assert.notEqual(approved.prefix, upgraded.prefix);
   await checkConfiguration("oldest");
-  await restart("final-c26", fixed);
+  assert.equal((await ws("admin/get")).admin.recovery, undefined);
+  await restart("d1", fixed);
   assert.deepEqual(await graph(fixed, true), upgraded);
   await checkConfiguration("oldest");
-  await record("update between versioned C.2.6 revisions", {
+  const recovery = (await ws("admin/get")).admin.recovery;
+  assert.deepEqual(recovery, {
+    profile: "balanced", attempts: 8, initial: 5, max: 60, resync: true,
+    verify: false, settle: 5,
+  });
+  await run("click('[data-admin-view=settings]'); click('[data-settings-view=recovery]')");
+  await waitFor(() => run("pick('[data-path=profile]')?.value === 'balanced'"), "the upgraded recovery page");
+  await run("change('[data-path=profile]', 'basic', 'change'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=recovery]')"), "confirmed recovery save after warm update");
+  const basic = { ...recovery, profile: "basic", attempts: 3, initial: 10, max: 60 };
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  await restart("rollback-d1", validated);
+  assert.deepEqual(await graph(validated, true), approved);
+  await checkConfiguration("oldest");
+  await restart("d1-again", fixed);
+  assert.deepEqual(await graph(fixed, true), upgraded);
+  await checkConfiguration("oldest");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  assert.deepEqual(errors, []);
+  await record("approved C.2.6 to D.1 with rollback and repeated upgrade", {
     previousPrefix: approved.prefix, prefix: upgraded.prefix, modules: upgraded.modules,
-    cards: 5, preservedConfiguration: true, javascriptErrors: errors.length,
+    cards: 5, preservedConfiguration: true, preservedRecovery: true, javascriptErrors: errors.length,
   });
 });

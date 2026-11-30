@@ -658,4 +658,41 @@ await withPanelBrowser({
   assert.deepEqual(await api("/api/states/" + light), beforeDemoPreview);
   await mutate("delete", { rule_id: coverRule.id });
   console.log("Real Demo Kitchen Window open/closed, saved rule, optional trigger filters, binary sensors and simulation verified");
+
+  const [office, living] = ["light.office_rgbw_lights", "light.living_room_rgbww_lights"];
+  for (const entityId of [office, living]) {
+    const entry = await run(`document.querySelector('home-assistant').hass.callWS({
+      type: "config/entity_registry/get", entity_id: ${JSON.stringify(entityId)}
+    })`);
+    assert.equal(entry.platform, "demo", entityId);
+  }
+  const authorized = await ws("admin/mutate", {
+    revision:(await applied()).applied_revision, kind:"lights", operation:"save",
+    item:{targets:[light, office, living]},
+  });
+  await applied(authorized.revision);
+  const demoState = (target) => api("/api/states/" + target);
+  const demoScene = (target, brightness) => api("/api/services/smart_led_manager/set_scene", {
+    request_id:"d1-demo-" + target, targets:[target], brightness,
+  });
+  const expectDemo = (target, brightness, description) => waitFor(async () => {
+    const {state, attributes} = await demoState(target);
+    return state === "on" && attributes.brightness === brightness;
+  }, description);
+  await demoScene(office, 110);
+  await expectDemo(office, 110, "the initial RGBW request");
+  const originalOffice = await demoState(office);
+  // Inject availability through Core's state API. The Demo light services
+  // still apply all brightness commands and publish their own state.
+  await api("/api/states/" + office, {state:"unavailable", attributes:originalOffice.attributes});
+  await demoScene(office, 160);
+  await demoScene(living, 200);
+  await expectDemo(living, 200, "the independent RGBWW request while RGBW is offline");
+  assert.equal((await demoState(office)).state, "unavailable");
+  await api("/api/states/" + office, {
+    state:originalOffice.state, attributes:originalOffice.attributes,
+  });
+  await expectDemo(office, 160, "the latest RGBW request after availability returns");
+  await expectDemo(living, 200, "the unchanged independent RGBWW request");
+  console.log("D1-09: two Core Demo lights recovered independently with injected availability");
 });

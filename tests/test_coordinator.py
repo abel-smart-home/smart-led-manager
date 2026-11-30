@@ -445,8 +445,11 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         release_retry = asyncio.Event()
         tasks: list[asyncio.Task[None]] = []
 
-        async def _retry(target: str, *, reconnect: bool = False) -> ApplyResult:
+        async def _retry(
+            target: str, *, reconnect: bool = False, reassert: bool = False
+        ) -> ApplyResult:
             self.assertTrue(reconnect)
+            self.assertFalse(reassert)
             retry_started.set()
             await release_retry.wait()
             return ApplyResult(target, ApplyStatus.APPLIED)

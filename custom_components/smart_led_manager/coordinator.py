@@ -73,6 +73,7 @@ class SmartLEDCoordinator:
     """Own the engine, physical controller, subscriptions, and persistence."""
 
     _resync_on_available = True
+    _verification_enabled = False
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -145,6 +146,7 @@ class SmartLEDCoordinator:
         self._recovery_tasks: dict[str, asyncio.Task[None]] = {}
         self._failed_send_recovery_delay = recovery["initial"]
         self._resync_on_available = recovery["resync"]
+        self._verification_enabled = recovery["verify"]
         self._mutation_lock = asyncio.Lock()
         self._started = False
 
@@ -644,6 +646,8 @@ class SmartLEDCoordinator:
         if self.controller.is_own_context(event.context):
             return
         if self.manual_policy == "service_only":
+            if self._verification_enabled and self.controller.is_confirming(target):
+                return
             self.controller.invalidate_applied_state(target)
             self._schedule_recovery(target, "reassert")
             return
@@ -701,7 +705,7 @@ class SmartLEDCoordinator:
             if delay > 0:
                 await asyncio.sleep(delay)
             result = await self.controller.async_retry(
-                target, reconnect=operation == "resync"
+                target, reconnect=operation == "resync", reassert=operation == "reassert"
             )
         except asyncio.CancelledError:
             raise
