@@ -88,7 +88,7 @@ class _Confirmation:
             return False
         if not self.turn_on:
             return True
-        checks: list[bool] = []
+        checks: list[bool | None] = []
         for key, tolerance in (
             (ATTR_BRIGHTNESS, 3),
             (ATTR_RGB_COLOR, 5),
@@ -111,7 +111,8 @@ class _Confirmation:
                         for channel in actual
                     )
                 ):
-                    return None
+                    checks.append(None)
+                    continue
                 checks.append(
                     all(
                         abs(a - b) <= tolerance
@@ -120,13 +121,14 @@ class _Confirmation:
                 )
             elif key == ATTR_BRIGHTNESS:
                 if type(actual) not in (int, float) or not math.isfinite(actual):
-                    return None
-                checks.append(abs(actual - expected) <= tolerance)
-            elif actual is None:
-                return None
+                    checks.append(None)
+                else:
+                    checks.append(abs(actual - expected) <= tolerance)
             else:
-                checks.append(actual == expected)
-        return all(checks)
+                checks.append(None if actual is None else actual == expected)
+        if False in checks:
+            return False
+        return None if None in checks else True
 
 
 class RGBLightController:
@@ -541,6 +543,7 @@ class RGBLightController:
                         target, state, desired
                     )
                 except UnsupportedLightCommandError:
+                    self._stalled.add(target)
                     self._delivery[target] = {"state": "blocked"}
                     raise
                 if target not in self._force_send:

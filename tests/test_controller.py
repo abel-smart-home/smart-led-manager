@@ -228,6 +228,22 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(resumed.verify_pending)
         self.assertEqual(hass.services.calls[-1][2][ATTR_BRIGHTNESS], 70)
 
+    async def test_incompatible_animation_does_not_repeat_blocked_projection(self) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(modes=[ColorMode.BRIGHTNESS]))
+        controller = RGBLightController(hass)
+        self.addAsyncCleanup(controller.async_shutdown)
+        with self.assertRaises(UnsupportedLightCommandError):
+            await controller.async_apply(
+                target, LightCommand(color=(1, 2, 3)), animated=True
+            )
+        result = await controller.async_apply(
+            target, LightCommand(color=(4, 5, 6)), animated=True
+        )
+        self.assertEqual(result.status, ApplyStatus.RETAINED)
+        self.assertEqual(controller.delivery_diagnostics()[target], {"state": "blocked"})
+        self.assertEqual(hass.services.calls, [])
+
     def test_report_freshness_transition_tolerances_and_color_mode(self) -> None:
         start = utc_now()
         after = start + timedelta(seconds=10)
@@ -263,6 +279,10 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         )
         converted = _Confirmation(after, deadline, True, direct.projection, False)
         self.assertIsNone(converted.compare(report(deadline)))
+        self.assertIs(
+            converted.compare(report(deadline, {**attributes, ATTR_BRIGHTNESS: 104})),
+            False,
+        )
 
     """Exercise deduplication, offline retention, and stale work replacement."""
 
