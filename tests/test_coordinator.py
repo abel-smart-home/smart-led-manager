@@ -715,6 +715,36 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(task_call.args[1], "smart_led_manager_reassert_light.strip")
         task_call.args[0].close()
 
+    def test_reconnection_with_resync_disabled_does_not_reassert(self) -> None:
+        coordinator = SmartLEDCoordinator.__new__(SmartLEDCoordinator)
+        coordinator._started = True
+        coordinator._resync_on_available = False
+        coordinator.targets = TargetResolver(["light.strip"])
+        coordinator.manual_policy = "service_only"
+        coordinator.controller = Mock()
+        coordinator._schedule_recovery = Mock()
+        target = "light.strip"
+        context = Context()
+
+        for previous, current in (
+            (STATE_ON, STATE_UNAVAILABLE),
+            (STATE_UNAVAILABLE, STATE_OFF),
+        ):
+            coordinator._async_light_state_changed(
+                SimpleNamespace(
+                    data={
+                        "entity_id": target,
+                        "old_state": State(target, previous),
+                        "new_state": State(target, current),
+                    },
+                    context=context,
+                )
+            )
+
+        coordinator.controller.mark_unavailable.assert_called_once_with(target)
+        coordinator.controller.invalidate_applied_state.assert_not_called()
+        coordinator._schedule_recovery.assert_not_called()
+
     async def test_late_notification_expiry_recovers_lower_and_clears_stale_work(
         self,
     ) -> None:

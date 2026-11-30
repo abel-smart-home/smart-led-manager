@@ -386,6 +386,19 @@ await withPanelBrowser({
       await run("document.fonts.ready.then(() => true)");
       await delay(400);
       await checkNavigation(view);
+      if (view === "recovery") {
+        const sizes = await run(`(() => {
+          const checkbox = pick('[data-admin-boolean=resync]');
+          const summary = pick('.slm-recovery-metrics strong');
+          return {
+            width: checkbox.getBoundingClientRect().width,
+            height: checkbox.getBoundingClientRect().height,
+            emphasis: parseFloat(getComputedStyle(summary).fontSize) >
+              parseFloat(getComputedStyle(summary.previousElementSibling).fontSize),
+          };
+        })()`);
+        assert.deepEqual(sizes, {width:20, height:20, emphasis:true});
+      }
       await captureSetting(device, view);
       console.log(device, view, await run("pick('h1').textContent"));
       if (view === "recovery") {

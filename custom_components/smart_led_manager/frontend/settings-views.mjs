@@ -184,7 +184,7 @@ function recoveryForm({ t, draft, ready, canSave, saving, recoveryState: stage }
       data-admin-boolean="${key}" ${draft[key] ? "checked" : ""}><span><strong>${title}</strong>
       <small class="slm-settings-hint">${hint}</small></span></label>`;
   const number = (label, key, min, max) => numberField(label, key, draft[key], `min="${min}" max="${max}" step="1"`);
-  return `<div class="slm-form slm-settings-form"><fieldset ${!ready || saving ? "disabled" : ""}>
+  return `<div class="slm-form slm-settings-form slm-recovery-form"><fieldset ${!ready || saving ? "disabled" : ""}>
     <div><h2>${t.recoveryTitle}</h2><p>${t.recoveryIntro}</p></div>
     ${checkbox("resync", t.recoveryResync, t.recoveryResyncHelp)}
     ${selectField(t.recoveryProfile, "profile", Object.entries(t.recoveryProfiles), draft.profile)}
@@ -281,11 +281,15 @@ export const SETTINGS_STYLES = `
   .slm-settings-form .slm-picker label{margin-top:12px}
   .slm-settings-form [role=alert]{color:var(--error-color,#b91c1c)}
   .slm-settings-form [data-reset-preferences]{margin-inline-end:auto}
+  .slm-recovery-form label.slm-check{align-items:flex-start;gap:10px}
+  .slm-recovery-form .slm-check input[type=checkbox]{flex:none;margin:0}
   .slm-recovery-preview{grid-template-rows:1fr auto auto 1fr;gap:10px;color:#f2f5fb;text-align:center;padding:14px}
   .slm-recovery-preview .slm-strip{grid-row:2}.slm-recovery-preview span{grid-row:3}
   .slm-recovery-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .slm-recovery-metrics div{border:1px solid var(--divider-color);border-radius:9px;padding:10px;overflow-wrap:anywhere}
   .slm-recovery-metrics strong,.slm-settings-form .slm-check small{display:block;margin-top:4px}
+  .slm-recovery-metrics strong{font-size:1.25em}
+  .slm-recovery-metrics small{color:var(--secondary-text-color)}
   .slm-recovery-demo{margin-top:16px}
   .slm-diagnostic-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
   .slm-diagnostic-summary div,.slm-diagnostic-list li,.slm-diagnostic-rows div{border:1px solid var(--divider-color);border-radius:9px;padding:10px;overflow-wrap:anywhere}
