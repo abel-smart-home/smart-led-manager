@@ -431,6 +431,8 @@ async def test_notice_definition_updates_action_schema_and_renews_one_request(
         "preference",
         "rename",
         "delete",
+        "duration",
+        "disable",
         "retarget",
         "authorization",
         "reload",
@@ -441,7 +443,7 @@ async def test_notice_definition_updates_action_schema_and_renews_one_request(
 async def test_notice_lifetime_across_configuration_and_reload(
     hass, hass_ws_client, scenario
 ) -> None:
-    """An active notice ends with its runtime. Definitions and current lower intent remain."""
+    """Only compatible configuration reloads transfer live transient executions."""
     light, side = "light.strip", "light.side"
     for target in (light, side):
         hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
@@ -497,7 +499,15 @@ async def test_notice_lifetime_across_configuration_and_reload(
     assert (light, (255, 80, 0)) in sent and (side, (255, 80, 0)) in sent
     initial_sends = len(sent)
 
-    if scenario in {"preference", "rename", "delete", "retarget", "authorization"}:
+    if scenario in {
+        "preference",
+        "rename",
+        "delete",
+        "retarget",
+        "authorization",
+        "duration",
+        "disable",
+    }:
         client = await hass_ws_client()
         command = {
             "id": 1,
@@ -514,21 +524,19 @@ async def test_notice_lifetime_across_configuration_and_reload(
                 type=f"{DOMAIN}/admin/mutate", operation="save", kind=kind, item=item
             )
         else:
-            updated = (
-                {**original, "name": "Aviso renombrado"}
-                if scenario == "rename"
-                else {
-                    **original,
-                    "target_selection": {"entities": [side]},
-                }
-            )
+            edits = {
+                "rename": {"name": "Aviso renombrado"},
+                "retarget": {"target_selection": {"entities": [side]}},
+                "duration": {"duration": 75},
+                "disable": {"enabled": False},
+            }
             command.update(
                 type=f"{DOMAIN}/smart_rules/mutate",
                 operation="delete" if scenario == "delete" else "update",
                 rule_id="saved",
             )
             if scenario != "delete":
-                command["rule"] = updated
+                command["rule"] = {**original, **edits[scenario]}
         await client.send_json(command)
         response = await client.receive_json()
         assert response["success"], response
@@ -559,12 +567,28 @@ async def test_notice_lifetime_across_configuration_and_reload(
     assert runtime.expiry.deadline is None
     assert not runtime.controller.retained_targets
     assert not runtime.controller.pending_targets
-    assert (await successor.engine.async_requests()) == (lower,)
-    assert sent[initial_sends:] == [(side, (0, 0, 255))]
-    if scenario == "delete":
+    transferred = scenario in {"preference", "rename", "retarget", "authorization"}
+    if transferred:
+        resumed = await successor.engine.async_winner(side)
+        assert resumed.request_id == active.request_id
+        assert resumed.activated_at == active.activated_at
+        assert resumed.expires_at == active.expires_at
+        assert resumed.targets == (
+            frozenset({side})
+            if scenario in {"retarget", "authorization"}
+            else active.targets
+        )
+        assert resumed.name == ("Aviso renombrado" if scenario == "rename" else "Aviso")
+        assert all(color == (255, 80, 0) for _, color in sent[initial_sends:])
+    else:
+        assert (await successor.engine.async_requests()) == (lower,)
+        assert sent[initial_sends:] == [(side, (0, 0, 255))]
+    if scenario in {"delete", "disable"}:
         with pytest.raises(ServiceValidationError) as rejected:
             await run_saved()
-        assert rejected.value.translation_key == "notice_not_found"
+        assert rejected.value.translation_key == (
+            "notice_not_found" if scenario == "delete" else "notice_disabled"
+        )
     else:
         assert successor.notice_choices() == [
             {
@@ -577,6 +601,119 @@ async def test_notice_lifetime_across_configuration_and_reload(
         assert new_run["request_id"] == started["request_id"]
         assert new_run["targets"] == [side]
         assert sent[-1] == (side, (255, 80, 0))
+    if scenario == "duration":
+        await run_saved()
+        restarted = await successor.engine.async_winner(side)
+        assert restarted.expires_at - restarted.activated_at == timedelta(seconds=75)
+
+
+@pytest.mark.parametrize("resync", [True, False])
+async def test_temporal_offline_pause_preserves_d1_reconnect_choice(
+    hass, resync
+) -> None:
+    target = "light.strip"
+    attributes = {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
+    hass.states.async_set(target, STATE_OFF, attributes)
+    sent = []
+
+    async def record(call):
+        sent.append(call.data["entity_id"])
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [target]},
+        options={
+            CONF_MIN_COMMAND_INTERVAL: 0.1,
+            CONF_RECOVERY: {**RECOVERY_DEFAULTS, "resync": resync},
+            CONF_RULES: [
+                {
+                    "id": "timed",
+                    "name": "Aviso",
+                    "type": "notice",
+                    "targets": [target],
+                    "rgb_color": [100, 40, 25],
+                    "duration": 10,
+                    "temporary_policy": "resume",
+                    "pause_unavailable": True,
+                    "max_wait": 60,
+                }
+            ],
+        },
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    runtime = entry.runtime_data
+    now = utc_now()
+    seconds = 0.0
+    runtime.engine._clock = lambda: now + timedelta(seconds=seconds)
+    runtime.engine._monotonic = lambda: seconds
+    result = await runtime.async_run_notice("timed")
+    request_id = result["request_id"]
+    assert sent == [target]
+    seconds = 3
+    hass.states.async_set(target, STATE_UNAVAILABLE, attributes)
+    await hass.async_block_till_done()
+    seconds = 20
+    balances = (await runtime.engine.async_timing_snapshot())[request_id][1]
+    assert balances == {target: 7}
+    assert (await runtime.async_diagnostics())["temporary"][0]["state"] == "unavailable"
+    hass.states.async_set(target, STATE_OFF, attributes)
+    await hass.async_block_till_done()
+    assert sent == [target] * (2 if resync else 1)
+    seconds = 27
+    await runtime._async_expire()
+    assert await runtime.engine.async_winner(target) is None
+    assert not runtime._availability_tasks
+
+
+async def test_resume_event_transfers_without_replay_or_store(hass) -> None:
+    target = "light.strip"
+    hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    hass.services.async_register("light", SERVICE_TURN_ON, lambda _call: None)
+    definition = {
+        "id": "timed_event",
+        "name": "Evento",
+        "type": "event",
+        "targets": [target],
+        "trigger": {"platform": "event", "event_type": "slm_timing_test"},
+        "rgb_color": [150, 10, 20],
+        "duration": 10,
+        "temporary_policy": "resume",
+        "max_wait": 60,
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [target]},
+        options={CONF_RULES: [definition]},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    runtime = entry.runtime_data
+    hass.bus.async_fire("slm_timing_test")
+    await hass.async_block_till_done()
+    old = await runtime.engine.async_winner(target)
+    assert old.request_id == "rule:timed_event"
+    assert runtime.rules._event_expiry == {}
+    assert await runtime.engine.async_serialize(persistent_only=True) == []
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_RULES: [{**definition, "name": "Renombrado"}]}
+    )
+    await hass.async_block_till_done()
+    successor = entry.runtime_data
+    assert successor is not runtime and runtime.status == "stopped"
+    winner = await successor.engine.async_winner(target)
+    assert winner.request_id == old.request_id
+    assert (
+        winner.activated_at == old.activated_at and winner.expires_at == old.expires_at
+    )
+    assert winner.name == "Renombrado"
+    assert successor.rules._event_expiry == {}
+    assert await successor.engine.async_serialize(persistent_only=True) == []
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await entry.runtime_data.engine.async_winner(target) is None
 
 
 async def test_panel_and_native_preferences_share_revision_and_live_ranking(

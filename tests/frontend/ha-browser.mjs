@@ -137,7 +137,12 @@ await withPanelBrowser({
         await run(`change('[data-path="name"]', ${JSON.stringify(title)}, 'input');
           change('[data-add-choice="target_selection.entities"]', "${light}", 'change');`);
         if (view === "notice") {
-          await run(`change('[data-path="animation"]', 'pulse', 'change'); click('[data-simulate-notice]')`);
+          assert.equal(await run("!!pick('[data-path=max_wait]')"), false);
+          await run(`change('[data-path="name"]', 'Lavadora terminada', 'input');
+            change('[data-path=duration]', '10', 'input');
+            change('[data-color]', '#21c157', 'change');
+            click('[data-temporal-policy=resume]'); click('[data-boolean=pause_unavailable]')`);
+          assert.match(await run("pick('[data-timing-summary]').textContent"), /310 s/);
         } else {
           if (view === "advanced") {
             await run(`change('[data-path="conditions.conditions.0.entity_id"]', '${sources.presence[0]}', 'change');
@@ -155,6 +160,25 @@ await withPanelBrowser({
       const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
       await writeFile(join(output, device + "-" + view + ".png"), Buffer.from(screenshot.data, "base64"));
       console.log(device, view, await run("pick('h1').textContent"));
+      if (view === "notice") {
+        const before = await api("/api/states/" + light);
+        const beforeRevision = await run("panel()._revision");
+        await run("pick('.slm-timing').scrollIntoView({block:'start'})");
+        await captureSetting(device, "notice-behavior");
+        await run("pick('[data-timing-preview]').scrollIntoView({block:'center'})");
+        await captureSetting(device, "notice-simulation");
+        await run(`click('[data-timing-action=start]');
+          for (let i=0; i<3; i++) click('[data-timing-action=advance]');
+          click('[data-timing-action=interrupt]'); click('[data-timing-action=offline]');
+          for (let i=0; i<15; i++) click('[data-timing-action=advance]');`);
+        assert.match(await run("pick('[data-time-target=0]').textContent"), /7 s restantes/);
+        assert.match(await run("pick('[data-time-target=1]').textContent"), /7 s restantes/);
+        await run("click('[data-timing-action=expire]')");
+        assert.match(await run("pick('[data-time-target=1]').textContent"), /Aviso finalizado/);
+        await run("click('[data-timing-action=stop]')");
+        assert.deepEqual(await api("/api/states/" + light), before);
+        assert.equal(await run("panel()._revision"), beforeRevision);
+      }
       if (view === "home") {
         const layout = await run(`({
           columns: getComputedStyle(pick(".slm-grid")).gridTemplateColumns.split(" ").length,
@@ -559,6 +583,8 @@ await withPanelBrowser({
     await openCatalog();
     await run("click('[data-create]')");
     await field("type", "event");
+    await run("click('[data-temporal-policy=resume]')");
+    await captureControl(device, "event-timing", "max_wait");
     await field("trigger_kind", "trigger_state");
     await field("trigger.entity_id", sources.security[0]);
     const previousState = 'pick(\'[data-path="trigger.from"]\')';

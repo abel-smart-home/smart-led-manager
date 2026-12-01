@@ -21,7 +21,8 @@ from ..core.conditions import (
     validate_condition_tree,
     validate_numeric_activation,
 )
-from ..models import validate_rgb
+from ..core.temporal import ResumePolicy
+from ..models import TemporaryPolicy, validate_rgb
 from .configuration import mutable_json
 from .rule_templates import NUMERIC_TEMPLATES, STATE_TEMPLATES
 from .targeting import normalize_target_definition
@@ -33,6 +34,25 @@ class RuleValidationError(ValueError):
     def __init__(self, code: str, message: str) -> None:
         self.code = code
         super().__init__(message)
+
+
+TEMPORAL_WAIT_CHOICES = (60, 300, 900, 1800, 3600)
+
+
+def resume_policy(rule: Mapping[str, Any]) -> ResumePolicy | None:
+    """Validate the opt-in policy shared by both configuration surfaces."""
+    try:
+        policy = TemporaryPolicy(rule.get("temporary_policy", "real_time"))
+    except ValueError as err:
+        raise RuleValidationError("invalid_rule", "invalid temporal policy") from err
+    if policy is TemporaryPolicy.REAL_TIME:
+        return None
+    wait = _number(rule.get("max_wait", 300), "max_wait")
+    pause = rule.get("pause_unavailable", False)
+    if wait not in TEMPORAL_WAIT_CHOICES or type(pause) is not bool:
+        raise RuleValidationError("invalid_rule", "invalid temporal options")
+    duration = _number(rule.get("duration", 5), "duration", minimum=0.1, maximum=86400)
+    return ResumePolicy(duration, int(wait), pause)
 
 
 def _number(
@@ -253,6 +273,15 @@ def normalize_rule(
             )
         except ValueError as err:
             raise RuleValidationError("invalid_color", str(err)) from err
+    if kind in {RULE_TYPE_NOTICE, RULE_TYPE_EVENT}:
+        if policy := resume_policy(rule):
+            rule["temporary_policy"] = TemporaryPolicy.RESUME.value
+            rule["max_wait"] = policy.max_wait
+            rule["pause_unavailable"] = policy.pause_unavailable
+        else:
+            rule.pop("temporary_policy", None)
+            rule.pop("max_wait", None)
+            rule.pop("pause_unavailable", None)
     return rule
 
 

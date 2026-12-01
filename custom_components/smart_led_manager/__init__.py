@@ -13,6 +13,8 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_AREA_ID, CONF_ZONES, DOMAIN, PLATFORMS
 from .coordinator import SmartLEDCoordinator, SmartLEDManagerConfigEntry
+from .handoff import configuration_reload
+from .modules.configuration import options_revision
 from .registry import async_reconcile_registries
 from .services import async_setup_services, async_update_notice_schema
 from .storage import SmartLEDStorage
@@ -46,7 +48,14 @@ async def async_setup_entry(
 ) -> bool:
     """Set up one config entry."""
     coordinator = SmartLEDCoordinator(hass, entry)
-    await coordinator.async_initialize()
+    reload = configuration_reload.get()
+    snapshot = (
+        reload.take(entry.entry_id, options_revision(entry.options)) if reload else ()
+    )
+    if snapshot:
+        await coordinator.async_initialize(defer_dispatch=True)
+    else:
+        await coordinator.async_initialize()
     async_reconcile_registries(
         hass,
         entry,
@@ -61,6 +70,8 @@ async def async_setup_entry(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_register_visual_editor_panel(hass, entry)
     async_update_notice_schema(hass, coordinator.notice_choices())
+    if snapshot:
+        await coordinator.async_finish_configuration_reload(snapshot)
     return True
 
 
@@ -70,7 +81,17 @@ async def async_unload_entry(
     """Unload an entry and all of its tasks/listeners."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
-    await entry.runtime_data.async_shutdown()
+    reload = configuration_reload.get()
+    if (
+        reload is not None
+        and reload.active
+        and reload.entry_id == entry.entry_id
+        and reload.previous is entry.runtime_data
+        and reload.revision == options_revision(entry.options)
+    ):
+        await entry.runtime_data.async_shutdown(reload)
+    else:
+        await entry.runtime_data.async_shutdown()
     entries = hass.data.get(DOMAIN, {}).get("entries", {})
     entries.pop(entry.entry_id, None)
     if not entries:

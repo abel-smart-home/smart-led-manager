@@ -1,5 +1,6 @@
 import { escapeHtml as esc, inputField, numberField, panelNavigation, scheduleControls, selectField } from "./rule-controls.mjs";
 import { rgbToHex } from "./visual-editor-model.mjs";
+import { timingControls } from "./timing-views.mjs";
 
 export const PLAN_TEXT = {
   es: {
@@ -53,7 +54,7 @@ export function planTitle(rule, t) {
 }
 
 export function renderPlan(model) {
-  const { rule: r, t, targets, preview, busy, status, error, canSave, canRun, simulating } = model;
+  const { rule: r, t, targets, preview, busy, status, error, canSave } = model;
   const isNotice = r.type === "notice";
   const percent = Math.max(1, Math.round(r.brightness * 100 / 255));
   return `<main class="template-editor plan-editor">
@@ -72,13 +73,13 @@ export function renderPlan(model) {
         <label><span>${t.brightness} <span data-template-brightness-label>${percent}%</span></span>
           <input type="range" min="1" max="100" data-template-brightness value="${percent}"></label>
         ${selectField(t.effect, "animation", ["fixed","pulse","blink"].map(key => [key,t[key]]), r.animation)}
-        ${isNotice ? numberField(t.noticeDuration, "duration", r.duration, 'min="0.1" max="86400"') : ""}
+        ${isNotice ? numberField(t.noticeDuration, "duration", r.duration, 'min="0.1" max="86400" step="any"') : ""}
         ${r.animation !== "fixed" ? numberField(t.noticePeriod, "period", r.period, isNotice ? 'min="0.5" max="60"' : 'min="0.1" max="3600"') : ""}
       </section>
+      ${isNotice ? timingControls(r, t) : ""}
       <section class="card"><h3>${isNotice ? t.previewNotice : t.previewActivation}</h3>
-        <p class="muted">${t.simulationHelp}</p>${preview}
-        ${isNotice ? `<div class="row"><button data-simulate-notice>${simulating ? t.stopNotice : t.previewNotice}</button>
-          ${canRun ? `<button data-run-notice="${esc(r.id)}">${t.physicalRun}</button>` : ""}</div>` : `<button data-simulate-plan>${t.previewActivation}</button>`}
+        ${isNotice ? `<div data-timing-preview>${preview}</div>` :
+          `<p class="muted">${t.simulationHelp}</p>${preview}<button data-simulate-plan>${t.previewActivation}</button>`}
       </section>
       <label class="check"><input type="checkbox" data-boolean="enabled" ${r.enabled ? "checked" : ""}>${t.enabled}</label>
       <details class="card" data-admin-expanded="plan-advanced"><summary>${t.advancedOptions}</summary>

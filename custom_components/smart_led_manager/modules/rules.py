@@ -46,13 +46,16 @@ from ..core.conditions import (
     numeric_activation_matches,
     validate_condition_tree,
 )
+from ..core.temporal import ResumePolicy
 from ..models import (
     AnimationKind,
     AnimationSpec,
     LightCommand,
     Request,
+    TemporaryPolicy,
     utc_now,
 )
+from .rule_schema import RuleValidationError, resume_policy
 from .rule_templates import source_template
 from .targeting import AdvancedTargetError, AdvancedTargetResolver
 
@@ -60,6 +63,8 @@ _LOGGER = logging.getLogger(__name__)
 
 SubmitCallback = Callable[[Request], Awaitable[None]]
 CancelCallback = Callable[[str], Awaitable[None]]
+TimedSubmitCallback = Callable[[Request, ResumePolicy], Awaitable[None]]
+TimedTargetsCallback = Callable[[str, frozenset[str]], Awaitable[None]]
 
 
 class RuleManager:
@@ -74,6 +79,8 @@ class RuleManager:
         cancel: CancelCallback,
         *,
         zones: list[Mapping[str, Any]] | None = None,
+        submit_timed: TimedSubmitCallback | None = None,
+        reconcile_timed: TimedTargetsCallback | None = None,
     ) -> None:
         self._hass = hass
         self._rules = {str(rule["id"]): rule for rule in rules if "id" in rule}
@@ -83,6 +90,8 @@ class RuleManager:
         )
         self._submit = submit
         self._cancel = cancel
+        self._submit_timed = submit_timed
+        self._reconcile_timed = reconcile_timed
         self._unsubscribe: Callable[[], None] | None = None
         self._state_sources: frozenset[str] = frozenset()
         self._tracked_sources: frozenset[str] = frozenset()
@@ -322,7 +331,7 @@ class RuleManager:
             return True
         if self._stopped or not _is_enabled(rule):
             return False
-        if rule.get("type") == RULE_TYPE_EVENT:
+        if rule.get("type") == RULE_TYPE_EVENT and not self._resumable(rule):
             expiry = self._event_expiry.get(rule_id)
             if expiry is None or expiry <= utc_now():
                 return False
@@ -330,6 +339,19 @@ class RuleManager:
             return target in self._targets.resolve_rule(rule).targets
         except AdvancedTargetError:
             return False
+
+    def _resumable(self, rule: Mapping[str, Any]) -> bool:
+        return (
+            self._submit_timed is not None
+            and rule.get("temporary_policy") == TemporaryPolicy.RESUME
+        )
+
+    def remember_event(self, rule_id: str, request: Request) -> None:
+        """Restore a validated event's eligibility without firing its trigger."""
+        self._activated_at[rule_id] = request.activated_at
+        self._resolved_targets[rule_id] = request.targets
+        if request.temporary_policy is not TemporaryPolicy.RESUME:
+            self._event_expiry[rule_id] = request.expires_at
 
     async def _async_evaluate(self, rule: Mapping[str, Any]) -> None:
         if self._stopped:
@@ -540,8 +562,9 @@ class RuleManager:
             if self._stopped or not self._extra_conditions_match(rule):
                 return
             try:
+                policy = resume_policy(rule) if self._resumable(rule) else None
                 resolved = self._targets.resolve_rule(rule)
-            except AdvancedTargetError as err:
+            except (AdvancedTargetError, RuleValidationError) as err:
                 _LOGGER.warning(
                     "Discarding event for rule %s because targets are invalid (%s): %s",
                     rule.get("id"),
@@ -554,26 +577,29 @@ class RuleManager:
             now = utc_now()
             expires_at = now + timedelta(seconds=float(rule.get("duration", 5)))
             self._activated_at[rule_id] = now
-            self._event_expiry[rule_id] = expires_at
+            if policy is None:
+                self._event_expiry[rule_id] = expires_at
             self._resolved_targets[rule_id] = targets
             trigger = variables.get("trigger")
             description = (
                 trigger.get("description") if isinstance(trigger, Mapping) else None
             )
-            await self._submit(
-                self._request(
-                    rule,
-                    None,
-                    targets=targets,
-                    request_id=_request_id(rule),
-                    expires_at=expires_at,
-                    source=f"event:{rule.get('trigger', {}).get('platform', 'unknown')}",
-                    metadata={
-                        "trigger": str(description or "event"),
-                        "context_id": context.id if context is not None else None,
-                    },
-                )
+            request = self._request(
+                rule,
+                None,
+                targets=targets,
+                request_id=_request_id(rule),
+                expires_at=expires_at,
+                source=f"event:{rule.get('trigger', {}).get('platform', 'unknown')}",
+                metadata={
+                    "trigger": str(description or "event"),
+                    "context_id": context.id if context is not None else None,
+                },
             )
+            if policy is not None and self._submit_timed is not None:
+                await self._submit_timed(request, policy)
+            else:
+                await self._submit(request)
 
     async def _async_refresh_event_targets(self, rule: Mapping[str, Any]) -> None:
         """Move an unexpired event request without renewing or replaying it."""
@@ -587,6 +613,20 @@ class RuleManager:
         """Refresh an event request while the rule evaluation lock is held."""
 
         rule_id = str(rule["id"])
+        if self._resumable(rule) and self._reconcile_timed is not None:
+            if rule_id not in self._resolved_targets:
+                return
+            try:
+                targets = self._targets.resolve_rule(rule).targets
+            except AdvancedTargetError as err:
+                if err.code != "empty_targets":
+                    await self._release(rule)
+                    return
+                targets = frozenset()
+            if targets != self._resolved_targets[rule_id]:
+                self._resolved_targets[rule_id] = targets
+                await self._reconcile_timed(_request_id(rule), targets)
+            return
         expires_at = self._event_expiry.get(rule_id)
         if expires_at is None:
             return

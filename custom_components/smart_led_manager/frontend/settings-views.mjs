@@ -246,6 +246,10 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
         <small>${t.maskedFor} · ${esc(listLights(decision.masked_targets))}</small></li>`;
     }).join("")}</ul>` : `<p>${runtime ? t.idleRequests : t.noData}</p>`}
     <h2>${t.perLight}</h2>${winners.length ? rows(winners.map(([light, id]) => [friendly(light), requestName(id)])) : `<p>${runtime ? t.noWinners : t.noData}</p>`}
+    ${runtime?.temporary?.length ? `<h2>${t.timingTitle}</h2>${rows(runtime.temporary.map((run) => [
+      `${friendly(run.target)} · ${requestName(run.request_id)}`,
+      `${t.timingStates[run.state]} · ${t.timeRemaining(run.remaining)} · ${t.timingDeadline} ${displayTime(run.deadline)}`,
+    ]))}` : ""}
     ${runtime?.delivery && Object.keys(runtime.delivery).length ? `<h2>${t.deliveryTitle}</h2>${rows(
       Object.entries(runtime.delivery).map(([light, report]) => [friendly(light), [
         t.deliveryStates[report.state] ?? t.noData,
@@ -255,7 +259,7 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
     )}` : ""}
     <details class="slm-picker" data-admin-expanded="diagnostic-activity"><summary>${t.activity}</summary>
       ${runtime?.history?.length ? `<ol class="slm-diagnostic-list">${[...runtime.history].reverse().map((entry) =>
-        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.current ? requestName(entry.current) : t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
+        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.temporal_state ? `${entry.name} · ${t.timingStates[entry.temporal_state]}` : entry.current ? requestName(entry.current) : t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
     </details>
     ${runtime?.captured_at ? `<p role="status" class="slm-settings-hint">${esc(displayTime(runtime.captured_at))}</p>` : ""}
     <div class="slm-actions"><button data-refresh-diagnostics ${diagBusy ? "disabled" : ""}>${t.refreshDiagnostics}</button>

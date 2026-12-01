@@ -37,6 +37,7 @@ from .const import (
     MAX_ACTIVITY_ITEMS,
     MODULE_MANUAL,
     MODULE_NOTIFICATION,
+    RULE_TYPE_EVENT,
     RULE_TYPE_NOTICE,
     VERSION,
 )
@@ -46,18 +47,21 @@ from .core.engine import PriorityEngine
 from .core.priority import choose_winner
 from .core.scheduler import AnimationScheduler, DeadlineScheduler
 from .core.targets import TargetResolver
+from .core.temporal import ResumePolicy
+from .handoff import ConfigurationReload, TransientRun
 from .models import (
     AnimationKind,
     AnimationSpec,
     DecisionChange,
     LightCommand,
     Request,
+    TemporaryPolicy,
     TieBreaker,
     utc_now,
 )
 from .modules.configuration import options_revision, read_recovery
 from .modules.modes import ModeManager, ModeValidationError
-from .modules.rule_schema import RuleValidationError, normalize_rule
+from .modules.rule_schema import RuleValidationError, normalize_rule, resume_policy
 from .modules.rules import RuleManager
 from .modules.targeting import AdvancedTargetError, AdvancedTargetResolver
 from .storage import SmartLEDStorage
@@ -74,6 +78,8 @@ class SmartLEDCoordinator:
 
     _resync_on_available = True
     _verification_enabled = False
+    _watch_temporal = False
+    _deferred_changes: dict[str, DecisionChange] | None = None
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -121,6 +127,11 @@ class SmartLEDCoordinator:
             for rule in rules
             if rule.get("type") == RULE_TYPE_NOTICE and isinstance(rule.get("id"), str)
         }
+        self._events = {
+            rule["id"]: rule
+            for rule in rules
+            if rule.get("type") == RULE_TYPE_EVENT and isinstance(rule.get("id"), str)
+        }
         self._notice_targets = AdvancedTargetResolver(
             hass, self.targets.authorized, zones, audit=False
         )
@@ -131,6 +142,8 @@ class SmartLEDCoordinator:
             self.async_submit,
             self.async_cancel,
             zones=zones,
+            submit_timed=self._async_submit_timed,
+            reconcile_timed=self._async_reconcile_timed_targets,
         )
         self.manual_policy = str(options.get(CONF_MANUAL_POLICY, DEFAULT_MANUAL_POLICY))
         self.history: deque[dict[str, Any]] = deque(maxlen=MAX_ACTIVITY_ITEMS)
@@ -144,14 +157,17 @@ class SmartLEDCoordinator:
         self._manual_activated: dict[str, Any] = {}
         self._persisted_request_ids: set[str] = set()
         self._recovery_tasks: dict[str, asyncio.Task[None]] = {}
+        self._availability_tasks: dict[str, asyncio.Task[None]] = {}
+        self._availability_pending: set[str] = set()
         self._failed_send_recovery_delay = recovery["initial"]
         self._resync_on_available = recovery["resync"]
         self._verification_enabled = recovery["verify"]
         self._mutation_lock = asyncio.Lock()
         self._started = False
 
-    async def async_initialize(self) -> None:
+    async def async_initialize(self, *, defer_dispatch: bool = False) -> None:
         """Restore durable intent and start event-driven processing."""
+        self._deferred_changes = {} if defer_dispatch else None
         stored = await self.storage.async_load()
         changes: tuple[DecisionChange, ...] = ()
         storage_changed = False
@@ -228,9 +244,48 @@ class SmartLEDCoordinator:
         async with self._mutation_lock:
             await self._async_submit_locked(request)
 
-    async def _async_submit_locked(self, request: Request) -> None:
+    async def _async_submit_timed(self, request: Request, policy: ResumePolicy) -> None:
+        async with self._mutation_lock:
+            if self._started:
+                self.targets.resolve(request.targets)
+                await self._async_submit_locked(request, policy=policy)
+
+    async def _async_reconcile_timed_targets(
+        self, request_id: str, targets: frozenset[str]
+    ) -> None:
+        async with self._mutation_lock:
+            if not self._started or not self.engine.manages_timing(request_id):
+                return
+            for target in targets:
+                await self.engine.async_set_available(
+                    target, self._is_available(target)
+                )
+            changes = await self.engine.async_reconcile_timed_targets(
+                request_id, self.targets.resolve(targets) if targets else targets
+            )
+            await self._async_apply_changes(changes)
+            await self._async_after_mutation(save=False)
+
+    def _is_available(self, target: str) -> bool:
+        state = self.hass.states.get(target)
+        return state is not None and state.state not in {
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        }
+
+    async def _async_submit_locked(
+        self, request: Request, *, policy: ResumePolicy | None = None
+    ) -> None:
         save = request.persistent or request.request_id in self._persisted_request_ids
-        changes = await self.engine.async_submit(request)
+        if policy is None:
+            changes = await self.engine.async_submit(request)
+        else:
+            self._watch_temporal = True
+            for target in request.targets:
+                await self.engine.async_set_available(
+                    target, self._is_available(target)
+                )
+            changes = await self.engine.async_submit(request, resume=policy)
         await self._async_apply_changes(changes)
         await self._async_after_mutation(save=save)
 
@@ -259,6 +314,7 @@ class SmartLEDCoordinator:
                 raise ModeValidationError("notice_disabled")
             try:
                 notice = normalize_rule(definition)
+                policy = resume_policy(notice)
                 targets = self._notice_targets.resolve_rule(notice).targets
             except (RuleValidationError, AdvancedTargetError) as err:
                 raise ModeValidationError("notice_invalid") from err
@@ -286,7 +342,7 @@ class SmartLEDCoordinator:
                 expires_at=now + timedelta(seconds=notice["duration"]),
                 metadata={"notice_id": notice_id},
             )
-            await self._async_submit_locked(request)
+            await self._async_submit_locked(request, policy=policy)
             return {"request_id": request.request_id, "targets": sorted(targets)}
 
     async def async_deactivate(self, request_id: str) -> None:
@@ -306,6 +362,12 @@ class SmartLEDCoordinator:
             raise ModeValidationError("managed_mode_request")
         async with self._mutation_lock:
             save = request_id in self._persisted_request_ids
+            for request in await self.engine.async_requests():
+                if request.request_id == request_id and self._transient_definition(
+                    request
+                ):
+                    self._record_temporal_end(request, request.targets, "cancelled")
+                    break
             changes = await self.engine.async_cancel(request_id)
             self._forget_manual_activation(request_id)
             await self._async_apply_changes(changes)
@@ -351,6 +413,8 @@ class SmartLEDCoordinator:
                 )
                 if matched and request.request_id in persistent_ids:
                     save = True
+                if matched and self._transient_definition(request):
+                    self._record_temporal_end(request, request.targets, "cancelled")
                 return matched
 
             changes = await self.engine.async_cancel_matching(_matches)
@@ -414,9 +478,23 @@ class SmartLEDCoordinator:
             for target in targets
             if (winner := choose_winner(active, target, policy, now=now)) is not None
         }
+        timing = await self.engine.async_timing_snapshot()
+        if timing:
+            winners = {
+                target: winner.request_id
+                for target in targets
+                if (winner := await self.engine.async_winner(target, now=now))
+                is not None
+            }
         decisions = {}
+        temporary = []
         for request in active:
             eligible = self.targets.authorized.intersection(request.targets)
+            clock = timing.get(request.request_id)
+            if clock:
+                eligible = eligible.intersection(
+                    target for target, remaining in clock[1].items() if remaining > 0
+                )
             winning = {
                 target
                 for target in eligible
@@ -426,6 +504,10 @@ class SmartLEDCoordinator:
                 "winning_targets": sorted(winning),
                 "masked_targets": sorted(eligible.difference(winning)),
             }
+            if self._transient_definition(request):
+                temporary.extend(
+                    self._temporal_diagnostics(request, clock, winning, now)
+                )
         return {
             "version": VERSION,
             "captured_at": now.isoformat(),
@@ -439,6 +521,7 @@ class SmartLEDCoordinator:
             "request_decisions": decisions,
             "mode_catalog": self.modes.snapshot(winners),
             "winners": winners,
+            "temporary": temporary,
             "animation_targets": sorted(self.animations.active_targets),
             "pending_controller_targets": sorted(self.controller.pending_targets),
             "retained_controller_targets": sorted(self.controller.retained_targets),
@@ -462,14 +545,61 @@ class SmartLEDCoordinator:
             "history": list(self.history),
         }
 
+    def _temporal_diagnostics(
+        self, request, clock, winning, now
+    ) -> list[dict[str, Any]]:
+        delay = max(0, (request.expires_at - now).total_seconds())
+        if clock:
+            policy, balances, finished = clock
+            affected = (balances.keys() | finished) & self.targets.authorized
+        else:
+            policy, balances = None, {}
+            affected = request.targets & self.targets.authorized
+        rows = []
+        for target in sorted(affected):
+            remaining = balances.get(target, 0) if clock else delay
+            state = "active" if target in winning else "paused" if policy else "masked"
+            if not self._is_available(target):
+                state = "unavailable"
+            if remaining <= 0:
+                state = "finished"
+            rows.append(
+                {
+                    "request_id": request.request_id,
+                    "target": target,
+                    "state": state,
+                    "remaining": round(remaining, 3),
+                    "deadline": request.expires_at.isoformat(),
+                }
+            )
+        return rows
+
+    def _record_temporal_end(self, request: Request, targets, reason: str) -> None:
+        now = utc_now().isoformat()
+        for target in sorted(self.targets.authorized.intersection(targets)):
+            self.history.append(
+                {
+                    "timestamp": now,
+                    "target": target,
+                    "temporal_state": reason,
+                    "request_id": request.request_id,
+                    "name": request.name,
+                }
+            )
+
     def mode_snapshot(self) -> dict[str, Any]:
         """Read the selected modes and their effective targets."""
         return self.modes.snapshot(self._winners)
 
-    async def async_shutdown(self) -> None:
+    async def async_shutdown(self, reload: ConfigurationReload | None = None) -> None:
         """Release every listener and task without blind physical restoration."""
         self._started = False
         await self.rules.async_shutdown()
+        availability_tasks = tuple(getattr(self, "_availability_tasks", {}).values())
+        for task in availability_tasks:
+            task.cancel()
+        if availability_tasks:
+            await asyncio.gather(*availability_tasks, return_exceptions=True)
         if self._unsub_lights is not None:
             self._unsub_lights()
             self._unsub_lights = None
@@ -478,9 +608,86 @@ class SmartLEDCoordinator:
             await self._async_cancel_recoveries()
             await self.animations.async_shutdown()
             await self.controller.async_shutdown()
+            if reload is not None and reload.active:
+                reload.snapshot = await self._async_snapshot_transient_runs()
             await self._async_save()
         self.status = "stopped"
         self._notify_listeners()
+
+    def _transient_definition(self, request: Request) -> dict[str, Any] | None:
+        if request.persistent or request.expires_at is None:
+            return None
+        if request.request_id.startswith(_NOTICE_REQUEST_PREFIX):
+            return self._notices.get(
+                request.request_id.removeprefix(_NOTICE_REQUEST_PREFIX)
+            )
+        if request.request_id.startswith("rule:") and request.source.startswith(
+            "event:"
+        ):
+            return self._events.get(request.request_id.removeprefix("rule:"))
+        return None
+
+    async def _async_snapshot_transient_runs(self) -> tuple[TransientRun, ...]:
+        timing = await self.engine.async_timing_snapshot()
+        result = []
+        for request in await self.engine.async_requests():
+            definition = self._transient_definition(request)
+            if definition and request.is_valid(utc_now()):
+                result.append(
+                    TransientRun(request, definition, timing.get(request.request_id))
+                )
+        return tuple(result)
+
+    async def async_finish_configuration_reload(
+        self, snapshot: tuple[TransientRun, ...]
+    ) -> None:
+        """Validate and apply the final winners after platforms have loaded."""
+        async with self._mutation_lock:
+            if self.options_revision == options_revision(self.entry.options):
+                for item in snapshot:
+                    try:
+                        await self._async_restore_transient_run(item)
+                    except (RuleValidationError, AdvancedTargetError, ValueError):
+                        _LOGGER.warning(
+                            "Discarding incompatible temporary execution during reload"
+                        )
+            await self._async_apply_changes(await self.engine.async_expire())
+            deferred, self._deferred_changes = self._deferred_changes, None
+            if deferred:
+                await self._async_apply_changes(tuple(deferred.values()))
+            await self._async_after_mutation(save=False)
+
+    async def _async_restore_transient_run(self, item: TransientRun) -> None:
+        request = item.request
+        if not request.is_valid(utc_now()):
+            return
+        current = self._transient_definition(request)
+        if not current or current.get("enabled", True) is False:
+            return
+        old = normalize_rule(item.definition)
+        new = normalize_rule(current)
+        selection = {"targets", "target_selection", "name"}
+        if {key: value for key, value in old.items() if key not in selection} != {
+            key: value for key, value in new.items() if key not in selection
+        }:
+            return
+        targets = request.targets & self._notice_targets.resolve_rule(new).targets
+        if not targets or any(
+            active.request_id == request.request_id
+            for active in await self.engine.async_requests()
+        ):
+            return
+        restored = replace(request, targets=targets, name=new["name"])
+        if item.timing is not None:
+            self._watch_temporal = True
+            for target in targets:
+                await self.engine.async_set_available(
+                    target, self._is_available(target)
+                )
+        changes = await self.engine.async_restore_run(restored, item.timing)
+        if new["type"] == RULE_TYPE_EVENT:
+            self.rules.remember_event(new["id"], restored)
+        await self._async_apply_changes(changes)
 
     async def async_remove_storage(self) -> None:
         """Delete retained data when Home Assistant removes the entry."""
@@ -508,7 +715,7 @@ class SmartLEDCoordinator:
 
     async def _async_expire(self) -> None:
         async with self._mutation_lock:
-            changes = await self.engine.async_expire()
+            changes = await self._async_expire_runs()
             requests = await self.engine.async_requests()
             request_ids = {request.request_id for request in requests}
             for target in tuple(self._manual_activated):
@@ -524,8 +731,30 @@ class SmartLEDCoordinator:
                 save=persistent_ids != self._persisted_request_ids
             )
 
+    async def _async_expire_runs(self) -> tuple[DecisionChange, ...]:
+        now = utc_now()
+        timing = await self.engine.async_timing_snapshot()
+        for request in await self.engine.async_requests():
+            if not self._transient_definition(request):
+                continue
+            clock = timing.get(request.request_id)
+            if request.expires_at is not None and request.expires_at <= now:
+                self._record_temporal_end(
+                    request, clock[1] if clock else request.targets, "expired"
+                )
+            elif clock:
+                self._record_temporal_end(
+                    request,
+                    (target for target, left in clock[1].items() if left <= 0),
+                    "finished",
+                )
+        return await self.engine.async_expire()
+
     async def _async_apply_changes(self, changes: tuple[DecisionChange, ...]) -> None:
         if not changes:
+            return
+        if self._deferred_changes is not None:
+            self._deferred_changes.update((change.target, change) for change in changes)
             return
         await asyncio.gather(*(self._async_apply_change(change) for change in changes))
 
@@ -542,11 +771,22 @@ class SmartLEDCoordinator:
 
             async def _apply_frame(command: LightCommand) -> None:
                 try:
+                    timing = {}
+                    if (
+                        current.temporary_policy is TemporaryPolicy.RESUME
+                        and self.engine.manages_timing(current.request_id)
+                    ):
+                        timing["current_deadline"] = (
+                            lambda: self.engine.delivery_deadline(
+                                current, change.target
+                            )
+                        )
                     result = await self.controller.async_apply(
                         change.target,
                         command,
                         allow_turn_on=current.allow_turn_on,
                         expires_at=current.expires_at,
+                        **timing,
                         **(
                             {"animated": True}
                             if current.command.animation.kind is not AnimationKind.NONE
@@ -630,13 +870,21 @@ class SmartLEDCoordinator:
         new_state = event.data.get("new_state")
         if target not in self.targets.authorized:
             return
+        was_available = old_state is not None and old_state.state not in {
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        }
+        watched = self._watch_temporal and self.engine.watches_availability(target)
         if new_state is None or new_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
             self.controller.mark_unavailable(target)
+            if watched and was_available:
+                self._schedule_temporal_availability(target)
             return
-        if old_state is None or old_state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
-            if self._resync_on_available:
-                self.controller.invalidate_applied_state(target)
-                self._schedule_recovery(target, "resync")
+        if not was_available:
+            if watched:
+                self._schedule_temporal_availability(target)
+            else:
+                self._resync_target(target)
             return
         if (
             old_state.state == new_state.state
@@ -655,6 +903,43 @@ class SmartLEDCoordinator:
             self._async_detect_manual(target, new_state),
             f"smart_led_manager_manual_{target}",
         )
+
+    def _resync_target(self, target: str) -> None:
+        if self._resync_on_available:
+            self.controller.invalidate_applied_state(target)
+            self._schedule_recovery(target, "resync")
+
+    def _schedule_temporal_availability(self, target: str) -> None:
+        self._availability_pending.add(target)
+        existing = self._availability_tasks.get(target)
+        if existing is None or existing.done():
+            task = self.hass.async_create_task(
+                self._async_temporal_availability(target),
+                f"smart_led_manager_availability_{target}",
+            )
+            if not task.done():
+                self._availability_tasks[target] = task
+
+    async def _async_temporal_availability(self, target: str) -> None:
+        try:
+            while target in self._availability_pending and self._started:
+                async with self._mutation_lock:
+                    self._availability_pending.discard(target)
+                    if not self._started:
+                        return
+                    available = self._is_available(target)
+                    await self.engine.async_set_available(target, available)
+                    changes = await self._async_expire_runs()
+                    await self._async_apply_changes(changes)
+                    await self._async_after_mutation(
+                        save=bool(changes and self._persisted_request_ids)
+                    )
+                    if available and not any(
+                        change.target == target for change in changes
+                    ):
+                        self._resync_target(target)
+        finally:
+            self._availability_tasks.pop(target, None)
 
     @callback
     def _schedule_recovery(
@@ -686,8 +971,11 @@ class SmartLEDCoordinator:
         )
 
     def _is_current_target(self, target: str) -> bool:
-        return target in self.targets.authorized and self.rules.allows_target(
-            self._winners.get(target), target
+        current = self._winners.get(target)
+        return (
+            target in self.targets.authorized
+            and (not self._watch_temporal or self.engine.is_winner(target, current))
+            and self.rules.allows_target(current, target)
         )
 
     async def _async_retry_target(
@@ -705,7 +993,9 @@ class SmartLEDCoordinator:
             if delay > 0:
                 await asyncio.sleep(delay)
             result = await self.controller.async_retry(
-                target, reconnect=operation == "resync", reassert=operation == "reassert"
+                target,
+                reconnect=operation == "resync",
+                reassert=operation == "reassert",
             )
         except asyncio.CancelledError:
             raise

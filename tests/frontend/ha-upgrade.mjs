@@ -15,6 +15,7 @@ const light = "light.office";
 const previous = join(fixture, "previous", "custom_components");
 const broken = join(fixture, "broken", "custom_components");
 const validated = join(fixture, "validated", "custom_components");
+const d1 = join(fixture, "d1", "custom_components");
 const fixed = join(workspace, "custom_components");
 const assetDirectory = (root) => join(root, "smart_led_manager", "frontend");
 const entry = "visual-editor-panel.mjs";
@@ -276,8 +277,9 @@ await withPanelBrowser({
   assert.notEqual(approved.prefix, upgraded.prefix);
   await checkConfiguration("oldest");
   assert.equal((await ws("admin/get")).admin.recovery, undefined);
-  await restart("d1", fixed);
-  assert.deepEqual(await graph(fixed, true), upgraded);
+  await restart("d1", d1);
+  const d1Graph = await graph(d1, true);
+  assert.notEqual(d1Graph.prefix, upgraded.prefix);
   await checkConfiguration("oldest");
   const recovery = (await ws("admin/get")).admin.recovery;
   assert.deepEqual(recovery, {
@@ -293,13 +295,42 @@ await withPanelBrowser({
   await restart("rollback-d1", validated);
   assert.deepEqual(await graph(validated, true), approved);
   await checkConfiguration("oldest");
-  await restart("d1-again", fixed);
-  assert.deepEqual(await graph(fixed, true), upgraded);
+  await restart("d1-again", d1);
+  assert.deepEqual(await graph(d1, true), d1Graph);
   await checkConfiguration("oldest");
   assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
   assert.deepEqual(errors, []);
   await record("approved C.2.6 to D.1 with rollback and repeated upgrade", {
-    previousPrefix: approved.prefix, prefix: upgraded.prefix, modules: upgraded.modules,
+    previousPrefix: approved.prefix, prefix: d1Graph.prefix, modules: d1Graph.modules,
     cards: 5, preservedConfiguration: true, preservedRecovery: true, javascriptErrors: errors.length,
+  });
+
+  await restart("d2", fixed);
+  assert.deepEqual(await graph(fixed, true), upgraded);
+  await checkConfiguration("oldest");
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  await run("click('[data-rules]'); click('[data-smart-category=notifications]')");
+  await waitFor(() => run("!!pick('[data-edit]')"), "the migrated D.1 notice");
+  await run("click('[data-edit]')");
+  assert.ok(await run("pick('[data-temporal-policy=real_time]').checked && !pick('[data-path=max_wait]')"));
+  await run("click('[data-temporal-policy=resume]'); click('[data-boolean=pause_unavailable]'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-create]')"), "confirmed D.2 notice save");
+  const d2Config = await savedConfiguration();
+  assert.deepEqual(d2Config.rules.map(({id, temporary_policy, max_wait, pause_unavailable}) =>
+    ({id, temporary_policy, max_wait, pause_unavailable})),
+  [{id:notice.id, temporary_policy:"resume", max_wait:300, pause_unavailable:true}]);
+  await restart("rollback-d2", d1);
+  assert.deepEqual(await graph(d1, true), d1Graph);
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  assert.deepEqual((await savedConfiguration()).rules.map(({id})=>id), [notice.id]);
+  await restart("d2-again", fixed);
+  assert.deepEqual(await graph(fixed, true), upgraded);
+  assert.deepEqual(await savedConfiguration(), d2Config);
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  assert.deepEqual(errors, []);
+  await record("approved D.1 to D.2 with rollback and repeated upgrade", {
+    previousPrefix:d1Graph.prefix, prefix:upgraded.prefix, modules:upgraded.modules,
+    cards:5, preservedConfiguration:true, preservedRecovery:true,
+    preservedTemporalPolicy:true, javascriptErrors:errors.length,
   });
 });

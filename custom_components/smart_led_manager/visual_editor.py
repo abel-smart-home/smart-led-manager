@@ -50,6 +50,7 @@ from .core.conditions import (
 )
 from .diagnostics import async_get_config_entry_diagnostics
 from .frontend_assets import FrontendAssets
+from .handoff import ConfigurationReload, configuration_reload
 from .modules.admin_configuration import (
     validate_managed_lights,
     validate_mode,
@@ -259,7 +260,22 @@ async def async_reload_visual_editor_entry(
     try:
         # Options Flow can save a newer revision while a runtime is starting.
         for _ in range(3):
-            loaded = await hass.config_entries.async_reload(entry.entry_id)
+            prior = domain_data.get("entries", {}).get(entry.entry_id)
+            transfer = (
+                ConfigurationReload(entry.entry_id, revision, prior)
+                if isinstance(entry, ConfigEntry)
+                and prior is not None
+                and getattr(prior, "options_revision", revision) != revision
+                else None
+            )
+            token = configuration_reload.set(transfer)
+            try:
+                loaded = await hass.config_entries.async_reload(entry.entry_id)
+            finally:
+                if transfer is not None:
+                    transfer.active = False
+                    transfer.snapshot = ()
+                configuration_reload.reset(token)
             if not loaded or getattr(entry, "disabled_by", None):
                 break
             desired_revision = options_revision(entry.options)

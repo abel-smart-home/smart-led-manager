@@ -66,7 +66,12 @@ from .modules.native_rule_controls import (
     native_trigger,
     selector_clock,
 )
-from .modules.rule_schema import RuleCatalog, RuleValidationError, normalize_rule
+from .modules.rule_schema import (
+    TEMPORAL_WAIT_CHOICES,
+    RuleCatalog,
+    RuleValidationError,
+    normalize_rule,
+)
 from .modules.rule_templates import template_source_error
 from .modules.targeting import (
     AdvancedTargetError,
@@ -1401,6 +1406,24 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             probatio.Required(
                 "duration", default=current.get("duration", 5)
             ): _number_selector(0.1, 86400, step=0.1),
+            probatio.Optional(
+                "temporary_policy", default=current.get("temporary_policy", "real_time")
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=["real_time", "resume"], translation_key="temporary_policy"
+                )
+            ),
+            probatio.Optional(
+                "max_wait", default=str(current.get("max_wait", 300))
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[str(wait) for wait in TEMPORAL_WAIT_CHOICES],
+                    translation_key="temporal_max_wait",
+                )
+            ),
+            probatio.Optional(
+                "pause_unavailable", default=current.get("pause_unavailable", False)
+            ): selector.BooleanSelector(),
         }
         if include_enabled:
             fields[
@@ -1498,7 +1521,14 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
     ) -> dict[str, Any]:
         rule = {
             key: current[key]
-            for key in ("category", "source_unit", "release_seconds")
+            for key in (
+                "category",
+                "source_unit",
+                "release_seconds",
+                "temporary_policy",
+                "max_wait",
+                "pause_unavailable",
+            )
             if key in current
         }
         rule.update(user_input)

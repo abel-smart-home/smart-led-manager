@@ -4,6 +4,9 @@ import {
 import { NUMERIC_CATEGORIES, SMART_STYLES, SMART_TEXT, renderSmartMenu } from "./smart-views.mjs";
 import { PLAN_TEXT, planTitle, renderPlan } from "./plan-views.mjs";
 import {
+  TIMING_STYLES, TIMING_TEXT, simulateTiming, timingControls, timingPreview, timingSummary, validTiming,
+} from "./timing-views.mjs";
+import {
   PREFERENCE_VIEWS, SETTINGS_STYLES, SETTINGS_TEXT, SETTINGS_VIEWS,
   recoveryMetrics, validInterval, validRecovery,
 } from "./settings-views.mjs";
@@ -386,8 +389,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         if (detachedEditors.get(connection) === this) detachedEditors.delete(connection);
       }, 5000);
     }
-    clearTimeout(this._noticeTimer);
-    this._noticeTimer = undefined;
     window.removeEventListener("beforeunload", this._beforeUnload);
     this._detachStatus();
     this._invalidatePreviews();
@@ -456,7 +457,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const language = this._hass?.locale?.language ?? this._hass?.language ?? "en";
     const locale = String(language).toLowerCase().startsWith("es") ? "es" : "en";
     return {
-      ...TEXT[locale], ...CONTROL_TEXT[locale], ...ADMIN_TEXT[locale], ...SMART_TEXT[locale], ...PLAN_TEXT[locale], ...SETTINGS_TEXT[locale],
+      ...TEXT[locale], ...CONTROL_TEXT[locale], ...ADMIN_TEXT[locale], ...SMART_TEXT[locale], ...PLAN_TEXT[locale], ...SETTINGS_TEXT[locale], ...TIMING_TEXT[locale],
       formatState: (entity, value) => {
         const state = this._hass?.states?.[entity?.entity_id];
         return state && this._hass?.formatEntityState?.(state, value);
@@ -758,8 +759,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._targetPreview = undefined;
     this._numericPreview = undefined;
     this._planPreview = undefined;
-    clearTimeout(this._noticeTimer);
-    this._noticeTimer = undefined;
+    this._noticeSimulation = null;
     for (const element of this.shadowRoot.querySelectorAll("[data-preview-result]")) element.hidden = true;
   }
 
@@ -925,7 +925,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       const schedule = draft.schedule;
       if (!draft.name?.trim() || !Object.values(draft.target_selection).some((value) => value === true || value?.length)) return false;
       if (!Number.isInteger(draft.priority) || draft.priority < 0 || draft.priority > 100) return false;
-      if (draft.type === "notice") return Number.isFinite(draft.duration) && draft.duration >= 0.1 && draft.duration <= 86400 &&
+      if (draft.type === "notice") return validTiming(draft) &&
         Number.isFinite(draft.period) && draft.period >= 0.5 && draft.period <= 60;
       return Boolean((draft.conditions || schedule) && (!schedule || (schedule.weekdays.length &&
         schedule.after && schedule.before && schedule.after !== schedule.before)));
@@ -939,6 +939,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         Number.isFinite(delay) && delay >= 0 && delay <= 604800)) return false;
     }
     if (draft?.type === "state" && (!draft.source || !draft.state?.trim())) return false;
+    if (draft?.type === "event" && !validTiming(draft)) return false;
     return Boolean(draft?.name?.trim()) && !this._invalidNumeric();
   }
 
@@ -1034,6 +1035,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (intervalError) intervalError.hidden = validInterval(this._draft.min_command_interval);
     const recovery = this.shadowRoot.querySelector("[data-recovery-summary]");
     if (recovery) recovery.innerHTML = recoveryMetrics(this._t, this._draft);
+    const temporal = this.shadowRoot.querySelector("[data-timing-summary]");
+    if (temporal) temporal.textContent = timingSummary(this._draft, this._t);
+    const demonstration = this.shadowRoot.querySelector("[data-timing-preview]");
+    if (demonstration) demonstration.innerHTML = this._renderTimingPreview();
   }
 
   _filterPicker(input) {
@@ -1076,6 +1081,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       else this._updateStateSimulation();
       return;
     }
+    if (path === "max_wait") { this._set(path, Number(value)); return; }
     if (path.startsWith("preview_state.")) {
       this._planValues[path.slice("preview_state.".length)] = value;
       this._invalidatePreviews();
@@ -1115,6 +1121,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         this._draft.duration = 5; delete this._draft.for_seconds;
       } else {
         delete this._draft.trigger; this._draft.for_seconds ??= 0;
+        for (const key of ["temporary_policy", "max_wait", "pause_unavailable"]) delete this._draft[key];
       }
       this._resetControls(); this._invalidatePreviews(); this._render(); return;
     }
@@ -1611,11 +1618,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _renderPlan() {
     const t = this._t, r = this._draft, items = this._selections;
-    const playing = Boolean(this._noticeTimer);
-    const preview = r.type === "notice" ? this._previewStrip(r.rgb_color, playing, playing ? r.animation : "", playing)
-      : this._renderActivationPreview();
+    const preview = r.type === "notice" ? this._renderTimingPreview() : this._renderActivationPreview();
     return renderPlan({
-      rule: r, t, preview, simulating: playing,
+      rule: r, t, preview,
       targets: `<div class="form-grid">${this._targetSelect(t.zones, "zones", items.zones)}
           ${this._targetSelect(t.individual, "entities", items.managed_lights)}</div>
         <label class="check"><input type="checkbox" data-target-all ${r.target_selection.all_managed ? "checked" : ""}>${t.allManaged}</label>`,
@@ -1623,8 +1628,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         ${this._targetSelect(t.labels, "labels", items.labels)}${this._targetSelect(t.groups, "groups", items.groups)}</div>`,
       status: this._runtimeMessage() || this._notice, error: this._error, busy: this._saving,
       canSave: this._canWrite() && this._validDraft(),
-      canRun: Boolean(r.id && r.enabled && !this._dirty() && this._canWrite()),
     });
+  }
+
+  _renderTimingPreview() {
+    const rule = this._draft;
+    return timingPreview(this._noticeSimulation, rule, this._t,
+      Boolean(rule.id && rule.enabled && !this._dirty() && this._canWrite()));
   }
 
   _renderActivationPreview() {
@@ -1670,17 +1680,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._render();
   }
 
-  _simulateNotice() {
-    if (this._noticeTimer) {
-      this._invalidatePreviews();
-    } else {
-      const duration = this._draft.duration;
-      if (!Number.isFinite(duration) || duration < 0.1 || duration > 86400) return;
-      this._noticeTimer = setTimeout(() => {
-        this._noticeTimer = undefined;
-        this._render();
-      }, duration * 1000);
-    }
+  _simulateNotice(action) {
+    this._noticeSimulation = simulateTiming(this._noticeSimulation, action, this._draft);
     this._render();
   }
 
@@ -1758,8 +1759,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       <section class="card"><h3>${t.policySection}</h3><div class="form-grid">
         ${numberField(t.priority, "priority", draftValue(r, "priority", 40), 'min="0" max="100"')}
         ${r.type === "state" ? numberField(t.releaseDelay, "release_seconds", draftValue(r, "release_seconds", 0), 'min="0" max="604800" step="any"') : ""}
-        ${r.type === "event" ? numberField(t.duration, "duration", draftValue(r, "duration", 5), 'min="0.1" step="0.1"') : ""}
+        ${r.type === "event" ? numberField(t.duration, "duration", draftValue(r, "duration", 5), 'min="0.1" max="86400" step="any"') : ""}
       </div>${r.type === "event" ? `<p class="muted">${t.durationHelp}</p>` : ""}</section>
+      ${r.type === "event" ? timingControls(r, t) : ""}
       <section class="card"><h3>${t.summarySection}</h3><p>${esc(r.name)} · ${esc(t[r.type])} · P${esc(r.priority ?? 40)}</p>
         <details><summary>${t.advanced}</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>
       </fieldset>
@@ -1781,7 +1783,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       : this._draft ? (this._planEditor ? this._renderPlan() : this._templateEditor ? this._renderTemplate() : this._renderEditor())
         : ["rules", "notifications"].includes(this._view) ? this._renderList()
           : this._view === "home" ? this._renderHome() : renderSmartMenu(this._t, this._view);
-    this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}</style>${content}${this._renderExitDialog()}`; this._bind();
+    this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}`; this._bind();
     const dialog = this.shadowRoot.querySelector("[data-exit-dialog]");
     if (dialog?.isConnected) dialog.showModal();
     if (focus) {
@@ -1835,8 +1837,26 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._load();
     });
     click("[data-create]", () => this._create(this._view === "notifications" ? "notifications" : undefined));
-    click("[data-run-notice]", (el) => this._runNotice(el.dataset.runNotice));
-    click("[data-simulate-notice]", () => this._simulateNotice());
+    click("[data-run-notice]", (el) => {
+      if (!el.closest("[data-timing-preview]")) this._runNotice(el.dataset.runNotice);
+    });
+    root.querySelector("[data-timing-preview]")?.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button?.dataset.timingAction) this._simulateNotice(button.dataset.timingAction);
+      if (button?.dataset.runNotice) this._runNotice(button.dataset.runNotice);
+    });
+    on("[data-temporal-policy]", "change", (el) => {
+      if (!el.checked) return;
+      if (el.dataset.temporalPolicy === "real_time") {
+        delete this._draft.temporary_policy;
+        delete this._draft.max_wait;
+        delete this._draft.pause_unavailable;
+      } else {
+        Object.assign(this._draft, {temporary_policy:"resume", max_wait:300, pause_unavailable:false});
+      }
+      this._invalidatePreviews();
+      this._render();
+    });
     click("[data-simulate-plan]", () => this._previewActivation());
     click("[data-plan-advanced]", () => { this._planEditor = false; this._render(); });
     on("[data-plan-value]", "input", (el) => {

@@ -328,10 +328,10 @@ try {
   };
   await openPlan("notifications");
   const beforeNotice = mutations;
-  pick("[data-simulate-notice]").click();
+  pick("[data-timing-action=start]").click();
   check(pick(".template-strip span").style.getPropertyValue("--preview-intensity") === "0.8", "Notice did not simulate locally");
   check(mutations === beforeNotice && !pick('[data-run-notice]'), "Unsaved notice can send real commands");
-  pick("[data-simulate-notice]").click();
+  pick("[data-timing-action=stop]").click();
   await openPlan("scheduleTemplate");
   check(!pick('[data-path="source"]'), "Independent schedule requires a fake source");
   change('[data-path="name"]', "Luz nocturna", "input");
@@ -405,7 +405,7 @@ try {
       change('[data-add-choice="target_selection.zones"]', "living");
       if (name === "notice") {
         change('[data-path="animation"]', "pulse");
-        pick("[data-simulate-notice]").click();
+        pick("[data-timing-action=start]").click();
       } else {
         if (name === "advanced") {
           change('[data-path="conditions.conditions.0.entity_id"]', "input_boolean.door");
@@ -447,7 +447,7 @@ try {
 </script>`;
 
 const server = createServer(async (request, response) => {
-  const name = /^\/frontend\/(visual-editor-panel|visual-editor-model|rule-controls|admin-views|smart-views|plan-views|settings-views)\.mjs$/.exec(request.url);
+  const name = /^\/frontend\/(visual-editor-panel|visual-editor-model|rule-controls|admin-views|smart-views|plan-views|settings-views|timing-views)\.mjs$/.exec(request.url);
   if (name) {
     const file = new URL(`../../custom_components/smart_led_manager/frontend/${name[1]}.mjs`, import.meta.url);
     response.setHeader("Content-Type", "text/javascript");

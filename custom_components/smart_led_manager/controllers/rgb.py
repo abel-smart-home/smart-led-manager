@@ -61,9 +61,11 @@ class _Desired:
     allow_turn_on: bool
     expires_at: datetime | None
     animated: bool
+    current_deadline: Callable[[], datetime | None] | None = None
 
     def expired(self) -> bool:
-        return self.expires_at is not None and self.expires_at <= utc_now()
+        deadline = self.current_deadline() if self.current_deadline else self.expires_at
+        return deadline is not None and deadline <= utc_now()
 
 
 @dataclass(frozen=True, slots=True)
@@ -231,11 +233,14 @@ class RGBLightController:
         allow_turn_on: bool = True,
         expires_at: datetime | None = None,
         animated: bool = False,
+        current_deadline: Callable[[], datetime | None] | None = None,
     ) -> ApplyResult:
         """Set the latest desired command and wait for its target worker."""
         if self._stopping:
             return ApplyResult(target, ApplyStatus.SUPERSEDED, "controller stopping")
-        desired = _Desired(command, allow_turn_on, expires_at, animated)
+        desired = _Desired(
+            command, allow_turn_on, expires_at, animated, current_deadline
+        )
         self._desired[target] = desired
         if animated and (target in self._held or target in self._stalled):
             return ApplyResult(target, ApplyStatus.RETAINED)
@@ -397,7 +402,9 @@ class RGBLightController:
                     continue
                 if target in self._offline:
                     return ApplyResult(target, ApplyStatus.OFFLINE)
-                latest = expected.compare(self._hass.states.get(target), deadline=utc_now())
+                latest = expected.compare(
+                    self._hass.states.get(target), deadline=utc_now()
+                )
                 if latest is not False:
                     self._delivery[target] = {
                         "state": "matched" if latest else "unconfirmed"

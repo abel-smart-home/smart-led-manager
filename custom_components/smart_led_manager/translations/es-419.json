@@ -266,6 +266,9 @@
           "brightness": "Brillo",
           "transition": "Transición",
           "duration": "Duración",
+          "temporary_policy": "Comportamiento temporal",
+          "max_wait": "Tiempo máximo adicional de espera",
+          "pause_unavailable": "Pausar también si la luz no está disponible",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
           "target_areas": "Áreas de Home Assistant",
@@ -456,6 +459,9 @@
           "brightness": "Brillo",
           "transition": "Transición",
           "duration": "Duración",
+          "temporary_policy": "Comportamiento temporal",
+          "max_wait": "Tiempo máximo adicional de espera",
+          "pause_unavailable": "Pausar también si la luz no está disponible",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
           "target_areas": "Áreas de Home Assistant",
@@ -485,6 +491,9 @@
           "brightness": "Brillo",
           "transition": "Transición",
           "duration": "Duración",
+          "temporary_policy": "Comportamiento temporal",
+          "max_wait": "Tiempo máximo adicional de espera",
+          "pause_unavailable": "Pausar también si la luz no está disponible",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
           "target_areas": "Áreas de Home Assistant",
@@ -597,6 +606,21 @@
     }
   },
   "selector": {
+    "temporary_policy": {
+      "options": {
+        "real_time": "Continuar contando el tiempo",
+        "resume": "Pausar y continuar después"
+      }
+    },
+    "temporal_max_wait": {
+      "options": {
+        "60": "1 minuto",
+        "300": "5 minutos (recomendado)",
+        "900": "15 minutos",
+        "1800": "30 minutos",
+        "3600": "60 minutos"
+      }
+    },
     "tie_breaker": {
       "options": {
         "newest": "Gana la solicitud más reciente",
