@@ -131,11 +131,10 @@ Assistant. Las etapas son internas a `0.1.0-alpha.3` y comparten una rama.
 | C.2.5 | Configuración general y del motor, recuperación informativa, diagnóstico y acceso a Options Flow. El propietario aprobó 7/7 casos y la revisión visual en VirtualBox. [Registro](haos-test-plan.md#resultado-de-c25-en-virtualbox). |
 | C.2.6 | Estabilización integral y corrección de caché. El propietario aprobó 29/29 casos y 6/6 comprobaciones de actualización con `9aead44`, y los seis casos UX y la revisión visual con `20912ce`. Se corrige la observación de Kitchen Window y se amplía la cobertura de estados. [Registro](haos-test-plan.md#validación-de-los-ajustes-finales-de-c26-en-virtualbox) · [Guía de selectores y ZIP](haos-c26-state-checks.md). |
 
-La recarga al guardar o eliminar una definición finaliza los avisos
-temporales activos. C.2.6 verifica ese comportamiento y conserva la política
-vigente. Cualquier continuación de avisos entre coordinadores requiere
-aprobar el diseño del nuevo ciclo de vida. El selector nativo requiere
-recargar la página del editor para ver las novedades del catálogo.
+En C.2.6 y D.1, la recarga al guardar o eliminar una definición finalizaba
+los avisos temporales activos. D.2 incorpora el traspaso aprobado para
+recargas compatibles. El selector nativo requiere recargar la página
+del editor para ver las novedades del catálogo.
 [Contrato y limitación](design/backend-mapping.md#selector-nativo-de-avisos).
 
 El propietario cerró C.2.6 en HAOS VirtualBox. Las repeticiones físicas Zigbee
@@ -152,9 +151,13 @@ adaptativa permanecen en beta.1.
   en VirtualBox, conserva su aprobación por inyección automatizada y
   su comprobación física pasa a D.4.
   [Resultados de D.1](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
-- **D.2 pendiente de aprobación de diseño independiente.** Política
-  temporal opcional de pausa/reanudación además del vencimiento en tiempo
-  real. La aprobación del diseño precede a la implementación.
+- **D.2 implementado, pendiente de validación práctica y visual del
+  propietario.** Los avisos y las reglas de evento admiten pausa y
+  reanudación por luz con caducidad absoluta. El vencimiento en tiempo
+  real sigue siendo el valor predeterminado. El traspaso en memoria se
+  limita a recargas de configuración compatibles.
+  [Diseño aprobado](design/d2-reference/README.md) ·
+  [Recorrido en HAOS VirtualBox](haos-d2-checks.md).
 - **D.3 pendiente.** Nombres y aliases naturales de voz, breves y
   opcionalmente cualificados por zona, conservando los `unique_id`.
   En su instalación, el propietario usa scripts independientes de HAOS

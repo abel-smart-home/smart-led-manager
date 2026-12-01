@@ -909,3 +909,41 @@ la primera ejecución de `browser_update` en la rama agotó la espera al
 arrancar Chromium. El trabajo pasó en el segundo intento del mismo workflow.
 [Primer intento](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46494429691/attempts/1) ·
 [Repetición](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46494429691/attempts/2).
+
+## D.2 en HAOS VirtualBox
+
+**Pendiente de validación práctica y visual por el propietario.** La
+[guía D.2](haos-d2-checks.md) separa D2-01 a D2-10 de las comprobaciones
+técnicas con reloj, Chromium y luces Demo. Conserva el cierre de D.1,
+las 88 aprobaciones históricas de C.2 y los estados físicos previos.
+D1-05 se comprobará físicamente en D.4. M-06 sigue pendiente con dos
+controladores Zigbee. M-10, M-15 y M-17 conservan su alcance parcial.
+
+### Evidencia técnica de D.2
+
+| Casos | Comprobación automatizada |
+| --- | --- |
+| D2-01 a D2-05 | Relojes UTC y monotónico controlables en `tests/test_temporal.py`. Cubren tiempo real fraccionario, interrupción, saldo independiente, vencimiento por luz y caducidad absoluta. |
+| D2-06 | La integración de Core comprueba la indisponibilidad inyectada, un fallo de transporte con estado disponible, el saldo lógico y ambas opciones de reconexión D.1. Las pruebas D.1 conservan la cobertura de verificación de reportes. |
+| D2-07 | Pruebas de renovación, cancelación y cambios de miembros. Los destinos retirados quedan excluidos y los nuevos reciben como máximo el saldo en tiempo real de la duración original. La regresión de prioridades conserva el desempate. |
+| D2-08 | Pruebas de Core para traspaso por preferencia, renombre y selección compatible, fallo de configuración y recarga ordinaria. Se comprueba la exclusión del Store y el cierre de las tareas anteriores. |
+| D2-09 | Pruebas de edición funcional, desactivación, eliminación, autorización, esquema compartido y guardado en Options Flow. Chromium comprueba los destinos existentes, la simulación y los borradores. |
+| D2-10 | Regresión C y D.1, Core y navegador instalados. La prueba `browser_update` conserva el perfil desde D.1 y repite D.2, D.1 y D.2 con la configuración existente. |
+
+En el SHA instalable `c0fb1857a7d657bed50eec78931c3848e812bdb0`, la
+matriz Linux registró 294 pruebas por versión de Core (`2026.11.0`,
+`2026.11.2` y `2026.11.3`), 85,97 % de cobertura total con ramas
+habilitadas y 21 pruebas frontend. El subconjunto local de Windows
+completó 260 pruebas, con 79,38 % de cobertura al omitir el complemento
+de integración que requiere `fcntl`. El umbral del repositorio se
+mantuvo en la matriz completa de Linux.
+
+En el candidato `d4a8d1c`, la captura Chromium falló porque la prueba
+usó un selector CSS numérico sin comillas. Se corrigió el selector y
+se repitió el recorrido con las aserciones completas. Los controles y
+las capturas del SHA instalable quedan vinculados aquí.
+[CI de D.2](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46600363451) ·
+[Hassfest y HACS/Marketplace](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46600363489) ·
+[Caché, actualización y reversión](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46600363451/artifacts/15463482355) ·
+[Primera ejecución de Chromium](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46599185646/job/142475789509) ·
+[Comparación visual](design/d2-evidence/README.md).

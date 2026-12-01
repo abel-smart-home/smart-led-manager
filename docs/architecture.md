@@ -55,7 +55,10 @@ El estilo es una intención portable: encendido/apagado, RGB opcional, brillo, t
 - Actualizar una solicitud inferior reemplaza su intención aun cuando no sea visible.
 - Al desactivar, cancelar o vencer la ganadora se calcula el siguiente estado vigente; no se restaura un snapshot antiguo.
 - Todas las mutaciones del motor están protegidas por un único `asyncio.Lock`. Las llamadas físicas ocurren después de liberar ese bloqueo.
-- La política temporal de `alpha.1` es **vencimiento en tiempo real**: una solicitud interrumpida sigue consumiendo su TTL. La reanudación con tiempo restante se mantiene como política futura explícita.
+- El **vencimiento en tiempo real** introducido en `alpha.1` sigue siendo
+  el valor predeterminado. Una solicitud enmascarada continúa consumiendo
+  su duración. D.2 permite optar por presupuestos lógicos por destino en
+  avisos guardados y reglas de evento.
 
 El cambio de modo usa `async_replace_matching`: retira la solicitud anterior de
 la zona e inserta la nueva bajo el mismo bloqueo del motor. Los cambios físicos
@@ -64,6 +67,38 @@ escena de menor prioridad no aparece entre ambos modos. La reactivación del
 mismo modo se detecta antes de mutar el motor.
 
 ## Capacidades y comandos
+
+### Tiempo de avisos y reglas de evento
+
+D.2 mantiene una sola solicitud en el motor por aviso o regla de evento.
+El estado transitorio del motor asocia un saldo monotónico a cada destino
+de una solicitud que opta por **Pausar y continuar después**. Solo su
+ganador lógico consume el saldo. La pausa por indisponibilidad usa los
+estados de la entidad que publica Home Assistant. Un fallo de envío o una
+verificación D.1 sin confirmar deja correr el saldo lógico.
+
+La caducidad UTC se fija en la activación original más la duración y la
+espera adicional. Los destinos terminados o retirados quedan excluidos de
+esa ejecución. Los nuevos miembros de un destino dinámico en modo pausa
+pueden usar el tiempo real restante de la duración original. El motor
+mantiene el ranking y los identificadores. El coordinador programa la
+primera frontera pendiente en el mismo planificador de vencimientos. El
+controlador consulta el plazo efectivo del destino y revalida al ganador
+y la autorización antes de cada envío. La reconexión de D.1 conserva su
+propia opción y sus límites.
+
+Cuando la integración solicita una recarga tras guardar opciones, un
+contexto de un solo uso vincula al coordinador anterior, la ConfigEntry
+y la revisión esperada. El coordinador anterior cancela sus tareas y
+captura los avisos guardados y eventos aún vigentes. El sucesor revalida
+definición y destinos antes de despachar. Conserva el plazo UTC original
+y el saldo lógico por luz. Los presupuestos lógicos dejan de consumir
+durante el intervalo sin coordinador. La descarga ordinaria, el arranque
+y un traspaso fallido descartan ese contexto. El Store sigue reservado a
+solicitudes duraderas.
+[Recarga de ConfigEntry en Home Assistant Core](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/config_entries.py#L2659-L2694).
+
+### Proyección en la luz
 
 El controlador lee `supported_color_modes`, `supported_features`, disponibilidad y efectos de la entidad. Envía solo atributos representables. RGB se proyecta sobre modos RGB/RGBW/RGBWW compatibles; si una luz no puede representar color, el error queda diagnosticado sin un bucle de reintentos.
 

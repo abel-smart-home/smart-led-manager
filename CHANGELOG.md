@@ -121,6 +121,20 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - [Diseño aprobado](docs/design/d1-reference/README.md) y
   [validación práctica en HAOS VirtualBox](docs/haos-d1-checks.md).
 
+### Añadido — D.2
+
+- Los avisos guardados y las reglas de evento pueden conservar el tiempo
+  lógico restante de cada luz cuando otra solicitud tiene prioridad. La
+  pausa por indisponibilidad es opcional. Una caducidad absoluta acota la
+  ejecución. Las configuraciones anteriores siguen usando tiempo real.
+- Una recarga compatible de configuración conserva en memoria las
+  ejecuciones vigentes y sus plazos. Los cambios funcionales, las bajas y
+  los reinicios descartan las ejecuciones correspondientes.
+- El editor incorpora una simulación de dos luces con reloj manual y
+  Diagnóstico muestra el estado lógico, el tiempo restante y la caducidad.
+  [Contrato y maqueta](docs/design/d2-reference/README.md) ·
+  [Validación práctica](docs/haos-d2-checks.md).
+
 ### Añadido — Bloque A
 
 - Un dispositivo virtual estable por zona, identificado por `entry_id` y

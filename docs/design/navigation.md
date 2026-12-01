@@ -48,6 +48,13 @@ confirma el guardado cuando el coordinador aplica la revisión. La demostración
 refleja inmediatamente el borrador. Los mismos ajustes se encuentran en
 **Configuración nativa → Avanzado**.
 
+D.2 amplía **Iluminación inteligente → Notificaciones → Crear o editar
+aviso**. **Comportamiento del aviso** aparece después de la duración y antes
+de la simulación de Sala y Cocina. La simulación usa el borrador y tiene un
+reloj manual. La prueba de las luces usa la definición guardada y pide
+confirmación. El editor compatible de reglas de evento incorpora las mismas
+opciones de tiempo y el Options Flow conserva sus selectores nativos.
+
 En un borrador, Inicio abre el mismo diálogo que Volver o Cancelar.
 Continuar editando devuelve el foco al control que lo abrió. Descartar
 vuelve al destino elegido. Guardar y salir conserva ese destino hasta que

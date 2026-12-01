@@ -156,7 +156,7 @@ las demás distinciones. Una orden que ya se inició puede terminar después
 del plazo de la solicitud. Se comprueba el vencimiento inmediatamente antes
 de iniciar otro envío, también al recuperar un destino.
 
-### Avisos al cambiar la configuración
+### Avisos al cambiar la configuración en C.2.6 y D.1
 
 | Escenario | Resultado comprobado en ejecución de Core |
 | --- | --- |
@@ -176,3 +176,21 @@ original, verificar definición y destinos, y controlar las tareas de ambas
 instancias. Ese cambio de ciclo de vida requiere aprobación adicional.
 
 El selector nativo conserva su política de [recarga de página](#selector-nativo-de-avisos).
+
+### Temporización y recargas en D.2
+
+- Los avisos guardados y las reglas de evento usan el validador común para
+  `temporary_policy`, `max_wait` y `pause_unavailable`. Su ausencia conserva
+  la política de tiempo real. El editor compatible de reglas de evento y
+  el Options Flow guardan el mismo contrato. El editor de avisos conserva
+  los selectores de destinos existentes.
+- La recarga tras guardar opciones puede conservar las ejecuciones
+  existentes si sus definiciones siguen siendo compatibles. Renombrar
+  conserva el saldo. Cambiar la selección conserva la intersección
+  autorizada. Cambiar una propiedad funcional, deshabilitar o borrar
+  una definición finaliza su ejecución. Una recarga ordinaria y un
+  reinicio completo finalizan las ejecuciones transitorias.
+- Diagnóstico agrega `temporary` con estado lógico, saldo y caducidad por
+  destino, y distingue la entrega en el apartado de D.1. Los terminales
+  usan el historial acotado existente. La simulación utiliza exclusivamente
+  el borrador y el reloj manual local.
