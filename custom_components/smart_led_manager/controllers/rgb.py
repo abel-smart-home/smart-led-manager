@@ -225,6 +225,18 @@ class RGBLightController:
         """Change the interval for future commands."""
         self._minimum_interval = max(0.1, float(value))
 
+    def inherit_dispatch_history(
+        self, previous: RGBLightController, authorized: frozenset[str]
+    ) -> None:
+        """Preserve rate-limit timestamps across a compatible handoff."""
+        self._last_sent.update(
+            (target, timestamp)
+            for target, timestamp in previous._last_sent.items()
+            if target in authorized
+        )
+        self._last_global_sent = previous._last_global_sent
+        self._contexts.update(previous._contexts)
+
     async def async_apply(
         self,
         target: str,

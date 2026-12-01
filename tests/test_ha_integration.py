@@ -26,7 +26,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
 )
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -607,9 +607,11 @@ async def test_notice_lifetime_across_configuration_and_reload(
         assert restarted.expires_at - restarted.activated_at == timedelta(seconds=75)
 
 
-@pytest.mark.parametrize("resync", [True, False])
+@pytest.mark.parametrize(
+    "resync,send_fails", [(True, False), (False, False), (True, True)]
+)
 async def test_temporal_offline_pause_preserves_d1_reconnect_choice(
-    hass, resync
+    hass, resync, send_fails
 ) -> None:
     target = "light.strip"
     attributes = {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
@@ -618,6 +620,8 @@ async def test_temporal_offline_pause_preserves_d1_reconnect_choice(
 
     async def record(call):
         sent.append(call.data["entity_id"])
+        if send_fails and len(sent) == 1:
+            raise HomeAssistantError("injected failure while available")
 
     hass.services.async_register("light", SERVICE_TURN_ON, record)
     entry = MockConfigEntry(
@@ -625,7 +629,12 @@ async def test_temporal_offline_pause_preserves_d1_reconnect_choice(
         data={CONF_LIGHTS: [target]},
         options={
             CONF_MIN_COMMAND_INTERVAL: 0.1,
-            CONF_RECOVERY: {**RECOVERY_DEFAULTS, "resync": resync},
+            CONF_RECOVERY: {
+                **RECOVERY_DEFAULTS,
+                "resync": resync,
+                "profile": "custom",
+                "attempts": 0,
+            },
             CONF_RULES: [
                 {
                     "id": "timed",
@@ -653,6 +662,7 @@ async def test_temporal_offline_pause_preserves_d1_reconnect_choice(
     request_id = result["request_id"]
     assert sent == [target]
     seconds = 3
+    assert (await runtime.engine.async_timing_snapshot())[request_id][1] == {target: 7}
     hass.states.async_set(target, STATE_UNAVAILABLE, attributes)
     await hass.async_block_till_done()
     seconds = 20
@@ -714,6 +724,96 @@ async def test_resume_event_transfers_without_replay_or_store(hass) -> None:
     assert await successor.engine.async_serialize(persistent_only=True) == []
     assert await hass.config_entries.async_reload(entry.entry_id)
     assert await entry.runtime_data.engine.async_winner(target) is None
+
+
+async def test_failed_configuration_reload_cannot_resume_later(hass) -> None:
+    target = "light.strip"
+    hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    sent = []
+
+    async def record(call):
+        sent.append(call.data["entity_id"])
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    definition = {
+        "id": "in-flight",
+        "name": "Aviso",
+        "type": "notice",
+        "targets": [target],
+        "rgb_color": [100, 40, 25],
+        "duration": 60,
+        "temporary_policy": "resume",
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [target]},
+        options={CONF_RULES: [definition]},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    runtime = entry.runtime_data
+    await runtime.async_run_notice(definition["id"])
+    assert sent == [target]
+    with patch.object(
+        type(hass.config_entries),
+        "async_forward_entry_setups",
+        side_effect=RuntimeError("configured fixture setup failed"),
+    ):
+        hass.config_entries.async_update_entry(
+            entry,
+            options={CONF_RULES: [{**definition, "name": "Renombrado"}]},
+        )
+        await hass.async_block_till_done()
+    assert runtime.status == "stopped"
+    assert entry.entry_id not in hass.data[DOMAIN]["entries"]
+    assert sent == [target]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await entry.runtime_data.engine.async_winner(target) is None
+    assert sent == [target]
+
+
+async def test_native_event_options_write_the_shared_temporal_policy(hass) -> None:
+    target = "light.strip"
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_LIGHTS: [target]}, minor_version=2
+    )
+    entry.add_to_hass(hass)
+    flow = hass.config_entries.options
+    form = await flow.async_init(entry.entry_id)
+    await flow.async_configure(form["flow_id"], {"next_step_id": "rules"})
+    form = await flow.async_configure(
+        form["flow_id"], {"next_step_id": "add_event_rule"}
+    )
+    fields = probatio.to_field_list(
+        form["data_schema"], custom_serializer=cv.custom_serializer
+    )
+    assert {"temporary_policy", "max_wait", "pause_unavailable"}.issubset(
+        field["name"] for field in fields
+    )
+    output = await flow.async_configure(
+        form["flow_id"],
+        {
+            "name": "Evento temporal",
+            "trigger": [{"platform": "event", "event_type": "event_d2_test"}],
+            "targets": [target],
+            "priority": 70,
+            "rgb_color": [120, 30, 40],
+            "brightness": 200,
+            "transition": 0,
+            "duration": 0.5,
+            "temporary_policy": "resume",
+            "max_wait": "900",
+            "pause_unavailable": True,
+        },
+    )
+    assert output["type"] is FlowResultType.CREATE_ENTRY, output
+    (saved,) = entry.options[CONF_RULES]
+    assert (
+        saved["temporary_policy"],
+        saved["max_wait"],
+        saved["pause_unavailable"],
+    ) == ("resume", 900, True)
 
 
 async def test_panel_and_native_preferences_share_revision_and_live_ranking(

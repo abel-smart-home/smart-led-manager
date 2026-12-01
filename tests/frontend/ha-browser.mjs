@@ -171,10 +171,10 @@ await withPanelBrowser({
           for (let i=0; i<3; i++) click('[data-timing-action=advance]');
           click('[data-timing-action=interrupt]'); click('[data-timing-action=offline]');
           for (let i=0; i<15; i++) click('[data-timing-action=advance]');`);
-        assert.match(await run("pick('[data-time-target=0]').textContent"), /7 s restantes/);
-        assert.match(await run("pick('[data-time-target=1]').textContent"), /7 s restantes/);
+        assert.match(await run(`pick('[data-time-target="0"]').textContent`), /7 s restantes/);
+        assert.match(await run(`pick('[data-time-target="1"]').textContent`), /7 s restantes/);
         await run("click('[data-timing-action=expire]')");
-        assert.match(await run("pick('[data-time-target=1]').textContent"), /Aviso finalizado/);
+        assert.match(await run(`pick('[data-time-target="1"]').textContent`), /Aviso finalizado/);
         await run("click('[data-timing-action=stop]')");
         assert.deepEqual(await api("/api/states/" + light), before);
         assert.equal(await run("panel()._revision"), beforeRevision);
@@ -398,7 +398,12 @@ await withPanelBrowser({
   const mode = await saveAdmin("mode", {name:"Cine",zone_id:zone.zone_id,targets:[light],rgb_color:[102,51,255],brightness:64,priority:60});
   await ws("admin/mode", {revision:(await applied()).applied_revision, mode_id:mode.mode_id, active:true});
   await mutate("create", {rule:{type:"state",name:"Entrada cerrada",source:sources.security[0],state:"off",targets:[light],rgb_color:[255,100,0]}});
+  const timingNotice = await mutate("create", {rule:{
+    ...notice, name:"Aviso con pausa", duration:120, priority:70, temporary_policy:"resume",
+    max_wait:300, pause_unavailable:true,
+  }});
   await api("/api/services/smart_led_manager/notify", {request_id:"sample-alert",name:"Aviso de prueba",targets:[light],rgb_color:[255,204,128],priority:80,duration:150});
+  await api("/api/services/smart_led_manager/run_notice", {notice_id:timingNotice.id});
 
   const settingsViews = ["settings", "general", "priorities", "recovery", "diagnostics", "nativeSettings"];
   const adminViews = ["lights", "zones", "edit-zone", "modes", "create-mode", "edit-mode", "exit-dialog", "compatible"];
@@ -444,6 +449,10 @@ await withPanelBrowser({
         assert.deepEqual(await api("/api/states/" + light), lightBefore);
       }
       if (view === "diagnostics") {
+        assert.equal(await run("panel()._diagnostics.runtime.temporary.find(row => row.target === 'light.office').remaining"), 120);
+        assert.ok(await run("pick('main').textContent.includes('Ejecuciones temporales por luz')"));
+        await run("Array.from(panel().shadowRoot.querySelectorAll('h2')).find(el => el.textContent.includes('Ejecuciones temporales')).scrollIntoView({block:'center'})");
+        await captureSetting(device, "diagnostics-timing");
         assert.match(await run("pick('.slm-diagnostic-list').textContent"), /Aviso de prueba[\s\S]*80|80[\s\S]*Aviso de prueba/);
         const readAt = await run("panel()._diagnostics.runtime.captured_at");
         assert.ok(await run(`pick('.slm-settings-hint[role=status]').textContent ===

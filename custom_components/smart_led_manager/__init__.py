@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Mapping
 from copy import deepcopy
@@ -53,6 +54,9 @@ async def async_setup_entry(
         reload.take(entry.entry_id, options_revision(entry.options)) if reload else ()
     )
     if snapshot:
+        coordinator.controller.inherit_dispatch_history(
+            reload.previous.controller, coordinator.targets.authorized
+        )
         await coordinator.async_initialize(defer_dispatch=True)
     else:
         await coordinator.async_initialize()
@@ -67,11 +71,17 @@ async def async_setup_entry(
         coordinator
     )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    await async_register_visual_editor_panel(hass, entry)
-    async_update_notice_schema(hass, coordinator.notice_choices())
-    if snapshot:
-        await coordinator.async_finish_configuration_reload(snapshot)
+    try:
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        await async_register_visual_editor_panel(hass, entry)
+        async_update_notice_schema(hass, coordinator.notice_choices())
+        if snapshot:
+            await coordinator.async_finish_configuration_reload(snapshot)
+    except (Exception, asyncio.CancelledError):
+        if snapshot:
+            hass.data[DOMAIN]["entries"].pop(entry.entry_id, None)
+            await coordinator.async_shutdown()
+        raise
     return True
 
 

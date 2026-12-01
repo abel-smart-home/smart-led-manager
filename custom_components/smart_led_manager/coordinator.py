@@ -467,6 +467,11 @@ class SmartLEDCoordinator:
         return _remove
 
     async def async_diagnostics(self) -> dict[str, Any]:
+        """Read a coherent snapshot of decisions, budgets and delivery."""
+        async with self._mutation_lock:
+            return await self._async_diagnostics_locked()
+
+    async def _async_diagnostics_locked(self) -> dict[str, Any]:
         """Return bounded, non-secret runtime diagnostics."""
         requests = await self.engine.async_requests()
         now = utc_now()
@@ -972,6 +977,11 @@ class SmartLEDCoordinator:
 
     def _is_current_target(self, target: str) -> bool:
         current = self._winners.get(target)
+        entry = getattr(self, "entry", None)
+        if entry is not None and target not in entry.options.get(
+            CONF_LIGHTS, entry.data.get(CONF_LIGHTS, ())
+        ):
+            return False
         return (
             target in self.targets.authorized
             and (not self._watch_temporal or self.engine.is_winner(target, current))

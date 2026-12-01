@@ -164,6 +164,23 @@ async def test_dynamic_targets_share_original_time_and_cannot_return_after_remov
     assert await engine.async_requests() == ()
 
 
+async def test_event_can_admit_a_new_target_after_temporarily_losing_all() -> None:
+    clock = Clock()
+    engine = clock.engine()
+    await engine.async_submit(
+        clock.request("rule:timed", frozenset({A}), duration=10),
+        resume=ResumePolicy(10, 60, False),
+    )
+    clock.seconds = 2
+    await engine.async_reconcile_timed_targets("rule:timed", frozenset())
+    assert await engine.async_winner(A) is None
+    clock.seconds = 4
+    await engine.async_reconcile_timed_targets("rule:timed", frozenset({A, B}))
+    assert await engine.async_winner(A) is None
+    assert (await engine.async_timing_snapshot())["rule:timed"][1] == {B: 6}
+    assert await engine.async_next_expiry() == BASE + timedelta(seconds=10)
+
+
 async def test_handoff_preserves_budget_deadline_and_tombstones() -> None:
     clock = Clock()
     old = clock.engine()
