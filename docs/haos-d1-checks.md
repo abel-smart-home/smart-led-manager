@@ -1,7 +1,11 @@
 # Prueba de Recuperación D.1 en HAOS VirtualBox
 
-**Estado** · Pendiente de ejecución por el propietario. C.2.6 ya fue aprobada
-en HAOS VirtualBox. Los resultados de esta guía corresponden a D.1.
+**Validación del propietario cerrada el 30 de noviembre de 2026.** En HAOS
+VirtualBox con Core `2026.11.3`, aprobó 9 de los 10 casos principales,
+las 2 comprobaciones complementarias de D1-04 y la revisión visual, sin
+observaciones adicionales. D1-05 fue el único caso no reproducible.
+El recuento fue de 0 fallidos y 0 pendientes de ejecución ordinaria en
+VirtualBox. [Resultados por caso](haos-test-plan.md#resultados-del-propietario).
 
 - **Versión** · `0.1.0-alpha.3`
 - **SHA para instalar** · `2735c9765c7c2629b8fcabb5f201b087b52b25d8`
@@ -43,15 +47,16 @@ El ZIP preparado para instalación directa se llama
 
 Trabaja con dos luces de **Demo** o con una copia de la VM. Puedes usar dos
 zonas de prueba y modos de brillo diferente, de modo que se distingan el
-ganador vigente y el modo inferior. Hasta confirmar D.1, reserva la repetición
-con controladores Zigbee reales para el registro físico. El panel de
-demostración funciona también sin luces.
+ganador vigente y el modo inferior. Registra las desconexiones con
+controladores Zigbee reales en el plan físico. El panel de demostración
+funciona también sin luces.
 
 ## D1-01 a D1-10
 
-Anota por fila el SHA, fecha, Core, resultado, luces utilizadas y observación.
-Cuando un caso requiere inyección de fallos, usa el resultado técnico
-indicado y registra solo lo que hayas observado en la VM.
+Si repites el recorrido, anota por fila el SHA, fecha, Core, resultado,
+luces utilizadas y observación. El registro de la validación del propietario
+incluye D1-04-A (recuperación del último modo) y D1-04-B (descarte del aviso
+vencido), ambas aprobadas dentro de D1-04.
 
 | Caso | Acción en VirtualBox | Resultado esperado y cobertura técnica |
 | --- | --- | --- |
@@ -59,7 +64,7 @@ indicado y registra solo lo que hayas observado en la VM.
 | D1-02 · Ajustes y borrador | Cambia de perfil. En Personalizado prueba 0 y un máximo menor a la espera inicial. Activa la verificación y prueba un valor fuera de 2–20 s. Pulsa **Restablecer valores** y **Volver**, elige **Continuar editando**, luego vuelve a salir descartando. Guarda un perfil válido y abre de nuevo. Para comprobar el conflicto, cambia opciones desde la configuración nativa mientras hay un borrador abierto en el panel. | Los límites bloquean guardados inválidos. Continuar conserva valores y foco. Descartar vuelve al listado. Guardar confirma la revisión aplicada. Ante conflicto queda el borrador y aparece el aviso. CI automatiza el recorrido, incluido **Inicio** y el guardado nativo. |
 | D1-03 · Reconexión | En la demostración, pulsa **Simular desconexión**, **Simular reconexión** y **Reiniciar demostración**. Compara con Reconectar desactivado en el borrador. Si puedes retirar y recuperar disponibilidad de una luz de laboratorio, repite con el ajuste guardado, primero activado y después desactivado. | La tira ficticia refleja el borrador. En una luz real o Demo, la reconexión activada aplica la intención vigente. La desactivada deja pasar el evento sin reenviar. Cambios posteriores de ganador siguen funcionando. |
 | D1-04 · Ganador vigente | Con dos modos en una misma zona de prueba, cambia el ganador mientras la luz está indisponible. Cancela o deja vencer una solicitud temporal superior antes de que vuelva la luz. | Al regresar se aplica el ganador vigente. CI comprueba que vencimiento, cancelación y pérdida de autorización evitan un envío obsoleto. |
-| D1-05 · Fallo con estado disponible | Si ocurre un fallo de servicio mientras HA sigue mostrando la luz encendida o apagada, consulta Diagnóstico sin cambiar el modo. | Puede aparecer **Recuperación en curso** con próximo intento. La prueba técnica inyecta un fallo aun con estado disponible. |
+| D1-05 · Fallo con estado disponible | Si ocurre un fallo de servicio mientras HA sigue mostrando la luz encendida o apagada, consulta Diagnóstico sin cambiar el modo. | Puede aparecer **Recuperación en curso** con próximo intento. Caso no reproducible en VirtualBox y aprobado por inyección automatizada. La comprobación física pasa a D.4. |
 | D1-06 · Presupuesto y aislamiento | Con perfil Personalizado, usa 0 o un límite pequeño en la copia de prueba. Si hay fallo, anota el estado de entrega y sigue utilizando la segunda luz. | Cero conserva el envío inicial y la resincronización habilitada. CI inyecta fallos y discrepancias para contar cada intento adicional y comprueba que una animación repetida no reinicia el presupuesto. |
 | D1-07 · Reporte comparable | Activa **Comprobar respuesta de la luz**. En una luz de prueba aplica un brillo fijo y consulta **Diagnóstico → Envío y recuperación por luz**. | Puede aparecer **Estado reportado coincidente** o **Sin confirmar** según lo que publique HA. CI controla tiempos, datos previos, brillo ±3, RGB nativo ±5 y modos convertidos. |
 | D1-08 · Transición y animación | Aplica un modo fijo con transición y después uno animado en una luz de prueba. Si tienes una regla que no permite encender la luz, prueba con la luz apagada. | La ventana de verificación sigue a la transición efectiva. La animación omite comprobación por fotograma. Se conserva la restricción de encendido y la política de control manual. |
@@ -68,9 +73,10 @@ indicado y registra solo lo que hayas observado en la VM.
 
 **Separación de resultados** · La matriz de CI cubre Ruff, pytest con ramas
 y el frontend. Los recorridos Chromium usan Home Assistant Core desechable.
-Los estados inyectados y Demo son evidencia técnica. Las observaciones que
-anotes son de HAOS VirtualBox. El hardware físico conserva su propio registro
-en [el plan HAOS](haos-test-plan.md).
+Los estados inyectados y Demo son evidencia técnica. Las observaciones de
+VirtualBox se registran como pruebas de ese entorno. Las desconexiones
+físicas Zigbee y D1-05 se verifican en hardware y tienen su propio
+[registro de pruebas](haos-test-plan.md#comprobaciones-físicas-pendientes).
 
 ## Si falla alguna prueba
 

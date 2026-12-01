@@ -146,20 +146,27 @@ adaptativa permanecen en beta.1.
 
 ### Bloque D
 
-- **D.1 implementado, pendiente de validación práctica del propietario.**
-  Recuperación al reconectar, reintentos configurables y verificación
-  conservadora de reportes de HA. La [guía D.1](haos-d1-checks.md) contiene los
-  casos de VirtualBox. La comprobación física se registra aparte.
-- **D.2 pendiente.** Política temporal opcional de pausa/reanudación además
-  del vencimiento en tiempo real.
+- **D.1 cerrado funcional y visualmente en HAOS VirtualBox.** El
+  propietario aprobó 9 de los 10 casos principales y las dos
+  comprobaciones complementarias de D1-04. D1-05 fue no reproducible
+  en VirtualBox, conserva su aprobación por inyección automatizada y
+  su comprobación física pasa a D.4.
+  [Resultados de D.1](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
+- **D.2 pendiente de aprobación de diseño independiente.** Política
+  temporal opcional de pausa/reanudación además del vencimiento en tiempo
+  real. La aprobación del diseño precede a la implementación.
 - **D.3 pendiente.** Nombres y aliases naturales de voz, breves y
   opcionalmente cualificados por zona, conservando los `unique_id`.
-  El propietario usó anteriormente guiones como «a dormir», «modo pasión»
-  y «luz ambiente» con Matter Hub y Alexa, pronunciando la frase sin prefijo.
-  Alexa veía un interruptor momentáneo que volvía a apagado mientras el modo
-  persistente seguía activo. Se registra como antecedente para estudiar una
-  opción futura. Falta comprobar compatibilidad con Smart LED Manager.
-- **D.4 pendiente.** Validación integral del Bloque D.
+  En su instalación, el propietario usa scripts independientes de HAOS
+  llamados «a dormir», «modo pasion» y «luz ambiente». Matter Hub los expone
+  y Alexa los reconoce como interruptores nativos. Al decir «Alexa» seguido
+  del nombre, Alexa envía el encendido, Home Assistant ejecuta la secuencia
+  y el interruptor vuelve automáticamente a apagado al finalizar. El
+  propietario confirmó que este comportamiento funciona en su instalación.
+  El antecedente servirá para estudiar interruptores momentáneos opcionales
+  que convivan con los interruptores persistentes existentes.
+- **D.4 pendiente.** Validación integral del Bloque D, incluida la
+  [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes).
 
 ## `0.1.0-beta.1` — módulos funcionales
 

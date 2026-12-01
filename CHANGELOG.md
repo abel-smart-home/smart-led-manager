@@ -111,6 +111,13 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   comparables. Diagnóstico distingue el estado reportado coincidente, sin
   confirmar, recuperación, agotado, no disponible y bloqueado. La demostración
   usa el borrador y funciona sin enviar órdenes.
+- El propietario cerró la validación de D.1 el 30 de noviembre de 2026 en
+  HAOS VirtualBox con Core `2026.11.3` y SHA
+  `2735c9765c7c2629b8fcabb5f201b087b52b25d8`. Aprobó 9 de 10 casos principales,
+  las dos comprobaciones complementarias de D1-04 y la revisión visual.
+  D1-05 fue no reproducible en VirtualBox. Su aprobación automatizada se
+  conserva y su comprobación física pasa a D.4.
+  [Registro de resultados](docs/haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
 - [Diseño aprobado](docs/design/d1-reference/README.md) y
   [validación práctica en HAOS VirtualBox](docs/haos-d1-checks.md).
 

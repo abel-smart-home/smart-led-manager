@@ -830,10 +830,51 @@ físicas y las variantes de Alexa y Matter Hub mantienen sus registros.
 
 ## Recuperación D.1 en HAOS VirtualBox
 
-**Pendiente de validación por el propietario.** La
-[guía D.1](haos-d1-checks.md) reúne la instalación, la reversión y los diez
-casos D1-01 a D1-10. Consigna los resultados observados por caso y el SHA
-instalado. Los resultados históricos de C.2.6 se mantienen arriba.
+El propietario cerró la validación funcional y visual el 30 de noviembre de
+2026 en **HAOS VirtualBox**, con Core `2026.11.3`, versión
+`0.1.0-alpha.3` y SHA instalado `2735c9765c7c2629b8fcabb5f201b087b52b25d8`.
+Informó el resultado de cada caso sin observaciones adicionales. La
+[guía D.1](haos-d1-checks.md) conserva el recorrido de instalación y reversión.
+
+### Resultados del propietario
+
+| Caso | Comprobación | Resultado en HAOS VirtualBox |
+| --- | --- | --- |
+| D1-01 | Valores predeterminados | Aprobada |
+| D1-02 | Ajustes y borradores | Aprobada |
+| D1-03 | Reconexión | Aprobada |
+| D1-04 | Ganador vigente | Aprobada |
+| D1-05 | Fallo de envío con estado disponible | No reproducible en VirtualBox |
+| D1-06 | Presupuesto de reintentos | Aprobada |
+| D1-07 | Verificación de estados | Aprobada |
+| D1-08 | Transiciones y animaciones | Aprobada |
+| D1-09 | Independencia entre luces | Aprobada |
+| D1-10 | Persistencia y actualización | Aprobada |
+
+El propietario aprobó **9 de 10 casos principales**. Hubo **1 caso no
+reproducible**, **0 fallidos** y **0 pendientes de ejecución ordinaria en
+VirtualBox**. Aprobó también la **validación visual** y las dos comprobaciones
+complementarias de D1-04 sobre el mismo SHA.
+
+| Comprobación de D1-04 | Resultado |
+| --- | --- |
+| D1-04-A · Recuperación del último modo | Aprobada |
+| D1-04-B · Descartar aviso vencido | Aprobada |
+
+Las dos comprobaciones cuentan dentro de D1-04. Las pruebas mediante estados
+simulados de Home Assistant no equivalen a desconexiones físicas Zigbee.
+
+### Comprobaciones físicas pendientes
+
+- **D1-05, trasladada a D.4.** En un entorno con hardware Zigbee y ZHA,
+  comprobar un fallo real de envío mientras Home Assistant sigue mostrando
+  la luz como encendida o apagada. Registrar el estado de la entidad,
+  el fallo, el diagnóstico de reintentos y el resultado en la luz. La
+  inyección automatizada ya cubre el fallo. La comprobación física queda
+  pendiente.
+- **M-06 sigue pendiente** con dos controladores Zigbee reales.
+  **M-10, M-15 y M-17 conservan su estado parcial.** Se mantienen los
+  pendientes históricos de Zigbee, ZHA, Alexa y Matter Hub.
 
 ### Pruebas técnicas de D.1
 
@@ -850,8 +891,9 @@ carreras reproducibles. El resultado de hardware se registra aparte. Los
 avisos activos siguen finalizando al recargar la entrada.
 
 El SHA de instalación `2735c9765c7c2629b8fcabb5f201b087b52b25d8` superó Ruff
-y 277 pruebas por versión de Core en Linux, con 85,81 % de cobertura total
-con ramas habilitadas. Pasaron las 18 pruebas frontend, `browser`,
+y 277 pruebas en cada versión de Core en Linux (`2026.11.0`, `2026.11.2` y
+`2026.11.3`), con 85,81 % de cobertura total con ramas habilitadas.
+Pasaron las 18 pruebas frontend, Chromium (`browser`),
 `browser_update`, Hassfest y HACS/Marketplace. La prueba de actualización
 observó el defecto histórico de caché y comprobó el ciclo C.2.6 → D.1 →
 C.2.6 → D.1 en un mismo perfil. La revisión previa `43a19ea` descubrió un
@@ -861,3 +903,9 @@ el botón habilitado después del conflicto y conservó todas las aserciones.
 [Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46493689143) ·
 [Caché y reversión](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46493689036/artifacts/15412714872) ·
 [Comparación visual](design/d1-evidence/README.md).
+
+En el HEAD documental previo `64c1bcc5785f4c48f208dbf8283bd23a501fdf1f`,
+la primera ejecución de `browser_update` en la rama agotó la espera al
+arrancar Chromium. El trabajo pasó en el segundo intento del mismo workflow.
+[Primer intento](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46494429691/attempts/1) ·
+[Repetición](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46494429691/attempts/2).

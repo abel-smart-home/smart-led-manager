@@ -196,8 +196,9 @@ usen, detén Core y restaura la copia completa. Volver sólo al código B.1 no
 deshace opciones y puede ignorar definiciones C; no se declara compatible como
 reversión general sin esa limpieza o restauración.
 
-El Bloque D conserva sin adelantos la política configurable de reintentos y
-verificación física, pausa/reanudación temporal y aliases de voz.
+Durante la etapa C se reservaron para el Bloque D la política configurable
+de reintentos y verificación de estados, la pausa/reanudación temporal y
+los aliases de voz.
 
 ### Validación de C.1
 
@@ -227,6 +228,18 @@ y los catálogos de Home Assistant para funcionar desde una carga inicial
 de la ruta. Los disparadores de dispositivo dependen de lo que publique
 cada integración. Un formato avanzado sin controles equivalentes se conserva
 en los datos de la regla.
+
+### Cierre de D.1
+
+El propietario completó la validación de D.1 en HAOS VirtualBox con Core
+`2026.11.3` el 30 de noviembre de 2026, sobre el SHA
+`2735c9765c7c2629b8fcabb5f201b087b52b25d8`. Aprobó 9 de los 10 casos
+principales, las dos comprobaciones complementarias de D1-04 y la revisión
+visual. D1-05 fue no reproducible en VirtualBox. Conserva la aprobación
+automatizada y se verificará en hardware en D.4. M-06 sigue pendiente
+con dos controladores Zigbee reales. M-10, M-15 y M-17 conservan su
+estado parcial, junto con los pendientes históricos de Zigbee, ZHA,
+Alexa y Matter Hub. [Registro de pruebas](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
 
 ## Camino a `0.1.0`
 

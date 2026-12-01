@@ -6,6 +6,11 @@ y el tema oscuro con ventana de 390 × 844. Las referencias aprobadas son
 capturas de página completa. Las vistas largas instaladas se documentan
 en dos posiciones de desplazamiento.
 
+El propietario aprobó la revisión visual el 30 de noviembre de 2026 en
+HAOS VirtualBox con Core `2026.11.3` y el SHA
+`2735c9765c7c2629b8fcabb5f201b087b52b25d8`, sin observaciones adicionales.
+[Registro de validación](../../haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
+
 | Vista | C.2.6 | Maqueta D.1 | D.1 instalada |
 | --- | --- | --- | --- |
 | Escritorio claro | [Recuperación](desktop-c26-recovery.png) | [Escritorio](../d1-reference/desktop.png) | [Ajustes](desktop-recovery.png) · [Demostración](desktop-recovery-demo.png) |
