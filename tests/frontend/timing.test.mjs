@@ -25,3 +25,13 @@ test("manual simulation pauses only eligible destinations and finishes at the ab
   assert.deepEqual(run.remaining, [0,0]);
   assert.deepEqual(simulateTiming(run, "offline", rule).remaining, [0,0]);
 });
+
+test("fractional draft ends at its exact maximum even when both lights are paused", () => {
+  const fractional = {...rule, duration:0.1004};
+  let run = simulateTiming(null, "start", fractional);
+  run = simulateTiming(run, "interrupt", fractional);
+  run = simulateTiming(run, "offline", fractional);
+  run = simulateTiming(run, "expire", fractional);
+  assert.equal(run.elapsed, 300.1004);
+  assert.deepEqual(run.remaining, [0,0]);
+});

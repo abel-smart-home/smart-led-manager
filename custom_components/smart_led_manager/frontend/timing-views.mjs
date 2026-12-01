@@ -60,7 +60,9 @@ export const TIMING_TEXT = {
 
 export function validTiming(rule) {
   const duration = durationOf(rule);
-  return Number.isFinite(duration) && duration >= 0.1 && duration <= 86400
+  const policy = rule.temporary_policy ?? "real_time";
+  return ["real_time", "resume"].includes(policy)
+    && Number.isFinite(duration) && duration >= 0.1 && duration <= 86400
     && (rule.temporary_policy !== "resume" ||
       (waits.includes(rule.max_wait ?? 300) && typeof (rule.pause_unavailable ?? false) === "boolean"));
 }
@@ -105,13 +107,13 @@ export function simulateTiming(run, action, rule) {
   if (!run || run.remaining.every((seconds) => seconds <= 0)) return run;
   if (action === "interrupt") return { ...run, interrupted: !run.interrupted };
   if (action === "offline") return { ...run, offline: !run.offline };
-  const change = action === "expire" ? run.limit - run.elapsed : Math.min(1, run.limit - run.elapsed);
-  const elapsed = decimal(run.elapsed + change);
+  const elapsed = action === "expire" ? run.limit : Math.min(run.elapsed + 1, run.limit);
+  const change = elapsed - run.elapsed;
   const paused = rule.temporary_policy === "resume"
     ? [run.interrupted, run.offline && rule.pause_unavailable]
     : [false, false];
   const remaining = run.remaining.map((seconds, i) =>
-    elapsed >= run.limit ? 0 : paused[i] ? seconds : Math.max(0, decimal(seconds - change)));
+    elapsed >= run.limit ? 0 : paused[i] ? seconds : Math.max(0, seconds - change));
   return { ...run, elapsed, remaining };
 }
 
@@ -131,9 +133,9 @@ export function timingPreview(run, rule, t, canRun) {
         <span class="${motion}" style="--strip:${color};--preview-intensity:${requested ? (rule.brightness ?? 255) / 255 : 1};--period:${rule.period ?? 1}s"></span>
         <div>${t.timingStates[state]}</div></div>
         <p class="muted" data-time-target="${index}">${!run ? t.timingStates.idle : left <= 0 ? t.timingStates.finished :
-          `${t.timingStates[paused ? "paused" : "active"]} · ${t.timeRemaining(left)}`}</p></div>`;
+          `${t.timingStates[paused ? "paused" : "active"]} · ${t.timeRemaining(decimal(left))}`}</p></div>`;
     }).join("")}
-    </div><div class="slm-timing-metrics"><div>${t.noticeSimElapsed}<strong>${run?.elapsed ?? 0} s</strong></div>
+    </div><div class="slm-timing-metrics"><div>${t.noticeSimElapsed}<strong>${decimal(run?.elapsed ?? 0)} s</strong></div>
     <div>${t.noticeSimLimit}<strong>${validTiming(rule) ? decimal(limitOf(rule)) : 0} s</strong></div></div>
     <div class="slm-timing-actions">${actions.map((action, i) => `<button data-timing-action="${action}"
       ${action === "start" ? (!validTiming(rule) ? "disabled" : "") :
