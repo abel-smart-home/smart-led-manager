@@ -988,3 +988,37 @@ y Alexa reales. El plan práctico separa laboratorio y hardware.
 
 D1-05, M-06, M-10, M-15, M-17 y el resto de comprobaciones físicas Zigbee,
 ZHA, Alexa y Matter Hub mantienen su estado histórico.
+
+### Evidencia técnica de D.3
+
+La revisión instalable `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`
+completó 296 pruebas por versión de Core (2026.11.0, 2026.11.2 y 2026.11.3).
+Cada matriz obtuvo 86,28 % de cobertura total con ramas. Pasaron Ruff,
+las 21 pruebas frontend, Chromium con Core instalado, `browser_update`,
+Hassfest y HACS/Marketplace. En el mismo perfil, D.2 → D.3 → D.2 → D.3
+conservó las cinco tarjetas, la configuración, Recuperación, la política
+temporal y los ajustes del interruptor, con cero errores JavaScript.
+La prueba local compatible con Windows completó 260 casos
+con 78,80 % de cobertura. El complemento de integración de pytest requiere
+`fcntl`, por lo que la matriz completa se ejecutó en Linux con su umbral habitual.
+[CI del SHA instalable](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47028366680) ·
+[Hassfest y HACS/Marketplace](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47028366698) ·
+[Informe de caché](design/d3-evidence/upgrade.json) ·
+[Comparación visual de D.3](design/d3-evidence/README.md).
+
+| Casos | Comprobación técnica |
+| --- | --- |
+| D3-01 a D3-04 | Chromium abrió ambos editores nativos, la guía vacía de creación, el nombre guardado con borrador y la casilla que libera la zona. Core comprobó los IDs al renombrar, los nombres repetidos por zona, los catálogos y la validación cruzada. |
+| D3-05 a D3-07 | Un script nativo termina apagado, mantiene la selección y ejecuta su acción externa una vez. Se comprobó el aviso de prioridad superior y la regresión automatizada de disponibilidad D.1 y temporización D.2. |
+| D3-08 y D3-09 | Core conservó el nombre y aliases personalizados y el mismo ID de entidad al restablecer el interruptor. La recarga compatible de nombre y alias mantuvo la ejecución del aviso. Chromium comprobó teclado y descarte de borrador. |
+| D3-10 | Pendiente de comprobación real con Matter Hub y Alexa por el propietario. |
+
+El candidato `a4baa96` detectó un doble de pruebas sin catálogo iterable y
+una prueba que mutaba las opciones compartidas antes de solicitar la recarga.
+Se corrigieron ambas preparaciones. En `1a3263e` pasaron las tres matrices
+Python. Chromium detectó que la interfaz libera la zona mediante la casilla
+del campo opcional. Ese candidato también registró un tiempo de espera agotado
+al iniciar Chromium en `browser_update`, antes de probar la actualización.
+La prueba se ajustó al control nativo y se mejoró el diagnóstico de arranque.
+[Candidato inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47027354171) ·
+[Segunda ejecución](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47027944146).

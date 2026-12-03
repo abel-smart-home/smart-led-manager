@@ -5,6 +5,12 @@ Versión oficial `0.1.0-alpha.3`. Base aprobada de D.2
 funcional y visual por el propietario. Los identificadores de los modos, los
 interruptores y las zonas se conservan al actualizar.
 
+- SHA de D.3 `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.
+- Archivo `Smart_LED_Manager_0.1.0-alpha.3_D.3_657dc73.zip`.
+- SHA-256 `b606fa3479aae855ae298d1473a82f40f2c0d4a891f9428cc4a3ccc22e3f2d64`.
+- El ZIP contiene los 47 archivos del componente comprobados byte por byte
+  contra ese commit. [Revisión instalable](https://github.com/abel-smart-home/smart-led-manager/commit/657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44).
+
 ## Respaldo e instalación
 
 1. En **Configuración → Sistema → Copias de seguridad**, crea una copia completa
@@ -44,7 +50,8 @@ fecha, versión de Core, resultado y pasos de cualquier incidencia.
 
 1. Guarda otra copia de seguridad si necesitas conservar los cambios
    hechos en D.3. Sustituye la carpeta completa del componente por la del
-   respaldo de D.2 o la del ZIP de su SHA aprobado.
+   respaldo de D.2 o la del archivo `Smart_LED_Manager_0.1.0-alpha.3_D.2_c0fb185.zip`.
+   Su SHA-256 es `6ff5597bfc694dde41a0eab3529beaf60e1a8fd7a8b17049713958047e1089eb`.
 2. Reinicia Core y abre el panel con el mismo navegador. Comprueba el modo,
    el aviso de D.2 y los ajustes de Recuperación. Durante el ciclo de
    reversión deja los modos sin editar en D.2. El formulario de esa versión

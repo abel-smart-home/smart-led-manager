@@ -12,6 +12,7 @@ Orden de referencia: políticas vigentes de AGENTS.md y seguridad del backend > 
 - [Prototipo](prototypes/Smart_LED_Manager_prototipo_v1.0.html)
 - [Capturas](reference/README.md)
 - [Contrato y referencias aprobadas de D.3](d3-reference/README.md)
+- [Evidencia y comparación del componente instalado en D.3](d3-evidence/README.md)
 - [Comparación visual de C.2.2](c22-evidence/README.md)
 - [Comparación visual de C.2.3](c23-evidence/README.md)
 - [Comparación visual de C.2.4](c24-evidence/README.md)

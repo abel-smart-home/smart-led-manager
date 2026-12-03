@@ -40,10 +40,10 @@ recargar aplica su definición actual; borrar el modo elimina su intención
 guardada. Repetir la selección actual es idempotente y no reinicia animaciones.
 
 Guardar cambios del options flow recarga la entrada para conservar un ciclo de
-vida predecible. Las solicitudes persistentes se reconcilian, pero una
-notificación temporal no persistente que estuviera activa termina durante esa
-recarga y no se reproduce después; la edición no se presenta como actualización
-en caliente libre de interrupciones.
+vida predecible. Las solicitudes persistentes se reconcilian. D.2 conserva
+en memoria los avisos activos durante recargas compatibles de configuración,
+incluidos los cambios de nombre o aliases del interruptor. Una descarga
+ordinaria o un reinicio termina las ejecuciones temporales.
 
 Los interruptores son optativos y no integran directamente servicios de nube.
 En la validación física de `8e21b28`, Home-Assistant-Matter-Hub `2.0.60` expuso
@@ -56,11 +56,14 @@ Alpha.3 crea un dispositivo virtual por zona. El dispositivo central Smart LED
 Manager conserva el sensor del motor; **Sala**, por ejemplo, contiene su
 selector **Modo** y switches breves como **Cine** o **Lectura**. La combinación
 oficial de nombre de dispositivo y `has_entity_name` aporta contexto sin cambiar
-los `unique_id`. Los nombres personalizados existentes no se sobrescriben.
-Smart LED Manager no crea aliases ni supone cómo los consumirá Matter Hub.
+los `unique_id`. D.3 permite definir un nombre para el interruptor, usar
+una sugerencia que incluye la zona y añadir aliases en el registro de HA.
+El nombre personalizado en el registro de HA tiene prioridad. Se conservan
+los aliases añadidos por el usuario en Home Assistant. Su reconocimiento
+por Alexa depende del puente.
 
 Al eliminar permanentemente un modo se retiran su definición, su solicitud y
-el registro de su switch de esa entrada. Desactivar **Exponer como switch** no
+el registro de su switch de esa entrada. Desmarcar **Crear interruptor del modo** no
 equivale a borrar el modo: el registro se conserva para que el mismo `entity_id`
 regrese si se reactiva. Elimina o actualiza antes las automatizaciones, paneles
 y exposiciones de voz que referencien una entidad que vas a borrar. La descarga

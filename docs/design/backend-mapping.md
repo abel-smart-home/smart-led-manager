@@ -19,6 +19,23 @@ Auditoría inicial en `a0df3c48711f8b40fe48f8ded122d5a572906c83`. Contratos de C
 
 El HTML usa datos ficticios y funciones directas. La implementación usa las APIs asíncronas de HA y traducciones en/es.
 
+## Contrato de modos en D.3
+
+- `activate_mode`, `deactivate_mode` y `set_zone_mode` mantienen esquemas
+  de invocación y respuestas. Los metadatos de Home Assistant publican
+  **Nombre — Zona** como etiqueta y el `mode_id` como valor. El servidor
+  valida la pertenencia a la zona. El campo de modo opcional se omite al
+  desmarcarlo en la acción por zona.
+- Panel y Options Flow validan `switch_name`, `switch_include_zone` y
+  `switch_aliases` en `ModeDefinition`. Los registros anteriores usan los
+  valores predeterminados. El registro de entidades conserva identidad,
+  nombre personalizado y aliases propios de Home Assistant. Las opciones
+  del registro identifican las cadenas agregadas por Smart LED Manager
+  para poder retirarlas al editar la configuración.
+- El coordinador gobierna la selección persistente y las prioridades. Los
+  scripts y automatizaciones de Home Assistant son clientes de las acciones.
+  [Alcance aprobado](d3-reference/README.md).
+
 ## Contrato de recuperación D.1
 
 - `admin/get` devuelve `recovery`, `recovery_defaults` y `recovery_profiles`
