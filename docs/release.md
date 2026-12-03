@@ -241,6 +241,18 @@ con dos controladores Zigbee reales. M-10, M-15 y M-17 conservan su
 estado parcial, junto con los pendientes históricos de Zigbee, ZHA,
 Alexa y Matter Hub. [Registro de pruebas](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
 
+### Cierre de D.2
+
+El propietario aprobó los diez casos principales, D2-05-A dentro de
+D2-05 y la revisión visual el 2 de diciembre de 2026 en HAOS VirtualBox con
+Core `2026.11.3`. El SHA funcional aprobado es
+`c0fb1857a7d657bed50eec78931c3848e812bdb0`, versión `0.1.0-alpha.3`.
+El cierre quedó sin fallos, pendientes ordinarios ni observaciones
+funcionales o visuales. Los casos de hardware conservan su registro
+y sus estados.
+[Registro de pruebas](haos-test-plan.md#resultados-del-propietario-en-d2) ·
+[Procedimiento complementario](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
+
 ## Camino a `0.1.0`
 
 La alfa no equivale a la versión regular. `0.1.0` sólo puede publicarse cuando

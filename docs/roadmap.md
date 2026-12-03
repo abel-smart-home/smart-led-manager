@@ -151,14 +151,17 @@ adaptativa permanecen en beta.1.
   en VirtualBox, conserva su aprobación por inyección automatizada y
   su comprobación física pasa a D.4.
   [Resultados de D.1](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
-- **D.2 implementado, pendiente de validación práctica y visual del
-  propietario.** Los avisos y las reglas de evento admiten pausa y
-  reanudación por luz con caducidad absoluta. El vencimiento en tiempo
-  real sigue siendo el valor predeterminado. El traspaso en memoria se
-  limita a recargas de configuración compatibles.
-  [Diseño aprobado](design/d2-reference/README.md) ·
-  [Recorrido en HAOS VirtualBox](haos-d2-checks.md).
-- **D.3 pendiente.** Nombres y aliases naturales de voz, breves y
+- **D.2 cerrado funcional y visualmente en HAOS VirtualBox.** El
+  propietario aprobó los diez casos principales y la comprobación
+  complementaria D2-05-A el 2 de diciembre de 2026, sin observaciones.
+  Los avisos y las reglas de evento admiten pausa y reanudación por luz
+  con caducidad absoluta. El tiempo real sigue siendo el valor
+  predeterminado. El traspaso en memoria se limita a recargas de
+  configuración compatibles.
+  [Resultados](haos-test-plan.md#resultados-del-propietario-en-d2) ·
+  [Procedimiento D2-05-A](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
+- **D.3 pendiente de aprobación independiente de diseño funcional y
+  visual.** Nombres y aliases naturales de voz, breves y
   opcionalmente cualificados por zona, conservando los `unique_id`.
   En su instalación, el propietario usa scripts independientes de HAOS
   llamados «a dormir», «modo pasion» y «luz ambiente». Matter Hub los expone

@@ -42,4 +42,8 @@ posiciones de desplazamiento.
 Las diez capturas proceden del SHA instalable
 `c0fb1857a7d657bed50eec78931c3848e812bdb0`.
 [Artefacto de Chromium en Core](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46600363451/artifacts/15463477157).
-La revisión visual del propietario en HAOS VirtualBox queda pendiente.
+
+El propietario aprobó la revisión visual el 2 de diciembre de 2026
+en HAOS VirtualBox con Core `2026.11.3` y el mismo SHA, sin observaciones
+adicionales. Las capturas de arriba corresponden a Chromium en Core de CI.
+[Registro del propietario](../../haos-test-plan.md#resultados-del-propietario-en-d2).

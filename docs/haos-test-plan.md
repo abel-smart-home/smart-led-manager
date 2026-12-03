@@ -912,12 +912,39 @@ arrancar Chromium. El trabajo pasó en el segundo intento del mismo workflow.
 
 ## D.2 en HAOS VirtualBox
 
-**Pendiente de validación práctica y visual por el propietario.** La
-[guía D.2](haos-d2-checks.md) separa D2-01 a D2-10 de las comprobaciones
-técnicas con reloj, Chromium y luces Demo. Conserva el cierre de D.1,
-las 88 aprobaciones históricas de C.2 y los estados físicos previos.
-D1-05 se comprobará físicamente en D.4. M-06 sigue pendiente con dos
-controladores Zigbee. M-10, M-15 y M-17 conservan su alcance parcial.
+El propietario cerró la validación funcional y visual el 2 de diciembre
+de 2026 en **HAOS VirtualBox**, con Core `2026.11.3`, versión
+`0.1.0-alpha.3` y SHA `c0fb1857a7d657bed50eec78931c3848e812bdb0`.
+
+### Resultados del propietario en D.2
+
+| Caso | Comprobación | Resultado en HAOS VirtualBox |
+| --- | --- | --- |
+| D2-01 | Tiempo real | Aprobada |
+| D2-02 | Pausa y reanudación | Aprobada |
+| D2-03 | Múltiples interrupciones | Aprobada |
+| D2-04 | Caducidad máxima | Aprobada |
+| D2-05 | Temporizadores independientes | Aprobada |
+| D2-06 | Desconexión y recuperación | Aprobada |
+| D2-07 | Repetición, cancelación y eventos | Aprobada |
+| D2-08 | Recargas compatibles | Aprobada |
+| D2-09 | Cambios funcionales | Aprobada |
+| D2-10 | Persistencia y actualización | Aprobada |
+
+El propietario aprobó **10/10 casos principales**, **D2-05-A** como única
+comprobación complementaria y la **validación visual**. Hubo **0 fallidos**
+y **0 pendientes** en la validación ordinaria de VirtualBox. D2-05-A
+resolvió la solicitud inicial de ampliar las instrucciones de D2-05. Con
+dos luces Demo y el mismo SHA, Cocina terminó su aviso y permaneció en su
+modo base cuando Sala reanudó su tiempo restante. La comprobación cuenta
+dentro de D2-05. El cierre quedó sin observaciones funcionales ni visuales
+pendientes. [Procedimiento D2-05-A](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
+
+Las pruebas con Demo, estados inyectados y simulación se registran como
+pruebas de laboratorio. D1-05 sigue pendiente de comprobación física en
+D.4. M-06 requiere dos controladores Zigbee reales. M-10, M-15 y M-17
+conservan su estado parcial. Los pendientes históricos de Zigbee, ZHA,
+Alexa y Matter Hub conservan su alcance.
 
 ### Evidencia técnica de D.2
 
@@ -933,7 +960,10 @@ controladores Zigbee. M-10, M-15 y M-17 conservan su alcance parcial.
 En el SHA instalable `c0fb1857a7d657bed50eec78931c3848e812bdb0`, la
 matriz Linux registró 294 pruebas por versión de Core (`2026.11.0`,
 `2026.11.2` y `2026.11.3`), 85,97 % de cobertura total con ramas
-habilitadas y 21 pruebas frontend. El subconjunto local de Windows
+habilitadas y 21 pruebas frontend. Pasaron Ruff, Chromium,
+`browser_update`, Hassfest y HACS/Marketplace. El ciclo D.1 → D.2 → D.1 →
+D.2 conservó el mismo perfil de navegador y terminó con cero errores
+JavaScript. El subconjunto local de Windows
 completó 260 pruebas, con 79,38 % de cobertura al omitir el complemento
 de integración que requiere `fcntl`. El umbral del repositorio se
 mantuvo en la matriz completa de Linux.

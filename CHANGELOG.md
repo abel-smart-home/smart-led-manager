@@ -134,6 +134,12 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   Diagnóstico muestra el estado lógico, el tiempo restante y la caducidad.
   [Contrato y maqueta](docs/design/d2-reference/README.md) ·
   [Validación práctica](docs/haos-d2-checks.md).
+- El propietario cerró la validación funcional y visual el 2 de diciembre
+  de 2026 en HAOS VirtualBox con Core `2026.11.3` y SHA
+  `c0fb1857a7d657bed50eec78931c3848e812bdb0`. Aprobó los diez casos
+  principales, D2-05-A dentro de D2-05 y la revisión visual. El cierre
+  quedó sin fallos, pendientes ordinarios ni observaciones.
+  [Registro del propietario](docs/haos-test-plan.md#resultados-del-propietario-en-d2).
 
 ### Añadido — Bloque A
 
