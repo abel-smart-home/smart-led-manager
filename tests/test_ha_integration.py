@@ -1283,6 +1283,20 @@ async def test_native_mode_actions_and_script_keep_stable_ids(hass) -> None:
     assert external_calls == ["light.main"]
     modes = entry.runtime_data.modes
     assert modes.is_selected("cinema") and modes.is_selected("office-cinema")
+    await action(
+        SERVICE_NOTIFY,
+        request_id="priority-over-cinema",
+        targets=["light.strip"],
+        rgb_color=[255, 0, 0],
+        priority=90,
+        duration=30,
+    )
+    assert (await entry.runtime_data.engine.async_winner("light.strip")).request_id == (
+        "priority-over-cinema"
+    )
+    await action(SERVICE_CANCEL, request_id="priority-over-cinema")
+    assert modes.is_selected("cinema")
+    assert external_calls == ["light.main"]
     before = await entry.runtime_data.engine.async_requests()
     await action("activate_mode", mode_id="cinema")
     assert await entry.runtime_data.engine.async_requests() == before
@@ -1331,6 +1345,7 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
     hass.states.async_set(
         "light.strip", STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
     )
+    hass.services.async_register("light", SERVICE_TURN_ON, lambda _call: None)
     mode = {
         "mode_id": "cinema",
         "zone_id": "living",
@@ -1349,6 +1364,18 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
                 {"zone_id": "living", "name": "Sala", "targets": ["light.strip"]}
             ],
             CONF_MODES: [mode],
+            CONF_RULES: [
+                {
+                    "id": "paused-notice",
+                    "type": "notice",
+                    "name": "Aviso de prueba",
+                    "targets": ["light.strip"],
+                    "rgb_color": [255, 0, 0],
+                    "duration": 60,
+                    "temporary_policy": "resume",
+                    "max_wait": 300,
+                }
+            ],
         },
     )
     entry.add_to_hass(hass)
@@ -1360,6 +1387,10 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
     row = registry.async_get(entity_id)
     assert row.original_name == "Cine — Sala"
     assert [alias for alias in row.aliases if isinstance(alias, str)] == ["Cine sala"]
+    await hass.services.async_call(
+        DOMAIN, SERVICE_RUN_NOTICE, {"notice_id": "paused-notice"}, blocking=True
+    )
+    running = await entry.runtime_data.engine.async_winner("light.strip")
     customized_id = "switch.personalizado"
     registry.async_update_entity(
         entity_id,
@@ -1370,9 +1401,12 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
     await hass.async_block_till_done()
 
     async def configure(**updates):
-        mode.update(updates)
-        hass.config_entries.async_update_entry(
-            entry, options={**entry.options, CONF_MODES: [dict(mode)]}
+        assert hass.config_entries.async_update_entry(
+            entry,
+            options={
+                **entry.options,
+                CONF_MODES: [{**entry.options[CONF_MODES][0], **updates}],
+            },
         )
         await hass.async_block_till_done()
         assert (
@@ -1380,9 +1414,12 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
         )
         return registry.async_get(customized_id)
 
-    assert (await configure(switch_name="  Película   familiar ")).aliases == [
-        "Sala privada"
-    ]
+    renamed = await configure(switch_name="  Película   familiar ")
+    assert renamed.aliases == ["Sala privada"]
+    assert renamed.original_name == "Película familiar"
+    resumed = await entry.runtime_data.engine.async_winner("light.strip")
+    assert resumed.request_id == running.request_id
+    assert resumed.activated_at == running.activated_at
     assert (await configure(expose_switch=False)).name == "Mi cine"
     row = await configure(
         expose_switch=True, switch_aliases=["Sala privada", "Cine familiar"]

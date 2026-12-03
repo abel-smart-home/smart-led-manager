@@ -549,20 +549,22 @@ await withPanelBrowser({
   const d3ScriptPath = "/api/config/script/config/" + d3ScriptId;
   await api(d3ScriptPath, {alias:"Guion de luces", sequence:[d3Action]});
   await api(automationPath, {alias:"Acciones de iluminación", triggers:[], conditions:[], actions:[d3Action]});
+  const nativeActionRow = "deepFind('ha-automation-action-row')";
+  async function openNativeModeAction(route, action) {
+    await send("Page.navigate", {url:route});
+    await waitFor(() => run(`${nativeActionRow}?.action?.action === ${JSON.stringify(action)}`), "the native action " + action);
+    await run(`(() => {
+      const action = ${nativeActionRow};
+      const row = action.shadowRoot.querySelector('ha-automation-row');
+      if (row) row.click();
+      else action.expand();
+    })()`);
+  }
   for (const [device, theme, width, height] of sets) {
     await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
     await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
     for (const [kind, route] of [["script", origin + "/config/script/edit/" + d3ScriptId], ["automation", actionRoute]]) {
-      await send("Page.navigate", {url:route});
-      const row = "deepFind('ha-automation-action-row')";
-      await waitFor(() => run(`!!${row}?.action && ${row}.action.action === 'smart_led_manager.activate_mode'`), "the native " + kind);
-      await run(`(() => {
-        const root = ${row}.shadowRoot;
-        const header = root.querySelector('ha-automation-row, ha-expansion-panel');
-        if (header?.localName === 'ha-expansion-panel') {
-          if (!header.expanded) header.shadowRoot.querySelector('summary, [role=button], button')?.click();
-        } else header?.click();
-      })()`);
+      await openNativeModeAction(route, d3Action.action);
       await waitFor(() => run("deepFind('ha-selector-select')?.selector?.select?.options?.some((option) => option.label === 'Cine — Oficina')"), "the native " + kind + " mode selector");
       assert.equal(await run("deepFind('ha-selector-select').value"), mode.mode_id);
       await captureSetting(device, "d3-native-" + kind);
@@ -801,4 +803,20 @@ await withPanelBrowser({
   await expectDemo(office, 160, "the latest RGBW request after availability returns");
   await expectDemo(living, 200, "the unchanged independent RGBWW request");
   console.log("D1-09: two Core Demo lights recovered independently with injected availability");
+
+  const selectMode = "smart_led_manager.set_zone_mode";
+  await api("/api/services/smart_led_manager/set_zone_mode", {zone_id:zone.zone_id, mode_id:mode.mode_id});
+  await api(automationPath, {alias:"Liberar la iluminación de una zona", triggers:[], conditions:[],
+    actions:[{action:selectMode,data:{zone_id:zone.zone_id,mode_id:mode.mode_id}}]});
+  await openNativeModeAction(actionRoute, selectMode);
+  const clear = `deepFind('ha-picker-field[aria-label="Modo de iluminación"], ha-picker-field[aria-label="Lighting mode"]')
+    ?.shadowRoot?.querySelector('ha-icon-button.clear')`;
+  await waitFor(() => run("!!" + clear), "the native optional mode clear button");
+  await run(clear + ".click()");
+  await waitFor(() => run(`Boolean(${nativeActionRow}.action.data.zone_id && ${nativeActionRow}.action.data.mode_id === undefined)`), "the omitted mode in the native action");
+  const released = await run(`${nativeActionRow}.action.data`);
+  assert.deepEqual(released, {zone_id:zone.zone_id});
+  await api("/api/services/smart_led_manager/set_zone_mode", released);
+  assert.equal((await ws("admin/get")).admin.status[zone.zone_id].selected_mode_id, null);
+  console.log("D3-02: native mode clear omitted the mode ID and released only its zone");
 });

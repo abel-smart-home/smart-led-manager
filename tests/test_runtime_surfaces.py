@@ -20,10 +20,12 @@ from custom_components.smart_led_manager import (
     async_unload_entry,
 )
 from custom_components.smart_led_manager.const import CONF_ZONES, DOMAIN
+from custom_components.smart_led_manager.core.engine import PriorityEngine
 from custom_components.smart_led_manager.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 from custom_components.smart_led_manager.modules.configuration import options_revision
+from custom_components.smart_led_manager.modules.modes import ModeManager
 from custom_components.smart_led_manager.sensor import (
     SmartLEDManagerStatusSensor,
 )
@@ -62,7 +64,9 @@ class _ConfigEntries:
 
 class _Hass:
     def __init__(self, *, unload_result: bool = True) -> None:
-        self.data: dict[str, object] = {DOMAIN: {_DATA_MODULE_URL: "/fixture/visual-editor-panel.mjs"}}
+        self.data: dict[str, object] = {
+            DOMAIN: {_DATA_MODULE_URL: "/fixture/visual-editor-panel.mjs"}
+        }
         self.config_entries = _ConfigEntries(unload_result=unload_result)
         self.services = SimpleNamespace(
             supports_response=lambda *_: SupportsResponse.OPTIONAL
@@ -194,7 +198,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         coordinator = SimpleNamespace(
             async_initialize=AsyncMock(),
             async_shutdown=AsyncMock(),
-            modes=Mock(),
+            modes=ModeManager(PriorityEngine(), [], [], frozenset()),
             catalog_valid=True,
             notice_choices=Mock(return_value=[]),
         )
