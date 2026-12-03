@@ -1,8 +1,10 @@
 # Instalar y probar D.3 en HAOS VirtualBox
 
 Versión oficial `0.1.0-alpha.3`. Base aprobada de D.2
-`c0fb1857a7d657bed50eec78931c3848e812bdb0`. D.3 queda pendiente de validación
-funcional y visual por el propietario. Los identificadores de los modos, los
+`c0fb1857a7d657bed50eec78931c3848e812bdb0`. D.3 quedó cerrado funcional y
+visualmente en HAOS VirtualBox con Core 2026.11.3 el 3 de diciembre de 2026.
+D3-10 se comprobará con Matter Hub y Alexa reales en D.4.
+Los identificadores de los modos, los
 interruptores y las zonas se conservan al actualizar.
 
 - SHA de D.3 `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.

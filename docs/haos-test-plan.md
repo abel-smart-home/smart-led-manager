@@ -980,11 +980,34 @@ las capturas del SHA instalable quedan vinculados aquí.
 
 ## D.3 en HAOS VirtualBox
 
-El propietario aprobó el diseño funcional y visual v1.3.1. Los resultados
-de D3-01 a D3-09 en VirtualBox y la validación visual del componente
-instalado quedan pendientes de su confirmación. D3-10 requiere Matter Hub
-y Alexa reales. El plan práctico separa laboratorio y hardware.
+El propietario concluyó la validación funcional y visual el 3 de diciembre
+de 2026 en HAOS VirtualBox con Core `2026.11.3`, versión `0.1.0-alpha.3`
+y SHA funcional `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.
 [Procedimiento](haos-d3-checks.md) · [Referencias aprobadas](design/d3-reference/README.md).
+
+### Resultados del propietario en D.3
+
+| Caso | Resultado |
+| --- | --- |
+| D3-01 | Aprobada en VirtualBox |
+| D3-02 | Aprobada en VirtualBox |
+| D3-03 | Aprobada en VirtualBox |
+| D3-04 | Aprobada en VirtualBox |
+| D3-05 | Aprobada en VirtualBox |
+| D3-06 | Aprobada en VirtualBox |
+| D3-07 | Aprobada en VirtualBox |
+| D3-08 | Aprobada en VirtualBox |
+| D3-09 | Aprobada en VirtualBox |
+| D3-10 | Pendiente en Matter Hub y Alexa reales. Trasladada a D.4. |
+| Validación visual | Aprobada en VirtualBox |
+
+Balance final de D.3: **9/9 casos de laboratorio aprobados**, **0 fallos**,
+**1 comprobación externa pendiente** y validación visual aprobada.
+
+El propietario observó: «Al ejecutar los scripts las luces funcionan tal como
+se esperaba, todo bien, pero si quiero apagar las tiras como lo hago? tomando
+en cuenta que serian comandos de voz». La solicitud de apagado por voz dio
+lugar a la ampliación D.3.1. Los resultados aprobados de D.3 se mantienen.
 
 D1-05, M-06, M-10, M-15, M-17 y el resto de comprobaciones físicas Zigbee,
 ZHA, Alexa y Matter Hub mantienen su estado histórico.
@@ -1011,7 +1034,7 @@ con 78,80 % de cobertura. El complemento de integración de pytest requiere
 | D3-01 a D3-04 | Chromium abrió ambos editores nativos, la guía vacía de creación, el nombre guardado con borrador y la casilla que libera la zona. Core comprobó los IDs al renombrar, los nombres repetidos por zona, los catálogos y la validación cruzada. |
 | D3-05 a D3-07 | Un script nativo termina apagado, mantiene la selección y ejecuta su acción externa una vez. Se comprobó el aviso de prioridad superior y la regresión automatizada de disponibilidad D.1 y temporización D.2. |
 | D3-08 y D3-09 | Core conservó el nombre y aliases personalizados y el mismo ID de entidad al restablecer el interruptor. La recarga compatible de nombre y alias mantuvo la ejecución del aviso. Chromium comprobó teclado y descarte de borrador. |
-| D3-10 | Pendiente de comprobación real con Matter Hub y Alexa por el propietario. |
+| D3-10 | Pendiente de comprobación real con Matter Hub y Alexa en D.4. |
 
 El candidato `a4baa96` detectó un doble de pruebas sin catálogo iterable y
 una prueba que mutaba las opciones compartidas antes de solicitar la recarga.

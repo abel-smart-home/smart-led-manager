@@ -31,4 +31,6 @@ aliases. Sus datos pasan por la misma validación que el panel.
 | Documentación | `CHANGELOG.md`, `docs/{actions,configuration,roadmap,haos-d3-checks,haos-test-plan}.md`, `docs/design/{README,backend-mapping}.md`, referencias y capturas de D.3 |
 
 Las capturas reflejan un laboratorio Core y forman parte de la revisión
-técnica. La comparación visual del propietario en HAOS sigue pendiente.
+técnica. El propietario aprobó la validación visual de esta revisión en
+HAOS VirtualBox con Core 2026.11.3 el 3 de diciembre de 2026.
+[Registro del propietario](../../haos-test-plan.md#resultados-del-propietario-en-d3).

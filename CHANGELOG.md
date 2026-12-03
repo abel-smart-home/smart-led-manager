@@ -15,8 +15,10 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - El editor de modos incluye una guía desplegable que muestra el nombre
   guardado. El interruptor persistente opcional admite nombre y aliases
   conservando su identidad y las personalizaciones del registro de HA.
-- Pendiente de validación funcional y visual del propietario.
-  [Procedimiento en HAOS VirtualBox](docs/haos-d3-checks.md).
+- El propietario aprobó los nueve casos de laboratorio y la validación
+  visual en HAOS VirtualBox con Core 2026.11.3 el 3 de diciembre de 2026.
+  D3-10 pasó a D.4 para la comprobación con Matter Hub y Alexa reales.
+  [Cierre de D.3](docs/haos-test-plan.md#resultados-del-propietario-en-d3).
 
 ### Planificación aprobada — Bloque C.2
 

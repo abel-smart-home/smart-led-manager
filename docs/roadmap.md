@@ -160,8 +160,9 @@ adaptativa permanecen en beta.1.
   configuración compatibles.
   [Resultados](haos-test-plan.md#resultados-del-propietario-en-d2) ·
   [Procedimiento D2-05-A](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
-- **D.3 implementado, pendiente de validación funcional y visual del
-  propietario.** Los scripts y automatizaciones de Home Assistant eligen
+- **D.3 cerrado funcional y visualmente en HAOS VirtualBox.** El propietario
+  aprobó los nueve casos de laboratorio el 3 de diciembre de 2026 con Core
+  2026.11.3. Los scripts y automatizaciones de Home Assistant eligen
   los modos por nombre y zona, incluso sin interruptor. El interruptor
   persistente es opcional y admite nombre y aliases, conservando los IDs.
   En su instalación, el propietario usa scripts independientes de HAOS
@@ -173,9 +174,13 @@ adaptativa permanecen en beta.1.
   El diseño aprobado usa esa secuencia nativa. Los interruptores
   momentáneos propios y la ejecución inversa de scripts desde Smart LED
   Manager quedan fuera de D.3. [Contrato](design/d3-reference/README.md) ·
-  [Validación práctica](haos-d3-checks.md).
+  [Resultados en HAOS](haos-test-plan.md#resultados-del-propietario-en-d3).
+- **D.3.1 aprobado para implementación.** La observación del propietario
+  sobre apagar las tiras con un comando de voz da lugar a modos persistentes
+  de iluminación encendida o apagada.
 - **D.4 pendiente.** Validación integral del Bloque D, incluida la
-  [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes).
+  [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes)
+  y la [prueba externa D3-10 con Matter Hub y Alexa](haos-test-plan.md#resultados-del-propietario-en-d3).
 
 ## `0.1.0-beta.1` — módulos funcionales
 
