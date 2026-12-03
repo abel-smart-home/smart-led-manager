@@ -182,7 +182,9 @@ adaptativa permanecen en beta.1.
   [Guía y reversión compatible](haos-d31-checks.md).
 - **D.4 pendiente.** Validación integral del Bloque D, incluida la
   [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes)
-  y la [prueba externa D3-10 con Matter Hub y Alexa](haos-test-plan.md#resultados-del-propietario-en-d3).
+  y las comprobaciones con Matter Hub y Alexa de
+  [D3-10](haos-test-plan.md#resultados-del-propietario-en-d3) y
+  [D31-10](haos-d31-checks.md#plan-práctico-del-propietario).
 
 ## `0.1.0-beta.1` — módulos funcionales
 

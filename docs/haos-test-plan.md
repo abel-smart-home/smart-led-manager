@@ -1045,3 +1045,39 @@ al iniciar Chromium en `browser_update`, antes de probar la actualización.
 La prueba se ajustó al control nativo y se mejoró el diagnóstico de arranque.
 [Candidato inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47027354171) ·
 [Segunda ejecución](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47027944146).
+
+## D.3.1 · Modos de apagado
+
+Pruebas técnicas del SHA `17e73308eb29b61f9bef5d37e55218c78e9ff976`.
+La validación funcional y visual del propietario en HAOS queda pendiente.
+D31-10 requiere Matter Hub y Alexa reales y pasa a D.4 junto con D3-10.
+D1-05, M-06, M-10, M-15, M-17 y las variantes físicas anteriores conservan
+su estado. [Guía de instalación, reversión y D31-01 a D31-10](haos-d31-checks.md).
+
+| Casos | Evidencia técnica |
+| --- | --- |
+| D31-01 y D31-02 | Valores heredados y nuevos en Encendida, validación del booleano, formulario nativo y guardado en el panel. Chromium conserva brillo y efecto al alternar y descarta un borrador sin modificar lo guardado. |
+| D31-03 y D31-04 | Dos scripts nativos activan Cine y Apagado. La luz Demo reporta `off` y vuelve a ese estado tras vencer el aviso P90 sin repetir el script. Un aviso con permiso de encendido desactivado deja la luz apagada. |
+| D31-05 | El motor prueba las prioridades 80 y 100, el empate y el vencimiento real y con pausa. En modo pausa conserva el saldo por luz y respeta la caducidad absoluta. |
+| D31-06 | La orden enviada es exclusivamente `light.turn_off` con transición admitida. Se comprueban deduplicación, cancelación de cuadros obsoletos, reporte `off` con atributos de color anteriores y reconexión con ambas opciones de D.1. |
+| D31-07 y D31-08 | La prueba Demo conserva intactas otra luz administrada y una luz ajena al catálogo. Siguen vigentes las pruebas de autorización, selección del interruptor aunque la luz esté apagada, alias, IDs y liberación sin orden implícita. |
+| D31-09 | Core con Chromium comprueba la recarga, persistencia y regresiones. En HAOS 18.4 con Core 2026.11.3, una VM aislada restauró las instantáneas completas de D.3 y D.3.1 con el mismo perfil de Chromium. La luz Demo pasó de apagada a encendida y volvió a apagada. Se conservaron la ConfigEntry, la selección de cada revisión y las cinco tarjetas, con cero excepciones JavaScript durante la reversión. [Registro de la VM](design/d31-evidence/virtualbox.json). |
+| D31-10 | Pendiente externo con Matter Hub y Alexa reales. |
+
+La CI del SHA instalable completó **303 pruebas** en cada Core
+`2026.11.0`, `2026.11.2` y `2026.11.3`, con **86,47 % de cobertura
+con ramas**, más 21 pruebas frontend, Ruff, Chromium, `browser_update`,
+Hassfest y HACS/Marketplace. En Windows pasaron 265 pruebas del subconjunto
+local, con 79,02 % de cobertura. El complemento que requiere `fcntl` se
+ejecutó en la matriz Linux.
+[CI instalable](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213950666) ·
+[Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213950489) ·
+[Capturas y registro de actualización](design/d31-evidence/README.md).
+
+La primera ejecución del push registró un fallo de carga de un módulo del frontend de
+Home Assistant durante el regreso histórico de D.2 a D.3, antes de instalar
+D.3.1. La ejecución del PR del mismo SHA y la repetición de
+`browser_update` del push terminaron el recorrido completo.
+[Trabajo inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213932353/job/144638303668) ·
+[Recorrido del PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213950666/job/144638361911) ·
+[Repetición del push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213932353/job/144642984339).

@@ -4,6 +4,12 @@ D.3.1 mantiene la versión oficial `0.1.0-alpha.3`. Antes de instalar,
 guarda una copia compatible de D.3, cuyo SHA funcional aprobado es
 `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.
 
+- SHA instalable D.3.1 `17e73308eb29b61f9bef5d37e55218c78e9ff976`.
+- Archivo `Smart_LED_Manager_0.1.0-alpha.3_D.3.1_17e7330.zip`.
+- SHA-256 `49038db0e2b1d02f502b8d11022619a1787e9bebd1b13a8818bbe49740d141cb`.
+- Los 47 archivos del ZIP coinciden con los del componente en Git.
+  [Revisión instalable](https://github.com/abel-smart-home/smart-led-manager/commit/17e73308eb29b61f9bef5d37e55218c78e9ff976).
+
 ## Respaldo e instalación
 
 1. Haz la prueba en una VM aislada, con luces Demo para la primera ronda.
@@ -65,12 +71,17 @@ como una orden de encendido.
    de actualizar. También puedes restaurar la copia completa de Home
    Assistant de D.3, verificando que restaura la configuración y el
    componente D.3 juntos antes de arrancar con ellos. Conserva el ZIP
-   exacto de D.3 como referencia del componente y comprueba su SHA.
+   `Smart_LED_Manager_0.1.0-alpha.3_D.3_657dc73.zip` como referencia del
+   componente. Su SHA-256 es `b606fa3479aae855ae298d1473a82f40f2c0d4a891f9428cc4a3ccc22e3f2d64`.
 3. Abre el panel con el mismo perfil del navegador. Comprueba que los datos
    corresponden a D.3 y que no existe el modo apagado de prueba de D.3.1.
 4. Para volver a D.3.1, restaura su copia completa o su instantánea.
    Comprueba que reaparecen la definición Apagada, su selección y los
    ajustes de Recuperación. Evita cruzar los datos de las dos copias.
+
+La comprobación técnica de las dos instantáneas se hizo en una VM aislada
+con HAOS 18.4, Core 2026.11.3 y una luz Demo.
+[Registro de la reversión en VirtualBox](design/d31-evidence/virtualbox.json).
 
 Para incidencias, consulta **Configuración → Sistema → Registros**, las
 trazas del script y **Smart LED Manager → Configuración → Diagnóstico**.
