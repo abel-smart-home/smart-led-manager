@@ -93,6 +93,11 @@ siga en la cola. La respuesta devuelve el estado y los destinos.
 
 ## Acciones de modos persistentes
 
+En el editor nativo de scripts o automatizaciones, busca **Smart LED Manager**
+al añadir la acción. El selector muestra **Nombre — Zona** y guarda el ID.
+Incluye modos sin interruptor. Tras guardar, renombrar o borrar zonas o
+modos, recarga la página del editor de Home Assistant para ver el catálogo actualizado.
+
 `smart_led_manager.activate_mode` requiere `mode_id` y selecciona ese modo en
 su zona. Si había otro modo seleccionado, ambos se reemplazan en una sola
 transacción. Su respuesta contiene `mode_id` y `active: true`.
@@ -104,6 +109,9 @@ reemplazado es idempotente y no afecta al modo nuevo.
 `smart_led_manager.set_zone_mode` requiere `zone_id` y acepta `mode_id`. Si se
 omite `mode_id`, equivale a **Sin modo**: elimina la intención de modo sin
 ordenar apagar y deja que el motor recalcule la solicitud vigente.
+En la interfaz, elige la zona y deja vacío el modo. El selector muestra
+todos los modos cualificados. Home Assistant y Smart LED Manager conservan
+el ID enviado y el backend rechaza un modo de otra zona.
 
 ```yaml
 action: smart_led_manager.set_zone_mode

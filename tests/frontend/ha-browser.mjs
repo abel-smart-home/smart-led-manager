@@ -502,6 +502,35 @@ await withPanelBrowser({
       await delay(400);
       await checkNavigation(view);
       await captureSetting(device, view);
+      if (["create-mode", "edit-mode"].includes(view)) {
+        const guide = "pick('[data-admin-expanded=haGuide]')";
+        assert.equal(await run(guide + ".open"), false);
+        assert.equal(await run("!!pick('.slm-ha-label')"), view === "edit-mode");
+        if (view === "edit-mode") {
+          await run("pick('.slm-ha-control').scrollIntoView({block:'start'})");
+          await captureSetting(device, "d3-guide-closed");
+          await run(guide + ".querySelector('summary').click()");
+          assert.equal(await run("pick('.slm-ha-label strong').textContent"), "Cine — Oficina");
+          await captureSetting(device, "d3-guide-open");
+          await run("change('[data-path=name]', 'Borrador de Cine', 'input')");
+          assert.equal(await run("pick('.slm-ha-label strong').textContent"), "Cine — Oficina");
+          assert.equal(await run("pick('[data-ha-guide-draft]').hidden"), false);
+          await run("change('[data-path=name]', 'Cine', 'input')");
+          await run("click('[data-admin-boolean=expose_switch]'); click('[data-admin-boolean=switch_include_zone]')");
+          assert.ok(await run(guide + ".open"));
+          assert.equal(await run("pick('[data-switch-suggestion]').textContent"), "Cine — Oficina");
+          await run("change('[data-switch-alias]', '  Cine   oficina ', 'input')");
+          await run(`pick('[data-switch-alias]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))`);
+          await run("change('[data-switch-alias]', 'CINE OFICINA', 'input'); click('[data-switch-alias-add]')");
+          assert.deepEqual(await run("panel()._draft.switch_aliases"), ["Cine oficina"]);
+          await run("change('[data-switch-alias]', '', 'input'); pick('.slm-ha-switch').scrollIntoView({block:'start'})");
+          await captureSetting(device, "d3-switch-aliases");
+          await run("click('[data-switch-alias-remove]')");
+          assert.deepEqual(await run("panel()._draft.switch_aliases"), []);
+          await run("click('[data-discard]'); click('[data-exit-discard]')");
+          assert.equal((await ws("admin/get")).admin.modes[0].expose_switch, false);
+        }
+      }
       console.log(device, view, await run("pick('h1').textContent"));
       if (view === "exit-dialog") {
         await run("click('[data-exit-continue]')");
@@ -515,6 +544,31 @@ await withPanelBrowser({
       }
     }
   }
+  const d3Action = {action:"smart_led_manager.activate_mode", data:{mode_id:mode.mode_id}};
+  const d3ScriptId = "slm_native_script";
+  const d3ScriptPath = "/api/config/script/config/" + d3ScriptId;
+  await api(d3ScriptPath, {alias:"Guion de luces", sequence:[d3Action]});
+  await api(automationPath, {alias:"Acciones de iluminación", triggers:[], conditions:[], actions:[d3Action]});
+  for (const [device, theme, width, height] of sets) {
+    await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
+    await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
+    for (const [kind, route] of [["script", origin + "/config/script/edit/" + d3ScriptId], ["automation", actionRoute]]) {
+      await send("Page.navigate", {url:route});
+      const row = "deepFind('ha-automation-action-row')";
+      await waitFor(() => run(`!!${row}?.action && ${row}.action.action === 'smart_led_manager.activate_mode'`), "the native " + kind);
+      await run(`(() => {
+        const root = ${row}.shadowRoot;
+        const header = root.querySelector('ha-automation-row, ha-expansion-panel');
+        if (header?.localName === 'ha-expansion-panel') {
+          if (!header.expanded) header.shadowRoot.querySelector('summary, [role=button], button')?.click();
+        } else header?.click();
+      })()`);
+      await waitFor(() => run("deepFind('ha-selector-select')?.selector?.select?.options?.some((option) => option.label === 'Cine — Oficina')"), "the native " + kind + " mode selector");
+      assert.equal(await run("deepFind('ha-selector-select').value"), mode.mode_id);
+      await captureSetting(device, "d3-native-" + kind);
+    }
+  }
+  assert.equal((await api(d3ScriptPath)).sequence[0].data.mode_id, mode.mode_id);
   await openSettings("priorities");
   await run("change('[data-path=tie_breaker]', 'newest', 'change'); click('[data-home=top]'); click('[data-exit-save]')");
   await waitFor(() => run("!!pick('.slm-tile') && !!pick('.notice') && location.pathname === '/smart-led-manager-editor'"), "confirmed save and return to Smart LED Manager home");

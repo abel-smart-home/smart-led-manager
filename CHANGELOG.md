@@ -7,6 +7,17 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Añadido — D.3
+
+- Los scripts y automatizaciones nativos pueden elegir un modo guardado
+  por nombre y zona, aunque no exista un interruptor. Guardan los mismos
+  identificadores que las invocaciones anteriores por YAML.
+- El editor de modos incluye una guía desplegable que muestra el nombre
+  guardado. El interruptor persistente opcional admite nombre y aliases
+  conservando su identidad y las personalizaciones del registro de HA.
+- Pendiente de validación funcional y visual del propietario.
+  [Procedimiento en HAOS VirtualBox](docs/haos-d3-checks.md).
+
 ### Planificación aprobada — Bloque C.2
 
 - El propietario aprobó el prototipo v1.0 como referencia preliminar y adelantó

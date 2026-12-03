@@ -977,3 +977,14 @@ las capturas del SHA instalable quedan vinculados aquí.
 [Caché, actualización y reversión](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46600363451/artifacts/15463482355) ·
 [Primera ejecución de Chromium](https://github.com/abel-smart-home/smart-led-manager/actions/runs/46599185646/job/142475789509) ·
 [Comparación visual](design/d2-evidence/README.md).
+
+## D.3 en HAOS VirtualBox
+
+El propietario aprobó el diseño funcional y visual v1.3.1. Los resultados
+de D3-01 a D3-09 en VirtualBox y la validación visual del componente
+instalado quedan pendientes de su confirmación. D3-10 requiere Matter Hub
+y Alexa reales. El plan práctico separa laboratorio y hardware.
+[Procedimiento](haos-d3-checks.md) · [Referencias aprobadas](design/d3-reference/README.md).
+
+D1-05, M-06, M-10, M-15, M-17 y el resto de comprobaciones físicas Zigbee,
+ZHA, Alexa y Matter Hub mantienen su estado histórico.

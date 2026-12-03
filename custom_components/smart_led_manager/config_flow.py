@@ -653,7 +653,17 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
-                mode = self._validated_mode(user_input, mode_id)
+                mode = self._validated_mode(
+                    {
+                        "switch_name": current.get("switch_name", ""),
+                        "switch_include_zone": current.get(
+                            "switch_include_zone", False
+                        ),
+                        "switch_aliases": current.get("switch_aliases", []),
+                        **user_input,
+                    },
+                    mode_id,
+                )
             except ModeValidationError as err:
                 errors["base"] = err.key
             else:
@@ -764,6 +774,16 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                 probatio.Required(
                     "expose_switch", default=current.get("expose_switch", False)
                 ): selector.BooleanSelector(),
+                probatio.Optional(
+                    "switch_name", default=current.get("switch_name", "")
+                ): selector.TextSelector(),
+                probatio.Optional(
+                    "switch_include_zone",
+                    default=current.get("switch_include_zone", False),
+                ): selector.BooleanSelector(),
+                probatio.Optional(
+                    "switch_aliases", default=current.get("switch_aliases", [])
+                ): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
             }
         )
 

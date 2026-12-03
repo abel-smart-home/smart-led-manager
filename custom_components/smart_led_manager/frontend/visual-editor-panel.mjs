@@ -1,5 +1,5 @@
 import {
-  ADMIN_STYLES, ADMIN_TEXT, renderAdminHome, renderAdministration,
+  ADMIN_STYLES, ADMIN_TEXT, modeSwitchSuggestion, renderAdminHome, renderAdministration,
 } from "./admin-views.mjs";
 import { NUMERIC_CATEGORIES, SMART_STYLES, SMART_TEXT, renderSmartMenu } from "./smart-views.mjs";
 import { PLAN_TEXT, planTitle, renderPlan } from "./plan-views.mjs";
@@ -1031,6 +1031,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _refreshSave() {
     const button = this.shadowRoot.querySelector("[data-save]");
     if (button) button.disabled = !this._canWrite() || !this._validDraft();
+    const guide = this.shadowRoot.querySelector("[data-ha-guide-draft]");
+    if (guide) guide.hidden = !this._dirty();
+    const suggestion = this.shadowRoot.querySelector("[data-switch-suggestion]");
+    if (suggestion) {
+      const zone = this._admin.zones.find((item) => item.zone_id === this._draft.zone_id);
+      suggestion.textContent = modeSwitchSuggestion(this._draft, zone);
+    }
     const intervalError = this.shadowRoot.querySelector("[data-interval-error]");
     if (intervalError) intervalError.hidden = validInterval(this._draft.min_command_interval);
     const recovery = this.shadowRoot.querySelector("[data-recovery-summary]");
@@ -1317,6 +1324,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _renderAdmin() {
     return renderAdministration({
       view: this._view, t: this._t, kind: this._adminDraft, draft: this._draft,
+      original: this._original, dirty: this._dirty(), aliasInput: this._searches.get("switchAlias"),
       data: this._admin, ready: this._canWrite(), canSave: this._canWrite() && this._validDraft(),
       saving: this._saving, effect: this._effectPreview,
       version: this._version, recoveryState: this._recoveryState,
@@ -1941,6 +1949,30 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       if (field === "keep_color") this._set("rgb_color", el.checked ? null : [255, 255, 255]);
       else if (field === "keep_brightness") this._set("brightness", el.checked ? null : 255);
       else this._set(field, el.checked);
+    });
+    const aliasInput = root.querySelector("[data-switch-alias]");
+    if (aliasInput) {
+      const addAlias = () => {
+        if (!this._canWrite()) return;
+        const alias = aliasInput.value.trim().replace(/\s+/g, " ");
+        const aliases = this._draft.switch_aliases ?? [];
+        if (!alias || aliases.some((item) => item.toLowerCase() === alias.toLowerCase())) return;
+        this._searches.delete("switchAlias");
+        this._set("switch_aliases", [...aliases, alias]);
+        this.shadowRoot.querySelector("[data-switch-alias]")?.focus({preventScroll: true});
+      };
+      aliasInput.addEventListener("input", () => this._searches.set("switchAlias", aliasInput.value));
+      aliasInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing) return;
+        event.preventDefault();
+        addAlias();
+      });
+      click("[data-switch-alias-add]", addAlias);
+    }
+    click("[data-switch-alias-remove]", (el) => {
+      if (!this._canWrite()) return;
+      this._set("switch_aliases", this._draft.switch_aliases.filter((_, i) => i !== Number(el.dataset.switchAliasRemove)));
+      this.shadowRoot.querySelector("[data-switch-alias]")?.focus({preventScroll: true});
     });
     click("[data-admin-color]", (el) => this._set("rgb_color", hexToRgb(el.dataset.adminColor)));
     on("[data-admin-color-input]", "change", (el) => this._set("rgb_color", hexToRgb(el.value)));

@@ -31,7 +31,10 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.service import async_set_service_schema
+from homeassistant.helpers.service import (
+    async_get_all_descriptions,
+    async_set_service_schema,
+)
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
@@ -1195,6 +1198,199 @@ async def test_admin_center_reuses_config_entry_and_exclusive_mode_engine(
     await mutate("zone", "delete", item_id=zone_id)
     assert (await cmd("get"))["result"]["admin"]["zones"] == []
     await client.close()
+
+
+async def test_native_mode_actions_and_script_keep_stable_ids(hass) -> None:
+    """Native scripts can select independent modes without creating switches."""
+    studio = {"zone_id": "studio", "name": "Estudio", "targets": ["light.strip"]}
+    office = {"zone_id": "office", "name": "Oficina", "targets": ["light.office"]}
+    cinema = {
+        "mode_id": "cinema",
+        "name": "Cine",
+        **{key: studio[key] for key in ("zone_id", "targets")},
+    }
+    office_cinema = {
+        "mode_id": "office-cinema",
+        "name": "Cine",
+        **{key: office[key] for key in ("zone_id", "targets")},
+    }
+    for light in ("light.strip", "light.office", "light.main"):
+        hass.states.async_set(light, STATE_ON, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    external_calls = []
+
+    async def record(call):
+        if call.data["entity_id"] == "light.main":
+            external_calls.append("light.main")
+
+    hass.services.async_register("light", SERVICE_TURN_OFF, record)
+    hass.services.async_register("light", SERVICE_TURN_ON, lambda _call: None)
+    for service in (SERVICE_TURN_ON, SERVICE_TURN_OFF):
+        async_set_service_schema(hass, "light", service, {})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: ["light.strip", "light.office"]},
+        options={CONF_ZONES: [studio, office], CONF_MODES: [cinema, office_cinema]},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert await async_setup_component(
+        hass,
+        "script",
+        {
+            "script": {
+                "room": {
+                    "sequence": [
+                        {
+                            "action": "light.turn_off",
+                            "data": {"entity_id": "light.main"},
+                        },
+                        {
+                            "action": f"{DOMAIN}.activate_mode",
+                            "data": {"mode_id": "cinema"},
+                        },
+                    ],
+                }
+            }
+        },
+    )
+    await hass.async_block_till_done()
+
+    async def mode_field(operation):
+        services = await async_get_all_descriptions(hass)
+        return services[DOMAIN][operation]["fields"]["mode_id"]
+
+    async def action(operation, **data):
+        await hass.services.async_call(DOMAIN, operation, data, blocking=True)
+
+    field = await mode_field("activate_mode")
+    assert field["required"]
+    assert field["selector"]["select"]["options"] == [
+        {"value": "cinema", "label": "Cine — Estudio"},
+        {"value": "office-cinema", "label": "Cine — Oficina"},
+    ]
+    assert not (await mode_field("set_zone_mode"))["required"]
+    assert not er.async_get(hass).async_get_entity_id(
+        "switch", DOMAIN, mode_switch_unique_id(entry.entry_id, "cinema")
+    )
+    with pytest.raises(ServiceValidationError) as wrong_zone:
+        await action("set_zone_mode", zone_id="office", mode_id="cinema")
+    assert wrong_zone.value.translation_key == "mode_not_in_zone"
+    await action("set_zone_mode", zone_id="office", mode_id="office-cinema")
+    await hass.services.async_call("script", "room", {}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get("script.room").state == STATE_OFF
+    assert external_calls == ["light.main"]
+    modes = entry.runtime_data.modes
+    assert modes.is_selected("cinema") and modes.is_selected("office-cinema")
+    before = await entry.runtime_data.engine.async_requests()
+    await action("activate_mode", mode_id="cinema")
+    assert await entry.runtime_data.engine.async_requests() == before
+    await action("set_zone_mode", zone_id="office")
+    await action("deactivate_mode", mode_id="office-cinema")
+    assert modes.is_selected("cinema") and not modes.is_selected("office-cinema")
+
+    renamed = {**cinema, "name": "Película"}
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_MODES: [renamed, office_cinema],
+            CONF_ZONES: [{**studio, "name": "Sala"}, office],
+        },
+    )
+    await hass.async_block_till_done()
+    assert (await mode_field("deactivate_mode"))["selector"]["select"]["options"][
+        0
+    ] == {
+        "value": "cinema",
+        "label": "Película — Sala",
+    }
+    await action("deactivate_mode", mode_id="cinema")
+    await hass.services.async_call("script", "room", {}, blocking=True)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.modes.is_selected("cinema")
+    assert external_calls == ["light.main", "light.main"]
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_MODES: [office_cinema],
+        },
+    )
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError) as deleted:
+        await action("activate_mode", mode_id="cinema")
+    assert deleted.value.translation_key == "mode_not_found"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert (await mode_field("activate_mode"))["selector"]["select"]["options"] == []
+
+
+async def test_mode_switch_keeps_registry_customizations(hass) -> None:
+    """Aliases added by the mode coexist with Home Assistant customizations."""
+    hass.states.async_set(
+        "light.strip", STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
+    )
+    mode = {
+        "mode_id": "cinema",
+        "zone_id": "living",
+        "name": "Cine",
+        "targets": ["light.strip"],
+        "expose_switch": True,
+        "switch_include_zone": True,
+        "switch_aliases": ["  Cine  sala ", "cine sala", ""],
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: ["light.strip"]},
+        minor_version=2,
+        options={
+            CONF_ZONES: [
+                {"zone_id": "living", "name": "Sala", "targets": ["light.strip"]}
+            ],
+            CONF_MODES: [mode],
+        },
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    unique_id = mode_switch_unique_id(entry.entry_id, "cinema")
+    entity_id = registry.async_get_entity_id("switch", DOMAIN, unique_id)
+    row = registry.async_get(entity_id)
+    assert row.original_name == "Cine — Sala"
+    assert [alias for alias in row.aliases if isinstance(alias, str)] == ["Cine sala"]
+    customized_id = "switch.personalizado"
+    registry.async_update_entity(
+        entity_id,
+        new_entity_id=customized_id,
+        name="Mi cine",
+        aliases=["Sala privada"],
+    )
+    await hass.async_block_till_done()
+
+    async def configure(**updates):
+        mode.update(updates)
+        hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_MODES: [dict(mode)]}
+        )
+        await hass.async_block_till_done()
+        assert (
+            registry.async_get_entity_id("switch", DOMAIN, unique_id) == customized_id
+        )
+        return registry.async_get(customized_id)
+
+    assert (await configure(switch_name="  Película   familiar ")).aliases == [
+        "Sala privada"
+    ]
+    assert (await configure(expose_switch=False)).name == "Mi cine"
+    row = await configure(
+        expose_switch=True, switch_aliases=["Sala privada", "Cine familiar"]
+    )
+    assert row.name == "Mi cine"
+    assert row.original_name == "Película familiar"
+    assert row.aliases == ["Sala privada", "Cine familiar"]
+    assert (await configure(switch_aliases=[])).aliases == ["Sala privada"]
 
 
 async def test_official_bus_button_and_event_entity_triggers_do_not_replay(

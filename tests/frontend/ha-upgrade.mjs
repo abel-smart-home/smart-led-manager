@@ -16,7 +16,8 @@ const previous = join(fixture, "previous", "custom_components");
 const broken = join(fixture, "broken", "custom_components");
 const validated = join(fixture, "validated", "custom_components");
 const d1 = join(fixture, "d1", "custom_components");
-const fixed = join(workspace, "custom_components");
+const fixed = join(fixture, "d2", "custom_components");
+const d3 = join(workspace, "custom_components");
 const assetDirectory = (root) => join(root, "smart_led_manager", "frontend");
 const entry = "visual-editor-panel.mjs";
 const controls = "rule-controls.mjs";
@@ -332,5 +333,34 @@ await withPanelBrowser({
     previousPrefix:d1Graph.prefix, prefix:upgraded.prefix, modules:upgraded.modules,
     cards:5, preservedConfiguration:true, preservedRecovery:true,
     preservedTemporalPolicy:true, javascriptErrors:errors.length,
+  });
+
+  await restart("d3", d3);
+  const d3Graph = await graph(d3, true);
+  assert.notEqual(d3Graph.prefix, upgraded.prefix);
+  const fullConfiguration = await savedConfiguration();
+  const stripD3Fields = ({switch_name, switch_include_zone, switch_aliases, ...legacy}) => legacy;
+  assert.deepEqual({...fullConfiguration, modes:fullConfiguration.modes.map(stripD3Fields)}, d2Config);
+  const d3Mode = {...fullConfiguration.modes[0], expose_switch:true, switch_name:"Cine en oficina",
+    switch_include_zone:true, switch_aliases:["Cine oficina"]};
+  await edit("admin/mutate", {kind:"mode", operation:"update", item_id:mode.mode_id, item:d3Mode});
+  const d3Config = await savedConfiguration();
+  assert.deepEqual(d3Config.modes, [d3Mode]);
+  assert.deepEqual(d3Config.rules, d2Config.rules);
+  await reload();
+  assert.deepEqual(await graph(d3, true), d3Graph);
+  assert.deepEqual(await savedConfiguration(), d3Config);
+  await restart("rollback-d3", fixed);
+  assert.deepEqual(await graph(fixed, true), upgraded);
+  assert.deepEqual(await savedConfiguration(), {...d3Config, modes:d3Config.modes.map(stripD3Fields)});
+  await restart("d3-again", d3);
+  assert.deepEqual(await graph(d3, true), d3Graph);
+  assert.deepEqual(await savedConfiguration(), d3Config);
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  assert.deepEqual(errors, []);
+  await record("approved D.2 to D.3 with rollback and repeated upgrade", {
+    previousPrefix:upgraded.prefix, prefix:d3Graph.prefix, modules:d3Graph.modules,
+    cards:5, preservedConfiguration:true, preservedRecovery:true, preservedTemporalPolicy:true,
+    preservedSwitchSettings:true, javascriptErrors:errors.length,
   });
 });

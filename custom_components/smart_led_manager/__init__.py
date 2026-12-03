@@ -17,7 +17,11 @@ from .coordinator import SmartLEDCoordinator, SmartLEDManagerConfigEntry
 from .handoff import configuration_reload
 from .modules.configuration import options_revision
 from .registry import async_reconcile_registries
-from .services import async_setup_services, async_update_notice_schema
+from .services import (
+    async_setup_services,
+    async_update_mode_schemas,
+    async_update_notice_schema,
+)
 from .storage import SmartLEDStorage
 from .visual_editor import (
     async_clear_visual_editor_state,
@@ -39,6 +43,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     domain_data.setdefault("entries", {})
     if not domain_data.get("services_registered"):
         async_setup_services(hass)
+        async_update_mode_schemas(hass, None)
         domain_data["services_registered"] = True
     await async_setup_visual_editor(hass)
     return True
@@ -74,9 +79,10 @@ async def async_setup_entry(
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         await async_register_visual_editor_panel(hass, entry)
-        async_update_notice_schema(hass, coordinator.notice_choices())
         if snapshot:
             await coordinator.async_finish_configuration_reload(snapshot)
+        async_update_notice_schema(hass, coordinator.notice_choices())
+        async_update_mode_schemas(hass, coordinator.modes)
     except (Exception, asyncio.CancelledError):
         if snapshot:
             hass.data[DOMAIN]["entries"].pop(entry.entry_id, None)
@@ -106,6 +112,7 @@ async def async_unload_entry(
     entries.pop(entry.entry_id, None)
     if not entries:
         async_update_notice_schema(hass, [])
+        async_update_mode_schemas(hass, None)
     async_finish_visual_editor_unload(hass, entry)
     return True
 

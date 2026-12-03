@@ -135,7 +135,10 @@
           "allow_turn_on": "Permitir encendido",
           "animation": "Animación",
           "period": "Periodo de animación",
-          "expose_switch": "Crear interruptor para paneles y puentes"
+          "expose_switch": "Crear interruptor del modo",
+          "switch_name": "Nombre para el interruptor",
+          "switch_include_zone": "Incluir zona en el nombre sugerido",
+          "switch_aliases": "Otros nombres (aliases)"
         }
       },
       "edit_mode": {
@@ -157,7 +160,10 @@
           "allow_turn_on": "Permitir encendido",
           "animation": "Animación",
           "period": "Periodo de animación",
-          "expose_switch": "Crear interruptor para paneles y puentes"
+          "expose_switch": "Crear interruptor del modo",
+          "switch_name": "Nombre para el interruptor",
+          "switch_include_zone": "Incluir zona en el nombre sugerido",
+          "switch_aliases": "Otros nombres (aliases)"
         }
       },
       "delete_mode": {
@@ -940,7 +946,7 @@
       }
     },
     "activate_mode": {
-      "name": "Activar modo",
+      "name": "Activar modo de iluminación",
       "description": "Selecciona un modo persistente en su zona.",
       "fields": {
         "mode_id": {
@@ -950,7 +956,7 @@
       }
     },
     "deactivate_mode": {
-      "name": "Desactivar modo",
+      "name": "Desactivar modo de iluminación",
       "description": "Libera el modo si continúa seleccionado en su zona.",
       "fields": {
         "mode_id": {
@@ -960,7 +966,7 @@
       }
     },
     "set_zone_mode": {
-      "name": "Establecer modo de zona",
+      "name": "Seleccionar modo de una zona",
       "description": "Reemplaza atómicamente el modo de una zona; omite el modo para elegir Sin modo.",
       "fields": {
         "zone_id": {

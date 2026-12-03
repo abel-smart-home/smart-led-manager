@@ -135,7 +135,10 @@
           "allow_turn_on": "Allow turn on",
           "animation": "Animation",
           "period": "Animation period",
-          "expose_switch": "Create switch for dashboards and bridges"
+          "expose_switch": "Create a mode switch",
+          "switch_name": "Switch name",
+          "switch_include_zone": "Include the zone in the suggested name",
+          "switch_aliases": "Other names (aliases)"
         }
       },
       "edit_mode": {
@@ -157,7 +160,10 @@
           "allow_turn_on": "Allow turn on",
           "animation": "Animation",
           "period": "Animation period",
-          "expose_switch": "Create switch for dashboards and bridges"
+          "expose_switch": "Create a mode switch",
+          "switch_name": "Switch name",
+          "switch_include_zone": "Include the zone in the suggested name",
+          "switch_aliases": "Other names (aliases)"
         }
       },
       "delete_mode": {
@@ -940,7 +946,7 @@
       }
     },
     "activate_mode": {
-      "name": "Activate mode",
+      "name": "Activate lighting mode",
       "description": "Select a persistent mode in its zone.",
       "fields": {
         "mode_id": {
@@ -950,7 +956,7 @@
       }
     },
     "deactivate_mode": {
-      "name": "Deactivate mode",
+      "name": "Deactivate lighting mode",
       "description": "Release the mode if it is still selected in its zone.",
       "fields": {
         "mode_id": {
@@ -960,7 +966,7 @@
       }
     },
     "set_zone_mode": {
-      "name": "Set zone mode",
+      "name": "Select a zone's lighting mode",
       "description": "Atomically replace a zone mode; omit mode to select No mode.",
       "fields": {
         "zone_id": {

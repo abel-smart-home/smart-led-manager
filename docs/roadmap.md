@@ -160,17 +160,20 @@ adaptativa permanecen en beta.1.
   configuración compatibles.
   [Resultados](haos-test-plan.md#resultados-del-propietario-en-d2) ·
   [Procedimiento D2-05-A](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
-- **D.3 pendiente de aprobación independiente de diseño funcional y
-  visual.** Nombres y aliases naturales de voz, breves y
-  opcionalmente cualificados por zona, conservando los `unique_id`.
+- **D.3 implementado, pendiente de validación funcional y visual del
+  propietario.** Los scripts y automatizaciones de Home Assistant eligen
+  los modos por nombre y zona, incluso sin interruptor. El interruptor
+  persistente es opcional y admite nombre y aliases, conservando los IDs.
   En su instalación, el propietario usa scripts independientes de HAOS
   llamados «a dormir», «modo pasion» y «luz ambiente». Matter Hub los expone
   y Alexa los reconoce como interruptores nativos. Al decir «Alexa» seguido
   del nombre, Alexa envía el encendido, Home Assistant ejecuta la secuencia
   y el interruptor vuelve automáticamente a apagado al finalizar. El
   propietario confirmó que este comportamiento funciona en su instalación.
-  El antecedente servirá para estudiar interruptores momentáneos opcionales
-  que convivan con los interruptores persistentes existentes.
+  El diseño aprobado usa esa secuencia nativa. Los interruptores
+  momentáneos propios y la ejecución inversa de scripts desde Smart LED
+  Manager quedan fuera de D.3. [Contrato](design/d3-reference/README.md) ·
+  [Validación práctica](haos-d3-checks.md).
 - **D.4 pendiente.** Validación integral del Bloque D, incluida la
   [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes).
 

@@ -77,6 +77,7 @@ from .modules.targeting import (
     AdvancedTargetResolver,
     is_aggregate_light,
 )
+from .registry import mode_switch_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1124,6 +1125,22 @@ def websocket_admin_get(hass, connection, msg) -> None:
         runtime = hass.data[DOMAIN]["entries"][entry.entry_id]
         snapshot = runtime.mode_snapshot()
         areas = ar.async_get(hass).areas.values()
+        modes = [
+            ModeDefinition.from_dict(row)
+            for row in _configured_definitions(entry, CONF_MODES)
+        ]
+        registry = er.async_get(hass)
+        switch_names = {}
+        for mode in modes:
+            if entity_id := registry.async_get_entity_id(
+                "switch", DOMAIN, mode_switch_unique_id(entry.entry_id, mode.mode_id)
+            ):
+                switch = registry.async_get(entity_id)
+                state = hass.states.get(entity_id)
+                if name := (switch.name if switch else None) or (
+                    state.name if state else None
+                ):
+                    switch_names[mode.mode_id] = name
         payload = {
             "revision": runtime.options_revision,
             "admin": {
@@ -1142,10 +1159,8 @@ def websocket_admin_get(hass, connection, msg) -> None:
                     ZoneDefinition.from_dict(row).to_dict()
                     for row in _configured_definitions(entry, CONF_ZONES)
                 ],
-                "modes": [
-                    ModeDefinition.from_dict(row).to_dict()
-                    for row in _configured_definitions(entry, CONF_MODES)
-                ],
+                "modes": [mode.to_dict() for mode in modes],
+                "switch_names": switch_names,
                 "status": snapshot["status"],
                 "available": sorted(
                     light

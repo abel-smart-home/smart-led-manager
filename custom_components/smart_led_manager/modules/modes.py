@@ -79,6 +79,9 @@ class ModeDefinition:
     animation: AnimationKind = AnimationKind.NONE
     period: float = 1.0
     expose_switch: bool = False
+    switch_name: str = ""
+    switch_include_zone: bool = False
+    switch_aliases: tuple[str, ...] = ()
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> ModeDefinition:
@@ -160,6 +163,21 @@ class ModeDefinition:
         if not isinstance(allow_turn_on, bool) or not isinstance(expose_switch, bool):
             raise ModeValidationError("invalid_mode")
 
+        switch_name = value.get("switch_name", "")
+        switch_include_zone = value.get("switch_include_zone", False)
+        raw_aliases = value.get("switch_aliases", [])
+        if (
+            not isinstance(switch_name, str)
+            or not isinstance(switch_include_zone, bool)
+            or not isinstance(raw_aliases, (list, tuple))
+            or any(not isinstance(alias, str) for alias in raw_aliases)
+        ):
+            raise ModeValidationError("invalid_mode")
+        aliases: dict[str, str] = {}
+        for raw_alias in raw_aliases:
+            if alias := " ".join(raw_alias.split()):
+                aliases.setdefault(alias.casefold(), alias)
+
         return cls(
             mode_id=mode_id,
             zone_id=zone_id,
@@ -173,7 +191,14 @@ class ModeDefinition:
             animation=animation,
             period=float(period),
             expose_switch=expose_switch,
+            switch_name=" ".join(switch_name.split()),
+            switch_include_zone=switch_include_zone,
+            switch_aliases=tuple(aliases.values()),
         )
+
+    def catalog_label(self, zone: ZoneDefinition) -> str:
+        """Qualify the display name without changing the stored mode ID."""
+        return f"{self.name} — {zone.name}"
 
     @property
     def command(self) -> LightCommand:
@@ -205,6 +230,9 @@ class ModeDefinition:
             ),
             "period": self.period,
             "expose_switch": self.expose_switch,
+            "switch_name": self.switch_name,
+            "switch_include_zone": self.switch_include_zone,
+            "switch_aliases": list(self.switch_aliases),
         }
 
 

@@ -35,8 +35,35 @@ export const ADMIN_TEXT = {
     lighting: "Iluminación", effect: "Efecto", simulateEffect: "Simular efecto",
     stopPreview: "Detener simulación", previewHint: "Simulación en pantalla. No controla luces reales.",
     colorUnset: "Conservar color de la luz", brightnessUnset: "Conservar brillo de la luz",
-    external: "Control externo", voiceSwitch: "Crear interruptor para Alexa y otros controles",
-    voiceHelp: "Si quieres usar voz, comparte el interruptor desde Matter Hub u otro puente compatible.",
+    external: "Interruptor del modo", haControl: "Control desde Home Assistant",
+    haAvailability: "Este modo está disponible en las acciones de scripts y automatizaciones, aunque no crees un interruptor.",
+    haAmbience: "Para un ambiente completo",
+    haAdvice: "Agrega la acción «Activar modo de iluminación» a un script de Home Assistant. Si usas Matter Hub, expón solo el script.",
+    haGuide: "¿Cómo usar este modo en un script o automatización?",
+    haSaveFirst: "Guarda el modo antes de seleccionarlo en Home Assistant.",
+    haGuideSteps: [
+      "Abre <strong>Ajustes → Automatizaciones y escenas</strong>.",
+      "Selecciona <strong>Scripts</strong> o <strong>Automatizaciones</strong> y abre el que quieras editar.",
+      "En Secuencia (script) o Entonces (automatización), pulsa <strong>Añadir acción</strong>.",
+      "Busca <strong>Smart LED Manager</strong> y elige <strong>Activar modo de iluminación</strong>.",
+    ],
+    haSelect: "Selecciona el modo y guarda el script o la automatización.",
+    haSavedLabel: "Así aparece el modo guardado en el selector",
+    haDraftLabel: "El selector seguirá mostrando la última versión guardada hasta que guardes los cambios.",
+    haFinish: "Para finalizar el ambiente, usa la acción «Desactivar modo de iluminación» y selecciona el mismo modo. Si no aparece un modo recién guardado, recarga la página del editor de Home Assistant.",
+    haExample: "Ver ejemplo de script",
+    haExampleLights: "Luz: Apagar · Luz principal (opcional)",
+    haExampleMode: "Smart LED Manager: Activar modo de iluminación",
+    haExampleFinish: "El script termina y el modo sigue seleccionado.",
+    voiceSwitch: "Crear interruptor del modo",
+    voiceHelp: "Opcional. Permanece encendido mientras el modo está seleccionado. No se expone automáticamente a Alexa.",
+    switchName: "Nombre para el interruptor", switchPlaceholder: "Usar nombre del modo",
+    switchIncludeZone: "Incluir zona en el nombre sugerido", switchSuggestion: "Nombre sugerido",
+    switchEffective: "Nombre actual en Home Assistant",
+    switchAliases: "Otros nombres (aliases)", switchAlias: "Otro nombre",
+    switchAdd: "Añadir", switchRemove: "Quitar",
+    switchAliasHelp: "Los aliases son para Home Assistant. Su reconocimiento en Alexa depende del puente. Se conservan los nombres y aliases personalizados en Home Assistant.",
+    switchBridge: "Si ya expones un script con este nombre, no expongas también este interruptor en Matter Hub.",
     modeAdvanced: "Opciones avanzadas", turnOn: "Permitir encender luces",
     deleteMode: "Eliminar modo", confirmMode: "¿Eliminar este modo?",
     modeError: {
@@ -94,8 +121,35 @@ export const ADMIN_TEXT = {
     lighting: "Lighting", effect: "Effect", simulateEffect: "Simulate effect",
     stopPreview: "Stop simulation", previewHint: "On-screen simulation. It does not control real lights.",
     colorUnset: "Keep the light's color", brightnessUnset: "Keep the light's brightness",
-    external: "External control", voiceSwitch: "Create a switch for Alexa and other controls",
-    voiceHelp: "For voice control, expose the switch through Matter Hub or another compatible bridge.",
+    external: "Mode switch", haControl: "Control from Home Assistant",
+    haAvailability: "This mode is available in script and automation actions even if you do not create a switch.",
+    haAmbience: "For a complete room setup",
+    haAdvice: "Add the “Activate lighting mode” action to a Home Assistant script. If you use Matter Hub, expose only the script.",
+    haGuide: "How do I use this mode in a script or automation?",
+    haSaveFirst: "Save the mode before selecting it in Home Assistant.",
+    haGuideSteps: [
+      "Open <strong>Settings → Automations & scenes</strong>.",
+      "Select <strong>Scripts</strong> or <strong>Automations</strong> and open the item you want to edit.",
+      "Under Sequence (script) or Then do (automation), select <strong>Add action</strong>.",
+      "Find <strong>Smart LED Manager</strong> and choose <strong>Activate lighting mode</strong>.",
+    ],
+    haSelect: "Select the mode and save the script or automation.",
+    haSavedLabel: "How the saved mode appears in the selector",
+    haDraftLabel: "The selector shows the last saved version until you save your changes.",
+    haFinish: "To end the lighting setup, use “Deactivate lighting mode” and select the same mode. If a newly saved mode is missing, reload the Home Assistant editor page.",
+    haExample: "View a script example",
+    haExampleLights: "Light: Turn off · Main light (optional)",
+    haExampleMode: "Smart LED Manager: Activate lighting mode",
+    haExampleFinish: "The script ends and the mode stays selected.",
+    voiceSwitch: "Create a mode switch",
+    voiceHelp: "Optional. Stays on while the mode is selected. It is not automatically exposed to Alexa.",
+    switchName: "Switch name", switchPlaceholder: "Use the mode name",
+    switchIncludeZone: "Include the zone in the suggested name", switchSuggestion: "Suggested name",
+    switchEffective: "Current name in Home Assistant",
+    switchAliases: "Other names (aliases)", switchAlias: "Another name",
+    switchAdd: "Add", switchRemove: "Remove",
+    switchAliasHelp: "Aliases are for Home Assistant. Alexa recognition depends on your bridge. Custom names and aliases in Home Assistant are preserved.",
+    switchBridge: "If you already expose a script with this name, do not expose this switch in Matter Hub as well.",
     modeAdvanced: "Advanced options", turnOn: "Allow lights to turn on",
     deleteMode: "Delete mode", confirmMode: "Delete this mode?",
     modeError: {
@@ -173,7 +227,58 @@ function formActions(t, canSave, saving, deleting = "", cancel = t.cancel) {
     <button data-save class="primary" ${canSave ? "" : "disabled"}>${saving ? t.saving : t.save}</button></div>`;
 }
 
-function adminEditor({ kind, draft, data, t, status, ready, canSave, saving, effect }) {
+export function modeSwitchSuggestion(draft, zone) {
+  const name = draft.name.trim();
+  return draft.switch_include_zone && name && zone ? `${name} — ${zone.name}` : name;
+}
+
+function modeControl({draft, original, dirty, aliasInput, data, t}, zone) {
+  const saved = data.modes?.find((mode) => mode.mode_id === original?.mode_id);
+  const savedZone = data.zones.find((item) => item.zone_id === saved?.zone_id);
+  const label = saved && savedZone ? esc(`${saved.name} — ${savedZone.name}`) : "";
+  const effective = data.switch_names?.[draft.mode_id];
+  return `<section class="slm-mode-section slm-ha-control"><h2>${t.haControl}</h2>
+    <p>${t.haAvailability}</p>
+    <div class="slm-ha-advice"><strong>${t.haAmbience}</strong><br>${t.haAdvice}</div>
+    <details class="slm-picker" data-admin-expanded="haGuide">
+      <summary>${t.haGuide}</summary>
+      <p class="muted">${t.haSaveFirst}</p>
+      <ol>${t.haGuideSteps.map((step) => `<li>${step}</li>`).join("")}<li>${t.haSelect}</li></ol>
+      ${label ? `<div class="slm-ha-label"><small class="muted">${t.haSavedLabel}</small><strong>${label}</strong></div>
+        <p class="muted" data-ha-guide-draft ${dirty ? "" : "hidden"}>${t.haDraftLabel}</p>` : ""}
+      <p><small class="muted">${t.haFinish}</small></p>
+      <details class="slm-ha-example" data-admin-expanded="haExample">
+        <summary>${t.haExample}</summary>
+        ${label ? `<ol><li>${t.haExampleLights}</li><li>${t.haExampleMode} · <strong>${label}</strong></li></ol>
+          <p class="muted">${t.haExampleFinish}</p>` : `<p class="muted">${t.haSaveFirst}</p>`}
+      </details>
+    </details>
+    <div class="slm-ha-switch">
+      <label class="slm-check">
+        <input type="checkbox" data-admin-boolean="expose_switch" ${draft.expose_switch ? "checked" : ""}>
+        <span><strong>${t.voiceSwitch}</strong><small class="muted">${t.voiceHelp}</small></span>
+      </label>
+      ${draft.expose_switch ? `
+        ${inputField(t.switchName, "switch_name", draft.switch_name, "text", `placeholder="${t.switchPlaceholder}"`)}
+        ${checkBox("switch_include_zone", t.switchIncludeZone, draft.switch_include_zone)}
+        <small class="muted">${t.switchSuggestion} · <span data-switch-suggestion>${esc(modeSwitchSuggestion(draft, zone))}</span></small>
+        ${effective ? `<small class="muted">${t.switchEffective} · <strong>${esc(effective)}</strong></small>` : ""}
+        <label for="slm-switch-alias"><strong>${t.switchAliases}</strong></label>
+        ${draft.switch_aliases?.length ? `<div class="slm-aliases">${draft.switch_aliases.map((alias, index) => `
+          <span>${esc(alias)} <button type="button" data-switch-alias-remove="${index}"
+            aria-label="${t.switchRemove} ${esc(alias)}">×</button></span>`).join("")}</div>` : ""}
+        <div class="slm-alias-input">
+          <input id="slm-switch-alias" data-switch-alias placeholder="${t.switchAlias}" value="${esc(aliasInput ?? "")}">
+          <button type="button" data-switch-alias-add>${t.switchAdd}</button>
+        </div>
+        <small class="muted">${t.switchAliasHelp}</small>
+        <div class="slm-ha-advice">${t.switchBridge}</div>` : ""}
+    </div>
+  </section>`;
+}
+
+function adminEditor(model) {
+  const { kind, draft, data, t, status, ready, canSave, saving, effect } = model;
   const lock = saving ? "disabled" : "";
   const managed = data.lights.filter((light) => data.managed.includes(light.entity_id));
   if (kind === "lights") {
@@ -220,10 +325,7 @@ function adminEditor({ kind, draft, data, t, status, ready, canSave, saving, eff
           ${animation !== "fixed" ? `<button type="button" data-preview-effect>${effect ? t.stopPreview : t.simulateEffect}</button>` : ""}</div>
         <small class="muted">${t.previewHint}</small>
       </section>
-      <section class="slm-mode-section"><h2>${t.external}</h2>
-        ${checkBox("expose_switch", t.voiceSwitch, draft.expose_switch)}
-        <small class="muted">${t.voiceHelp}</small>
-      </section>
+      ${modeControl(model, zone)}
       <details class="slm-mode-section" data-admin-expanded="advanced"><summary>${t.modeAdvanced}</summary>
         ${inputField(t.priority, "priority", draft.priority, "number", 'min="0" max="100" step="1"')}
         ${inputField(t.transition, "transition", draft.transition, "number", 'min="0" max="300" step="any"')}
@@ -324,6 +426,19 @@ export const ADMIN_STYLES = `
   .slm-active-label{margin-inline-start:8px;color:var(--primary-color);font-weight:600}
   .slm-mode-section{display:grid;gap:13px;padding:15px}.slm-mode-section:not([open])>summary{list-style-position:inside}
   .slm-mode-section:not([open])>summary~*{display:none}.slm-mode-section h2{font-size:18px;margin:0}
+  .slm-ha-control p{margin:0}
+  .slm-ha-control details p,.slm-ha-control ol{margin:10px 0}
+  .slm-ha-control ol{padding-inline-start:23px}
+  .slm-ha-advice{background:var(--secondary-background-color);border-inline-start:3px solid var(--primary-color);border-radius:5px;padding:10px 12px}
+  .slm-ha-label{display:grid;gap:4px;border:1px solid var(--divider-color);border-radius:9px;padding:10px 12px}
+  .slm-ha-example summary{display:list-item;width:fit-content;border:1px solid var(--divider-color);border-radius:9px;padding:8px 12px}
+  .slm-ha-switch{border-top:1px solid var(--divider-color);padding-top:15px;display:grid;gap:11px}
+  .slm-ha-switch small{display:block}
+  .slm-aliases,.slm-alias-input{display:flex;gap:8px}
+  .slm-aliases{flex-wrap:wrap}
+  .slm-aliases span{background:var(--secondary-background-color);border-radius:18px;padding-inline-start:9px;overflow-wrap:anywhere}
+  .slm-aliases button{padding:5px 9px;background:transparent;border:0}
+  .slm-alias-input input{min-width:0;flex:1}
   .slm-palette{margin:8px 0}.slm-color{width:38px;height:38px;padding:0;border-radius:50%;background:var(--swatch)}
   .slm-color[aria-pressed=true]{outline:2px solid var(--primary-color);outline-offset:2px}
   .slm-form input[type=color]{width:100%;padding:3px;height:44px}

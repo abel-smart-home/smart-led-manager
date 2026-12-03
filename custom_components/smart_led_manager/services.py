@@ -37,7 +37,7 @@ from .models import (
     Request,
     utc_now,
 )
-from .modules.modes import ModeValidationError
+from .modules.modes import ModeManager, ModeValidationError
 
 ATTR_REQUEST_ID = "request_id"
 ATTR_NAME = "name"
@@ -350,12 +350,75 @@ def async_update_notice_schema(
                 ATTR_NOTICE_ID: {
                     "name": "Notice",
                     "description": "Pick the saved notice by name.",
-                    "required": True,
-                    "selector": {"select": {"options": choices, "mode": "dropdown"}},
+                    **_catalog_field(choices, required=True),
                 },
             },
         },
     )
+
+
+def _catalog_field(choices: list[dict[str, str]], *, required: bool) -> dict[str, Any]:
+    return {
+        "required": required,
+        "selector": {"select": {"options": choices, "mode": "dropdown"}},
+    }
+
+
+@callback
+def async_update_mode_schemas(hass: HomeAssistant, catalog: ModeManager | None) -> None:
+    """Publish mode and zone choices independently of the invocation schemas."""
+    modes = (
+        [
+            {
+                "label": mode.catalog_label(catalog.zone(mode.zone_id)),
+                "value": mode.mode_id,
+            }
+            for mode in catalog.modes
+        ]
+        if catalog is not None
+        else []
+    )
+    zones = (
+        [{"label": zone.name, "value": zone.zone_id} for zone in catalog.zones]
+        if catalog is not None
+        else []
+    )
+    for service, schema in (
+        (
+            SERVICE_ACTIVATE_MODE,
+            {
+                "name": "Activate lighting mode",
+                "description": "Select a lighting mode in its zone.",
+            },
+        ),
+        (
+            SERVICE_DEACTIVATE_MODE,
+            {
+                "name": "Deactivate lighting mode",
+                "description": "Release this lighting mode if it is selected.",
+            },
+        ),
+        (
+            SERVICE_SET_ZONE_MODE,
+            {
+                "name": "Select a zone's lighting mode",
+                "description": "Select a mode in the zone or leave it blank to release it.",
+            },
+        ),
+    ):
+        by_zone = service == SERVICE_SET_ZONE_MODE
+        fields = {
+            ATTR_MODE_ID: {
+                "name": "Lighting mode",
+                **_catalog_field(modes, required=not by_zone),
+            },
+        }
+        if by_zone:
+            fields = {
+                ATTR_ZONE_ID: {"name": "Zone", **_catalog_field(zones, required=True)},
+                **fields,
+            }
+        async_set_service_schema(hass, DOMAIN, service, {**schema, "fields": fields})
 
 
 def _coordinator(hass: HomeAssistant):
