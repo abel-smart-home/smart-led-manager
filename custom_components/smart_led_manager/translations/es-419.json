@@ -950,8 +950,8 @@
       "description": "Selecciona un modo persistente en su zona.",
       "fields": {
         "mode_id": {
-          "name": "ID de modo",
-          "description": "Identificador inmutable del modo configurado."
+          "name": "Modo de iluminación",
+          "description": "Elige un modo guardado por nombre y zona."
         }
       }
     },
@@ -960,21 +960,21 @@
       "description": "Libera el modo si continúa seleccionado en su zona.",
       "fields": {
         "mode_id": {
-          "name": "ID de modo",
-          "description": "Identificador inmutable del modo configurado."
+          "name": "Modo de iluminación",
+          "description": "Elige un modo guardado por nombre y zona."
         }
       }
     },
     "set_zone_mode": {
       "name": "Seleccionar modo de una zona",
-      "description": "Reemplaza atómicamente el modo de una zona; omite el modo para elegir Sin modo.",
+      "description": "Selecciona un modo en la zona o deja el modo vacío para liberarla.",
       "fields": {
         "zone_id": {
-          "name": "ID de zona",
-          "description": "Identificador inmutable de la zona configurada."
+          "name": "Zona",
+          "description": "Elige la zona que quieres controlar."
         },
         "mode_id": {
-          "name": "ID de modo",
+          "name": "Modo de iluminación",
           "description": "Modo de la zona; déjalo vacío para liberar la solicitud de modo."
         }
       }

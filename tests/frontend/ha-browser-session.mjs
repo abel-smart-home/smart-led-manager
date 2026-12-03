@@ -56,13 +56,20 @@ export async function withPanelBrowser({ chrome, origin, prepare, onEvent }, exe
 
   const profile = await mkdtemp(join(tmpdir(), "slm-ha-browser-"));
   const browser = spawn(chrome, [
-    "--headless=new", "--disable-gpu", "--disable-extensions", "--no-first-run",
+    "--headless=new", "--disable-gpu", "--disable-extensions", "--disable-dev-shm-usage", "--no-first-run",
     "--lang=es", "--no-sandbox", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
-  ], { stdio: "ignore" });
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  let startupLog = "";
+  browser.stderr.setEncoding("utf8").on("data", (line) => {
+    startupLog = (startupLog + line).slice(-2000);
+  });
   const exited = once(browser, "close");
   let socket;
   try {
     const port = await waitFor(async () => {
+      if (browser.exitCode !== null || browser.signalCode !== null) {
+        throw Error(`Chromium exited before opening DevTools (${browser.exitCode ?? browser.signalCode})\n${startupLog}`);
+      }
       try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split(/\r?\n/)[0]; }
       catch (error) { if (error.code !== "ENOENT") throw error; }
     }, "Chromium");

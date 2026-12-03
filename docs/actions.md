@@ -109,7 +109,7 @@ reemplazado es idempotente y no afecta al modo nuevo.
 `smart_led_manager.set_zone_mode` requiere `zone_id` y acepta `mode_id`. Si se
 omite `mode_id`, equivale a **Sin modo**: elimina la intención de modo sin
 ordenar apagar y deja que el motor recalcule la solicitud vigente.
-En la interfaz, elige la zona y deja vacío el modo. El selector muestra
+En la interfaz, elige la zona y desmarca la casilla del modo. El selector muestra
 todos los modos cualificados. Home Assistant y Smart LED Manager conservan
 el ID enviado y el backend rechaza un modo de otra zona.
 

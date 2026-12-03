@@ -950,8 +950,8 @@
       "description": "Select a persistent mode in its zone.",
       "fields": {
         "mode_id": {
-          "name": "Mode ID",
-          "description": "Immutable identifier of the configured mode."
+          "name": "Lighting mode",
+          "description": "Choose a saved mode by name and zone."
         }
       }
     },
@@ -960,21 +960,21 @@
       "description": "Release the mode if it is still selected in its zone.",
       "fields": {
         "mode_id": {
-          "name": "Mode ID",
-          "description": "Immutable identifier of the configured mode."
+          "name": "Lighting mode",
+          "description": "Choose a saved mode by name and zone."
         }
       }
     },
     "set_zone_mode": {
       "name": "Select a zone's lighting mode",
-      "description": "Atomically replace a zone mode; omit mode to select No mode.",
+      "description": "Select a mode in the zone or leave the mode blank to release it.",
       "fields": {
         "zone_id": {
-          "name": "Zone ID",
-          "description": "Immutable identifier of the configured zone."
+          "name": "Zone",
+          "description": "Choose the zone you want to control."
         },
         "mode_id": {
-          "name": "Mode ID",
+          "name": "Lighting mode",
           "description": "Mode in the zone; leave empty to release mode intent."
         }
       }

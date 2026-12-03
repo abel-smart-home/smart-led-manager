@@ -7,7 +7,7 @@ interruptores y las zonas se conservan al actualizar.
 
 ## Respaldo e instalación
 
-1. En **Ajustes → Sistema → Copias de seguridad**, crea una copia completa
+1. En **Configuración → Sistema → Copias de seguridad**, crea una copia completa
    de Home Assistant y descárgala al equipo anfitrión. Conserva el kit de
    recuperación si la copia está cifrada. Guarda también una copia de la carpeta
    `/config/custom_components/smart_led_manager` de D.2.
@@ -29,8 +29,8 @@ fecha, versión de Core, resultado y pasos de cualquier incidencia.
 
 | Caso | Qué hacer y qué observar |
 | --- | --- |
-| D3-01 | Crea «Cine» en Sala sin marcar **Crear interruptor del modo**. Abre la guía antes de guardar y comprueba que te pide guardar primero. Guarda. En **Ajustes → Automatizaciones y escenas** abre un script y una automatización. Añade la acción **Activar modo de iluminación** de Smart LED Manager. Busca «Cine — Sala». Recarga la página del editor recién guardado si falta. Abre otra vez el modo, cambia el nombre sin guardar y confirma que la guía sigue mostrando el nombre confirmado. |
-| D3-02 | Con **Seleccionar modo de una zona**, elige Sala y «Cine — Sala». Vuelve a ejecutar la acción con Sala y el modo vacío para liberar la selección. Intenta combinar Sala con un modo de Oficina y comprueba que aparece un error. Usa **Desactivar modo de iluminación** sobre un modo que ya fue sustituido y verifica que el nuevo queda seleccionado. |
+| D3-01 | Crea «Cine» en Sala sin marcar **Crear interruptor del modo**. Abre la guía antes de guardar y comprueba que te pide guardar primero. Guarda. En **Configuración → Automatizaciones y escenas** abre un script y una automatización. Añade la acción **Activar modo de iluminación** de Smart LED Manager. Busca «Cine — Sala». Recarga la página del editor recién guardado si falta. Abre otra vez el modo, cambia el nombre sin guardar y confirma que la guía sigue mostrando el nombre confirmado. |
+| D3-02 | Con **Seleccionar modo de una zona**, elige Sala y «Cine — Sala». Desmarca la casilla **Modo de iluminación** y vuelve a ejecutar la acción con Sala para liberar la selección. Intenta combinar Sala con un modo de Oficina y comprueba que aparece un error. Usa **Desactivar modo de iluminación** sobre un modo que ya fue sustituido y verifica que el nuevo queda seleccionado. |
 | D3-03 | Crea otro «Cine» en Oficina. El catálogo distingue ambas etiquetas. Crea un script con una acción por zona y ejecútalo. Cada luz conserva su modo de forma independiente. |
 | D3-04 | Guarda un script que use «Cine — Sala». Renombra ese modo y su zona. Tras recargar la página del editor de HA, confirma que cambió la etiqueta. Ejecuta el script guardado y comprueba que sigue usando el mismo modo. Para comprobar eliminación, usa un modo de prueba prescindible. |
 | D3-05 | Ejecuta el script desde Home Assistant. El script termina y vuelve a apagado, mientras el modo sigue seleccionado. Repite y observa que queda una sola selección en esa zona. Si creaste el interruptor opcional, comprueba que sigue encendido hasta desactivar o sustituir el modo. |
@@ -55,7 +55,7 @@ fecha, versión de Core, resultado y pasos de cualquier incidencia.
 
 ## Si algo falla
 
-En **Ajustes → Sistema → Registros**, busca `smart_led_manager`. Anota la
+En **Configuración → Sistema → Registros**, busca `smart_led_manager`. Anota la
 hora y el mensaje. En la traza del script o automatización revisa la acción
 que falló y su modo o zona. En el panel, abre **Configuración → Diagnóstico**
 y revisa el ganador, la disponibilidad y el aviso por luz. Para un panel

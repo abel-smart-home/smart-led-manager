@@ -512,6 +512,10 @@ await withPanelBrowser({
           await run(guide + ".querySelector('summary').click()");
           assert.equal(await run("pick('.slm-ha-label strong').textContent"), "Cine — Oficina");
           await captureSetting(device, "d3-guide-open");
+          await run("click('[data-admin-expanded=haExample] summary'); pick('.slm-ha-example').scrollIntoView({block:'center'})");
+          assert.match(await run("pick('.slm-ha-example').textContent"), /Cine — Oficina/);
+          await captureSetting(device, "d3-guide-example");
+          await run("click('[data-admin-expanded=haExample] summary')");
           await run("change('[data-path=name]', 'Borrador de Cine', 'input')");
           assert.equal(await run("pick('.slm-ha-label strong').textContent"), "Cine — Oficina");
           assert.equal(await run("pick('[data-ha-guide-draft]').hidden"), false);
@@ -567,6 +571,9 @@ await withPanelBrowser({
       await openNativeModeAction(route, d3Action.action);
       await waitFor(() => run("deepFind('ha-selector-select')?.selector?.select?.options?.some((option) => option.label === 'Cine — Oficina')"), "the native " + kind + " mode selector");
       assert.equal(await run("deepFind('ha-selector-select').value"), mode.mode_id);
+      await run("document.fonts.ready.then(() => true)");
+      await delay(700);
+      await run("deepFind('ha-selector-select').scrollIntoView({block:'center'})");
       await captureSetting(device, "d3-native-" + kind);
     }
   }
@@ -809,14 +816,15 @@ await withPanelBrowser({
   await api(automationPath, {alias:"Liberar la iluminación de una zona", triggers:[], conditions:[],
     actions:[{action:selectMode,data:{zone_id:zone.zone_id,mode_id:mode.mode_id}}]});
   await openNativeModeAction(actionRoute, selectMode);
-  const clear = `deepFind('ha-picker-field[aria-label="Modo de iluminación"], ha-picker-field[aria-label="Lighting mode"]')
-    ?.shadowRoot?.querySelector('ha-icon-button.clear')`;
-  await waitFor(() => run("!!" + clear), "the native optional mode clear button");
+  const clear = `Array.from(deepFind('ha-service-control')?.shadowRoot?.querySelectorAll('ha-checkbox') ?? [])
+    .find((field) => field.key === 'mode_id')`;
+  await waitFor(() => run(clear + "?.checked"), "the native checkbox for the optional mode");
   await run(clear + ".click()");
   await waitFor(() => run(`Boolean(${nativeActionRow}.action.data.zone_id && ${nativeActionRow}.action.data.mode_id === undefined)`), "the omitted mode in the native action");
   const released = await run(`${nativeActionRow}.action.data`);
   assert.deepEqual(released, {zone_id:zone.zone_id});
   await api("/api/services/smart_led_manager/set_zone_mode", released);
   assert.equal((await ws("admin/get")).admin.status[zone.zone_id].selected_mode_id, null);
+  await captureSetting("mobile", "d3-native-release");
   console.log("D3-02: native mode clear omitted the mode ID and released only its zone");
 });

@@ -42,9 +42,9 @@ export const ADMIN_TEXT = {
     haGuide: "¿Cómo usar este modo en un script o automatización?",
     haSaveFirst: "Guarda el modo antes de seleccionarlo en Home Assistant.",
     haGuideSteps: [
-      "Abre <strong>Ajustes → Automatizaciones y escenas</strong>.",
+      "Abre <strong>Configuración → Automatizaciones y escenas</strong>.",
       "Selecciona <strong>Scripts</strong> o <strong>Automatizaciones</strong> y abre el que quieras editar.",
-      "En Secuencia (script) o Entonces (automatización), pulsa <strong>Añadir acción</strong>.",
+      "En Secuencia (script) o Entonces hacer (automatización), pulsa <strong>Añadir acción</strong>.",
       "Busca <strong>Smart LED Manager</strong> y elige <strong>Activar modo de iluminación</strong>.",
     ],
     haSelect: "Selecciona el modo y guarda el script o la automatización.",
