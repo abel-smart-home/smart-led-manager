@@ -660,6 +660,7 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                             "switch_include_zone", False
                         ),
                         "switch_aliases": current.get("switch_aliases", []),
+                        "turn_on": current.get("turn_on", True),
                         **user_input,
                     },
                     mode_id,
@@ -754,6 +755,9 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                 probatio.Required(
                     "priority", default=current.get("priority", 50)
                 ): _number_selector(0, 100),
+                probatio.Optional(
+                    "turn_on", default=current.get("turn_on", True)
+                ): selector.BooleanSelector(),
                 color_marker: selector.ColorRGBSelector(),
                 brightness_marker: _number_selector(1, 255),
                 transition_marker: _number_selector(0, 300, step=0.1),

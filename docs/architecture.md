@@ -66,6 +66,14 @@ comparan el ganador anterior con el resultado final, por lo que una regla o
 escena de menor prioridad no aparece entre ambos modos. La reactivación del
 mismo modo se detecta antes de mutar el motor.
 
+Desde D.3.1, un modo con `turn_on: false` genera un comando fijo de
+apagado con transición opcional. El motor lo arbitra por luz igual que
+cualquier solicitud persistente. Color, brillo y animación permanecen
+disponibles como preferencias de una futura edición a Encendida. El
+controlador solo usa la transición admitida y compara el estado reportado
+`off` si está activada la verificación. El modelo heredado sin campo
+`turn_on` conserva Encendida. [Contrato D.3.1](design/d31-reference/README.md).
+
 ## Capacidades y comandos
 
 ### Tiempo de avisos y reglas de evento

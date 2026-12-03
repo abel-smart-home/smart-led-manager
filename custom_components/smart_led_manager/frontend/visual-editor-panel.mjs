@@ -965,7 +965,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (!item && zone) item = {
       name: "", zone_id: zone.zone_id, targets: [...zone.targets], rgb_color: [102, 51, 255],
       brightness: 128, animation: "fixed", priority: 50, transition: null, period: 1,
-      allow_turn_on: true, expose_switch: false,
+      turn_on: true, allow_turn_on: true, expose_switch: false,
     };
     if (!item) return;
     this._setAdminDraft(kind, item, !existing);
@@ -1068,6 +1068,15 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _changeField(path, value, render = true) {
     if (this._adminDraft) {
+      if (this._adminDraft === "mode" && path === "turn_on") {
+        const turnOn = value === "on";
+        this._effectPreview = false;
+        if (!turnOn && !(this._draft.period >= 0.5 && this._draft.period <= 60)) {
+          this._draft.period = this._original.period;
+        }
+        this._set(path, turnOn);
+        return;
+      }
       if (this._adminDraft === "recovery" && path === "profile") {
         const preset = this._admin.recovery_profiles[value];
         if (preset) {

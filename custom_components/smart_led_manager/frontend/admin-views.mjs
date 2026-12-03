@@ -32,7 +32,10 @@ export const ADMIN_TEXT = {
     active: "Activo", noActiveMode: "Ningún modo activo", activate: "Activar",
     deactivate: "Desactivar", winner: "Efectivo", masked: "Enmascarado",
     partial: "Parcial", unavailableMode: "Sin luces disponibles", partialAvailability: "Algunas luces no están disponibles",
-    lighting: "Iluminación", effect: "Efecto", simulateEffect: "Simular efecto",
+    lighting: "Iluminación", lightingState: "Estado de la iluminación",
+    lightingOn: "Encendida", lightingOff: "Apagada", offPreview: "Iluminación apagada",
+    offHelp: "Este modo mantiene apagadas las luces mientras sea la solicitud ganadora. Un aviso de mayor prioridad puede encenderlas temporalmente si tiene permiso.",
+    effect: "Efecto", simulateEffect: "Simular efecto",
     stopPreview: "Detener simulación", previewHint: "Simulación en pantalla. No controla luces reales.",
     colorUnset: "Conservar color de la luz", brightnessUnset: "Conservar brillo de la luz",
     external: "Interruptor del modo", haControl: "Control desde Home Assistant",
@@ -50,13 +53,13 @@ export const ADMIN_TEXT = {
     haSelect: "Selecciona el modo y guarda el script o la automatización.",
     haSavedLabel: "Así aparece el modo guardado en el selector",
     haDraftLabel: "El selector seguirá mostrando la última versión guardada hasta que guardes los cambios.",
-    haFinish: "Para finalizar el ambiente, usa la acción «Desactivar modo de iluminación» y selecciona el mismo modo. Si no aparece un modo recién guardado, recarga la página del editor de Home Assistant.",
+    haFinish: "Para liberar la selección, usa «Desactivar modo de iluminación» y elige el mismo modo. Liberar la selección no garantiza que las luces se apaguen. Para solicitar apagado, activa un modo con iluminación Apagada. Si no aparece un modo recién guardado, recarga la página del editor de Home Assistant.",
     haExample: "Ver ejemplo de script",
     haExampleLights: "Luz: Apagar · Luz principal (opcional)",
     haExampleMode: "Smart LED Manager: Activar modo de iluminación",
     haExampleFinish: "El script termina y el modo sigue seleccionado.",
     voiceSwitch: "Crear interruptor del modo",
-    voiceHelp: "Opcional. Permanece encendido mientras el modo está seleccionado. No se expone automáticamente a Alexa.",
+    voiceHelp: "Opcional. Permanece encendido mientras el modo está seleccionado, incluso si su iluminación es Apagada. No se expone automáticamente a Alexa.",
     switchName: "Nombre para el interruptor", switchPlaceholder: "Usar nombre del modo",
     switchIncludeZone: "Incluir zona en el nombre sugerido", switchSuggestion: "Nombre sugerido",
     switchEffective: "Nombre actual en Home Assistant",
@@ -118,7 +121,10 @@ export const ADMIN_TEXT = {
     modeZoneHint: "The mode's lights must belong to this zone.",
     deactivate: "Deactivate", winner: "Effective", masked: "Masked",
     partial: "Partial", unavailableMode: "No lights available", partialAvailability: "Some lights are unavailable",
-    lighting: "Lighting", effect: "Effect", simulateEffect: "Simulate effect",
+    lighting: "Lighting", lightingState: "Lighting state",
+    lightingOn: "On", lightingOff: "Off", offPreview: "Lighting off",
+    offHelp: "This mode keeps the lights off while it has priority. A higher-priority notice can temporarily turn them on if it is allowed to do so.",
+    effect: "Effect", simulateEffect: "Simulate effect",
     stopPreview: "Stop simulation", previewHint: "On-screen simulation. It does not control real lights.",
     colorUnset: "Keep the light's color", brightnessUnset: "Keep the light's brightness",
     external: "Mode switch", haControl: "Control from Home Assistant",
@@ -136,13 +142,13 @@ export const ADMIN_TEXT = {
     haSelect: "Select the mode and save the script or automation.",
     haSavedLabel: "How the saved mode appears in the selector",
     haDraftLabel: "The selector shows the last saved version until you save your changes.",
-    haFinish: "To end the lighting setup, use “Deactivate lighting mode” and select the same mode. If a newly saved mode is missing, reload the Home Assistant editor page.",
+    haFinish: "To release the selection, use “Deactivate lighting mode” and choose the same mode. Releasing the selection does not guarantee that the lights turn off. To request lights off, activate a mode with lighting set to Off. If a newly saved mode is missing, reload the Home Assistant editor page.",
     haExample: "View a script example",
     haExampleLights: "Light: Turn off · Main light (optional)",
     haExampleMode: "Smart LED Manager: Activate lighting mode",
     haExampleFinish: "The script ends and the mode stays selected.",
     voiceSwitch: "Create a mode switch",
-    voiceHelp: "Optional. Stays on while the mode is selected. It is not automatically exposed to Alexa.",
+    voiceHelp: "Optional. Stays on while the mode is selected, even if its lighting is set to Off. It is not automatically exposed to Alexa.",
     switchName: "Switch name", switchPlaceholder: "Use the mode name",
     switchIncludeZone: "Include the zone in the suggested name", switchSuggestion: "Suggested name",
     switchEffective: "Current name in Home Assistant",
@@ -298,6 +304,7 @@ function adminEditor(model) {
       </fieldset>${formActions(t, canSave, saving,
         draft.zone_id ? `<button data-admin-delete="${esc(draft.zone_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteZone}</button>` : "")}</div>`, t, status);
   }
+  const lightingOn = draft.turn_on !== false;
   const color = draft.rgb_color ? rgbToHex(draft.rgb_color) : "#ffffff";
   const animation = draft.animation ?? "fixed";
   const brightness = draft.brightness ?? 255;
@@ -313,6 +320,8 @@ function adminEditor(model) {
       ${inputField(t.modeName, "name", draft.name)}
       ${selectField(t.zone, "zone_id", zones, draft.zone_id)}<small class="muted">${t.modeZoneHint}</small>
       <section class="slm-mode-section"><h2>${t.lighting}</h2>
+        ${selectField(t.lightingState, "turn_on", [["on", t.lightingOn], ["off", t.lightingOff]], lightingOn ? "on" : "off")}
+        ${lightingOn ? `
         <div><strong>${t.color}</strong><div class="slm-palette">${palette}</div>
           <input aria-label="${t.color}" type="color" data-admin-color-input value="${color}">
           ${draft.rgb_color === null ? `<small class="muted">${t.colorUnset}</small>` : ""}</div>
@@ -323,16 +332,22 @@ function adminEditor(model) {
           style="--strip:${color};--intensity:${percent / 100};--period:${seconds}s"></div></div>
         <div class="slm-preview-meta"><span data-admin-effect-meta>${t[animation]} · ${percent}%</span>
           ${animation !== "fixed" ? `<button type="button" data-preview-effect>${effect ? t.stopPreview : t.simulateEffect}</button>` : ""}</div>
+        ` : `
+        <p class="slm-ha-advice slm-off-help">${t.offHelp}</p>
+        <div class="slm-preview" aria-hidden="true"><div class="slm-strip slm-strip-off"></div></div>
+        <strong class="slm-off-label">${t.offPreview}</strong>`}
         <small class="muted">${t.previewHint}</small>
       </section>
       ${modeControl(model, zone)}
       <details class="slm-mode-section" data-admin-expanded="advanced"><summary>${t.modeAdvanced}</summary>
         ${inputField(t.priority, "priority", draft.priority, "number", 'min="0" max="100" step="1"')}
         ${inputField(t.transition, "transition", draft.transition, "number", 'min="0" max="300" step="any"')}
-        ${animation !== "fixed" ? inputField(t.period, "period", draft.period, "number", 'min="0.5" max="60" step="any"') : ""}
-        ${checkBox("allow_turn_on", t.turnOn, draft.allow_turn_on)}
-        ${checkBox("keep_color", t.colorUnset, draft.rgb_color === null)}
-        ${checkBox("keep_brightness", t.brightnessUnset, draft.brightness === null)}
+        ${lightingOn ? `
+          ${animation !== "fixed" ? inputField(t.period, "period", draft.period, "number", 'min="0.5" max="60" step="any"') : ""}
+          ${checkBox("allow_turn_on", t.turnOn, draft.allow_turn_on)}
+          ${checkBox("keep_color", t.colorUnset, draft.rgb_color === null)}
+          ${checkBox("keep_brightness", t.brightnessUnset, draft.brightness === null)}
+        ` : ""}
         ${targetPicker(t, t.modeLights, managed.filter((light) => zone?.targets.includes(light.entity_id)), draft.targets)}
       </details>
     </fieldset>${formActions(t, canSave, saving,
@@ -352,10 +367,14 @@ function modeGroups(data, t, ready) {
         const on = selected === mode;
         const online = mode.targets.filter((id) => available.has(id)).length;
         const state = online ? t[status?.state] : t.unavailableMode;
+        const lightingOn = mode.turn_on !== false;
+        const brightness = mode.brightness === null ? t.brightnessUnset
+          : `${t.brightness} ${Math.max(1, Math.round(mode.brightness * 100 / 255))}%`;
+        const lighting = lightingOn ? `${brightness} · ${t[mode.animation ?? "fixed"]}` : t.lightingOff;
         return `<article class="slm-row slm-mode-row ${on ? "slm-active" : ""}">
-          <span class="slm-mode-swatch" style="--swatch:${mode.rgb_color ? rgbToHex(mode.rgb_color) : "var(--divider-color)"}" aria-hidden="true"></span>
+          <span class="slm-mode-swatch" style="--swatch:${lightingOn && mode.rgb_color ? rgbToHex(mode.rgb_color) : "var(--divider-color)"}" aria-hidden="true"></span>
           <div><strong>${esc(mode.name)}</strong>${on ? `<span class="slm-active-label">${t.active}</span>` : ""}
-          <small class="muted">${mode.brightness === null ? t.brightnessUnset : `${t.brightness} ${Math.max(1, Math.round(mode.brightness * 100 / 255))}%`} · ${esc(t[mode.animation ?? "fixed"])}${mode.expose_switch ? " · " + t.external : ""}
+          <small class="muted">${esc(lighting)}${mode.expose_switch ? " · " + t.external : ""}
             ${on ? ` · ${esc(state)}${online > 0 && online < mode.targets.length ? " · " + t.partialAvailability : ""}` : ""}</small></div>
           <div class="slm-row-actions"><button class="${on ? "" : "primary"}" data-mode-active="${esc(mode.mode_id)}"
             data-on="${on}" ${ready ? "" : "disabled"}>${on ? t.deactivate : t.activate}</button>
@@ -444,6 +463,8 @@ export const ADMIN_STYLES = `
   .slm-form input[type=color]{width:100%;padding:3px;height:44px}
   .slm-preview{height:134px;border-radius:13px;background:#14161b;display:grid;place-items:center}
   .slm-strip{width:84%;height:9px;border-radius:12px;background:var(--strip);box-shadow:0 0 20px var(--strip);opacity:var(--intensity)}
+  .slm-strip-off{background:#34363d;box-shadow:none;opacity:1}
+  .slm-off-help{margin:0}.slm-off-label{text-align:center}
   .slm-strip.slm-blink{animation:slm-fade var(--period) steps(1,end) infinite}
   .slm-strip.slm-pulse{animation:slm-fade var(--period) ease-in-out infinite}
   @keyframes slm-fade{0%,100%{opacity:var(--intensity)}50%{opacity:.07}}

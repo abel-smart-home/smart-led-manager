@@ -15,6 +15,7 @@ from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_SUPPORTED_COLOR_MODES,
     ColorMode,
+    LightEntityFeature,
 )
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
@@ -1430,6 +1431,80 @@ async def test_mode_switch_keeps_registry_customizations(hass) -> None:
     assert (await configure(switch_aliases=[])).aliases == ["Sala privada"]
 
 
+@pytest.mark.parametrize("resync", [False, True])
+async def test_off_mode_recovers_conditionally_without_any_on_order(
+    hass, resync
+) -> None:
+    target = "light.strip"
+    attributes = {
+        ATTR_SUPPORTED_COLOR_MODES: ["rgb"],
+        ATTR_SUPPORTED_FEATURES: LightEntityFeature.TRANSITION,
+        ATTR_BRIGHTNESS: 200,
+        "rgb_color": (255, 0, 0),
+    }
+    hass.states.async_set(target, STATE_UNAVAILABLE, attributes)
+    calls = []
+
+    async def send(call):
+        calls.append((call.service, dict(call.data)))
+        hass.states.async_set(target, STATE_OFF, attributes)
+
+    for service in (SERVICE_TURN_ON, SERVICE_TURN_OFF):
+        hass.services.async_register("light", service, send)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [target]},
+        minor_version=2,
+        options={
+            CONF_ZONES: [{"zone_id": "room", "name": "Sala", "targets": [target]}],
+            CONF_MODES: [
+                {
+                    "mode_id": "off",
+                    "zone_id": "room",
+                    "name": "Apagado",
+                    "targets": [target],
+                    "turn_on": False,
+                    "allow_turn_on": False,
+                    "rgb_color": [0, 255, 0],
+                    "animation": "blink",
+                    "transition": 0.25,
+                    "expose_switch": True,
+                }
+            ],
+            CONF_RECOVERY: {**RECOVERY_DEFAULTS, "resync": resync},
+        },
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.services.async_call(
+        DOMAIN, "activate_mode", {"mode_id": "off"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert calls == []
+    hass.states.async_set(target, STATE_ON, attributes)
+    await hass.async_block_till_done()
+    assert calls == (
+        [(SERVICE_TURN_OFF, {"entity_id": target, "transition": 0.25})]
+        if resync
+        else []
+    )
+    assert hass.states.get(target).state == (STATE_OFF if resync else STATE_ON)
+    mode_switch = er.async_get(hass).async_get_entity_id(
+        "switch", DOMAIN, mode_switch_unique_id(entry.entry_id, "off")
+    )
+    assert hass.states.get(mode_switch).state == STATE_ON
+    runtime = entry.runtime_data
+    assert runtime.modes.is_selected("off")
+    assert not runtime.animations.active_targets
+    before = list(calls)
+    await hass.services.async_call(
+        DOMAIN, "deactivate_mode", {"mode_id": "off"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert calls == before
+    assert hass.states.get(mode_switch).state == STATE_OFF
+
+
 async def test_official_bus_button_and_event_entity_triggers_do_not_replay(
     hass,
 ) -> None:
@@ -1888,6 +1963,27 @@ async def test_options_flow_creates_zone_and_mode_definitions(hass) -> None:
     assert mode["name"] == "Lectura"
     assert mode["rgb_color"] == [255, 180, 80]
     assert mode["expose_switch"] is True
+    assert mode["turn_on"] is True
+
+    flow = hass.config_entries.options
+    menu = await flow.async_init(entry.entry_id)
+    flow_id = menu["flow_id"]
+    await flow.async_configure(flow_id, {"next_step_id": "modes"})
+    await flow.async_configure(flow_id, {"next_step_id": "add_mode"})
+    result = await flow.async_configure(
+        flow_id,
+        {
+            "zone_id": zone["zone_id"],
+            "name": "Apagado",
+            "targets": ["light.two"],
+            "turn_on": False,
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY, result
+    saved = next(
+        item for item in entry.options[CONF_MODES] if item["name"] == "Apagado"
+    )
+    assert saved["turn_on"] is False and saved["rgb_color"] is None
 
 
 async def test_alpha2_entities_migrate_to_stable_zone_devices(hass) -> None:

@@ -165,6 +165,7 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(controller.async_shutdown)
         first = await controller.async_apply(target, LightCommand())
         self.assertTrue(first.verify_pending)
+
         async def disagree(*_args) -> bool:
             hass.states.values[target] = _state(STATE_OFF)
             return False
@@ -201,7 +202,9 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
                 (await controller.async_retry(target)).status, ApplyStatus.APPLIED
             )
         self.assertEqual(len(hass.services.calls), 1)
-        self.assertEqual(controller.delivery_diagnostics()[target], {"state": "matched"})
+        self.assertEqual(
+            controller.delivery_diagnostics()[target], {"state": "matched"}
+        )
 
     async def test_animation_keeps_latest_frame_without_reopening_exhaustion(
         self,
@@ -228,7 +231,9 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(resumed.verify_pending)
         self.assertEqual(hass.services.calls[-1][2][ATTR_BRIGHTNESS], 70)
 
-    async def test_incompatible_animation_does_not_repeat_blocked_projection(self) -> None:
+    async def test_incompatible_animation_does_not_repeat_blocked_projection(
+        self,
+    ) -> None:
         target = "light.strip"
         hass = _Hass(_state(modes=[ColorMode.BRIGHTNESS]))
         controller = RGBLightController(hass)
@@ -241,7 +246,9 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             target, LightCommand(color=(4, 5, 6)), animated=True
         )
         self.assertEqual(result.status, ApplyStatus.RETAINED)
-        self.assertEqual(controller.delivery_diagnostics()[target], {"state": "blocked"})
+        self.assertEqual(
+            controller.delivery_diagnostics()[target], {"state": "blocked"}
+        )
         self.assertEqual(hass.services.calls, [])
 
     def test_report_freshness_transition_tolerances_and_color_mode(self) -> None:
@@ -283,6 +290,10 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             converted.compare(report(deadline, {**attributes, ATTR_BRIGHTNESS: 104})),
             False,
         )
+        off = _Confirmation(after, deadline, False, {}, False)
+        self.assertTrue(off.compare(report(deadline, state=STATE_OFF)))
+        self.assertFalse(off.compare(report(deadline, state=STATE_ON)))
+        self.assertIsNone(off.compare(report(after, state=STATE_OFF)))
 
     """Exercise deduplication, offline retention, and stale work replacement."""
 
@@ -583,6 +594,28 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(hass.services.calls), 1)
         self.assertEqual(hass.services.calls[0][2][ATTR_RGB_COLOR], (0, 0, 255))
         await controller.async_shutdown()
+
+    async def test_off_supersedes_a_delayed_frame_and_deduplicates(self) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(STATE_ON))
+        controller = RGBLightController(hass, minimum_interval=0.1)
+        self.addAsyncCleanup(controller.async_shutdown)
+        controller._last_sent[target] = monotonic()
+        frame = asyncio.create_task(
+            controller.async_apply(
+                target, LightCommand(color=(10, 200, 10)), animated=True
+            )
+        )
+        await asyncio.sleep(0)
+        command = LightCommand(turn_on=False)
+        off = await controller.async_apply(target, command, allow_turn_on=False)
+        self.assertEqual((await frame).status, ApplyStatus.SUPERSEDED)
+        self.assertEqual(off.status, ApplyStatus.APPLIED)
+        duplicate = await controller.async_apply(target, command, allow_turn_on=False)
+        self.assertEqual(duplicate.status, ApplyStatus.DEDUPLICATED)
+        self.assertEqual(
+            hass.services.calls, [("light", "turn_off", {"entity_id": target})]
+        )
 
     async def test_cancel_discards_delayed_stale_command(self) -> None:
         """A winner release cannot leak a command waiting on the rate limit."""

@@ -7,6 +7,17 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Añadido — D.3.1
+
+- Los modos persistentes pueden solicitar **Encendida** o **Apagada**.
+  Conservan los mismos destinos y prioridades. Un aviso prioritario con
+  permiso puede encender temporalmente una tira cuyo modo pide apagado.
+- Los scripts y automatizaciones eligen estos modos con las acciones de D.3.
+  El interruptor opcional indica la selección del modo. Liberar la selección
+  permite al motor recalcular la iluminación vigente.
+- D.3.1 queda pendiente de validación del propietario. Revertir requiere
+  una copia compatible de D.3. [Guía de prueba y reversión](docs/haos-d31-checks.md).
+
 ### Añadido — D.3
 
 - Los scripts y automatizaciones nativos pueden elegir un modo guardado

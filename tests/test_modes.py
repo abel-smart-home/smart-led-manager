@@ -12,6 +12,7 @@ from custom_components.smart_led_manager.core.engine import PriorityEngine
 from custom_components.smart_led_manager.models import LightCommand, Request, utc_now
 from custom_components.smart_led_manager.modules.modes import (
     MODE_REQUEST_PREFIX,
+    ModeDefinition,
     ModeManager,
     ModeValidationError,
 )
@@ -143,6 +144,41 @@ class ModeManagerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(zone.area_id, "living_room")
         self.assertEqual(zone.to_dict()["area_id"], "living_room")
+
+    def test_mode_defaults_to_on_and_keeps_inactive_preferences(self) -> None:
+        legacy = _mode("cinema", "Cine", [25, 10, 255], animation="pulse")
+        on = ModeDefinition.from_dict(legacy)
+        off = ModeDefinition.from_dict(
+            {**legacy, "turn_on": False, "allow_turn_on": False}
+        )
+        self.assertTrue(on.command.turn_on)
+        self.assertEqual(off.command, LightCommand(turn_on=False, transition=1))
+        self.assertEqual(off.to_dict()["rgb_color"], legacy["rgb_color"])
+        self.assertEqual(off.to_dict()["brightness"], legacy["brightness"])
+        self.assertEqual(off.to_dict()["animation"], "pulse")
+        self.assertEqual(ModeDefinition.from_dict(off.to_dict()), off)
+        self.assertEqual(replace(off, turn_on=True).command, on.command)
+
+    def test_mode_rejects_invalid_on_flag_and_explicit_hidden_values(self) -> None:
+        required = {
+            "mode_id": "night",
+            "zone_id": "living",
+            "name": "Noche",
+            "targets": ["light.one"],
+        }
+        self.assertEqual(
+            ModeDefinition.from_dict({**required, "turn_on": False}).command,
+            LightCommand(turn_on=False),
+        )
+        for fields in (
+            {"turn_on": 0},
+            {"turn_on": "false"},
+            {"turn_on": None},
+            {"turn_on": False, "brightness": 0},
+            {"turn_on": False, "period": None},
+        ):
+            with self.subTest(fields=fields), self.assertRaises(ModeValidationError):
+                ModeDefinition.from_dict({**required, **fields})
 
     async def test_activation_builds_one_persistent_canonical_request(self) -> None:
         engine = PriorityEngine()

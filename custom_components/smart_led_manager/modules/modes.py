@@ -82,6 +82,7 @@ class ModeDefinition:
     switch_name: str = ""
     switch_include_zone: bool = False
     switch_aliases: tuple[str, ...] = ()
+    turn_on: bool = True
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> ModeDefinition:
@@ -160,7 +161,10 @@ class ModeDefinition:
 
         allow_turn_on = value.get("allow_turn_on", True)
         expose_switch = value.get("expose_switch", False)
-        if not isinstance(allow_turn_on, bool) or not isinstance(expose_switch, bool):
+        turn_on = value.get("turn_on", True)
+        if not all(
+            isinstance(flag, bool) for flag in (allow_turn_on, expose_switch, turn_on)
+        ):
             raise ModeValidationError("invalid_mode")
 
         switch_name = value.get("switch_name", "")
@@ -194,6 +198,7 @@ class ModeDefinition:
             switch_name=" ".join(switch_name.split()),
             switch_include_zone=switch_include_zone,
             switch_aliases=tuple(aliases.values()),
+            turn_on=turn_on,
         )
 
     def catalog_label(self, zone: ZoneDefinition) -> str:
@@ -203,6 +208,8 @@ class ModeDefinition:
     @property
     def command(self) -> LightCommand:
         """Project this definition into an engine command."""
+        if not self.turn_on:
+            return LightCommand(turn_on=False, transition=self.transition)
         return LightCommand(
             turn_on=True,
             color=self.rgb_color,
@@ -233,6 +240,7 @@ class ModeDefinition:
             "switch_name": self.switch_name,
             "switch_include_zone": self.switch_include_zone,
             "switch_aliases": list(self.switch_aliases),
+            "turn_on": self.turn_on,
         }
 
 

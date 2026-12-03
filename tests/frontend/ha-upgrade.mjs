@@ -17,7 +17,9 @@ const broken = join(fixture, "broken", "custom_components");
 const validated = join(fixture, "validated", "custom_components");
 const d1 = join(fixture, "d1", "custom_components");
 const fixed = join(fixture, "d2", "custom_components");
-const d3 = join(workspace, "custom_components");
+const d3 = join(fixture, "d3", "custom_components");
+const d31 = join(workspace, "custom_components");
+const liveConfig = join(fixture, "config");
 const assetDirectory = (root) => join(root, "smart_led_manager", "frontend");
 const entry = "visual-editor-panel.mjs";
 const controls = "rule-controls.mjs";
@@ -36,13 +38,17 @@ async function record(phase, details) {
 }
 
 let container;
-async function boot(name, root) {
+async function boot(name, root, {config = liveConfig, backup} = {}) {
   if (container) await docker("docker", ["stop", "--time", "20", container]);
+  if (backup) {
+    await mkdir(backup, {recursive: true});
+    await docker("sudo", ["cp", "-a", config + "/.", backup]);
+  }
   const next = "slm-upgrade-" + name;
   await docker("docker", [
     "run", "--detach", "--name", next, "--label", "slm-upgrade-test=true",
     "--publish", "127.0.0.1:8123:8123",
-    "--volume", join(fixture, "config") + ":/config",
+    "--volume", config + ":/config",
     "--volume", root + ":/config/custom_components:ro",
     "ghcr.io/home-assistant/home-assistant:2026.11.3",
   ]);
@@ -92,11 +98,11 @@ await withPanelBrowser({
     await ready(result.revision);
     return result;
   }
-  async function restart(name, root) {
+  async function restart(name, root, configuration) {
     // Park the same tab while Core is down to avoid reconnect requests from the old page.
     await send("Page.navigate", { url: "about:blank" });
     await waitFor(() => run("location.href === 'about:blank'"), "the parked tab");
-    await boot(name, root);
+    await boot(name, root, configuration);
     await waitFor(async () => {
       try {
         const entries = await api("/api/config/config_entries/entry?domain=smart_led_manager");
@@ -362,5 +368,44 @@ await withPanelBrowser({
     previousPrefix:upgraded.prefix, prefix:d3Graph.prefix, modules:d3Graph.modules,
     cards:5, preservedConfiguration:true, preservedRecovery:true, preservedTemporalPolicy:true,
     preservedSwitchSettings:true, javascriptErrors:errors.length,
+  });
+
+  const compatibleBackup = join(fixture, "d3-compatible-config");
+  await restart("d31", d31, {backup:compatibleBackup});
+  const d31Graph = await graph(d31, true);
+  assert.notEqual(d31Graph.prefix, d3Graph.prefix);
+  assert.deepEqual(await savedConfiguration(), {
+    ...d3Config, modes:d3Config.modes.map((saved) => ({...saved, turn_on:true})),
+  });
+  const offMode = (await edit("admin/mutate", {
+    kind:"mode", operation:"create", item:{zone_id:zone.zone_id, name:"Apagado de prueba", targets:[light], turn_on:false},
+  })).item;
+  await ws("admin/mode", {revision:(await ready()).applied_revision, mode_id:offMode.mode_id, active:true});
+  const offConfiguration = await savedConfiguration();
+  assert.equal(offConfiguration.selectedMode, offMode.mode_id);
+  assert.equal(offConfiguration.modes.find((item) => item.mode_id === offMode.mode_id).turn_on, false);
+  await reload();
+  assert.deepEqual(await graph(d31, true), d31Graph);
+  assert.deepEqual(await savedConfiguration(), offConfiguration);
+
+  const d31Backup = join(fixture, "d31-config");
+  // Core is stopped before copying the runtime data. D.3 is only mounted
+  // over the compatible backup made before any off definition existed.
+  await restart("save-d31", d31, {backup:d31Backup});
+  assert.deepEqual(await graph(d31, true), d31Graph);
+  assert.deepEqual(await savedConfiguration(), offConfiguration);
+  await restart("restore-d3-config", d3, {config:compatibleBackup});
+  assert.deepEqual(await graph(d3, true), d3Graph);
+  assert.deepEqual(await savedConfiguration(), d3Config);
+  assert.deepEqual(errors, []);
+  await restart("restore-d31-config", d31, {config:d31Backup});
+  assert.deepEqual(await graph(d31, true), d31Graph);
+  assert.deepEqual(await savedConfiguration(), offConfiguration);
+  assert.deepEqual((await ws("admin/get")).admin.recovery, basic);
+  assert.deepEqual(errors, []);
+  await record("D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores", {
+    previousPrefix:d3Graph.prefix, prefix:d31Graph.prefix, modules:d31Graph.modules,
+    cards:5, compatibleD3Backup:true, separateD31Backup:true, sameBrowserProfile:true,
+    restoredOffModeAndSelection:true, preservedRecovery:true, javascriptErrors:errors.length,
   });
 });

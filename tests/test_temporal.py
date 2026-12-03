@@ -8,7 +8,8 @@ import pytest
 
 from custom_components.smart_led_manager.core.engine import PriorityEngine
 from custom_components.smart_led_manager.core.temporal import ResumePolicy
-from custom_components.smart_led_manager.models import LightCommand, Request
+from custom_components.smart_led_manager.models import LightCommand, Request, TieBreaker
+from custom_components.smart_led_manager.modules.modes import ModeManager
 from custom_components.smart_led_manager.modules.rule_schema import (
     RuleValidationError,
     normalize_rule,
@@ -65,6 +66,82 @@ async def test_realtime_and_fractional_deadlines_stay_exact() -> None:
     assert [change.target for change in await engine.async_expire()] == [B]
     assert (await engine.async_winner(A)).request_id == "ceiling"
     assert await engine.async_winner(B) is None
+
+
+@pytest.mark.parametrize("pause", [False, True])
+async def test_off_mode_ranks_and_preserves_notice_lifetime(pause) -> None:
+    clock = Clock()
+    engine = clock.engine()
+    zones = [{"zone_id": "room", "name": "Sala", "targets": [A]}]
+    modes = ModeManager(
+        engine,
+        zones,
+        [
+            {
+                "mode_id": "off",
+                "zone_id": "room",
+                "name": "Apagado",
+                "targets": [A],
+                "turn_on": False,
+                "priority": 80,
+            },
+            {
+                "mode_id": "ceiling",
+                "zone_id": "room",
+                "name": "Apagado alto",
+                "targets": [A],
+                "turn_on": False,
+                "priority": 100,
+            },
+        ],
+        frozenset({A}),
+        clock=clock.now,
+    )
+    await engine.async_submit(clock.request("lower", frozenset({A}), 40))
+    await modes.async_activate("off")
+    assert not (await engine.async_winner(A)).command.turn_on
+    clock.seconds = 1
+    await engine.async_submit(
+        clock.request("notice", frozenset({A}), 90, 10),
+        resume=ResumePolicy(10, 60, False) if pause else None,
+    )
+    assert (await engine.async_winner(A)).request_id == "notice"
+    clock.seconds = 4
+    await modes.async_activate("ceiling")
+    assert not (await engine.async_winner(A)).command.turn_on
+    before = await engine.async_requests()
+    assert not (await modes.async_activate("ceiling")).changed
+    assert await engine.async_requests() == before
+    if pause:
+        assert (await engine.async_timing_snapshot())["notice"][1] == {A: 7}
+    clock.seconds = 14
+    await engine.async_expire()
+    await modes.async_activate("off")
+    if pause:
+        assert (await engine.async_winner(A)).request_id == "notice"
+        clock.seconds = 21
+        await engine.async_expire()
+    assert not (await engine.async_winner(A)).command.turn_on
+    clock.seconds = 22
+    await engine.async_submit(
+        clock.request("paused", frozenset({A}), 70, 10),
+        resume=ResumePolicy(10, 60, False),
+    )
+    await modes.async_activate("ceiling")
+    clock.seconds = 23
+    await engine.async_submit(clock.request("tie", frozenset({A}), 100))
+    assert (await engine.async_winner(A)).request_id == "tie"
+    await engine.async_set_tie_breaker(TieBreaker.OLDEST)
+    assert not (await engine.async_winner(A)).command.turn_on
+    assert await engine.async_next_expiry() == BASE + timedelta(seconds=92)
+    clock.seconds = 92
+    await engine.async_expire()
+    assert not any(
+        request.request_id == "paused" for request in await engine.async_requests()
+    )
+    await engine.async_cancel("tie")
+    await modes.async_set_zone_mode("room", None)
+    assert (await engine.async_winner(A)).request_id == "lower"
 
 
 async def test_resumes_remaining_time_per_light_and_keeps_original_rank() -> None:

@@ -175,9 +175,11 @@ adaptativa permanecen en beta.1.
   momentáneos propios y la ejecución inversa de scripts desde Smart LED
   Manager quedan fuera de D.3. [Contrato](design/d3-reference/README.md) ·
   [Resultados en HAOS](haos-test-plan.md#resultados-del-propietario-en-d3).
-- **D.3.1 aprobado para implementación.** La observación del propietario
-  sobre apagar las tiras con un comando de voz da lugar a modos persistentes
-  de iluminación encendida o apagada.
+- **D.3.1 implementado, pendiente de validación del propietario.** Un
+  modo persistente puede solicitar iluminación encendida o apagada.
+  El apagado explícito sigue el arbitraje por luz y puede invocarse desde
+  los scripts y automatizaciones de D.3.
+  [Guía y reversión compatible](haos-d31-checks.md).
 - **D.4 pendiente.** Validación integral del Bloque D, incluida la
   [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes)
   y la [prueba externa D3-10 con Matter Hub y Alexa](haos-test-plan.md#resultados-del-propietario-en-d3).

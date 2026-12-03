@@ -503,6 +503,7 @@ await withPanelBrowser({
       await checkNavigation(view);
       await captureSetting(device, view);
       if (["create-mode", "edit-mode"].includes(view)) {
+        assert.equal(await run("pick('[data-path=turn_on]').value"), "on");
         const guide = "pick('[data-admin-expanded=haGuide]')";
         assert.equal(await run(guide + ".open"), false);
         assert.equal(await run("!!pick('.slm-ha-label')"), view === "edit-mode");
@@ -810,6 +811,102 @@ await withPanelBrowser({
   await expectDemo(office, 160, "the latest RGBW request after availability returns");
   await expectDemo(living, 200, "the unchanged independent RGBWW request");
   console.log("D1-09: two Core Demo lights recovered independently with injected availability");
+
+  const nightZone = await saveAdmin("zone", {name:"Sala Demo", targets:[office]});
+  await openPanel();
+  await run("click('[data-admin-view=modes]')");
+  await waitFor(() => run("!!pick('[data-admin-create]:enabled')"), "D.3.1 mode list");
+  await run(`click('[data-admin-create]'); change('[data-path=name]', 'Apagado de prueba', 'input');
+    change('[data-path=zone_id]', ${JSON.stringify(nightZone.zone_id)}, 'change')`);
+  assert.equal(await run("pick('[data-path=turn_on]').value"), "on");
+  await run(`change('[data-path=animation]', 'pulse', 'change');
+    change('[data-admin-brightness-input]', '42', 'input');
+    click('[data-preview-effect]'); change('[data-path=turn_on]', 'off', 'change');
+    pick('[data-admin-expanded=advanced]').open = true;
+    change('[data-path=priority]', '60', 'input')`);
+  assert.ok(await run(`!!pick('.slm-strip-off') && pick('.slm-off-label').textContent === 'Iluminación apagada'
+    && !pick('[data-path=animation], [data-admin-brightness-input], [data-path=period], [data-admin-boolean=allow_turn_on]')
+    && !!pick('[data-path=transition]') && !!pick('[data-path=priority]') && !!pick('[data-admin-target]')`));
+  await run("change('[data-path=turn_on]', 'on', 'change')");
+  assert.equal(await run("pick('[data-path=animation]').value"), "pulse");
+  assert.equal(await run("pick('[data-admin-brightness-input]').value"), "42");
+  await run("change('[data-path=turn_on]', 'off', 'change'); click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !pick('[data-path=turn_on]')"), "confirmed off definition");
+  const offMode = (await ws("admin/get")).admin.modes.find((row) => row.name === "Apagado de prueba");
+  assert.equal(offMode.turn_on, false);
+  assert.equal(offMode.expose_switch, false);
+  assert.equal(offMode.animation, "pulse");
+  const cinema = await saveAdmin("mode", {name:"Cine", zone_id:nightZone.zone_id, targets:[office], brightness:100, priority:60});
+  const conventional = "light.ceiling_lights";
+  await api("/api/services/light/turn_on", {entity_id:conventional});
+  const unchangedLight = await demoState(conventional);
+  assert.equal(unchangedLight.state, "on");
+  const d31Services = new Map();
+  for (const [id, item] of [["slm_d31_apagar", offMode], ["slm_d31_cine", cinema]]) {
+    const service = "script." + id;
+    await api("/api/config/script/config/" + id, {
+      alias:id, sequence:[{action:d3Action.action, data:{mode_id:item.mode_id}}],
+    });
+    await waitFor(async () => {
+      try { return (await api("/api/states/" + service)).state === "off"; }
+      catch { return false; }
+    }, service + " registered");
+    d31Services.set(item.mode_id, service);
+  }
+  const runD31 = (item) => api("/api/services/script/" + d31Services.get(item.mode_id).slice(7), {});
+  const expectOff = () => waitFor(async () => (await demoState(office)).state === "off", "Demo receives a real turn_off");
+  await runD31(cinema);
+  await expectDemo(office, 100, "script selects Cine");
+  await runD31(offMode);
+  await expectOff();
+  assert.equal((await demoState(d31Services.get(offMode.mode_id))).state, "off");
+  assert.equal((await ws("admin/get")).admin.status[nightZone.zone_id].selected_mode_id, offMode.mode_id);
+  await runD31(offMode);
+  await expectOff();
+  const lastTriggered = (await demoState(d31Services.get(offMode.mode_id))).attributes.last_triggered;
+  await api("/api/services/smart_led_manager/notify", {
+    request_id:"d31-blocked", targets:[office], rgb_color:[255, 40, 10], priority:90, duration:30, allow_turn_on:false,
+  });
+  assert.equal((await demoState(office)).state, "off");
+  await api("/api/services/smart_led_manager/cancel", {request_id:"d31-blocked"});
+  for (const [device, theme, width, height] of sets) {
+    await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
+    await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
+    await openPanel();
+    await run("click('[data-admin-view=modes]')");
+    const editOff = `[data-admin-edit="${offMode.mode_id}"]`;
+    await waitFor(() => run(`!!pick(${JSON.stringify(editOff + ":enabled")})`), "the saved off mode");
+    await run(`click(${JSON.stringify(editOff)}); pick('[data-path=turn_on]').scrollIntoView({block:'center'})`);
+    await delay(700);
+    await captureSetting(device, "d31-mode-off");
+    await run(`change('[data-path=turn_on]', 'on', 'change'); click('[data-discard]'); click('[data-exit-continue]')`);
+    assert.equal(await run("pick('[data-path=animation]').value"), "pulse");
+    await run("click('[data-discard]'); click('[data-exit-discard]')");
+    assert.equal((await ws("admin/get")).admin.modes.find((item) => item.mode_id === offMode.mode_id).turn_on, false);
+    await api("/api/services/smart_led_manager/notify", {
+      request_id:"d31-notice", targets:[office], rgb_color:[255, 40, 10], brightness:180, priority:90, duration:4,
+    });
+    await expectDemo(office, 180, "higher-priority notice turns on a strip selected off");
+    const row = `[data-mode-active="${offMode.mode_id}"]`;
+    await run(`pick(${JSON.stringify(row)}).scrollIntoView({block:'center'})`);
+    const selected = (await ws("admin/get")).admin.status[nightZone.zone_id];
+    assert.equal(selected.selected_mode_id, offMode.mode_id);
+    assert.equal(selected.state, "masked");
+    await captureSetting(device, "d31-notice-wins");
+    await expectOff();
+    await openNativeModeAction(origin + "/config/script/edit/slm_d31_apagar", d3Action.action);
+    await waitFor(() => run(`deepFind('ha-selector-select')?.value === ${JSON.stringify(offMode.mode_id)}`), "the saved off mode in the native script");
+    assert.ok(await run("deepFind('ha-selector-select').selector.select.options.some((option) => option.label === 'Apagado de prueba — Sala Demo')"));
+    await delay(700);
+    await run("deepFind('ha-selector-select').scrollIntoView({block:'center'})");
+    await captureSetting(device, "d31-native-off");
+  }
+  assert.equal((await demoState(d31Services.get(offMode.mode_id))).attributes.last_triggered, lastTriggered);
+  assert.equal((await demoState(living)).attributes.brightness, 200);
+  assert.deepEqual(await demoState(conventional), unchangedLight);
+  await runD31(cinema);
+  await expectDemo(office, 100, "Cine replaces the off mode");
+  console.log("D31-02 to D31-04/07: native script off/on, per-zone separation, notice and return, retained draft preferences");
 
   const selectMode = "smart_led_manager.set_zone_mode";
   await api("/api/services/smart_led_manager/set_zone_mode", {zone_id:zone.zone_id, mode_id:mode.mode_id});

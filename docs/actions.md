@@ -98,6 +98,11 @@ al añadir la acción. El selector muestra **Nombre — Zona** y guarda el ID.
 Incluye modos sin interruptor. Tras guardar, renombrar o borrar zonas o
 modos, recarga la página del editor de Home Assistant para ver el catálogo actualizado.
 
+Para apagar una tira desde el motor, guarda un modo con **Estado de la
+iluminación → Apagada** y actívalo con la acción normal. Una prioridad
+superior puede enmascararlo. Desactivar un modo o dejar vacío el campo
+de modo en una zona libera la selección y el motor vuelve a resolver.
+
 `smart_led_manager.activate_mode` requiere `mode_id` y selecciona ese modo en
 su zona. Si había otro modo seleccionado, ambos se reemplazan en una sola
 transacción. Su respuesta contiene `mode_id` y `active: true`.
