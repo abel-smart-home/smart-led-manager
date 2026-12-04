@@ -7,6 +7,20 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Estabilización — D.4.1
+
+- La restauración exige tipos válidos en las solicitudes guardadas. Core
+  conserva los archivos con sintaxis dañada y Smart LED Manager informa
+  si el envoltorio es incompatible. El Store utiliza escrituras atómicas.
+  Un catálogo de modos rechazado conserva sus selecciones recuperables.
+- Un fallo durante la carga del panel libera el coordinador y sus tareas
+  sin sobrescribir las solicitudes guardadas. Alta, opciones y WebSocket
+  validan la presencia de nuevas luces antes de autorizarlas.
+- El plan D.4 fue aprobado el 4 de diciembre de 2026. D.4.1 se presenta
+  para revisión técnica del propietario. Los estados físicos y externos
+  siguen registrados en el plan de pruebas.
+  [Auditoría](docs/d41-audit.md) · [Inventario](docs/haos-test-plan.md#comprobaciones-para-d4).
+
 ### Añadido — D.3.1
 
 - Los modos persistentes pueden solicitar **Encendida** o **Apagada**.

@@ -182,11 +182,20 @@ adaptativa permanecen en beta.1.
   como parte de esa comprobación. La causa exacta del bloqueo original
   queda sin atribuir. [Cierre de D.3.1](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31) ·
   [Guía y reversión compatible](haos-d31-checks.md).
-- **D.4 pendiente de un plan de estabilización y validación independiente.**
-  El propietario debe aprobar ese plan antes de iniciar D.4. El inventario
-  conserva D1-05 y M-06 físicos, M-10, M-15 y M-17 parciales, D3-10 y D31-10
-  externos y las variantes históricas de Zigbee y ZHA.
-  [Inventario consolidado](haos-test-plan.md#comprobaciones-para-d4).
+- **D.4, plan aprobado el 4 de diciembre de 2026.** La autorización
+  de ejecución cubre exclusivamente D.4.1. Cada etapa posterior conserva
+  su propia autorización de inicio.
+
+| Etapa | Alcance aprobado |
+| --- | --- |
+| D.4.1 | Preparación, auditoría y estabilización en laboratorio. Incluye ConfigEntry, M-10, M-15, almacenamiento, instalación, reversión y matriz técnica. [Auditoría](d41-audit.md) · [Aceptación D41-01 a D41-10](haos-d41-checks.md). |
+| D.4.2 | Validación física individual con una tira. [Preparación para Raspberry Pi 5 y ZHA](haos-d42-preparation.md). |
+| D.4.3 | Independencia y grupos con dos controladores Zigbee. |
+| D.4.4 | Matter Hub y Alexa reales. |
+| D.4.5 | Estabilidad prolongada durante 72 horas. |
+| D.4.6 | Consolidación final de evidencias, incidencias y estados. |
+
+[Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
 
 ## `0.1.0-beta.1` — módulos funcionales
 

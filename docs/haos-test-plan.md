@@ -1225,16 +1225,103 @@ conjuntamente el componente y la configuración compatible anterior.
 ### Comprobaciones para D.4
 
 Este inventario conserva el estado de los casos al cerrar D.3.1.
-El inicio de D.4 requiere un plan de estabilización y validación
-independiente aprobado por el propietario.
+El propietario aprobó el plan D.4 el 4 de diciembre de 2026 y autorizó
+ejecutar exclusivamente D.4.1. Las pruebas de hardware, voz y
+estabilidad prolongada esperan autorización para su etapa.
 
-| Caso | Comprobación que queda abierta |
-| --- | --- |
-| D1-05 | Fallo real de envío con una entidad Zigbee que sigue reportando disponible. Mantiene su aprobación automatizada por inyección. [Registro de D.1](#comprobaciones-físicas-pendientes). |
-| M-06 | Independencia entre dos zonas con dos controladores Zigbee reales. La prueba con Demo conserva su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
-| M-10 | Parcial. Revisar el Entity Registry tras eliminar un modo y comprobar qué ocurre con la entidad residual. |
-| M-15 | Parcial. Comprobar configuración alterada en un entorno aislado. Se conserva el rechazo ya verificado de destinos no autorizados. |
-| M-17 | Parcial. Completar las variantes físicas heredadas de animaciones y cancelación que faltan. |
-| D3-10 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
-| D31-10 | Apagado inteligente mediante Matter Hub y Alexa reales, con aviso prioritario, retorno al apagado y una ejecución por orden de voz. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
-| Variantes históricas Zigbee y ZHA | Se conservan las repeticiones físicas de C-04, C-08, C-12, C-13, C-17, C-18 y C-20 y los pendientes de A, B y B.1. [Auditoría C.2](design/auditoria-c2.md) · [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
+| Caso | Etapa | Comprobación y estado |
+| --- | --- | --- |
+| M-10 | D.4.1 | Parcial en el historial. La VM comprueba la fila de Entity Registry después de deshabilitar, rehabilitar y eliminar el modo. El propietario conserva la decisión de cierre. [Política de limpieza](d41-audit.md#política-de-entity-registry-y-m-10). |
+| M-15 | D.4.1 | Parcial en el historial. El laboratorio comprueba configuración alterada, grupos y restricciones de los flujos nativos, WebSocket y servicios. El propietario conserva la decisión de cierre. |
+| Almacenamiento corrupto | D.4.1 | Antecedente de sintaxis total pendiente en alpha.2. Se prueba recuperación sobre copias de laboratorio. Se conserva el antecedente M-19. [Política del Store](d41-audit.md#política-de-recuperación-del-store). |
+| D1-05 | D.4.2 | Fallo real de envío con una entidad Zigbee que sigue reportando disponible. Mantiene su aprobación automatizada por inyección. [Registro de D.1](#comprobaciones-físicas-pendientes). |
+| M-17 | D.4.2 | Parcial. Completar las variantes físicas heredadas de animaciones y cancelación con la tira individual. |
+| C-12, C-13, C-17, C-18 y C-20 | D.4.2 | Repetición física individual de umbrales, histéresis, avisos enmascarados, edición de reglas y ciclo de vida. La retirada definitiva de la ConfigEntry se prueba en un entorno aislado. |
+| Variantes físicas individuales de A, B y B.1 | D.4.2 | Conservan sus estados y requieren la tira física prevista. [Auditoría C.2](design/auditoria-c2.md). |
+| M-06 | D.4.3 | Independencia entre dos zonas con dos controladores Zigbee reales. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
+| C-04 y C-08 | D.4.3 | Destinos superpuestos y cambios de membresía con las variantes de grupos y varias luces Zigbee. |
+| Grupos Zigbee y hardware histórico de A, B, B.1 y C | D.4.3 | Conserva R-06, variantes de varios controladores, redistribución de destinos y el registro pendiente de firmware. [Antecedentes](#pendientes-consolidados-de-alpha2). |
+| D3-10 | D.4.4 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
+| D31-10 | D.4.4 | Apagado inteligente, aviso prioritario, retorno al apagado y una ejecución por orden de voz con Matter Hub y Alexa reales. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
+| Estabilidad prolongada | D.4.5 | Pendientes las 72 horas. La ronda de cambios y recargas con Demo pertenece a D.4.1. |
+| Cierre de evidencia | D.4.6 | Consolidar los estados y las limitaciones al concluir las etapas autorizadas. |
+
+## Resultados técnicos de D.4.1
+
+El trabajo conserva D.3.1 como base recuperable. El candidato
+`51256f5d3ad8d696c85be5972f0da5e6f8863486` se entrega para revisión
+del propietario. Las entidades de la VM son Demo.
+
+- **D41-01 y D41-02.** Se cotejaron remoto, artefacto y árbol Git de la
+  base. Las regresiones comprueban el cierre del runtime después de un
+  fallo de arranque, cancelación de trabajadores, respuesta WebSocket,
+  caducidad en recargas y entrega independiente por destino.
+- **D41-03.** M-10 conservó la identidad y las personalizaciones al
+  deshabilitar y rehabilitar. El modo eliminado perdió la fila activa,
+  incluso después de reiniciar Core. El modo nuevo con el mismo nombre
+  recibió nuevos IDs de definición y de registro. La misma cadena
+  legible `entity_id` volvió a estar disponible para HA. El script
+  previo conservó su referencia y la acción con el ID eliminado se rechazó.
+- **D41-04.** M-15 pasó las comprobaciones de destino directo, grupos
+  anidados, duplicados, ciclos y cambios de membresía. También se
+  comprobó la autorización por servicios y WebSocket, el rechazo de
+  nuevas luces inexistentes en el flujo nativo y la conservación de
+  selecciones dormidas al rechazar un catálogo alterado.
+- **D41-05.** El Store ausente, vacío, con texto inválido o truncado
+  arrancó sin solicitudes recuperadas. La prueba de Store real en
+  Linux verificó que Core conserva los bytes con sintaxis dañada bajo
+  `.corrupt.*`. Un JSON con lista incompatible produjo
+  `invalid_storage_format` y la acción quedó bloqueada. En la consola
+  de HAOS se confirmaron tres archivos en cuarentena. La lista mixta
+  conservó únicamente la escena duradera válida que solicitaba apagado,
+  sin destinos ajenos. Al restaurar la copia sana volvieron las dos
+  selecciones. La prueba automatizada observa únicamente el envío de
+  apagado autorizado y verifica recarga y descarga.
+- **D41-06.** La VM independiente arrancó con una configuración nueva,
+  verificó el ZIP aprobado y permitió combinar modos, ayudante, aviso
+  y script nativo. La ConfigEntry reinstalada recibió un ID nuevo y
+  su catálogo quedó vacío.
+- **D41-07.** La actualización desde D.3.1 conservó luces, zonas, reglas,
+  modos seleccionados, IDs, interruptores, aliases, script, recuperación,
+  avisos y preferencias del panel. Una segunda VM creó el catálogo en
+  alpha.2 `a14d9afb` y pasó al candidato. Se conservaron la ConfigEntry,
+  zona, modo, regla, estado seleccionado, interruptor y script. El
+  recorrido volvió a alpha.2 y recuperó el candidato al restaurar las
+  dos copias completas, cada una con sus datos y componente compatibles.
+  [Registro alpha.2](design/d41-evidence/alpha2-migration.json).
+- **D41-08.** La ronda Demo registró 24 selecciones, tres recargas
+  durante animación y nueve órdenes en la luz observada. El menor
+  intervalo registrado fue 751 ms con 750 ms configurados. El recorrido
+  comprobó prioridades, pausa y reanudación, caducidad absoluta,
+  recuperación activada y desactivada, verificación configurada y dos
+  zonas independientes. La prueba de 72 horas conserva su propia etapa.
+- **D41-09.** Se compararon las cinco tarjetas y el editor de Apagada
+  en escritorio claro y móvil oscuro. Se verificó el foco de teclado
+  y la reversión compatible de D.3 con el mismo perfil de Chromium.
+  [Comparación visual y actualización](design/d41-evidence/README.md).
+- **D41-10.** Se consolidó el inventario por etapa y se documentaron
+  los preparativos de la instalación física.
+  [Guía de D.4.2](haos-d42-preparation.md).
+
+### CI del candidato
+
+En Linux pasaron 329 pruebas por cada Core `2026.11.0`, `2026.11.2`
+y `2026.11.3`, con 86,75 % de cobertura con ramas. Pasaron
+21 pruebas frontend, Ruff, Chromium, Hassfest y HACS/Marketplace.
+`browser_update` pasó en el push y en la repetición del PR. El primer
+intento del PR falló al cargar un módulo de `frontend_latest` de Home
+Assistant durante el tramo histórico. Se conserva el fallo y se repitió
+el trabajo con el mismo SHA y las mismas comprobaciones.
+[CI del PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402127286) ·
+[Fallo inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402127286/job/145283006217) ·
+[Repetición](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402127286/job/145286243837) ·
+[CI del push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402115939) ·
+[Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402126913).
+
+En Windows pasaron 284 pruebas del subconjunto local y 21 de Node,
+con 79,48 % de cobertura local. Los casos de integración que necesitan
+`fcntl` y los tres archivos corruptos que Core renombra con dos
+puntos en la fecha se ejecutan en Linux.
+
+[Evidencias D.4.1](design/d41-evidence/README.md) ·
+[Aceptación D41-01 a D41-10](haos-d41-checks.md).

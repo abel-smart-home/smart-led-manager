@@ -189,6 +189,22 @@ reglas heredadas conservan `targets`; una definición nueva puede usar
 trigger. Esos campos se normalizan al editar, pero no cambian el `id` ni crean
 estado derivado persistente.
 
+### Recuperación de datos de Smart LED Manager
+
+El Store de solicitudes duraderas admite registros válidos de las
+versiones anteriores y valida el tipo de las órdenes antes de aplicarlas.
+El transporte recibe la intención recuperada después de comprobar
+vigencia y autorización. Si hay un error de sintaxis, Core conserva el
+archivo corrupto y ofrece una reparación. Si el envoltorio es semánticamente
+incompatible, Smart LED Manager detiene el arranque de la ConfigEntry y
+conserva el original. Con un catálogo de modos rechazado se conservan
+dormidas las selecciones recuperables. Las escrituras del Store son
+atómicas.
+
+Una carga fallida después de arrancar el runtime detiene sus tareas
+y descarga las plataformas preparadas. La ruta de error conserva el
+Store. [Auditoría D.4.1](d41-audit.md#política-de-recuperación-del-store).
+
 ## Destinos avanzados y autorización
 
 `AdvancedTargetResolver` convierte luces, zonas, áreas, etiquetas, grupos

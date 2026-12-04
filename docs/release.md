@@ -277,6 +277,23 @@ D.4 requiere un plan independiente aprobado por el propietario.
 [Resultados del propietario](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31) ·
 [Inventario para D.4](haos-test-plan.md#comprobaciones-para-d4).
 
+### Candidato de estabilización D.4.1
+
+El candidato técnico es
+[`51256f5d3ad8d696c85be5972f0da5e6f8863486`](https://github.com/abel-smart-home/smart-led-manager/commit/51256f5d3ad8d696c85be5972f0da5e6f8863486),
+con versión `0.1.0-alpha.3`. El ZIP
+`Smart_LED_Manager_0.1.0-alpha.3_D.4.1_51256f5.zip` contiene 47 archivos
+verificados byte por byte contra Git. Su SHA-256 es
+`0fd33909607d5a028accc495580068d901235189a36239218a6c166e07d25e3b`.
+Se conserva el ZIP aprobado de D.3.1 como base recuperable.
+
+D.4.1 queda para revisión del propietario. El PR #3 sigue abierto
+en borrador y la preparación de D.4.2 se limita a la guía.
+El traslado a la instalación física, la fusión, el etiquetado,
+la release y el envío al catálogo conservan su autorización independiente.
+[Auditoría](d41-audit.md) · [Aceptación D.4.1](haos-d41-checks.md) ·
+[Guía de preparación D.4.2](haos-d42-preparation.md).
+
 ## Camino a `0.1.0`
 
 La alfa no equivale a la versión regular. `0.1.0` sólo puede publicarse cuando
