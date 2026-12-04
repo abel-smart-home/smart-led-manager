@@ -745,6 +745,9 @@
     "invalid_storage_format": {
       "message": "Smart LED Manager no pudo leer las solicitudes guardadas. Restaura una copia compatible del almacenamiento de la integración."
     },
+    "storage_write_failed": {
+      "message": "Smart LED Manager no pudo confirmar el guardado de sus solicitudes. Revisa los registros de Home Assistant y vuelve a intentarlo."
+    },
     "not_configured": {
       "message": "Smart LED Manager no está configurado."
     },

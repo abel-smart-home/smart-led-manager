@@ -64,7 +64,7 @@ from .modules.modes import ModeManager, ModeValidationError
 from .modules.rule_schema import RuleValidationError, normalize_rule, resume_policy
 from .modules.rules import RuleManager
 from .modules.targeting import AdvancedTargetError, AdvancedTargetResolver
-from .storage import SmartLEDStorage
+from .storage import SmartLEDStorage, StorageWriteError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -155,7 +155,9 @@ class SmartLEDCoordinator:
         self._listeners: set[CoordinatorListener] = set()
         self._unsub_lights: Callable[[], None] | None = None
         self._manual_activated: dict[str, Any] = {}
+        self._manual_tasks: set[asyncio.Task[None]] = set()
         self._persisted_request_ids: set[str] = set()
+        self._persistence_pending = False
         self._unrestored_mode_requests: list[dict[str, Any]] = []
         self._recovery_tasks: dict[str, asyncio.Task[None]] = {}
         self._availability_tasks: dict[str, asyncio.Task[None]] = {}
@@ -393,6 +395,8 @@ class SmartLEDCoordinator:
                 raise ModeValidationError("mode_entry_not_ready")
             mutation = await self.modes.async_deactivate(mode_id)
             if not mutation.changed:
+                if self._persistence_pending:
+                    await self._async_after_mutation(save=True)
                 return
             await self._async_apply_changes(mutation.changes)
             await self._async_after_mutation(save=True)
@@ -405,6 +409,8 @@ class SmartLEDCoordinator:
                 raise ModeValidationError("mode_entry_not_ready")
             mutation = await self.modes.async_set_zone_mode(zone_id, mode_id)
             if not mutation.changed:
+                if self._persistence_pending:
+                    await self._async_after_mutation(save=True)
                 return
             await self._async_apply_changes(mutation.changes)
             await self._async_after_mutation(save=True)
@@ -621,6 +627,10 @@ class SmartLEDCoordinator:
         await self.controller.async_shutdown()
         await self.expiry.async_shutdown()
         await self.rules.async_shutdown()
+        if self._manual_tasks:
+            # Do not cancel a Store write that may already be in its executor.
+            # Waiting detections will observe the stopped state under the lock.
+            await asyncio.gather(*self._manual_tasks, return_exceptions=True)
         availability_tasks = tuple(getattr(self, "_availability_tasks", {}).values())
         for task in availability_tasks:
             task.cancel()
@@ -631,8 +641,13 @@ class SmartLEDCoordinator:
             await self.animations.async_shutdown()
             if reload is not None and reload.active:
                 reload.snapshot = await self._async_snapshot_transient_runs()
-            if save:
-                await self._async_save()
+            if save and not self._persistence_pending:
+                try:
+                    await self._async_save()
+                except StorageWriteError:
+                    _LOGGER.error(
+                        "Could not confirm the final Smart LED Manager Store write"
+                    )
         self.status = "stopped"
         self._notify_listeners()
 
@@ -717,10 +732,12 @@ class SmartLEDCoordinator:
 
     async def _async_after_mutation(self, *, save: bool) -> None:
         await self._async_refresh_metadata()
-        if save:
-            await self._async_save()
-        await self._async_schedule_expiry()
-        self._notify_listeners()
+        try:
+            if save:
+                await self._async_save()
+        finally:
+            await self._async_schedule_expiry()
+            self._notify_listeners()
 
     async def _async_refresh_metadata(self) -> None:
         requests = await self.engine.async_requests()
@@ -729,7 +746,19 @@ class SmartLEDCoordinator:
 
     async def _async_save(self) -> None:
         serialized = await self.engine.async_serialize(persistent_only=True)
-        await self.storage.async_save([*serialized, *self._unrestored_mode_requests])
+        try:
+            await self.storage.async_save(
+                [*serialized, *self._unrestored_mode_requests]
+            )
+        except StorageWriteError as err:
+            self._persistence_pending = True
+            self._set_issue("storage_write_failed", str(err))
+            self.status = "error"
+            raise
+        self._persistence_pending = False
+        if self._diagnostic_issue == {"kind": "storage_write_failed"}:
+            self._diagnostic_issue = None
+            self.last_error = None
         self._persisted_request_ids = {str(item["request_id"]) for item in serialized}
 
     async def _async_schedule_expiry(self) -> None:
@@ -923,10 +952,12 @@ class SmartLEDCoordinator:
             self.controller.invalidate_applied_state(target)
             self._schedule_recovery(target, "reassert")
             return
-        self.hass.async_create_task(
+        task = self.hass.async_create_task(
             self._async_detect_manual(target, new_state),
             f"smart_led_manager_manual_{target}",
         )
+        self._manual_tasks.add(task)
+        task.add_done_callback(self._manual_tasks.discard)
 
     def _resync_target(self, target: str) -> None:
         if self._resync_on_available:
@@ -1130,27 +1161,35 @@ class SmartLEDCoordinator:
             )
 
     async def _async_detect_manual(self, target: str, state) -> None:
-        now = utc_now()
-        activated = self._manual_activated.setdefault(target, now)
-        expires = (
-            now + timedelta(minutes=15) if self.manual_policy == "temporary" else None
-        )
-        await self.async_submit(
-            Request(
-                request_id=f"manual:detected:{target}",
-                source="physical_state_change",
-                name=f"Detected manual control {target}",
-                module=MODULE_MANUAL,
-                targets=frozenset({target}),
-                priority=60,
-                command=_command_from_state(state),
-                activated_at=activated,
-                updated_at=now,
-                expires_at=expires,
-                persistent=self.manual_policy == "respect",
-                metadata={"attribution": "state_context"},
+        async with self._mutation_lock:
+            if not self._started:
+                return
+            now = utc_now()
+            activated = self._manual_activated.setdefault(target, now)
+            expires = (
+                now + timedelta(minutes=15)
+                if self.manual_policy == "temporary"
+                else None
             )
-        )
+            try:
+                await self._async_submit_locked(
+                    Request(
+                        request_id=f"manual:detected:{target}",
+                        source="physical_state_change",
+                        name=f"Detected manual control {target}",
+                        module=MODULE_MANUAL,
+                        targets=frozenset({target}),
+                        priority=60,
+                        command=_command_from_state(state),
+                        activated_at=activated,
+                        updated_at=now,
+                        expires_at=expires,
+                        persistent=self.manual_policy == "respect",
+                        metadata={"attribution": "state_context"},
+                    )
+                )
+            except StorageWriteError:
+                _LOGGER.error("Could not persist the manual change for %s", target)
 
     @callback
     def _notify_listeners(self) -> None:

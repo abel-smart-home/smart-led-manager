@@ -109,7 +109,9 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         coordinator._mutation_lock = asyncio.Lock()
         coordinator._started = True
         coordinator._manual_activated = {}
+        coordinator._manual_tasks = set()
         coordinator._persisted_request_ids = set()
+        coordinator._persistence_pending = False
         coordinator._recovery_tasks = {}
         coordinator._failed_send_recovery_delay = 60
         coordinator._winners = {}
@@ -703,6 +705,8 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         recovery = asyncio.create_task(_recovery())
         light_unsubscribe = Mock()
         coordinator._recovery_tasks = {"light.strip": recovery}
+        coordinator._manual_tasks = set()
+        coordinator._persistence_pending = False
         coordinator._started = True
         coordinator._mutation_lock = asyncio.Lock()
         coordinator.rules = SimpleNamespace(async_shutdown=AsyncMock())
