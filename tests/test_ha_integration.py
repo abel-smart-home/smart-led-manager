@@ -6,6 +6,7 @@ import asyncio
 import json
 import sys
 from datetime import timedelta
+from time import monotonic
 from unittest.mock import patch
 
 import probatio
@@ -1503,6 +1504,108 @@ async def test_off_mode_recovers_conditionally_without_any_on_order(
     await hass.async_block_till_done()
     assert calls == before
     assert hass.states.get(mode_switch).state == STATE_OFF
+
+
+@pytest.mark.parametrize("interruption", ["reconnect", "reload"])
+async def test_off_selection_websocket_completes_when_its_sender_is_cancelled(
+    hass, hass_ws_client, interruption
+) -> None:
+    target = "light.strip"
+    attrs = {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
+    hass.states.async_set(target, STATE_ON, attrs)
+    started = asyncio.Event()
+    cancelled = asyncio.Event()
+    release = asyncio.Event()
+    sends = []
+
+    async def turn_off(_call):
+        sends.append(monotonic())
+        if len(sends) == 1:
+            started.set()
+            try:
+                await release.wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+        hass.states.async_set(target, STATE_OFF, attrs)
+
+    hass.services.async_register("light", SERVICE_TURN_OFF, turn_off)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_LIGHTS: [target]},
+        minor_version=2,
+        options={
+            CONF_MIN_COMMAND_INTERVAL: 0.1,
+            CONF_ZONES: [{"zone_id": "room", "name": "Sala", "targets": [target]}],
+            CONF_MODES: [
+                {
+                    "mode_id": "off",
+                    "zone_id": "room",
+                    "name": "Apagado",
+                    "targets": [target],
+                    "turn_on": False,
+                    "expose_switch": True,
+                }
+            ],
+        },
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    previous = entry.runtime_data
+    client = await hass_ws_client()
+
+    async def select(command_id, active):
+        await client.send_json(
+            {
+                "id": command_id,
+                "type": f"{DOMAIN}/admin/mode",
+                "entry_id": entry.entry_id,
+                "revision": options_revision(entry.options),
+                "mode_id": "off",
+                "active": active,
+            }
+        )
+
+    reload_task = None
+    try:
+        await select(1, True)
+        await asyncio.wait_for(started.wait(), timeout=3)
+        if interruption == "reconnect":
+            hass.states.async_set(target, STATE_UNAVAILABLE, attrs)
+            hass.states.async_set(target, STATE_ON, attrs)
+        else:
+            reload_task = asyncio.create_task(
+                hass.config_entries.async_reload(entry.entry_id)
+            )
+        await asyncio.wait_for(cancelled.wait(), timeout=3)
+        result = await asyncio.wait_for(client.receive_json(), timeout=3)
+        assert result["id"] == 1
+        assert result["success"]
+        if reload_task is not None:
+            assert await asyncio.wait_for(reload_task, timeout=3)
+            assert entry.runtime_data is not previous
+            assert not previous.controller.pending_targets
+        await hass.async_block_till_done()
+        assert hass.states.get(target).state == STATE_OFF
+        assert len(sends) == 2
+        assert sends[1] - sends[0] >= 0.09
+        assert entry.runtime_data.modes.is_selected("off")
+        mode_switch = er.async_get(hass).async_get_entity_id(
+            "switch", DOMAIN, mode_switch_unique_id(entry.entry_id, "off")
+        )
+        assert hass.states.get(mode_switch).state == STATE_ON
+        await select(2, False)
+        result = await asyncio.wait_for(client.receive_json(), timeout=3)
+        assert result["id"] == 2
+        assert result["success"]
+        assert not entry.runtime_data.modes.is_selected("off")
+        assert not entry.runtime_data.animations.active_targets
+        assert not entry.runtime_data.controller.pending_targets
+    finally:
+        release.set()
+        if reload_task is not None and not reload_task.done():
+            reload_task.cancel()
+            await asyncio.gather(reload_task, return_exceptions=True)
 
 
 async def test_official_bus_button_and_event_entity_triggers_do_not_replay(

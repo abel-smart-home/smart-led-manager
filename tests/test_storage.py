@@ -89,7 +89,7 @@ class StorageTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         _MemoryStore.records.clear()
-        hass = object()
+        hass = SimpleNamespace(data={})
         entry = SimpleNamespace(entry_id="entry-reinstalled")
         old_request = {"request_id": "scene:old"}
 

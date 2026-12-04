@@ -175,7 +175,7 @@ adaptativa permanecen en beta.1.
   momentáneos propios y la ejecución inversa de scripts desde Smart LED
   Manager quedan fuera de D.3. [Contrato](design/d3-reference/README.md) ·
   [Resultados en HAOS](haos-test-plan.md#resultados-del-propietario-en-d3).
-- **D.3.1 implementado, pendiente de validación del propietario.** Un
+- **D.3.1 implementado, pendiente de revalidación del propietario.** Un
   modo persistente puede solicitar iluminación encendida o apagada.
   El apagado explícito sigue el arbitraje por luz y puede invocarse desde
   los scripts y automatizaciones de D.3.

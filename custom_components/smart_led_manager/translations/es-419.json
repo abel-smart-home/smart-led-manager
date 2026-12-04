@@ -733,6 +733,9 @@
     "notice_entry_not_ready": {
       "message": "Espera a que Smart LED Manager aplique la configuración actual."
     },
+    "mode_entry_not_ready": {
+      "message": "Espera a que Smart LED Manager aplique la configuración actual."
+    },
     "managed_notice_request": {
       "message": "El identificador pertenece al catálogo de avisos guardados."
     },

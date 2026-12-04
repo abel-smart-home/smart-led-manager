@@ -33,6 +33,7 @@ from .visual_editor import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+_DATA_DISPATCH_HISTORY = "dispatch_history"
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -54,14 +55,17 @@ async def async_setup_entry(
 ) -> bool:
     """Set up one config entry."""
     coordinator = SmartLEDCoordinator(hass, entry)
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    history = domain_data.get(_DATA_DISPATCH_HISTORY, {}).pop(entry.entry_id, None)
+    if history is not None:
+        coordinator.controller.inherit_dispatch_history(
+            history, coordinator.targets.authorized
+        )
     reload = configuration_reload.get()
     snapshot = (
         reload.take(entry.entry_id, options_revision(entry.options)) if reload else ()
     )
     if snapshot:
-        coordinator.controller.inherit_dispatch_history(
-            reload.previous.controller, coordinator.targets.authorized
-        )
         await coordinator.async_initialize(defer_dispatch=True)
     else:
         await coordinator.async_initialize()
@@ -108,7 +112,11 @@ async def async_unload_entry(
         await entry.runtime_data.async_shutdown(reload)
     else:
         await entry.runtime_data.async_shutdown()
-    entries = hass.data.get(DOMAIN, {}).get("entries", {})
+    domain_data = hass.data[DOMAIN]
+    domain_data.setdefault(_DATA_DISPATCH_HISTORY, {})[entry.entry_id] = (
+        entry.runtime_data.controller.dispatch_history()
+    )
+    entries = domain_data["entries"]
     entries.pop(entry.entry_id, None)
     if not entries:
         async_update_notice_schema(hass, [])
@@ -121,6 +129,7 @@ async def async_remove_entry(
     hass: HomeAssistant, entry: SmartLEDManagerConfigEntry
 ) -> None:
     """Remove retained storage after the entry has unloaded."""
+    hass.data.get(DOMAIN, {}).get(_DATA_DISPATCH_HISTORY, {}).pop(entry.entry_id, None)
     storage = SmartLEDStorage(hass, entry.entry_id)
     await storage.async_remove()
     async_clear_visual_editor_state(hass, entry.entry_id)

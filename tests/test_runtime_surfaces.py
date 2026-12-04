@@ -104,7 +104,10 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
     ) -> None:
         hass = _Hass()
         entry = _Entry()
-        entry.runtime_data = SimpleNamespace(async_shutdown=AsyncMock())
+        entry.runtime_data = SimpleNamespace(
+            async_shutdown=AsyncMock(),
+            controller=SimpleNamespace(dispatch_history=Mock()),
+        )
         hass.data[frontend.DATA_PANELS] = {}
         hass.data[DOMAIN]["entries"] = {entry.entry_id: entry.runtime_data}
         hass.bus = SimpleNamespace(async_fire=Mock())
@@ -198,6 +201,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         coordinator = SimpleNamespace(
             async_initialize=AsyncMock(),
             async_shutdown=AsyncMock(),
+            controller=SimpleNamespace(dispatch_history=Mock()),
             modes=ModeManager(PriorityEngine(), [], [], frozenset()),
             catalog_valid=True,
             notice_choices=Mock(return_value=[]),

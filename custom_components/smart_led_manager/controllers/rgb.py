@@ -45,6 +45,7 @@ from ..modules.targeting import is_aggregate_light
 from .base import ApplyResult, ApplyStatus, UnsupportedLightCommandError
 
 _LOGGER = logging.getLogger(__name__)
+_SERVICE_TIMEOUT = 10.0
 
 _COLOR_MODES = {
     ColorMode.HS,
@@ -53,6 +54,16 @@ _COLOR_MODES = {
     ColorMode.RGBWW,
     ColorMode.XY,
 }
+
+
+@dataclass(frozen=True, slots=True)
+class DispatchHistory:
+    """Rate limits and uncertain deliveries, without retained commands or tasks."""
+
+    last_sent: Mapping[str, float]
+    last_global_sent: float
+    contexts: Mapping[str, float]
+    force_send: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,17 +236,27 @@ class RGBLightController:
         """Change the interval for future commands."""
         self._minimum_interval = max(0.1, float(value))
 
+    def dispatch_history(self) -> DispatchHistory:
+        """Copy the transport state that a reloaded controller can safely reuse."""
+        return DispatchHistory(
+            self._last_sent.copy(),
+            self._last_global_sent,
+            self._contexts.copy(),
+            frozenset(self._force_send),
+        )
+
     def inherit_dispatch_history(
-        self, previous: RGBLightController, authorized: frozenset[str]
+        self, previous: DispatchHistory, authorized: frozenset[str]
     ) -> None:
-        """Preserve rate-limit timestamps across a compatible handoff."""
+        """Keep rate limits and recheck ambiguous sends across reloads."""
         self._last_sent.update(
             (target, timestamp)
-            for target, timestamp in previous._last_sent.items()
+            for target, timestamp in previous.last_sent.items()
             if target in authorized
         )
-        self._last_global_sent = previous._last_global_sent
-        self._contexts.update(previous._contexts)
+        self._last_global_sent = previous.last_global_sent
+        self._contexts.update(previous.contexts)
+        self._force_send.update(previous.force_send & authorized)
 
     async def async_apply(
         self,
@@ -303,10 +324,9 @@ class RGBLightController:
         try:
             result = await asyncio.shield(worker)
         except asyncio.CancelledError:
-            # ``async_cancel`` deliberately cancels stale shared work. Report
-            # that outcome to a still-running caller, while preserving normal
-            # task cancellation when the caller itself is being cancelled.
-            if self._desired.get(target) is not desired:
+            # Reconnection can replace the worker even when the intent stays
+            # the same. Only propagate cancellation of the calling task.
+            if worker.cancelled() and not asyncio.current_task().cancelling():
                 return ApplyResult(target, ApplyStatus.SUPERSEDED)
             raise
         current = self._desired.get(target)
@@ -368,7 +388,6 @@ class RGBLightController:
         self._initial_attempt.clear()
         self._confirmations.clear()
         self._delivery.clear()
-        self._force_send.clear()
         for task in tasks:
             task.cancel()
         if tasks:
@@ -579,9 +598,24 @@ class RGBLightController:
                 confirmation = self._confirmation(state, desired, started, data)
             # The global reservation spaces dispatches; HA I/O and report waits
             # never own the global rate-limit lock.
-            await self._hass.services.async_call(
-                "light", service, data, blocking=True, context=context
-            )
+            try:
+                async with asyncio.timeout(_SERVICE_TIMEOUT):
+                    await self._hass.services.async_call(
+                        "light", service, data, blocking=True, context=context
+                    )
+            except asyncio.CancelledError as error:
+                # HA may already have handed off this order. Until the next
+                # successful send, neither the cache nor a stale report can
+                # prove that the new winner is physically applied.
+                self.invalidate_applied_state(target)
+                if asyncio.current_task().cancelling():
+                    _LOGGER.debug(
+                        "Cancelled in-flight %s for %s; next winner will reassert",
+                        service,
+                        target,
+                    )
+                    raise
+                raise HomeAssistantError("Light service cancelled its call") from error
 
         self._last_signature[target] = signature
         self._force_send.discard(target)

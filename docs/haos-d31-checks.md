@@ -51,13 +51,55 @@ del catálogo. Anota la versión de Core, el SHA, la fecha y el resultado.
 | D31-01 | Instala D.3.1 sobre D.3. Abre un modo previo y otro nuevo. Ambos muestran Encendida. Comprueba que el script y los interruptores de D.3 siguen referenciando las mismas entidades y modos. |
 | D31-02 | En el modo nuevo, ajusta color, brillo y un efecto. Cambia a Apagada. Confirma que esos controles desaparecen, la vista previa queda sin halo y se conservan prioridad, transición y luces. Vuelve a Encendida y comprueba los ajustes. Prueba Cancelar con un borrador y confirma el descarte. Crea y guarda «Apagado — Sala» con P60 y sin interruptor. Comprueba el catálogo nativo y el ajuste «Iluminación encendida» del formulario de opciones de la integración. |
 | D31-03 | Ejecuta los scripts de Cine y de Apagado. Ambos vuelven a apagado al terminar. Confirma el estado `off` de la luz Demo de Sala y una sola selección en esa zona. Repite el script de apagado y vuelve a seleccionar Cine. |
-| D31-04 | Selecciona Apagado P60 mientras una regla P40 pide luz. Lanza un aviso P90 que pueda encender. La tira regresa a `off` cuando vence el aviso y en la traza hay una sola ejecución del script. Repite con un aviso que tenga deshabilitado el permiso de encendido. La luz queda apagada. |
+| D31-04 | Activa **Cine P60** y enciende el ayudante que activa la regla P40. En **Configuración → Diagnóstico**, comprueba que la regla aparece enmascarada y Cine gana. Apaga el ayudante y verifica que la regla deja de estar activa. Enciéndelo de nuevo y libera Cine para que gane la regla. Activa **Apagado P60** y comprueba que vuelve a enmascarar la regla. Lanza un aviso P90 que pueda encender. La tira vuelve a `off` al vencer y hay una sola ejecución del script. Repite con un aviso con permiso de encendido deshabilitado. La luz queda apagada. |
 | D31-05 | Prueba Apagado P80 y P100 frente a solicitudes inferiores. Prueba un empate según el desempate activo. Prueba un aviso en tiempo real y otro con pausa, enmascáralos y comprueba que la pausa conserva el saldo y respeta la caducidad absoluta. |
 | D31-06 | Inicia un modo animado y activa Apagado. Comprueba que el diagnóstico deja de listar animaciones para esa luz. Inyecta indisponibilidad en el laboratorio, selecciona Apagado y vuelve a publicar disponibilidad. Repite con Recuperar al reconectar activado y desactivado. Con verificación habilitada comprueba el reporte `off`. |
 | D31-07 | Activa modos en dos zonas. Apaga solo Sala mediante su script. La otra zona y la luz fuera del catálogo conservan su estado. Intenta añadir una luz ajena a la zona y comprueba el rechazo. |
 | D31-08 | Habilita el interruptor opcional de Apagado y selecciona el modo. El interruptor aparece encendido aunque la tira esté apagada. Comprueba aliases e identificadores. Desactiva o libera el modo. Si hay una solicitud inferior vigente, aparece. Si no la hay, liberar no emite una orden de apagado. Comprueba el rechazo de un ID de un modo eliminado. |
 | D31-09 | Guarda un cambio compatible mientras hay un aviso en ejecución. Verifica su traspaso y la selección de Apagado después de reiniciar. Repite el ciclo de reversión segura de abajo con el mismo perfil. Comprueba el editor en escritorio claro y móvil oscuro. |
 | D31-10 | En un entorno real con Matter Hub y Alexa, ejecuta los scripts de apagar y encender. Prueba un aviso prioritario y su retorno al apagado. Verifica que cada orden de voz produce una sola ejecución y que no aparecen duplicados. Pendiente externo para D.4. |
+
+## Revalidar las incidencias
+
+Usa una VM aislada, dos luces Demo autorizadas en zonas distintas y un
+ayudante **Interruptor** de Home Assistant. Guarda la configuración
+compatible antes de empezar. Empieza por D31-04, D31-06 y D31-08. Registra
+D31-07 aparte porque su comentario pudo corresponder a D31-06.
+
+1. **Regla P40.** Sigue D31-04 y actualiza Diagnóstico en cada paso.
+   Comprueba «Ganadora en» y «Enmascarada en». La regla puede estar activa
+   mientras Cine o Apagado sigue ganando. Al liberar el modo, la regla
+   gana si el ayudante sigue encendido.
+2. **Modos animados.** Crea Parpadeo y Pulso en Sala con prioridad 60.
+   Activa cada uno y sustitúyelo por Apagado P60 desde el panel. Comprueba
+   que se apaga dentro del intervalo de comunicación y la transición
+   configurada, sin esperar a que acabe la animación. Actualiza Diagnóstico
+   y comprueba que ya no hay animación activa para esa luz.
+3. **Avisos intermitentes.** Prueba Aviso P70 con Apagado P80 y Aviso P90
+   con Apagado P100. El apagado gana. Con Aviso P90 y Apagado P60 sigue
+   ganando el aviso, aunque Apagado figure seleccionado. Al vencer, vuelve
+   a apagarse. Repite P70 con pausa D.2, pausa con Apagado P80, libera el
+   modo y verifica que el aviso agota el tiempo que conservó.
+4. **Disponibilidad e interruptores.** Durante la animación, usa
+   Herramientas para desarrolladores → Estados para publicar
+   `unavailable` en la luz Demo de Sala. Selecciona Apagado y publica
+   el estado disponible con sus atributos anteriores. Con Recuperar al
+   reconectar activo, comprueba que recibe el apagado. La luz de la otra
+   zona mantiene su modo. Habilita el interruptor opcional del modo y
+   comprueba que indica selección aunque la luz esté apagada.
+5. **Panel y recarga.** Alterna Parpadeo, Pulso y Apagado varias veces.
+   Recarga la integración durante una animación y repite la selección
+   desde el panel y desde las acciones nativas. Comprueba que los controles
+   vuelven a responder, que solo queda el ganador previsto y que no hace
+   falta reiniciar HAOS. Termina con D31-07 y D31-09 y revisa escritorio y móvil.
+
+Si vuelve a fallar, anota la hora, la acción, el ganador efectivo y la
+selección visible. Copia el diagnóstico y los Registros de Home Assistant
+antes de reiniciar. En el menú de la integración puedes habilitar el
+registro de depuración de Smart LED Manager para un intento y deshabilitarlo
+después. La cancelación de una invocación en curso aparece en
+`custom_components.smart_led_manager.controllers.rgb`. En Diagnóstico
+revisa Animaciones activas, Órdenes pendientes y el estado de entrega.
 
 ## Reversión segura a D.3
 

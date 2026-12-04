@@ -102,6 +102,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         coordinator.animations = AnimationScheduler()
         coordinator.controller = _TrackingController()
         coordinator._mutation_lock = asyncio.Lock()
+        coordinator._started = True
         coordinator._manual_activated = {}
         coordinator._persisted_request_ids = set()
         coordinator._recovery_tasks = {}
@@ -436,6 +437,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         coordinator = SmartLEDCoordinator.__new__(SmartLEDCoordinator)
+        coordinator._started = True
         coordinator._recovery_tasks = {}
         coordinator._winners = {"light.strip": "notice:active"}
         coordinator._listeners = set()
@@ -960,6 +962,7 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         coordinator.last_error = None
         coordinator.status = "idle"
         coordinator._failed_send_recovery_delay = 0.05
+        coordinator._started = True
         coordinator._async_after_mutation = AsyncMock()
         self.addAsyncCleanup(coordinator.animations.async_shutdown)
         self.addAsyncCleanup(coordinator.controller.async_shutdown)

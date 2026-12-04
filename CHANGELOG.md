@@ -18,6 +18,15 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - D.3.1 queda pendiente de validación del propietario. Revertir requiere
   una copia compatible de D.3. [Guía de prueba y reversión](docs/haos-d31-checks.md).
 
+### Corregido — Incidencias de D.3.1
+
+- Al sustituir una animación, el motor reenvía la intención ganadora si
+  canceló un fotograma que ya había empezado a enviarse. El apagado mantiene
+  los límites por luz y los avisos siguen el arbitraje vigente.
+- La reconexión puede reemplazar el trabajador de envío sin cancelar la
+  respuesta de selección de modos. La descarga detiene llamadas y
+  vencimientos anteriores y conserva los intervalos de envío al recargar.
+
 ### Añadido — D.3
 
 - Los scripts y automatizaciones nativos pueden elegir un modo guardado

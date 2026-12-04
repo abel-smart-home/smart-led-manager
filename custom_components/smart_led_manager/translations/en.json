@@ -733,6 +733,9 @@
     "notice_entry_not_ready": {
       "message": "Wait for Smart LED Manager to apply the current configuration."
     },
+    "mode_entry_not_ready": {
+      "message": "Wait for Smart LED Manager to apply the current configuration."
+    },
     "managed_notice_request": {
       "message": "This request ID belongs to the saved notice catalog."
     },

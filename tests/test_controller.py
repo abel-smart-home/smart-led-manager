@@ -635,6 +635,105 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hass.services.calls, [])
         await controller.async_shutdown()
 
+    async def test_cancelled_in_flight_frame_invalidates_the_trusted_off_state(
+        self,
+    ) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(STATE_OFF))
+        controller = RGBLightController(hass, minimum_interval=0.1)
+        self.addAsyncCleanup(controller.async_shutdown)
+        accepted = asyncio.Event()
+        physical_on = False
+        calls = []
+
+        async def send(_domain, service, _data, **_kwargs) -> None:
+            nonlocal physical_on
+            calls.append(service)
+            physical_on = service == "turn_on"
+            if physical_on:
+                accepted.set()
+                await asyncio.Future()
+
+        hass.services.async_call = send
+        off = LightCommand(turn_on=False)
+        self.assertEqual(
+            (await controller.async_apply(target, off)).status,
+            ApplyStatus.ALREADY_MATCHED,
+        )
+        frame = asyncio.create_task(
+            controller.async_apply(target, LightCommand(), animated=True)
+        )
+        await asyncio.wait_for(accepted.wait(), timeout=1)
+        await controller.async_cancel(target)
+        self.assertEqual((await frame).status, ApplyStatus.SUPERSEDED)
+        self.assertEqual(
+            (await controller.async_apply(target, off)).status, ApplyStatus.APPLIED
+        )
+        self.assertEqual(calls, ["turn_on", "turn_off"])
+        self.assertFalse(physical_on)
+
+    async def test_reconnection_does_not_cancel_the_waiter_for_the_same_intent(
+        self,
+    ) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(STATE_ON))
+        controller = RGBLightController(hass, minimum_interval=0.1)
+        self.addAsyncCleanup(controller.async_shutdown)
+        accepted = asyncio.Event()
+        calls = []
+
+        async def send(_domain, service, _data, **_kwargs) -> None:
+            calls.append(service)
+            if len(calls) == 1:
+                accepted.set()
+                await asyncio.Future()
+
+        hass.services.async_call = send
+        original = asyncio.create_task(
+            controller.async_apply(target, LightCommand(turn_on=False))
+        )
+        await asyncio.wait_for(accepted.wait(), timeout=1)
+        controller.mark_unavailable(target)
+        controller.invalidate_applied_state(target)
+        reconnect = asyncio.create_task(controller.async_retry(target, reconnect=True))
+        initial, retry = await asyncio.wait_for(
+            asyncio.gather(original, reconnect), timeout=1
+        )
+        self.assertEqual(initial.status, ApplyStatus.SUPERSEDED)
+        self.assertEqual(retry.status, ApplyStatus.APPLIED)
+        self.assertEqual(calls, ["turn_off", "turn_off"])
+
+    async def test_a_stalled_service_has_a_deadline_and_other_lights_can_send(
+        self,
+    ) -> None:
+        stuck, side = "light.strip", "light.side"
+        hass = _Hass(_state(STATE_ON))
+        hass.states.values[side] = State(side, STATE_ON)
+        controller = RGBLightController(hass, max_recovery_attempts=0)
+        self.addAsyncCleanup(controller.async_shutdown)
+        started = asyncio.Event()
+
+        async def send(_domain, _service, data, **_kwargs) -> None:
+            if data["entity_id"] == stuck:
+                started.set()
+                await asyncio.Future()
+
+        hass.services.async_call = send
+        off = LightCommand(turn_on=False)
+        with patch(
+            "custom_components.smart_led_manager.controllers.rgb._SERVICE_TIMEOUT", 0.2
+        ):
+            stalled = asyncio.create_task(controller.async_apply(stuck, off))
+            await asyncio.wait_for(started.wait(), timeout=1)
+            self.assertEqual(
+                (await controller.async_apply(side, off)).status, ApplyStatus.APPLIED
+            )
+            self.assertFalse(stalled.done())
+            result = await asyncio.wait_for(stalled, timeout=1)
+        self.assertEqual(result.status, ApplyStatus.OFFLINE)
+        self.assertIn("TimeoutError", result.detail)
+        self.assertFalse(controller.pending_targets)
+
     async def test_command_expiring_before_dispatch_is_never_sent(self) -> None:
         hass = _Hass(_state())
         controller = RGBLightController(hass)

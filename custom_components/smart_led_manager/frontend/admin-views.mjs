@@ -70,6 +70,7 @@ export const ADMIN_TEXT = {
     modeAdvanced: "Opciones avanzadas", turnOn: "Permitir encender luces",
     deleteMode: "Eliminar modo", confirmMode: "¿Eliminar este modo?",
     modeError: {
+      mode_entry_not_ready: "Espera a que la integración termine de aplicar la configuración.",
       rules_use_removed_lights: "Modifica primero las reglas que dependen de las luces retiradas.",
       zones_use_removed_lights: "Modifica primero las zonas que contienen las luces retiradas.",
       zone_has_modes: "Elimina o mueve primero los modos de esta zona.",
@@ -159,6 +160,7 @@ export const ADMIN_TEXT = {
     modeAdvanced: "Advanced options", turnOn: "Allow lights to turn on",
     deleteMode: "Delete mode", confirmMode: "Delete this mode?",
     modeError: {
+      mode_entry_not_ready: "Wait for the integration to finish applying its settings.",
       rules_use_removed_lights: "First update the rules that depend on the removed lights.",
       zones_use_removed_lights: "First update the zones that contain the removed lights.",
       zone_has_modes: "Delete or move this zone's modes first.",

@@ -1081,3 +1081,34 @@ D.3.1. La ejecución del PR del mismo SHA y la repetición de
 [Trabajo inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213932353/job/144638303668) ·
 [Recorrido del PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213950666/job/144638361911) ·
 [Repetición del push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47213932353/job/144642984339).
+
+### Incidencias de la validación del propietario en D.3.1
+
+El propietario probó `17e73308eb29b61f9bef5d37e55218c78e9ff976` el
+3 de diciembre de 2026 en HAOS VirtualBox con Core 2026.11.3 y luces Demo.
+D.3.1 sigue pendiente de aprobación funcional definitiva.
+
+| Resultado | Casos |
+| --- | --- |
+| Aprobados | D31-01, D31-02, D31-03 y D31-05 |
+| Aprobado con observación | D31-04 |
+| Complementario aprobado | D31-05-A |
+| Fallidos | D31-06 y D31-08 |
+| Pendientes de laboratorio | D31-07 y D31-09 |
+| Pendiente externo | D31-10 |
+| Validación visual | Pendiente |
+
+Balance del propietario: 5/9 casos de laboratorio aprobados, dos fallidos
+y dos pendientes, con una comprobación complementaria aprobada.
+
+> D31-04 tuve que dejarla sin modo, para que funcionara de lo contrario no obedecia a mi entidad boleana.
+>
+> D31-07 sigue parpadeando no se apaga de indmediato si no hasta que termina.
+>
+> D31-08 no pude seleccionar los modos a traves de la integracion se congelo, no hace nada.
+>
+> de aqui en adelante la integracion dejo de funcionar, recargue la integracion sin exito, tuve que reiniciar Haos para que funcionara de nuevo
+
+El segundo comentario también es compatible con el recorrido de animaciones
+de D31-06. D31-07 conserva su clasificación pendiente hasta que el
+propietario confirme a qué caso correspondía la observación.

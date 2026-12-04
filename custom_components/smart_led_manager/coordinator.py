@@ -381,6 +381,8 @@ class SmartLEDCoordinator:
     async def async_deactivate_mode(self, mode_id: str) -> None:
         """Clear one configured mode if it is currently selected."""
         async with self._mutation_lock:
+            if not self._started:
+                raise ModeValidationError("mode_entry_not_ready")
             mutation = await self.modes.async_deactivate(mode_id)
             if not mutation.changed:
                 return
@@ -391,6 +393,8 @@ class SmartLEDCoordinator:
     async def async_set_zone_mode(self, zone_id: str, mode_id: str | None) -> None:
         """Atomically replace a zone's selected mode, or select no mode."""
         async with self._mutation_lock:
+            if not self._started:
+                raise ModeValidationError("mode_entry_not_ready")
             mutation = await self.modes.async_set_zone_mode(zone_id, mode_id)
             if not mutation.changed:
                 return
@@ -599,20 +603,22 @@ class SmartLEDCoordinator:
     async def async_shutdown(self, reload: ConfigurationReload | None = None) -> None:
         """Release every listener and task without blind physical restoration."""
         self._started = False
+        if self._unsub_lights is not None:
+            self._unsub_lights()
+            self._unsub_lights = None
+        # A mutation may be waiting for a shielded light call. Stop transport
+        # before acquiring the mutation lock so that call can release it.
+        await self.controller.async_shutdown()
+        await self.expiry.async_shutdown()
         await self.rules.async_shutdown()
         availability_tasks = tuple(getattr(self, "_availability_tasks", {}).values())
         for task in availability_tasks:
             task.cancel()
         if availability_tasks:
             await asyncio.gather(*availability_tasks, return_exceptions=True)
-        if self._unsub_lights is not None:
-            self._unsub_lights()
-            self._unsub_lights = None
         async with self._mutation_lock:
-            await self.expiry.async_shutdown()
             await self._async_cancel_recoveries()
             await self.animations.async_shutdown()
-            await self.controller.async_shutdown()
             if reload is not None and reload.active:
                 reload.snapshot = await self._async_snapshot_transient_runs()
             await self._async_save()
@@ -716,7 +722,9 @@ class SmartLEDCoordinator:
         self._persisted_request_ids = {str(item["request_id"]) for item in serialized}
 
     async def _async_schedule_expiry(self) -> None:
-        self.expiry.schedule(await self.engine.async_next_expiry(), self._async_expire)
+        deadline = await self.engine.async_next_expiry()
+        if self._started:
+            self.expiry.schedule(deadline, self._async_expire)
 
     async def _async_expire(self) -> None:
         async with self._mutation_lock:
@@ -951,6 +959,8 @@ class SmartLEDCoordinator:
         self, target: str, operation: str, *, delay: float = 0.0
     ) -> None:
         """Own one safe recovery task per target."""
+        if not self._started:
+            return
         existing = self._recovery_tasks.get(target)
         if existing is not None and not existing.done():
             if operation != "resync":

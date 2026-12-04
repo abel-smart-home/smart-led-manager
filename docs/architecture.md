@@ -142,6 +142,17 @@ sola, no genera órdenes adicionales. Si el mismo reporte contiene una
 discrepancia en un atributo comparable, se conserva esa discrepancia.
 Los reportes sin contexto que llegan mientras un envío fijo se
 verifica pasan por la misma observación con la política `service_only`.
+
+La invocación asíncrona al servicio de luz tiene una espera de hasta
+diez segundos. El límite de la invocación es independiente de la
+transición de la luz, la verificación y los reintentos de D.1. Una
+cancelación durante la invocación invalida la última firma porque la
+orden antigua pudo llegar al destino. El siguiente ganador compara y
+envía su intención con los mismos límites de comunicación. La descarga
+detiene el transporte antes de esperar el bloqueo de mutaciones. En una
+recarga se transfieren en memoria las marcas de tiempo y las entregas
+inciertas para los destinos todavía autorizados. La recarga ordinaria
+conserva los límites de envío y continúa descartando avisos transitorios.
 La verificación carece de sondeo periódico y excluye los fotogramas de
 animación. Un reporte coincidente describe el estado publicado por HA.
 [API de eventos de Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/helpers/event.py#L278-L302)

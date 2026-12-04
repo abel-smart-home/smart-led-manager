@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
-from contextlib import suppress
 from dataclasses import replace
 from datetime import datetime
 
@@ -29,6 +28,7 @@ class DeadlineScheduler:
 
     def __init__(self) -> None:
         self._task: asyncio.Task[None] | None = None
+        self._running: set[asyncio.Task[None]] = set()
         self._deadline: datetime | None = None
 
     @property
@@ -54,31 +54,38 @@ class DeadlineScheduler:
             self._task = None
 
     async def async_shutdown(self) -> None:
-        """Cancel and await the scheduler task."""
-        task = self._task
+        """Cancel both the pending deadline and callbacks already running."""
+        pending = self._task
         self.cancel()
-        if task is not None:
-            await _await_cancelled(task)
+        tasks = (*self._running, pending) if pending else tuple(self._running)
+        for task in self._running:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _run(self, deadline: datetime, callback: AsyncCallback) -> None:
+        task = asyncio.current_task()
+        assert task is not None
         try:
             while True:
                 delay = (deadline - utc_now()).total_seconds()
                 if delay <= 0:
                     break
                 await asyncio.sleep(delay)
-            # Release ownership before the callback. The callback is allowed to
-            # schedule the next engine deadline and must not cancel itself.
-            if self._task is asyncio.current_task():
+            # The callback may schedule the next deadline. Keep ownership for
+            # shutdown separately from the replaceable pending deadline.
+            if self._task is task:
                 self._task = None
                 self._deadline = None
+            self._running.add(task)
             await callback()
         except asyncio.CancelledError:
             raise
         except Exception:  # pragma: no cover - defensive integration boundary
             _LOGGER.exception("Expiry callback failed")
         finally:
-            if self._task is asyncio.current_task():
+            self._running.discard(task)
+            if self._task is task:
                 self._task = None
                 self._deadline = None
 
@@ -124,7 +131,7 @@ class AnimationScheduler:
         task = self._tasks.pop(target, None)
         if task is not None:
             task.cancel()
-            await _await_cancelled(task)
+            await asyncio.gather(task, return_exceptions=True)
 
     async def async_shutdown(self) -> None:
         """Cancel every active animation."""
@@ -187,8 +194,3 @@ def _animation_frames(
         return tuple(replace(base, color=color) for color in colors)
 
     return (base,)
-
-
-async def _await_cancelled(task: asyncio.Task[None]) -> None:
-    with suppress(asyncio.CancelledError):
-        await task
