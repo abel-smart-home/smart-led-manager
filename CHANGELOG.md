@@ -15,8 +15,8 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - Los scripts y automatizaciones eligen estos modos con las acciones de D.3.
   El interruptor opcional indica la selección del modo. Liberar la selección
   permite al motor recalcular la iluminación vigente.
-- D.3.1 queda pendiente de validación del propietario. Revertir requiere
-  una copia compatible de D.3. [Guía de prueba y reversión](docs/haos-d31-checks.md).
+- Revertir requiere restaurar juntos el componente y la configuración
+  compatible de D.3. [Guía de prueba y reversión](docs/haos-d31-checks.md).
 
 ### Corregido — Incidencias de D.3.1
 
@@ -26,6 +26,12 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - La reconexión puede reemplazar el trabajador de envío sin cancelar la
   respuesta de selección de modos. La descarga detiene llamadas y
   vencimientos anteriores y conserva los intervalos de envío al recargar.
+- El propietario aprobó funcional y visualmente el SHA corregido
+  `f49def6ca81fae05d1a665a49a5f3fc57580bb96` el 4 de diciembre de 2026
+  en HAOS VirtualBox con Core 2026.11.3 y luces Demo. Pasaron los nueve
+  casos principales y las 13 comprobaciones del formulario, sin fallos ni
+  reinicios por bloqueo. D31-10 queda pendiente en D.4.
+  [Cierre de D.3.1](docs/haos-test-plan.md#resultados-definitivos-del-propietario-en-d31).
 
 ### Añadido — D.3
 

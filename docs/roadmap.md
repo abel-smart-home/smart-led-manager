@@ -175,16 +175,18 @@ adaptativa permanecen en beta.1.
   momentáneos propios y la ejecución inversa de scripts desde Smart LED
   Manager quedan fuera de D.3. [Contrato](design/d3-reference/README.md) ·
   [Resultados en HAOS](haos-test-plan.md#resultados-del-propietario-en-d3).
-- **D.3.1 implementado, pendiente de revalidación del propietario.** Un
-  modo persistente puede solicitar iluminación encendida o apagada.
-  El apagado explícito sigue el arbitraje por luz y puede invocarse desde
-  los scripts y automatizaciones de D.3.
+- **D.3.1 cerrado funcional y visualmente en HAOS VirtualBox.** El
+  propietario aprobó los nueve casos principales de laboratorio y las 13
+  comprobaciones del formulario el 4 de diciembre de 2026, con Core
+  2026.11.3 y luces Demo. Las tres variantes de D31-05-A quedan aprobadas
+  como parte de esa comprobación. La causa exacta del bloqueo original
+  queda sin atribuir. [Cierre de D.3.1](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31) ·
   [Guía y reversión compatible](haos-d31-checks.md).
-- **D.4 pendiente.** Validación integral del Bloque D, incluida la
-  [comprobación física de D1-05](haos-test-plan.md#comprobaciones-físicas-pendientes)
-  y las comprobaciones con Matter Hub y Alexa de
-  [D3-10](haos-test-plan.md#resultados-del-propietario-en-d3) y
-  [D31-10](haos-d31-checks.md#plan-práctico-del-propietario).
+- **D.4 pendiente de un plan de estabilización y validación independiente.**
+  El propietario debe aprobar ese plan antes de iniciar D.4. El inventario
+  conserva D1-05 y M-06 físicos, M-10, M-15 y M-17 parciales, D3-10 y D31-10
+  externos y las variantes históricas de Zigbee y ZHA.
+  [Inventario consolidado](haos-test-plan.md#comprobaciones-para-d4).
 
 ## `0.1.0-beta.1` — módulos funcionales
 

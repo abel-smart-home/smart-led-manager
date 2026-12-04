@@ -42,5 +42,12 @@ durante Parpadeo. [Registro comparativo](virtualbox-incidents.json) ·
 | Automatización de pruebas | `tests/test_{controller,ha_integration,modes,temporal}.py`, `tests/frontend/ha-{browser,upgrade}.mjs` y `.github/workflows/ci.yml` |
 | Documentación | `CHANGELOG.md`, `docs/actions.md`, `docs/architecture.md`, `docs/roadmap.md`, `docs/haos-d31-checks.md`, `docs/haos-test-plan.md`, `docs/design/README.md`, `docs/design/d31-reference/` y `docs/design/d31-evidence/` |
 
-Estas pruebas usan entidades Demo o reportes inyectados. Los resultados
-prácticos y visuales del propietario se registrarán por separado.
+## Aprobación del propietario
+
+El 4 de diciembre de 2026, el propietario aprobó la revisión funcional y
+visual de `f49def6ca81fae05d1a665a49a5f3fc57580bb96` en HAOS VirtualBox
+con Core 2026.11.3 y luces Demo, sin observaciones adicionales. Las
+capturas de esta carpeta conservan el SHA histórico indicado al inicio.
+El registro comparativo describe la verificación técnica de la corrección.
+D31-10 sigue pendiente con Matter Hub y Alexa reales.
+[Resultados definitivos del propietario](../../haos-test-plan.md#resultados-definitivos-del-propietario-en-d31).

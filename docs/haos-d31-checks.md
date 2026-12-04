@@ -4,7 +4,7 @@ D.3.1 mantiene la versión oficial `0.1.0-alpha.3`. Antes de instalar,
 guarda una copia compatible de D.3, cuyo SHA funcional aprobado es
 `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.
 
-- SHA instalable corregido `f49def6ca81fae05d1a665a49a5f3fc57580bb96`.
+- SHA instalable aprobado `f49def6ca81fae05d1a665a49a5f3fc57580bb96`.
 - Archivo `Smart_LED_Manager_0.1.0-alpha.3_D.3.1_f49def6.zip`.
 - SHA-256 `702468e1b2e9d07b3c1781114ab6876bcd686731886de9f7d65c8b5e94faea11`.
 - Los 47 archivos del ZIP coinciden con los del componente en Git.
@@ -13,6 +13,11 @@ guarda una copia compatible de D.3, cuyo SHA funcional aprobado es
 Si ya instalaste la primera revisión de D.3.1, respalda también la
 configuración actual con los modos Apagada. Puedes instalar la corrección
 sobre esa configuración siguiendo los mismos pasos.
+
+El propietario aprobó la revisión funcional y visual el 4 de diciembre de
+2026 con Core 2026.11.3 y luces Demo en HAOS VirtualBox. La guía conserva
+el procedimiento para futuras regresiones.
+[Resultados definitivos](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31).
 
 ## Respaldo e instalación
 
@@ -56,19 +61,42 @@ del catálogo. Anota la versión de Core, el SHA, la fecha y el resultado.
 | D31-02 | En el modo nuevo, ajusta color, brillo y un efecto. Cambia a Apagada. Confirma que esos controles desaparecen, la vista previa queda sin halo y se conservan prioridad, transición y luces. Vuelve a Encendida y comprueba los ajustes. Prueba Cancelar con un borrador y confirma el descarte. Crea y guarda «Apagado — Sala» con P60 y sin interruptor. Comprueba el catálogo nativo y el ajuste «Iluminación encendida» del formulario de opciones de la integración. |
 | D31-03 | Ejecuta los scripts de Cine y de Apagado. Ambos vuelven a apagado al terminar. Confirma el estado `off` de la luz Demo de Sala y una sola selección en esa zona. Repite el script de apagado y vuelve a seleccionar Cine. |
 | D31-04 | Activa **Cine P60** y enciende el ayudante que activa la regla P40. En **Configuración → Diagnóstico**, comprueba que la regla aparece enmascarada y Cine gana. Apaga el ayudante y verifica que la regla deja de estar activa. Enciéndelo de nuevo y libera Cine para que gane la regla. Activa **Apagado P60** y comprueba que vuelve a enmascarar la regla. Lanza un aviso P90 que pueda encender. La tira vuelve a `off` al vencer y hay una sola ejecución del script. Repite con un aviso con permiso de encendido deshabilitado. La luz queda apagada. |
-| D31-05 | Prueba Apagado P80 y P100 frente a solicitudes inferiores. Prueba un empate según el desempate activo. Prueba un aviso en tiempo real y otro con pausa, enmascáralos y comprueba que la pausa conserva el saldo y respeta la caducidad absoluta. |
+| D31-05 | Prueba Apagado P80 y P100 frente a solicitudes inferiores y un empate según el desempate activo. Ejecuta las tres variantes de [D31-05-A](#d31-05-a--pausa-tiempo-real-y-caducidad) para verificar el saldo, el vencimiento en tiempo real y la caducidad absoluta. |
 | D31-06 | Inicia un modo animado y activa Apagado. Comprueba que el diagnóstico deja de listar animaciones para esa luz. Inyecta indisponibilidad en el laboratorio, selecciona Apagado y vuelve a publicar disponibilidad. Repite con Recuperar al reconectar activado y desactivado. Con verificación habilitada comprueba el reporte `off`. |
 | D31-07 | Activa modos en dos zonas. Apaga solo Sala mediante su script. La otra zona y la luz fuera del catálogo conservan su estado. Intenta añadir una luz ajena a la zona y comprueba el rechazo. |
 | D31-08 | Habilita el interruptor opcional de Apagado y selecciona el modo. El interruptor aparece encendido aunque la tira esté apagada. Comprueba aliases e identificadores. Desactiva o libera el modo. Si hay una solicitud inferior vigente, aparece. Si no la hay, liberar no emite una orden de apagado. Comprueba el rechazo de un ID de un modo eliminado. |
 | D31-09 | Guarda un cambio compatible mientras hay un aviso en ejecución. Verifica su traspaso y la selección de Apagado después de reiniciar. Repite el ciclo de reversión segura de abajo con el mismo perfil. Comprueba el editor en escritorio claro y móvil oscuro. |
 | D31-10 | En un entorno real con Matter Hub y Alexa, ejecuta los scripts de apagar y encender. Prueba un aviso prioritario y su retorno al apagado. Verifica que cada orden de voz produce una sola ejecución y que no aparecen duplicados. Pendiente externo para D.4. |
 
+## D31-05-A · Pausa, tiempo real y caducidad
+
+En la misma zona prepara **Cine P60**, **Apagado P60** y **No molestar
+P80**. Guarda un **aviso verde P70** de 30 segundos, con transición cero
+y permiso de encendido. Para las variantes con pausa, configura una
+espera adicional máxima de 60 segundos. La caducidad absoluta se sitúa
+a los 90 segundos desde la activación del aviso.
+
+Para cada variante, empieza con una ejecución nueva. Selecciona Cine y
+lanza el aviso. Unos cinco segundos después, selecciona No molestar para
+interrumpirlo. Usa Apagado para sustituir No molestar al terminar la
+interrupción y comprueba qué solicitud gana.
+
+| Comprobación | Interrupción y resultado esperado |
+| --- | --- |
+| D31-05-A.1 · Pausa y reanudación | Mantén No molestar durante unos 35 segundos. Al sustituirlo por Apagado, el aviso reaparece durante unos 25 segundos y después la luz vuelve a apagarse. |
+| D31-05-A.2 · Tiempo real | Repite la interrupción de unos 35 segundos con vencimiento en tiempo real. Al activar Apagado, el aviso ya venció y la luz queda apagada. |
+| D31-05-A.3 · Caducidad máxima | Activa la pausa y mantén No molestar hasta superar los 90 segundos desde la activación original. Al activar Apagado, el aviso ha caducado y la luz queda apagada. |
+
+El propietario aprobó las tres variantes. Los tiempos son referencias
+para repetir el procedimiento. La aprobación registra el resultado de
+cada variante.
+
 ## Revalidar las incidencias
 
 Usa una VM aislada, dos luces Demo autorizadas en zonas distintas y un
 ayudante **Interruptor** de Home Assistant. Guarda la configuración
-compatible antes de empezar. Empieza por D31-04, D31-06 y D31-08. Registra
-D31-07 aparte porque su comentario pudo corresponder a D31-06.
+compatible antes de empezar. Empieza por D31-04, D31-06 y D31-08. Comprueba
+la independencia entre zonas en D31-07 por separado.
 
 1. **Regla P40.** Sigue D31-04 y actualiza Diagnóstico en cada paso.
    Comprueba «Ganadora en» y «Enmascarada en». La regla puede estar activa

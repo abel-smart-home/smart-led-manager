@@ -253,6 +253,30 @@ y sus estados.
 [Registro de pruebas](haos-test-plan.md#resultados-del-propietario-en-d2) ·
 [Procedimiento complementario](haos-d2-checks.md#d2-05-a-con-dos-luces-demo).
 
+### Cierre de D.3.1
+
+El propietario aprobó funcional y visualmente
+[`f49def6ca81fae05d1a665a49a5f3fc57580bb96`](https://github.com/abel-smart-home/smart-led-manager/commit/f49def6ca81fae05d1a665a49a5f3fc57580bb96)
+el 4 de diciembre de 2026 en HAOS VirtualBox con Core 2026.11.3 y luces
+Demo. Pasaron los nueve casos principales de laboratorio, las 13
+comprobaciones del formulario y las variantes de D31-05-A. La sesión
+terminó sin fallos ni reinicios por bloqueo.
+
+El artefacto válido para `0.1.0-alpha.3` sigue siendo el ZIP
+`Smart_LED_Manager_0.1.0-alpha.3_D.3.1_f49def6.zip`, con 47 archivos
+verificados contra Git y SHA-256
+`702468e1b2e9d07b3c1781114ab6876bcd686731886de9f7d65c8b5e94faea11`.
+Para volver a D.3, restaura juntos el componente y la configuración
+compatible. D.3 puede interpretar una definición Apagada como orden de
+encendido. [Guía de instalación y reversión](haos-d31-checks.md).
+
+El [PR #3](https://github.com/abel-smart-home/smart-led-manager/pull/3)
+sigue abierto en borrador en `feat/v0.1.0-alpha.3-c2`. La aprobación
+cierra D.3.1 en laboratorio y mantiene el estado de publicación previo.
+D.4 requiere un plan independiente aprobado por el propietario.
+[Resultados del propietario](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31) ·
+[Inventario para D.4](haos-test-plan.md#comprobaciones-para-d4).
+
 ## Camino a `0.1.0`
 
 La alfa no equivale a la versión regular. `0.1.0` sólo puede publicarse cuando

@@ -1048,8 +1048,11 @@ La prueba se ajustó al control nativo y se mejoró el diagnóstico de arranque.
 
 ## D.3.1 · Modos de apagado
 
-Pruebas técnicas del SHA `17e73308eb29b61f9bef5d37e55218c78e9ff976`.
-La validación funcional y visual del propietario en HAOS queda pendiente.
+Pruebas técnicas de la revisión inicial
+`17e73308eb29b61f9bef5d37e55218c78e9ff976`. El propietario aprobó
+posteriormente el SHA corregido
+`f49def6ca81fae05d1a665a49a5f3fc57580bb96`.
+[Resultados definitivos](#resultados-definitivos-del-propietario-en-d31).
 D31-10 requiere Matter Hub y Alexa reales y pasa a D.4 junto con D3-10.
 D1-05, M-06, M-10, M-15, M-17 y las variantes físicas anteriores conservan
 su estado. [Guía de instalación, reversión y D31-01 a D31-10](haos-d31-checks.md).
@@ -1064,7 +1067,7 @@ su estado. [Guía de instalación, reversión y D31-01 a D31-10](haos-d31-checks
 | D31-09 | Core con Chromium comprueba la recarga, persistencia y regresiones. En HAOS 18.4 con Core 2026.11.3, una VM aislada restauró las instantáneas completas de D.3 y D.3.1 con el mismo perfil de Chromium. La luz Demo pasó de apagada a encendida y volvió a apagada. Se conservaron la ConfigEntry, la selección de cada revisión y las cinco tarjetas, con cero excepciones JavaScript durante la reversión. [Registro de la VM](design/d31-evidence/virtualbox.json). |
 | D31-10 | Pendiente externo con Matter Hub y Alexa reales. |
 
-La CI del SHA instalable completó **303 pruebas** en cada Core
+La CI del SHA inicial completó **303 pruebas** en cada Core
 `2026.11.0`, `2026.11.2` y `2026.11.3`, con **86,47 % de cobertura
 con ramas**, más 21 pruebas frontend, Ruff, Chromium, `browser_update`,
 Hassfest y HACS/Marketplace. En Windows pasaron 265 pruebas del subconjunto
@@ -1086,7 +1089,7 @@ D.3.1. La ejecución del PR del mismo SHA y la repetición de
 
 El propietario probó `17e73308eb29b61f9bef5d37e55218c78e9ff976` el
 3 de diciembre de 2026 en HAOS VirtualBox con Core 2026.11.3 y luces Demo.
-D.3.1 sigue pendiente de aprobación funcional definitiva.
+Esta primera revisión quedó pendiente de aprobación funcional.
 
 | Resultado | Casos |
 | --- | --- |
@@ -1166,3 +1169,72 @@ las pruebas de integración que necesitan `fcntl`.
 [Hassfest y HACS/Marketplace](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47370762369).
 
 [Guía de revalidación del propietario](haos-d31-checks.md#revalidar-las-incidencias).
+
+### Resultados definitivos del propietario en D.3.1
+
+El 4 de diciembre de 2026, el propietario aprobó el SHA
+`f49def6ca81fae05d1a665a49a5f3fc57580bb96` en HAOS VirtualBox con
+Core 2026.11.3 y luces Demo. El cierre registra **9/9 casos principales
+de laboratorio** y **13/13 comprobaciones del formulario de
+revalidación**. La revisión visual quedó aprobada. Hubo cero fallos,
+cero pendientes ordinarios de laboratorio y cero reinicios de HAOS
+por bloqueo. El propietario terminó sin observaciones adicionales.
+
+| Comprobación | Resultado definitivo |
+| --- | --- |
+| D31-01 · Compatibilidad con modos anteriores | Aprobada |
+| D31-02 · Creación y edición de modos apagados | Aprobada |
+| D31-03 · Encendido y apagado desde scripts | Aprobada |
+| D31-04 · Regla booleana, avisos y retorno al apagado | Aprobada |
+| D31-05 · Prioridades y temporizadores | Aprobada |
+| D31-05-A · Pausa, tiempo real y caducidad | Aprobada mediante las tres comprobaciones finales |
+| D31-06-A · Cancelación de Parpadeo y Pulso | Aprobada |
+| D31-06-B · Cancelación según prioridades | Aprobada |
+| D31-06-C · Indisponibilidad y recuperación | Aprobada |
+| D31-07 · Independencia entre zonas | Aprobada |
+| D31-08-A · Interruptores, aliases y liberación | Aprobada |
+| D31-08-B · Estabilidad del panel y recargas | Aprobada |
+| D31-09 · Persistencia y reversión segura | Aprobada |
+| D31-10 · Matter Hub y Alexa reales | Pendiente externo en D.4 |
+| Validación visual | Aprobada |
+
+Sobre el mismo SHA quedaron aprobadas **D31-05-A.1** (pausa y
+reanudación), **D31-05-A.2** (tiempo real) y **D31-05-A.3** (caducidad
+máxima). Son tres variantes de D31-05-A, incluidas en D31-05. El plan
+de regresión conserva sus tiempos como referencias del procedimiento.
+[Procedimiento D31-05-A](haos-d31-checks.md#d31-05-a--pausa-tiempo-real-y-caducidad).
+
+#### Cierre de incidencias
+
+- **INC-D31-01.** El propietario confirmó el arbitraje. Se conserva la
+  prioridad de las solicitudes y el procedimiento actualizado de Diagnóstico.
+- **INC-D31-02.** El propietario aprobó la corrección de cancelación de
+  animaciones, invalidación de firmas y descarte de estados obsoletos.
+- **INC-D31-03.** La selección de modos, los interruptores, las acciones
+  nativas y las recargas funcionaron durante la revalidación. El bloqueo
+  completo no reapareció y la sesión terminó sin reinicios por este motivo.
+  La causa exacta del bloqueo original sigue sin atribución inequívoca.
+
+El resultado corresponde a pruebas con Demo. El informe original y las
+incidencias técnicas de `17e73308eb29b61f9bef5d37e55218c78e9ff976`
+conservan su estado histórico. Para revertir a D.3 se restaura
+conjuntamente el componente y la configuración compatible anterior.
+[Incidencias originales](#incidencias-de-la-validación-del-propietario-en-d31) ·
+[Reversión segura](haos-d31-checks.md#reversión-segura-a-d3).
+
+### Comprobaciones para D.4
+
+Este inventario conserva el estado de los casos al cerrar D.3.1.
+El inicio de D.4 requiere un plan de estabilización y validación
+independiente aprobado por el propietario.
+
+| Caso | Comprobación que queda abierta |
+| --- | --- |
+| D1-05 | Fallo real de envío con una entidad Zigbee que sigue reportando disponible. Mantiene su aprobación automatizada por inyección. [Registro de D.1](#comprobaciones-físicas-pendientes). |
+| M-06 | Independencia entre dos zonas con dos controladores Zigbee reales. La prueba con Demo conserva su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
+| M-10 | Parcial. Revisar el Entity Registry tras eliminar un modo y comprobar qué ocurre con la entidad residual. |
+| M-15 | Parcial. Comprobar configuración alterada en un entorno aislado. Se conserva el rechazo ya verificado de destinos no autorizados. |
+| M-17 | Parcial. Completar las variantes físicas heredadas de animaciones y cancelación que faltan. |
+| D3-10 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
+| D31-10 | Apagado inteligente mediante Matter Hub y Alexa reales, con aviso prioritario, retorno al apagado y una ejecución por orden de voz. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
+| Variantes históricas Zigbee y ZHA | Se conservan las repeticiones físicas de C-04, C-08, C-12, C-13, C-17, C-18 y C-20 y los pendientes de A, B y B.1. [Auditoría C.2](design/auditoria-c2.md) · [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
