@@ -1240,9 +1240,6 @@ async def _async_prepare_admin_edit(hass, entry, msg):
         lights = validate_managed_lights(
             hass, managed, item.get("targets"), zones, _configured_rules(entry)
         )
-        choices = {light["entity_id"] for light in _available_lights(hass, managed)}
-        if set(lights).difference(managed, choices):
-            raise ModeValidationError("light_not_available")
         return {CONF_LIGHTS: lights}, {"item": {"targets": lights}}, {}
 
     if kind not in {"zone", "mode"} or operation not in {"create", "update", "delete"}:

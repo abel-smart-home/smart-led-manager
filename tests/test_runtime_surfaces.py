@@ -248,6 +248,33 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         coordinator.async_shutdown.assert_not_awaited()
         self.assertIn(entry.entry_id, hass.data[DOMAIN]["entries"])
 
+    async def test_failed_panel_registration_stops_coordinator_without_saving(self):
+        hass = _Hass()
+        entry = _Entry()
+        coordinator = SimpleNamespace(
+            async_initialize=AsyncMock(),
+            async_shutdown=AsyncMock(),
+            modes=ModeManager(PriorityEngine(), [], [], frozenset()),
+            catalog_valid=True,
+        )
+        with (
+            patch(
+                "custom_components.smart_led_manager.SmartLEDCoordinator",
+                return_value=coordinator,
+            ),
+            patch("custom_components.smart_led_manager.async_reconcile_registries"),
+            patch(
+                "custom_components.smart_led_manager.async_register_visual_editor_panel",
+                new=AsyncMock(side_effect=RuntimeError("panel setup failed")),
+            ),
+            self.assertRaisesRegex(RuntimeError, "panel setup failed"),
+        ):
+            await async_setup_entry(hass, entry)
+
+        coordinator.async_shutdown.assert_awaited_once_with(save=False)
+        self.assertNotIn(entry.entry_id, hass.data[DOMAIN]["entries"])
+        self.assertEqual(len(hass.config_entries.unloaded), 1)
+
     async def test_remove_migrate_and_update_listener(self) -> None:
         hass = _Hass()
         entry = _Entry()

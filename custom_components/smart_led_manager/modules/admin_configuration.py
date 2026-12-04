@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import area_registry as ar
 
 from ..const import TARGET_AREAS, TARGET_LABELS
@@ -33,14 +33,17 @@ def validate_managed_lights(
     if any(
         not isinstance(entity, str)
         or not entity.startswith("light.")
-        or len(entity) <= len("light.")
+        or not valid_entity_id(entity)
         for entity in submitted
     ):
         raise ModeValidationError("target_not_managed")
     lights = list(dict.fromkeys(submitted))
     if any(is_aggregate_light(hass, light) for light in lights):
         raise ModeValidationError("group_not_authorized")
-    removed = set(current).difference(lights)
+    previous = set(current)
+    if any(hass.states.get(light) is None for light in set(lights) - previous):
+        raise ModeValidationError("light_not_available")
+    removed = previous.difference(lights)
     if not removed:
         return lights
     if any(removed.intersection(zone.get("targets", [])) for zone in zones):

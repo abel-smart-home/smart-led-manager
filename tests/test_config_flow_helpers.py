@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 from homeassistant.data_entry_flow import FlowResultType
@@ -93,6 +94,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_user_flow_creates_backward_compatible_empty_catalog(self) -> None:
         flow = SmartLEDManagerConfigFlow()
+        flow.hass = SimpleNamespace(
+            states={"light.one": SimpleNamespace(attributes={})}
+        )
         flow.async_set_unique_id = AsyncMock()
         flow._abort_if_unique_id_configured = Mock()
 
@@ -103,6 +107,16 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["options"][CONF_ZONES], [])
         self.assertEqual(result["options"][CONF_MODES], [])
         flow.async_set_unique_id.assert_awaited_once_with(DOMAIN)
+
+    async def test_user_flow_rejects_unknown_light_before_storing_authorization(self):
+        flow = SmartLEDManagerConfigFlow()
+        flow.hass = SimpleNamespace(states={})
+        flow.async_set_unique_id = AsyncMock()
+        flow._abort_if_unique_id_configured = Mock()
+        result = await flow.async_step_user({CONF_LIGHTS: ["light.not_installed"]})
+        self.assertEqual(result["type"], FlowResultType.FORM)
+        self.assertEqual(result["errors"][CONF_LIGHTS], "light_not_available")
+        flow.async_set_unique_id.assert_not_awaited()
 
 
 if __name__ == "__main__":

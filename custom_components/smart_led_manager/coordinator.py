@@ -156,6 +156,7 @@ class SmartLEDCoordinator:
         self._unsub_lights: Callable[[], None] | None = None
         self._manual_activated: dict[str, Any] = {}
         self._persisted_request_ids: set[str] = set()
+        self._unrestored_mode_requests: list[dict[str, Any]] = []
         self._recovery_tasks: dict[str, asyncio.Task[None]] = {}
         self._availability_tasks: dict[str, asyncio.Task[None]] = {}
         self._availability_pending: set[str] = set()
@@ -178,7 +179,7 @@ class SmartLEDCoordinator:
                 try:
                     request = Request.from_dict(item)
                     self.targets.resolve(request.targets)
-                except (TypeError, ValueError) as err:
+                except (TypeError, ValueError, OverflowError) as err:
                     rejected += 1
                     if item.get(
                         "module"
@@ -192,8 +193,15 @@ class SmartLEDCoordinator:
                         err,
                     )
                     continue
-                if request.request_id.startswith(_NOTICE_REQUEST_PREFIX):
+                if not request.persistent or request.request_id.startswith(
+                    _NOTICE_REQUEST_PREFIX
+                ):
                     storage_changed = True
+                    continue
+                if not self.catalog_valid and ModeManager.is_internal_request(request):
+                    # A rejected catalog is not evidence that its modes were
+                    # deleted. Keep their selections dormant for catalog repair.
+                    self._unrestored_mode_requests.append(item)
                     continue
                 authorized.append(request)
             if rejected:
@@ -600,7 +608,9 @@ class SmartLEDCoordinator:
         """Read the selected modes and their effective targets."""
         return self.modes.snapshot(self._winners)
 
-    async def async_shutdown(self, reload: ConfigurationReload | None = None) -> None:
+    async def async_shutdown(
+        self, reload: ConfigurationReload | None = None, *, save: bool = True
+    ) -> None:
         """Release every listener and task without blind physical restoration."""
         self._started = False
         if self._unsub_lights is not None:
@@ -621,7 +631,8 @@ class SmartLEDCoordinator:
             await self.animations.async_shutdown()
             if reload is not None and reload.active:
                 reload.snapshot = await self._async_snapshot_transient_runs()
-            await self._async_save()
+            if save:
+                await self._async_save()
         self.status = "stopped"
         self._notify_listeners()
 
@@ -718,7 +729,7 @@ class SmartLEDCoordinator:
 
     async def _async_save(self) -> None:
         serialized = await self.engine.async_serialize(persistent_only=True)
-        await self.storage.async_save(serialized)
+        await self.storage.async_save([*serialized, *self._unrestored_mode_requests])
         self._persisted_request_ids = {str(item["request_id"]) for item in serialized}
 
     async def _async_schedule_expiry(self) -> None:

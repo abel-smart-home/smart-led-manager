@@ -2,17 +2,26 @@
 
 from __future__ import annotations
 
+import json
+import os
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.core import HomeAssistant
 
 from custom_components.smart_led_manager import async_remove_entry
 from custom_components.smart_led_manager.const import (
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
-from custom_components.smart_led_manager.storage import SmartLEDStorage
+from custom_components.smart_led_manager.storage import (
+    SmartLEDStorage,
+    StorageFormatError,
+)
 
 
 class _MemoryStore:
@@ -24,8 +33,8 @@ class _MemoryStore:
         del item
         return cls
 
-    def __init__(self, hass, version, key, *, minor_version) -> None:
-        del hass, version, minor_version
+    def __init__(self, hass, version, key, *, minor_version, atomic_writes) -> None:
+        del hass, version, minor_version, atomic_writes
         self.key = key
 
     async def async_load(self):
@@ -57,6 +66,7 @@ class StorageTests(unittest.IsolatedAsyncioTestCase):
             STORAGE_VERSION,
             "smart_led_manager.entry-123",
             minor_version=STORAGE_MINOR_VERSION,
+            atomic_writes=True,
         )
 
     async def test_loads_only_mapping_items_from_request_list(self) -> None:
@@ -68,12 +78,23 @@ class StorageTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(await self.storage.async_load(), [valid])
 
-    async def test_missing_or_malformed_payload_loads_as_empty(self) -> None:
-        """A missing or incompatible store has a safe empty interpretation."""
-        for payload in (None, [], {"requests": None}, {"requests": {}}):
+    async def test_missing_store_loads_as_empty(self) -> None:
+        self.store.async_load.return_value = None
+        self.assertEqual(await self.storage.async_load(), [])
+
+    async def test_incompatible_payload_fails_without_writing(self) -> None:
+        for payload in ([], {}, {"requests": None}, {"requests": {}}):
             with self.subTest(payload=payload):
                 self.store.async_load.return_value = payload
-                self.assertEqual(await self.storage.async_load(), [])
+                with self.assertRaisesRegex(ValueError, "Stored requests"):
+                    await self.storage.async_load()
+        self.store.async_save.assert_not_awaited()
+
+    async def test_invalid_store_envelope_is_reported_without_writing(self) -> None:
+        self.store.async_load.side_effect = KeyError("version")
+        with self.assertRaisesRegex(ValueError, "storage envelope"):
+            await self.storage.async_load()
+        self.store.async_save.assert_not_awaited()
 
     async def test_save_and_remove_delegate_to_home_assistant_store(self) -> None:
         """The wrapper preserves the versioned envelope and removal call."""
@@ -102,6 +123,57 @@ class StorageTests(unittest.IsolatedAsyncioTestCase):
             reinstalled = SmartLEDStorage(hass, entry.entry_id)
 
             self.assertEqual(await reinstalled.async_load(), [])
+
+
+@pytest.mark.parametrize("payload", [b"", b"not JSON", b'{"version":1,"data":'])
+@pytest.mark.skipif(
+    os.name == "nt", reason="HA corruption backup filenames contain colons"
+)
+async def test_real_store_quarantines_invalid_json(tmp_path: Path, payload: bytes):
+    hass = HomeAssistant(str(tmp_path))
+    path = tmp_path / ".storage" / "smart_led_manager.repro"
+    path.parent.mkdir()
+    path.write_bytes(payload)
+    try:
+        assert await SmartLEDStorage(hass, "repro").async_load() == []
+        assert not path.exists()
+        retained = list(path.parent.glob(path.name + ".corrupt.*"))
+        assert len(retained) == 1
+        assert retained[0].read_bytes() == payload
+    finally:
+        await hass.async_stop(force=True)
+
+
+@pytest.mark.parametrize(
+    ("payload", "reject"),
+    [
+        (None, False),
+        ({"version": 1, "data": {"requests": []}}, False),
+        ({"version": 1, "data": []}, True),
+        ({"version": 1, "data": {"requests": {}}}, True),
+        ({"data": {"requests": []}}, True),
+        ({"version": 999, "data": {"requests": []}}, True),
+    ],
+)
+async def test_real_store_checks_envelope_without_overwriting(
+    tmp_path: Path, payload, reject
+):
+    hass = HomeAssistant(str(tmp_path))
+    path = tmp_path / ".storage" / "smart_led_manager.repro"
+    path.parent.mkdir()
+    if payload is not None:
+        path.write_text(json.dumps(payload), encoding="utf-8")
+    before = path.read_bytes() if path.exists() else None
+    try:
+        storage = SmartLEDStorage(hass, "repro")
+        if reject:
+            with pytest.raises(StorageFormatError):
+                await storage.async_load()
+        else:
+            assert await storage.async_load() == []
+        assert (path.read_bytes() if path.exists() else None) == before
+    finally:
+        await hass.async_stop(force=True)
 
 
 if __name__ == "__main__":

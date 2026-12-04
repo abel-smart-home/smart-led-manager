@@ -19,7 +19,12 @@ from homeassistant.const import (
 from homeassistant.core import Context, State
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.smart_led_manager.const import CONF_LIGHTS, MODULE_NOTIFICATION
+from custom_components.smart_led_manager.const import (
+    CONF_LIGHTS,
+    CONF_MODES,
+    MODULE_MODE,
+    MODULE_NOTIFICATION,
+)
 from custom_components.smart_led_manager.controllers.base import (
     ApplyResult,
     ApplyStatus,
@@ -338,6 +343,47 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({change.target for change in changes}, {"light.allowed"})
         self.assertIn("Ignored 2", coordinator.last_error)
         track_state.assert_called_once()
+
+    @patch(
+        "custom_components.smart_led_manager.coordinator.async_track_state_change_event"
+    )
+    @patch("custom_components.smart_led_manager.coordinator.SmartLEDStorage")
+    async def test_catalog_rejection_does_not_delete_saved_mode_selection(
+        self, storage_type, track_state
+    ) -> None:
+        selected = {
+            **_request("smart_led_manager:mode:saved", "light.allowed").to_dict(),
+            "module": MODULE_MODE,
+        }
+        storage = storage_type.return_value
+        storage.async_load = AsyncMock(return_value=[selected])
+        storage.async_save = AsyncMock()
+        entry = SimpleNamespace(
+            entry_id="entry-1",
+            data={CONF_LIGHTS: ["light.allowed"]},
+            options={
+                CONF_MODES: [
+                    {
+                        "mode_id": "saved",
+                        "zone_id": "missing",
+                        "name": "Saved",
+                        "targets": ["light.allowed"],
+                    }
+                ]
+            },
+        )
+        coordinator = SmartLEDCoordinator(SimpleNamespace(), entry)
+        coordinator.rules.async_setup = AsyncMock()
+        coordinator._async_apply_changes = AsyncMock()
+        coordinator._async_schedule_expiry = AsyncMock()
+        track_state.return_value = Mock()
+
+        await coordinator.async_initialize()
+        self.assertFalse(coordinator.catalog_valid)
+        self.assertEqual(await coordinator.engine.async_requests(), ())
+        storage.async_save.assert_not_awaited()
+        await coordinator._async_save()
+        storage.async_save.assert_awaited_once_with([selected])
 
     async def test_available_event_contains_recovery_task_exception(self) -> None:
         """A premature ZHA availability event cannot leak its send failure."""

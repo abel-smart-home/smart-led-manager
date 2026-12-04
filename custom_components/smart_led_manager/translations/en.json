@@ -12,6 +12,8 @@
     },
     "error": {
       "at_least_one_light": "Select at least one light",
+      "light_not_available": "Select a light that is present in Home Assistant.",
+      "target_not_managed": "Select individual light entities.",
       "group_not_authorized": "Select individual lights. Groups cannot be authorized as lights."
     },
     "abort": {
@@ -578,6 +580,7 @@
       "invalid_engine_preference": "Choose valid tie-break and manual control options.",
       "invalid_command_interval": "Enter 0.10 to 10 seconds in increments of 0.05.",
       "target_not_managed": "Every target must be a managed light",
+      "light_not_available": "Select a light that is present in Home Assistant.",
       "invalid_color_points": "Use value:R,G,B entries separated by semicolons, with at least two unique values",
       "invalid_or_duplicate_color_point": "Use one finite value and an RGB color that does not duplicate another point",
       "at_least_two_color_points": "Add at least two unique color points before saving",
@@ -738,6 +741,9 @@
     },
     "managed_notice_request": {
       "message": "This request ID belongs to the saved notice catalog."
+    },
+    "invalid_storage_format": {
+      "message": "Smart LED Manager could not read its saved requests. Restore a compatible backup of the integration's storage."
     },
     "not_configured": {
       "message": "Smart LED Manager is not configured."

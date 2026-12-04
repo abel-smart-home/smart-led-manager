@@ -55,6 +55,7 @@ from custom_components.smart_led_manager.const import (
     SERVICE_CANCEL,
     SERVICE_NOTIFY,
     SERVICE_RUN_NOTICE,
+    STORAGE_KEY,
 )
 from custom_components.smart_led_manager.coordinator import SmartLEDCoordinator
 from custom_components.smart_led_manager.models import LightCommand, Request, utc_now
@@ -111,6 +112,98 @@ async def test_config_flow_creates_allowlisted_entry(hass) -> None:
     assert result["options"][CONF_TIE_BREAKER] == "newest"
     assert result["options"][CONF_MANUAL_POLICY] == "service_only"
     assert result["options"][CONF_MIN_COMMAND_INTERVAL] > 0
+
+
+async def test_native_options_reject_future_light_and_keep_offline_authorization(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_LIGHTS: ["light.previously_managed"]}, minor_version=2
+    )
+    entry.add_to_hass(hass)
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    flow_id = menu["flow_id"]
+    await hass.config_entries.options.async_configure(
+        flow_id, {"next_step_id": "lights"}
+    )
+    invalid = await hass.config_entries.options.async_configure(
+        flow_id, {CONF_LIGHTS: ["light.previously_managed", "light.not_installed"]}
+    )
+    assert invalid["type"] is FlowResultType.FORM
+    assert invalid["errors"] == {CONF_LIGHTS: "light_not_available"}
+    assert CONF_LIGHTS not in entry.options
+    valid = await hass.config_entries.options.async_configure(
+        flow_id, {CONF_LIGHTS: ["light.previously_managed"]}
+    )
+    assert valid["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_startup_restores_safe_neighbours_of_corrupt_storage(hass, hass_storage):
+    target, outside = "light.strip", "light.outside"
+    for light in (target, outside):
+        hass.states.async_set(light, STATE_ON, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    sent = []
+
+    async def record(call):
+        sent.append((call.service, call.data["entity_id"]))
+
+    for service in (SERVICE_TURN_OFF, SERVICE_TURN_ON):
+        hass.services.async_register("light", service, record)
+    good = Request(
+        request_id="durable:safe",
+        source="test",
+        name="Safe",
+        module="scene",
+        targets=frozenset({target}),
+        priority=50,
+        command=LightCommand(turn_on=False),
+        persistent=True,
+    ).to_dict()
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_LIGHTS: [target]}, minor_version=2
+    )
+    entry.add_to_hass(hass)
+    key = STORAGE_KEY.format(entry_id=entry.entry_id)
+    hass_storage[key] = {
+        "version": 1,
+        "data": {
+            "requests": [
+                {"request_id": "incomplete"},
+                {
+                    **good,
+                    "request_id": "bad_boolean",
+                    "priority": 90,
+                    "command": {**good["command"], "turn_on": "false"},
+                },
+                {**good, "request_id": "outside", "targets": [outside]},
+                {
+                    **good,
+                    "request_id": "smart_led_manager:mode:removed",
+                    "module": "mode",
+                },
+                {
+                    **good,
+                    "request_id": "transient",
+                    "persistent": False,
+                    "priority": 99,
+                },
+                {**good, "command": {**good["command"], "turn_on": True}},
+                good,
+            ]
+        },
+    }
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert sent == [(SERVICE_TURN_OFF, target)]
+    runtime = await entry.runtime_data.async_diagnostics()
+    assert runtime["winners"] == {target: good["request_id"]}
+    assert [row["request_id"] for row in runtime["requests"]] == [good["request_id"]]
+    assert runtime["last_error"] == {"kind": "invalid_storage"}
+    assert hass_storage[key]["data"]["requests"] == [good]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await entry.runtime_data.engine.async_winner(target) is not None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert all(
+        service == SERVICE_TURN_OFF and light == target for service, light in sent
+    )
 
 
 async def test_recovery_real_report_verifies_without_blocking_another_light(

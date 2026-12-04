@@ -59,6 +59,42 @@ class ModelTests(unittest.TestCase):
 
         self.assertEqual(Request.from_dict(serialized), request)
 
+    def test_stored_request_rejects_ambiguous_json_scalar_types(self) -> None:
+        bad_fields = {
+            "request_id": 7,
+            "priority": "70",
+            "active": "false",
+            "persistent": 1,
+            "allow_turn_on": "false",
+        }
+        for field, bad in bad_fields.items():
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                Request.from_dict({**make_request().to_dict(), field: bad})
+
+        for field, bad in {
+            "turn_on": "false",
+            "brightness": 10.8,
+            "transition": "0",
+            "effect": 1,
+        }.items():
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                LightCommand.from_dict({**LightCommand().to_dict(), field: bad})
+
+        for field, bad in {"interval": "1", "repetitions": True}.items():
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                AnimationSpec.from_dict({**AnimationSpec().to_dict(), field: bad})
+
+    def test_legacy_request_keeps_missing_optional_defaults(self) -> None:
+        data = make_request(command=LightCommand(turn_on=False)).to_dict()
+        for field in ("active", "allow_turn_on", "persistent", "temporary_policy"):
+            data.pop(field)
+        data["command"].pop("animation")
+        request = Request.from_dict(data)
+        self.assertTrue(request.active)
+        self.assertTrue(request.allow_turn_on)
+        self.assertFalse(request.command.turn_on)
+        self.assertFalse(request.persistent)
+
     def test_request_rejects_naive_timestamps(self) -> None:
         with self.assertRaisesRegex(ValueError, "timezone-aware"):
             make_request(activated_at=datetime(2026, 1, 1), updated_at=NOW)

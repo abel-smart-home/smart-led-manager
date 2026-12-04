@@ -76,7 +76,6 @@ from .modules.rule_templates import template_source_error
 from .modules.targeting import (
     AdvancedTargetError,
     AdvancedTargetResolver,
-    is_aggregate_light,
 )
 
 _STATE_SOURCE_DOMAINS = [
@@ -217,11 +216,12 @@ class SmartLEDManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         """Create the single integration entry."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            lights = list(dict.fromkeys(user_input[CONF_LIGHTS]))
-            if not lights:
-                errors[CONF_LIGHTS] = "at_least_one_light"
-            elif any(is_aggregate_light(self.hass, light) for light in lights):
-                errors[CONF_LIGHTS] = "group_not_authorized"
+            try:
+                lights = validate_managed_lights(
+                    self.hass, (), user_input[CONF_LIGHTS], [], []
+                )
+            except ModeValidationError as err:
+                errors[CONF_LIGHTS] = err.key
             else:
                 await self.async_set_unique_id(DOMAIN)
                 self._abort_if_unique_id_configured()

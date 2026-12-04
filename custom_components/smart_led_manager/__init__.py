@@ -9,6 +9,7 @@ from copy import deepcopy
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
@@ -22,7 +23,7 @@ from .services import (
     async_update_mode_schemas,
     async_update_notice_schema,
 )
-from .storage import SmartLEDStorage
+from .storage import SmartLEDStorage, StorageFormatError
 from .visual_editor import (
     async_clear_visual_editor_state,
     async_finish_visual_editor_unload,
@@ -65,32 +66,48 @@ async def async_setup_entry(
     snapshot = (
         reload.take(entry.entry_id, options_revision(entry.options)) if reload else ()
     )
-    if snapshot:
-        await coordinator.async_initialize(defer_dispatch=True)
-    else:
-        await coordinator.async_initialize()
-    async_reconcile_registries(
-        hass,
-        entry,
-        coordinator.modes,
-        cleanup=coordinator.catalog_valid,
-    )
-    entry.runtime_data = coordinator
-    hass.data.setdefault(DOMAIN, {}).setdefault("entries", {})[entry.entry_id] = (
-        coordinator
-    )
-    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    entries = domain_data.setdefault("entries", {})
+    forwarding = False
     try:
+        if snapshot:
+            await coordinator.async_initialize(defer_dispatch=True)
+        else:
+            await coordinator.async_initialize()
+        async_reconcile_registries(
+            hass, entry, coordinator.modes, cleanup=coordinator.catalog_valid
+        )
+        entry.runtime_data = coordinator
+        entries[entry.entry_id] = coordinator
+        entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+        forwarding = True
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         await async_register_visual_editor_panel(hass, entry)
         if snapshot:
             await coordinator.async_finish_configuration_reload(snapshot)
         async_update_notice_schema(hass, coordinator.notice_choices())
         async_update_mode_schemas(hass, coordinator.modes)
+    except StorageFormatError as err:
+        raise ConfigEntryError(
+            "Smart LED Manager storage is incompatible. Restore the matching backup.",
+            translation_domain=DOMAIN,
+            translation_key="invalid_storage_format",
+        ) from err
     except (Exception, asyncio.CancelledError):
-        if snapshot:
-            hass.data[DOMAIN]["entries"].pop(entry.entry_id, None)
-            await coordinator.async_shutdown()
+        entries.pop(entry.entry_id, None)
+        await coordinator.async_shutdown(save=False)
+        if forwarding:
+            try:
+                if not await hass.config_entries.async_unload_platforms(
+                    entry, PLATFORMS
+                ):
+                    _LOGGER.error(
+                        "Smart LED Manager platforms could not be unloaded after setup failed"
+                    )
+            except Exception:
+                _LOGGER.exception(
+                    "Could not clean up Smart LED Manager platforms after setup failed"
+                )
+        async_finish_visual_editor_unload(hass, entry)
         raise
     return True
 

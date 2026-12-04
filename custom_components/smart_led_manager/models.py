@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
+from math import isfinite
 from types import MappingProxyType
 from typing import Any, Self
 
@@ -131,15 +132,17 @@ class AnimationSpec:
         colors = value.get("colors", [])
         if not isinstance(colors, list):
             raise ValueError("animation colors must be a list")
+        interval = value.get("interval", 1.0)
+        repetitions = value.get("repetitions")
+        if type(interval) not in (int, float) or not isfinite(interval):
+            raise ValueError("animation interval must be a finite number")
+        if repetitions is not None and type(repetitions) is not int:
+            raise ValueError("animation repetitions must be an integer")
         return cls(
             kind=AnimationKind(str(value.get("kind", AnimationKind.NONE.value))),
             colors=tuple(validate_rgb(color) for color in colors),
-            interval=float(value.get("interval", 1.0)),
-            repetitions=(
-                int(value["repetitions"])
-                if value.get("repetitions") is not None
-                else None
-            ),
+            interval=interval,
+            repetitions=repetitions,
         )
 
 
@@ -190,20 +193,26 @@ class LightCommand:
         animation = value.get("animation", {})
         if not isinstance(animation, Mapping):
             raise ValueError("animation must be an object")
+        turn_on = value.get("turn_on")
+        brightness = value.get("brightness")
+        transition = value.get("transition")
+        effect = value.get("effect")
+        if not isinstance(turn_on, bool):
+            raise ValueError("turn_on must be boolean")
+        if brightness is not None and type(brightness) is not int:
+            raise ValueError("brightness must be an integer")
+        if transition is not None and (
+            type(transition) not in (int, float) or not isfinite(transition)
+        ):
+            raise ValueError("transition must be a finite number")
+        if effect is not None and not isinstance(effect, str):
+            raise ValueError("effect must be a string")
         return cls(
-            turn_on=bool(value.get("turn_on", True)),
+            turn_on=turn_on,
             color=validate_rgb(color) if color is not None else None,
-            brightness=(
-                int(value["brightness"])
-                if value.get("brightness") is not None
-                else None
-            ),
-            transition=(
-                float(value["transition"])
-                if value.get("transition") is not None
-                else None
-            ),
-            effect=str(value["effect"]) if value.get("effect") is not None else None,
+            brightness=brightness,
+            transition=transition,
+            effect=effect,
             animation=AnimationSpec.from_dict(animation),
         )
 
@@ -336,16 +345,28 @@ class Request:
             raise ValueError("command must be an object")
         if not isinstance(metadata, Mapping):
             raise ValueError("metadata must be an object")
+        for field_name in ("request_id", "source", "name", "module"):
+            if not isinstance(value[field_name], str):
+                raise ValueError(f"{field_name} must be a string")
+        if type(value["priority"]) is not int:
+            raise ValueError("priority must be an integer")
+        for field_name, default in (
+            ("active", True),
+            ("allow_turn_on", True),
+            ("persistent", False),
+        ):
+            if not isinstance(value.get(field_name, default), bool):
+                raise ValueError(f"{field_name} must be boolean")
         expires_at = value.get("expires_at")
         return cls(
-            request_id=str(value["request_id"]),
-            source=str(value["source"]),
-            name=str(value["name"]),
-            module=str(value["module"]),
+            request_id=value["request_id"],
+            source=value["source"],
+            name=value["name"],
+            module=value["module"],
             targets=frozenset(targets),
-            priority=int(value["priority"]),
+            priority=value["priority"],
             command=LightCommand.from_dict(command),
-            active=bool(value.get("active", True)),
+            active=value.get("active", True),
             activated_at=_parse_datetime(
                 value["activated_at"], field_name="activated_at"
             ),
@@ -355,8 +376,8 @@ class Request:
                 if expires_at is not None
                 else None
             ),
-            allow_turn_on=bool(value.get("allow_turn_on", True)),
-            persistent=bool(value.get("persistent", False)),
+            allow_turn_on=value.get("allow_turn_on", True),
+            persistent=value.get("persistent", False),
             restoration_policy=RestorationPolicy(
                 str(value.get("restoration_policy", RestorationPolicy.NEXT_VALID.value))
             ),
