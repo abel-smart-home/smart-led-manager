@@ -148,7 +148,9 @@ diez segundos. El límite de la invocación es independiente de la
 transición de la luz, la verificación y los reintentos de D.1. Una
 cancelación durante la invocación invalida la última firma porque la
 orden antigua pudo llegar al destino. El siguiente ganador compara y
-envía su intención con los mismos límites de comunicación. La descarga
+envía su intención con los mismos límites de comunicación. Para omitir
+una orden por coincidencia con el estado, el reporte debe ser al menos
+tan reciente como la última orden enviada. La descarga
 detiene el transporte antes de esperar el bloqueo de mutaciones. En una
 recarga se transfieren en memoria las marcas de tiempo y las entregas
 inciertas para los destinos todavía autorizados. La recarga ordinaria

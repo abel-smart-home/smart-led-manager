@@ -672,6 +672,34 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, ["turn_on", "turn_off"])
         self.assertFalse(physical_on)
 
+    async def test_off_replaces_an_unverified_order_despite_an_older_off_report(
+        self,
+    ) -> None:
+        target = "light.strip"
+        hass = _Hass(_state(STATE_OFF))
+        controller = RGBLightController(
+            hass, minimum_interval=0.1, confirmation_window=5
+        )
+        self.addAsyncCleanup(controller.async_shutdown)
+        checking = asyncio.Event()
+
+        async def confirm(*_args) -> None:
+            checking.set()
+            await asyncio.Future()
+
+        initial = await controller.async_apply(target, LightCommand())
+        self.assertTrue(initial.verify_pending)
+        with patch.object(controller, "_async_confirm", side_effect=confirm):
+            verify = asyncio.create_task(controller.async_retry(target))
+            await asyncio.wait_for(checking.wait(), timeout=1)
+            await controller.async_cancel(target)
+            self.assertEqual((await verify).status, ApplyStatus.SUPERSEDED)
+        result = await controller.async_apply(target, LightCommand(turn_on=False))
+        self.assertEqual(result.status, ApplyStatus.APPLIED)
+        self.assertEqual(
+            [service for _, service, _ in hass.services.calls], ["turn_on", "turn_off"]
+        )
+
     async def test_reconnection_does_not_cancel_the_waiter_for_the_same_intent(
         self,
     ) -> None:

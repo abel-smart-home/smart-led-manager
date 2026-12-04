@@ -61,6 +61,7 @@ class DispatchHistory:
     """Rate limits and uncertain deliveries, without retained commands or tasks."""
 
     last_sent: Mapping[str, float]
+    last_issued_at: Mapping[str, datetime]
     last_global_sent: float
     contexts: Mapping[str, float]
     force_send: frozenset[str]
@@ -184,6 +185,7 @@ class RGBLightController:
         self._confirmations: dict[str, _Confirmation] = {}
         self._delivery: dict[str, dict[str, object]] = {}
         self._last_sent: dict[str, float] = {}
+        self._last_issued_at: dict[str, datetime] = {}
         self._last_global_sent = 0.0
         self._last_signature: dict[str, tuple[object, ...]] = {}
         self._force_send: set[str] = set()
@@ -240,6 +242,7 @@ class RGBLightController:
         """Copy the transport state that a reloaded controller can safely reuse."""
         return DispatchHistory(
             self._last_sent.copy(),
+            self._last_issued_at.copy(),
             self._last_global_sent,
             self._contexts.copy(),
             frozenset(self._force_send),
@@ -252,6 +255,11 @@ class RGBLightController:
         self._last_sent.update(
             (target, timestamp)
             for target, timestamp in previous.last_sent.items()
+            if target in authorized
+        )
+        self._last_issued_at.update(
+            (target, timestamp)
+            for target, timestamp in previous.last_issued_at.items()
             if target in authorized
         )
         self._last_global_sent = previous.last_global_sent
@@ -587,11 +595,15 @@ class RGBLightController:
                 if target not in self._force_send:
                     if self._last_signature.get(target) == signature:
                         return ApplyResult(target, ApplyStatus.DEDUPLICATED)
-                    if _state_matches(state, desired.command):
+                    issued = self._last_issued_at.get(target)
+                    if (
+                        issued is None or state.last_reported >= issued
+                    ) and _state_matches(state, desired.command):
                         self._last_signature[target] = signature
                         return ApplyResult(target, ApplyStatus.ALREADY_MATCHED)
                 context = Context()
                 started = utc_now()
+                self._last_issued_at[target] = started
                 self._last_global_sent = monotonic()
                 self._last_sent[target] = self._last_global_sent
                 self._contexts[context.id] = self._last_global_sent
