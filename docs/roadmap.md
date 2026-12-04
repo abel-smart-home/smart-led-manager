@@ -188,7 +188,7 @@ adaptativa permanecen en beta.1.
 
 | Etapa | Alcance aprobado |
 | --- | --- |
-| D.4.1 | Preparación, auditoría y estabilización en laboratorio. Incluye ConfigEntry, M-10, M-15, almacenamiento, instalación, reversión y matriz técnica. [Auditoría](d41-audit.md) · [Aceptación D41-01 a D41-10](haos-d41-checks.md). |
+| D.4.1 | Preparación, auditoría y estabilización en laboratorio. Incluye ConfigEntry, M-10, M-15, almacenamiento, instalación, reversión y matriz técnica. La revisión técnica cubre detección manual en descarga y fallo de escritura. La aprobación del propietario sigue pendiente. [Auditoría](d41-audit.md) · [Aceptación D41-01 a D41-10](haos-d41-checks.md). |
 | D.4.2 | Validación física individual con una tira. [Preparación para Raspberry Pi 5 y ZHA](haos-d42-preparation.md). |
 | D.4.3 | Independencia y grupos con dos controladores Zigbee. |
 | D.4.4 | Matter Hub y Alexa reales. |

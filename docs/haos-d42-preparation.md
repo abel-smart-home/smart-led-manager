@@ -31,7 +31,7 @@ propietario autorice la etapa y apruebe el SHA que se instalará.
 ## Instalar el candidato que se apruebe
 
 El candidato de D.4.1 que espera revisión es
-`51256f5d3ad8d696c85be5972f0da5e6f8863486`. La entrega identifica su
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. La entrega identifica su
 ZIP y su huella. [Seguimiento de publicación](release.md#candidato-de-estabilización-d41).
 
 1. Comprueba el SHA y el SHA-256 del ZIP aprobado para D.4.2.

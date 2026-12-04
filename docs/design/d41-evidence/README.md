@@ -44,3 +44,26 @@ El ZIP de las capturas de CI se verificó con SHA-256
 La huella del ZIP de la regresión de caché es
 `9cbdcd630e3d73a0ce88d08017545301d6d4db60f58d167995b430e5669d0acc`.
 [Artefacto de las capturas](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47402115939/artifacts/15877526429).
+
+## Instalación directa del candidato revisado
+
+La revisión `ea39287f7a8f508966c4c48f68470ad6b024684e` se instaló
+desde el ZIP cotejado contra Git. En un clon separado con HAOS 18.4
+y Core 2026.11.3 se comprobó la huella del ZIP y se extrajo allí,
+con un directorio de configuración vacío y las luces Demo. Esta
+configuración se estrenó con D.4.1. La migración desde D.3.1 conserva
+su registro anterior.
+
+| Comprobación | Evidencia |
+| --- | --- |
+| Instalación, modo Encendida, modo Apagada, regla, aviso y persistencia tras reiniciar Core | [Registro del candidato](candidate-clean-install.json) |
+| Confirmación nativa al eliminar desde Dispositivos y servicios | [Captura de la confirmación](candidate-native-removal.png) |
+| Cinco secciones tras reinstalar con catálogo vacío | [Captura del panel reinstalado](candidate-clean-panel.png) |
+
+La eliminación normal retiró la entrada, el panel lateral y las
+entidades activas del componente. La navegación a Vista general e
+Integraciones funcionó en el mismo perfil al reabrir su sesión de
+automatización. El navegador no registró excepciones durante la
+eliminación normal. En una repetición separada, un DELETE por API con
+el panel todavía abierto reprodujo el error de `_panel_custom` en
+`frontend_latest`. Core eliminó correctamente ambas entradas.

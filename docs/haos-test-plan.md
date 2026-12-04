@@ -1248,9 +1248,10 @@ estabilidad prolongada esperan autorización para su etapa.
 
 ## Resultados técnicos de D.4.1
 
-El trabajo conserva D.3.1 como base recuperable. El candidato
-`51256f5d3ad8d696c85be5972f0da5e6f8863486` se entrega para revisión
-del propietario. Las entidades de la VM son Demo.
+El trabajo conserva D.3.1 como base recuperable. El primer candidato
+`51256f5d3ad8d696c85be5972f0da5e6f8863486` corresponde a las pruebas
+históricas que siguen. El candidato revisado se registra más abajo.
+Las entidades de ambas VMs son Demo.
 
 - **D41-01 y D41-02.** Se cotejaron remoto, artefacto y árbol Git de la
   base. Las regresiones comprueban el cierre del runtime después de un
@@ -1261,7 +1262,9 @@ del propietario. Las entidades de la VM son Demo.
   incluso después de reiniciar Core. El modo nuevo con el mismo nombre
   recibió nuevos IDs de definición y de registro. La misma cadena
   legible `entity_id` volvió a estar disponible para HA. El script
-  previo conservó su referencia y la acción con el ID eliminado se rechazó.
+  previo utilizaba la acción nativa con `mode_id`. Esa acción rechazó
+  el ID eliminado. Una orden directa al `entity_id` del interruptor
+  tiene el comportamiento de Home Assistant si se reutiliza el nombre.
 - **D41-04.** M-15 pasó las comprobaciones de destino directo, grupos
   anidados, duplicados, ciclos y cambios de membresía. También se
   comprobó la autorización por servicios y WebSocket, el rechazo de
@@ -1325,3 +1328,31 @@ puntos en la fecha se ejecutan en Linux.
 
 [Evidencias D.4.1](design/d41-evidence/README.md) ·
 [Aceptación D41-01 a D41-10](haos-d41-checks.md).
+
+### Observaciones de revisión D.4.1
+
+El nuevo candidato es `ea39287f7a8f508966c4c48f68470ad6b024684e`. La
+revisión del propietario sigue pendiente. Se registran por separado
+la instalación limpia nueva y las pruebas de actualización históricas.
+
+| Observación | Resultado técnico |
+| --- | --- |
+| OBS-D41-01 · Detección manual | Las seis combinaciones de política y momento de descarga fallaron en la base. Las regresiones confirman que una detección sin admitir no toca el motor, la entrega, los vencimientos ni el Store. El sucesor conserva el cambio permanente admitido antes de parar y descarta el temporal al volver a iniciar. Se verificaron detecciones consecutivas. |
+| OBS-D41-02 · Eliminación | En Core 2026.11.3, la ruta normal desde Integraciones registró HTTP 200, retiró la ConfigEntry y el panel, y dejó cero entidades activas del componente. Vista general e Integraciones siguieron accesibles. Con el panel abierto y DELETE por API se reprodujo `_panel_custom` en el frontend nativo. |
+| OBS-D41-03 · Instalación directa | Configuración nueva con el ZIP final, una sola ConfigEntry, dos Demo explícitas, cinco secciones, zona, modo Encendida, modo Apagada, regla P40 y aviso P90 de 5 segundos. Sala volvió a apagado al vencer el aviso. Tras reiniciar se conservaron la selección y las definiciones. La reinstalación obtuvo un ID nuevo y catálogo vacío. |
+| OBS-D41-04 · Escritura interrumpida | Se interrumpió el reemplazo atómico tras escribir el temporal y se comprobó con Store real que el definitivo conservó los bytes válidos previos. La acción nativa devolvió un error, también al repetir la misma selección con el fallo activo. Se verificaron arranque posterior y éxito tras un reintento explícito. |
+| OBS-D41-05 · Trazabilidad | La solicitud archivada contiene diez IDs explícitos. La guía preserva esos IDs y añade dos filas de equivalencia para las comprobaciones transversales de esta revisión. Contiene pasos con dos Demo, colores, prioridades, duración, criterios y limpieza. |
+
+Linux aprobó 339 pruebas en cada Core `2026.11.0`, `2026.11.2` y
+`2026.11.3`, con 86,90 % de cobertura con ramas. Ruff, 21 pruebas
+frontend, Chromium, `browser_update`, Hassfest y HACS/Marketplace
+aprobaron. En Windows pasaron 294 pruebas con 80,42 % de cobertura
+de su subconjunto. Se conservan las tres exclusiones por el nombre
+de archivo de la cuarentena y la matriz Linux ejecuta la integración
+completa.
+[CI del candidato revisado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47445579074) ·
+[Validadores](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47445578948).
+
+[Registro de instalación y eliminación](design/d41-evidence/candidate-clean-install.json) ·
+[Guía del propietario](haos-d41-checks.md) ·
+[Inventario físico por etapa](#comprobaciones-para-d4).

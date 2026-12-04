@@ -1,0 +1,110 @@
+{
+  "platform": "SLM-D41-CleanReview, HAOS 18.4, Core 2026.11.3, VirtualBox",
+  "sha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "zipSHA256": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da",
+  "sections": {
+    "newConfiguration": {
+      "core": "2026.11.3",
+      "entryCountBeforeInstall": 0,
+      "exactZipExtractedInGuest": true,
+      "d31NeverInstalledInThisConfiguration": true,
+      "authorizedLights": [
+        "light.office_rgbw_lights",
+        "light.living_room_rgbww_lights"
+      ],
+      "unmanaged": "light.ceiling_lights"
+    },
+    "firstInstall": {
+      "entryId": "01M91NSEEG1H4X6Q3JJ4NXEMM3",
+      "entryCount": 1,
+      "fiveSections": true,
+      "keyboardFocus": true,
+      "emptyZonesModesRulesAndNotices": true
+    },
+    "priorities": {
+      "zone": "12c90ac4329643bfa82d87af4e465b68",
+      "modeOn": "647b9f5ce4284115944ae394364eeed4",
+      "modeOff": "2cb74436bd9c45d1af82f7f208a6e461",
+      "helper": "input_boolean.presencia_demo_d41",
+      "rule": {
+        "id": "85c78881bb6744e0b0ed5a9c92b8d455",
+        "priority": 40
+      },
+      "notice": {
+        "id": "f4c50b8e9e5946d99afb5fc2cc5adeee",
+        "priority": 90,
+        "seconds": 5
+      },
+      "modePriority": 60,
+      "sequence": [
+        "rule:on",
+        "mode:on",
+        "mode:off",
+        "notice:on",
+        "mode:off"
+      ],
+      "otherLightsUnchanged": true
+    },
+    "restart": {
+      "coreRestartObserved": true,
+      "sameEntry": true,
+      "modeOffResumed": true,
+      "ruleAndNoticeKept": true
+    },
+    "reinstallAfterFirstRemoval": {
+      "entryId": "01M91P773G8P2SBENN81RP0MTD",
+      "previousEntry": "01M91NSEEG1H4X6Q3JJ4NXEMM3",
+      "emptyCatalog": true,
+      "fiveSections": true
+    },
+    "normalRemoval": {
+      "path": "/config/integrations/integration/smart_led_manager",
+      "confirmation": "Eliminar",
+      "entryRemoved": true,
+      "entitiesBefore": [
+        "sensor.smart_led_manager_engine_status",
+        "select.control_eliminacion_d41_mode",
+        "switch.control_eliminacion_d41_interruptor_eliminacion_d41"
+      ],
+      "residualActiveStates": [],
+      "browserExceptions": [],
+      "request": {
+        "method": "DELETE",
+        "url": "/api/config/config_entries/entry/01M91P773G8P2SBENN81RP0MTD",
+        "status": 200
+      },
+      "nativeNavigationInterruptedDevTools": false,
+      "sidebarDisappeared": true,
+      "overviewAndIntegrationsUsable": true,
+      "residualActiveEntities": [],
+      "navigationRecheckedWithSameProfile": true
+    },
+    "reinstall": {
+      "onlyEntry": "01M91P8F2FHBVV9J2QM4CGJ06T",
+      "previousEntry": "01M91P773G8P2SBENN81RP0MTD",
+      "differentEntryId": true,
+      "emptyCatalog": true,
+      "fiveSections": true
+    },
+    "apiRemovalWithPanelOpen": {
+      "panelPathWasOpen": true,
+      "entryRemoved": true,
+      "browserExceptions": [
+        {
+          "text": "Uncaught (in promise)",
+          "reason": "TypeError: Cannot read properties of null (reading '_panel_custom')",
+          "url": "http://127.0.0.1:18137/frontend_latest/31484.2259aeb9b62bfefd.js"
+        }
+      ]
+    },
+    "cleanup": {
+      "noSmartLedManagerEntry": true,
+      "disposableHelper": "input_boolean.presencia_demo_d41"
+    }
+  },
+  "executionNotes": [
+    "Tras reiniciar se corrigió la lectura de rule.id en la respuesta del WebSocket. Se continuó con los mismos datos, ConfigEntry y navegador.",
+    "El controlador de DevTools se reabrió con el mismo perfil para comprobar la navegación posterior. La eliminación normal se observó como DELETE 200 desde el diálogo y se comprobó por separado la ausencia de estados y registros activos.",
+    "La variante simultánea envió DELETE desde el host mientras la ruta del panel seguía abierta en Chromium."
+  ]
+}

@@ -198,12 +198,23 @@ vigencia y autorización. Si hay un error de sintaxis, Core conserva el
 archivo corrupto y ofrece una reparación. Si el envoltorio es semánticamente
 incompatible, Smart LED Manager detiene el arranque de la ConfigEntry y
 conserva el original. Con un catálogo de modos rechazado se conservan
-dormidas las selecciones recuperables. Las escrituras del Store son
-atómicas.
+dormidas las selecciones recuperables. Home Assistant hace el reemplazo
+atómico del archivo. En ejecución normal se relee la carga guardada
+porque la API nativa registra los errores de escritura y puede terminar
+sin propagarlos. Si falla la confirmación, la intención ya aplicada
+puede permanecer en la sesión. La acción informa el fallo y un
+reintento explícito puede persistirla. La descarga no confirma ni
+escribe automáticamente un cambio que quedó sin confirmar.
 
 Una carga fallida después de arrancar el runtime detiene sus tareas
 y descarga las plataformas preparadas. La ruta de error conserva el
 Store. [Auditoría D.4.1](d41-audit.md#política-de-recuperación-del-store).
+
+La detección manual optativa comprueba la vigencia del coordinador
+después de adquirir el bloqueo de mutación. Al descargar se detienen
+transporte y temporizadores y se espera la terminación de las tareas
+manuales. Una escritura que ya estaba en curso se completa antes
+de crear el coordinador sucesor.
 
 ## Destinos avanzados y autorización
 

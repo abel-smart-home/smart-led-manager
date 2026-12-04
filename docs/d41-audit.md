@@ -19,7 +19,9 @@ El candidato D.4.1 conserva la versión `0.1.0-alpha.3`.
 | D41-F03 · Alta · `__init__.py`, `async_setup_entry`; `coordinator.py`, `async_shutdown` | Tras inicializar el coordinador, un fallo de registro del panel podía dejarlo publicado y con recursos activos en un arranque normal. | Inyectar un fallo al registrar el panel después de reenviar las plataformas. `test_failed_panel_registration_stops_coordinator_without_saving` falló con la base. | Retirar el runtime, cerrar su transporte, vencimientos y listeners, y descargar las plataformas iniciadas. El cierre de un arranque fallido evita escribir el Store. Regresión de ciclo de vida y regresión de traspaso de D.2. Corregido en el candidato. |
 | D41-F04 · Media · `config_flow.py`, alta y opciones; `modules/admin_configuration.py`, `validate_managed_lights`; `visual_editor.py`, mutación de luces | El alta y las opciones nativas podían registrar una luz inexistente. Una entidad futura con ese ID quedaría en la lista sin selección posterior. | Presentar una luz inexistente al Config Flow y a Options Flow sin depender del selector. El caso del Config Flow falló con la base. | Usar la misma validación de presencia y dominio en alta, opciones y WebSocket. La lista conserva luces ya autorizadas que estén temporalmente ausentes. Regresiones de ambos formularios y comprobación de autorización en la VM. Corregido en el candidato. |
 | D41-F05 · Alta · `coordinator.py`, `async_initialize`, `_async_save`; `modules/modes.py`, reconciliación | Un catálogo de modos rechazado se cargaba vacío y el coordinador depuraba selecciones como si sus definiciones se hubieran eliminado. | Restaurar una selección válida con una definición que apunta a una zona ausente. `test_catalog_rejection_does_not_delete_saved_mode_selection` falló con la base. | Conservar dormidas las selecciones válidas de un catálogo rechazado. Un catálogo reparado vuelve a validarlas y reconstruye la intención desde sus definiciones. El runtime parcial nunca ejecuta esos modos mientras el catálogo siga rechazado. Corregido en el candidato. |
-| D41-F06 · Baja · componente nativo `ha-panel-custom` de Home Assistant | En una eliminación por API mientras seguía abierta la ruta del panel, Chromium registró un acceso a `_panel_custom` sobre un valor nulo, desde `frontend_latest`. La ConfigEntry se eliminó y la reinstalación quedó limpia. | Ejecutar la eliminación asíncrona desde el panel abierto de la VM. El diagnóstico conserva la excepción de Chromium y el estado final de reinstalación. | Registrar el riesgo de la navegación simultánea y repetir la operación normal desde Integraciones. Se conserva el diseño y el código del panel de HA. [Evidencia VirtualBox](design/d41-evidence/virtualbox.json). |
+| D41-F06 · Baja · componente nativo `ha-panel-custom` de Home Assistant | En una eliminación por API mientras seguía abierta la ruta del panel, Chromium registró un acceso a `_panel_custom` sobre un valor nulo, desde `frontend_latest`. La ConfigEntry se eliminó y la reinstalación quedó limpia. | Ejecutar la eliminación asíncrona desde el panel abierto de la VM. El diagnóstico conserva la excepción de Chromium y el estado final de reinstalación. | Incidencia histórica de navegación simultánea. La revisión repitió la operación normal desde Integraciones. Se conserva el código del panel nativo. [Evidencia histórica](design/d41-evidence/virtualbox.json). |
+| D41-R01 / OBS-D41-01 · Media · `coordinator.py` | En seis combinaciones, las detecciones manuales iniciadas antes de descargar llegaban a solicitar envíos tras detener el coordinador. Con política permanente también podían llegar al Store. | Bloquear el arranque de las detecciones, el acceso al bloqueo de mutación o la entrega ya iniciada. Repetir para `temporary` y `respect` con varios cambios consecutivos. | Se comprueba la vigencia bajo el bloqueo, se espera la salida de tareas admitidas y el sucesor recupera el último estado durable válido. `service_only` conserva su comportamiento. Las seis regresiones pasan en el candidato revisado. |
+| OBS-D41-04 · Alta · `storage.py`, `coordinator.py` | La escritura atómica conservaba el archivo anterior, pero Store registraba el error y terminaba normalmente. Una acción podía informar éxito sin escribir su cambio. | Fallar el reemplazo atómico después de verificar el contenido temporal y el archivo definitivo. Repetir desde la acción nativa de un modo. | Se verifica el contenido persistido mediante Store. Si no se confirma, la acción devuelve `storage_write_failed` y Diagnóstico indica el estado. Al volver a iniciar se recupera la última copia válida. El reintento explícito puede guardar el cambio sin repetir el envío. |
 
 Los fallos de la base se ejecutaron antes de los cambios correspondientes.
 El resultado operativo de D.3.1 y la investigación de su bloqueo original
@@ -67,8 +69,11 @@ ConfigEntry propietaria, comprobando plataforma, dominio e identificador
 estable. Home Assistant puede conservar un registro de borrado interno
 para ese identificador. Un modo posterior con el mismo nombre obtiene otro
 `mode_id` y otro `unique_id`. El `entity_id` legible puede reutilizarse
-si Home Assistant lo considera disponible. El script anterior conserva su
-referencia y Smart LED Manager devuelve un error de modo inexistente.
+si Home Assistant lo considera disponible. La acción nativa que usa el
+`mode_id` del catálogo conserva la referencia y devuelve un error de modo
+inexistente. Un script que acciona directamente el `entity_id` del
+interruptor puede apuntar a un interruptor nuevo con la misma cadena
+si Home Assistant la reutiliza.
 El resultado técnico de laboratorio queda disponible para la aprobación
 del propietario. [Evidencia](design/d41-evidence/virtualbox.json).
 
@@ -76,7 +81,6 @@ del propietario. [Evidencia](design/d41-evidence/virtualbox.json).
 
 | ID, severidad y ubicación | Observación, riesgo y reproducción prevista | Evidencia, propuesta y estado |
 | --- | --- | --- |
-| D41-R01 · Media · `coordinator.py`, `_async_light_state_changed` y `_async_detect_manual` | La detección manual optativa usa una tarea de Home Assistant. Está pendiente una carrera específica entre un cambio manual atribuido y la descarga. El recorrido previsto es retener una mutación, publicar un cambio externo con la política optativa y descargar en una VM aislada. | Revisión estática. La batería comprobó la política predeterminada, el cierre en presencia de envíos y los trabajadores de recuperación. Registrar si la detección optativa deja intención obsoleta antes de plantear un cambio. Riesgo potencial, sin resultado físico. |
 | D41-R02 · Baja · `core/scheduler.py`, `DeadlineScheduler`, y `controllers/rgb.py`, entrega | El plazo de una llamada de luz es acotado por invocación. La campaña corta con dos Demo no caracteriza colas y latencia prolongadas de Zigbee. El recorrido previsto usa los intervalos y métricas de D.4.3 y D.4.5. | La VM y la CI cubren cancelación, fotogramas obsoletos y expiraciones. Conservar los límites actuales. Medición de hardware y 72 horas pendientes. |
 
 ## Política de recuperación del Store
@@ -100,6 +104,18 @@ el catálogo. Revisa Diagnóstico y la lista de luces antes de volver
 a activar un modo. Conserva el componente y la configuración compatibles
 al revertir a D.3.
 
+Una interrupción durante el reemplazo atómico deja los bytes válidos
+anteriores en el archivo definitivo. La suite lo comprueba después de
+escribir el archivo temporal. La confirmación posterior por Store
+detecta que la escritura no llegó al archivo. La acción nativa devuelve
+un error y el modo puede permanecer seleccionado durante la sesión.
+Al recargar se recupera la última selección duradera. Si el disco
+vuelve a admitir escrituras, selecciona otra vez el mismo modo para
+reintentar el guardado. Durante el apagado de Core se mantiene su
+mecanismo nativo de escritura final.
+[Store en Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/helpers/storage.py#L622-L652) ·
+[Escritura atómica en Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/util/file.py#L18-L43).
+
 ## Inventario de cambios
 
 | Área | Archivos |
@@ -108,3 +124,8 @@ al revertir a D.3.
 | Autorización y errores | `config_flow.py`, `modules/admin_configuration.py`, `visual_editor.py` y `translations/{en,es,es-419}.json` del componente |
 | Regresiones | `tests/test_config_flow_helpers.py`, `tests/test_coordinator.py`, `tests/test_ha_integration.py`, `tests/test_models.py`, `tests/test_runtime_surfaces.py` y `tests/test_storage.py` |
 | Entrega documental | Changelog, arquitectura, roadmap, plan HAOS, publicación, informe de auditoría, aceptación D.4.1, preparación D.4.2 y evidencias en `docs/design/d41-evidence/` |
+
+La revisión funcional posterior modifica `coordinator.py`, `storage.py`,
+`frontend/settings-views.mjs` y las tres traducciones. Las regresiones
+quedan en `tests/test_manual_lifecycle.py`, `tests/test_coordinator.py` y
+`tests/test_storage.py`.
