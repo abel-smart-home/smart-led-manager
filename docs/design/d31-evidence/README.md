@@ -26,6 +26,13 @@ El laboratorio independiente de VirtualBox usó HAOS 18.4, Core 2026.11.3
 y una luz Demo. Cada instantánea completa reunió la configuración con su
 componente compatible. [Registro del laboratorio](virtualbox.json).
 
+El seguimiento del 4 de diciembre compara el SHA de las incidencias con
+la corrección instalable. Incluye el arbitraje de la regla booleana, cinco
+cambios de ganador con animaciones y avisos, la recuperación de las dos
+zonas Demo, el intervalo entre órdenes después de recargas y una recarga
+durante Parpadeo. [Registro comparativo](virtualbox-incidents.json) ·
+[Diagnóstico y resultados](../../haos-test-plan.md#diagnóstico-técnico-de-las-incidencias).
+
 ## Archivos modificados
 
 | Área | Archivos |

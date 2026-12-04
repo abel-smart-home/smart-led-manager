@@ -1112,3 +1112,57 @@ y dos pendientes, con una comprobación complementaria aprobada.
 El segundo comentario también es compatible con el recorrido de animaciones
 de D31-06. D31-07 conserva su clasificación pendiente hasta que el
 propietario confirme a qué caso correspondía la observación.
+
+#### Diagnóstico técnico de las incidencias
+
+| Incidencia | Resultado |
+| --- | --- |
+| INC-D31-01 | Comportamiento esperado. En HAOS, la regla P40 aparece activa y enmascarada con Cine P60 o Apagado P60. Al liberar el modo gana si el ayudante sigue encendido. Al apagar el ayudante desaparece la solicitud. Se aclararon las instrucciones para distinguir la selección del ganador efectivo. |
+| INC-D31-02 | Confirmados dos caminos de deduplicación con estado obsoleto. Un fotograma cancelado con el envío en curso pudo haber llegado a la luz. También se podía omitir el apagado al comparar un reporte anterior a una orden ya enviada y aún en verificación. La cancelación invalida la firma y la deduplicación por estado comprueba la fecha del reporte. |
+| INC-D31-03 | Reproducido con inyección de pausa en el servicio `light`. Al reconectar, el cambio de trabajador propagaba `CancelledError` a la selección WebSocket. Una llamada de luz indefinida también podía retener el bloqueo de mutación que necesita la descarga. Se separa la cancelación del trabajador de la del llamador, se limita la espera del servicio y la descarga detiene el transporte antes de tomar el bloqueo. La prueba de HA comprueba respuesta del WebSocket tras reconexión y recarga. |
+
+El recorrido ordinario del SHA original con Demo no reprodujo el
+congelamiento completo del propietario. Se reproduce con un envío en
+curso y una interrupción controlada. Sin los registros de la sesión del
+propietario, no se puede atribuir a uno de esos caminos concretos su
+reinicio de HAOS.
+
+En las regresiones se probaron además la espera de
+rate limit, el envío en curso, los reintentos y la cancelación durante
+verificación. El SHA original falla seis regresiones dirigidas. Las
+pruebas adicionales sobre Core comprueban la respuesta WebSocket
+y la selección persistida. La verificación física histórica y los
+casos externos siguen pendientes.
+
+#### Repetición en HAOS VirtualBox
+
+Se probó el SHA original y `f49def6ca81fae05d1a665a49a5f3fc57580bb96`
+con Core 2026.11.3, dos luces Demo y el mismo perfil de Chromium.
+Parpadeo y Pulso P60 se cancelaron al seleccionar Apagado P60. Los
+avisos P70 y P90 cedieron ante Apagado P80 o P100, respectivamente.
+El aviso P90 siguió activo frente a Apagado P60 y al vencer dejó visible
+el apagado. El aviso en pausa conservó su saldo y se reanudó.
+El apagado tras reconexión y el interruptor opcional funcionaron.
+La segunda zona conservó su modo.
+
+En 18 selecciones y tres recargas por revisión, el SHA original llegó a
+separar dos envíos por 34 ms. El mínimo medido con la corrección fue
+751 ms con un intervalo configurado de 750 ms. La revisión corregida
+conservó la selección tras recargar, terminó sin fotogramas ni órdenes
+pendientes y Chromium no registró excepciones durante ese recorrido.
+En una comprobación aparte, el panel mostró un error al solicitar un
+modo inexistente y recuperó los controles. Después de recargar durante
+Parpadeo, se pudo activar Apagado desde ese mismo panel. Una ejecución
+intermedia de Chromium registró una excepción `1` sin traza útil. Los
+dos recorridos con el controlador final verificado terminaron sin excepciones.
+[Registro comparativo de la VM](design/d31-evidence/virtualbox-incidents.json).
+
+El SHA corregido ejecutó **311 pruebas** por versión de Core
+`2026.11.0`, `2026.11.2` y `2026.11.3`, con **86,54 % de cobertura
+con ramas** y **21 pruebas frontend**. En Windows pasaron 271 pruebas
+del subconjunto local con 79,11 % de cobertura. La matriz Linux incluye
+las pruebas de integración que necesitan `fcntl`.
+[CI del SHA corregido](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47370762198) ·
+[Hassfest y HACS/Marketplace](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47370762369).
+
+[Guía de revalidación del propietario](haos-d31-checks.md#revalidar-las-incidencias).

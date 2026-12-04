@@ -4,11 +4,15 @@ D.3.1 mantiene la versión oficial `0.1.0-alpha.3`. Antes de instalar,
 guarda una copia compatible de D.3, cuyo SHA funcional aprobado es
 `657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44`.
 
-- SHA instalable D.3.1 `17e73308eb29b61f9bef5d37e55218c78e9ff976`.
-- Archivo `Smart_LED_Manager_0.1.0-alpha.3_D.3.1_17e7330.zip`.
-- SHA-256 `49038db0e2b1d02f502b8d11022619a1787e9bebd1b13a8818bbe49740d141cb`.
+- SHA instalable corregido `f49def6ca81fae05d1a665a49a5f3fc57580bb96`.
+- Archivo `Smart_LED_Manager_0.1.0-alpha.3_D.3.1_f49def6.zip`.
+- SHA-256 `702468e1b2e9d07b3c1781114ab6876bcd686731886de9f7d65c8b5e94faea11`.
 - Los 47 archivos del ZIP coinciden con los del componente en Git.
-  [Revisión instalable](https://github.com/abel-smart-home/smart-led-manager/commit/17e73308eb29b61f9bef5d37e55218c78e9ff976).
+  [Revisión instalable](https://github.com/abel-smart-home/smart-led-manager/commit/f49def6ca81fae05d1a665a49a5f3fc57580bb96).
+
+Si ya instalaste la primera revisión de D.3.1, respalda también la
+configuración actual con los modos Apagada. Puedes instalar la corrección
+sobre esa configuración siguiendo los mismos pasos.
 
 ## Respaldo e instalación
 
