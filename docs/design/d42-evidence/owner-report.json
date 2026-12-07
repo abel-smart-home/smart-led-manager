@@ -1,0 +1,298 @@
+{
+  "origen": {
+    "tipo": "reporte del propietario",
+    "referencia": "Smart LED Manager — Consolidación documental de D.4.2",
+    "validacion": "Acciones y observaciones físicas del propietario; consolidación pendiente de su aprobación definitiva.",
+    "fecha_horaria_detallada": null
+  },
+  "candidato": {
+    "version": "0.1.0-alpha.3",
+    "sha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+    "arbol": "b08444002901c99b6df291627f42675ba8b7fa19",
+    "zip": "Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip",
+    "zip_archivos": 47,
+    "zip_sha256": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da"
+  },
+  "entorno": {
+    "host": "Raspberry Pi 5",
+    "core": "2026.12.0",
+    "supervisor": "2026.12.0",
+    "haos": "18.5",
+    "zigbee": "ZHA",
+    "coordinador": {
+      "modelo": "Sonoff MG24 Plus",
+      "firmware": null
+    },
+    "controlador": {
+      "modelo": "GLEDOPTO GL-C-007P",
+      "firmware": "0x25013001",
+      "entidad": "light.gledopto_gl_c_007p",
+      "tira_fisica": "RGB"
+    },
+    "integracion_anterior": {
+      "version": "alpha.2",
+      "sha": null
+    },
+    "intervalo_minimo_segundos": 0.75,
+    "perfil_recuperacion": "Equilibrado",
+    "verificacion_estados_d42_11": false,
+    "sensores": [
+      "binary_sensor.ewelink_snzb_04p",
+      "binary_sensor.ventana_de_sala",
+      "sensor.sonoff_snzb_02d_temperatura"
+    ]
+  },
+  "atributos_con_luz_apagada": {
+    "min_color_temp_kelvin": 2020,
+    "max_color_temp_kelvin": 6329,
+    "effect_list": [
+      "off",
+      "colorloop"
+    ],
+    "supported_color_modes": [
+      "color_temp",
+      "xy"
+    ],
+    "effect": null,
+    "color_mode": null,
+    "brightness": null,
+    "color_temp_kelvin": null,
+    "hs_color": null,
+    "rgb_color": null,
+    "xy_color": null,
+    "off_with_transition": false,
+    "off_brightness": 217,
+    "icon": "mdi:led-strip-variant",
+    "friendly_name": "Tira led cama",
+    "supported_features": 44
+  },
+  "resumen": {
+    "ejecutados": 12,
+    "aprobados_fisicamente": 11,
+    "aprobados_parcialmente": 1,
+    "fallidos": 0,
+    "defectos_funcionales_nuevos_confirmados": 0
+  },
+  "casos": [
+    {
+      "id": "D42-01",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 10,
+        "total": 10
+      },
+      "resultados": [
+        "Core arrancó; una sola integración; cinco secciones disponibles; GLEDOPTO autorizado.",
+        "Modos, reglas, interruptores y scripts anteriores conservados y funcionales.",
+        "Control físico y panel correctos; sin errores nuevos reportados."
+      ],
+      "limitaciones": [
+        "Actualización directa de alpha.2 a 0.1.0-alpha.3. SHA anterior y detalles del respaldo no informados."
+      ]
+    },
+    {
+      "id": "D42-02",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 9,
+        "total": 9
+      },
+      "resultados": [
+        "Encendido, apagado y brillo al 10 %, 30 %, 50 % y 70 %.",
+        "Repeticiones sin destellos ni cambios inesperados; una solicitud d42_brillo y estado coherente."
+      ],
+      "limitaciones": [
+        "Deduplicación observada visualmente. Sin recuento de call_service ni medición del tráfico Zigbee."
+      ]
+    },
+    {
+      "id": "D42-03",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": null,
+      "resultados": [
+        "Rojo, verde, azul, morado y blanco por RGB; cambios instantáneos; transición de azul a rojo interrumpida por verde.",
+        "Prevaleció la última orden; estado ZHA coherente; sin colores obsoletos ni errores nuevos reportados."
+      ],
+      "limitaciones": [
+        "ZHA publica xy y Home Assistant convierte la orden RGB. Los canales físicos CCT no aplican a la tira instalada."
+      ]
+    },
+    {
+      "id": "D42-04",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 11,
+        "total": 11
+      },
+      "resultados": [
+        "Base, Cine, Apagado y Sin modo; selector nativo de zona; activación de Cine por script y selección tras finalizar.",
+        "Edición de brillo con modo activo; identidad conservada; interruptor opcional refleja también Apagada.",
+        "Renombrado temporal de zona conserva la entidad y el funcionamiento del script."
+      ],
+      "limitaciones": [
+        "Prueba local de Home Assistant. Voz por Alexa o Matter Hub pendiente."
+      ]
+    },
+    {
+      "id": "D42-05",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 7,
+        "total": 7
+      },
+      "resultados": [
+        "Interpolación y simulador; cuatro operadores y fronteras; rangos; histéresis de los cuatro operadores.",
+        "Recuperación del último valor enmascarado; validación, descarte y edición; sensor físico de temperatura."
+      ],
+      "limitaciones": [
+        "Fuente numérica inválida no reproducida. Se conserva la evidencia automatizada y de laboratorio de unknown y unavailable."
+      ]
+    },
+    {
+      "id": "D42-06",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 7,
+        "total": 7
+      },
+      "resultados": [
+        "Regla continua con ayudante; edición y deshabilitación enmascaradas; sensor de puerta.",
+        "Evento por botón, renovación y caducidad sin reaparición; evento por sensor de ventana."
+      ],
+      "limitaciones": []
+    },
+    {
+      "id": "D42-07",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 7,
+        "total": 7
+      },
+      "resultados": [
+        "P20–P40–P60–P90; retorno al ganador inferior; aviso sobre Apagada; aviso inferior enmascarado; actualización inferior.",
+        "Tres desempates y restauración del ajuste inicial."
+      ],
+      "limitaciones": [
+        "Observación inicial de recarga manual no reproducida en D42-07-A. INC-D42-01 cerrada sin defecto confirmado."
+      ]
+    },
+    {
+      "id": "D42-08",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 10,
+        "total": 10
+      },
+      "resultados": [
+        "Parpadeo y pulsación con cambios de periodo; sustitución por Cine y Apagada.",
+        "Interrupción y recuperación por aviso; cambio de modo bajo aviso; cancelación anticipada y recarga durante animación.",
+        "Sin fotogramas obsoletos tras estabilizar; cancelación confirmada en la repetición usando el request_id completo."
+      ],
+      "limitaciones": [
+        "Intervalo configurado de 0,75 s. Comprobación visual; quedaron sin medir los intervalos entre órdenes."
+      ]
+    },
+    {
+      "id": "D42-09",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 6,
+        "total": 6
+      },
+      "resultados": [
+        "Tiempo real bajo máscara; pausa antes de mostrarse; interrupciones consecutivas.",
+        "Cancelación pausada, caducidad absoluta y retorno al ganador vigente."
+      ],
+      "limitaciones": [
+        "Las pruebas de pausa por indisponibilidad corresponden a D42-11."
+      ]
+    },
+    {
+      "id": "D42-10",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": null,
+      "resultados": [
+        "Manual explícito, aviso prioritario y liberación. Sin detecciones externas con service_only ni solicitudes manuales debidas a órdenes internas.",
+        "Detección temporal, aviso sobre ella y vencimiento de 15 minutos. Detección persistente y recuperación tras recarga y reinicio de Core.",
+        "Sin bucles ni duplicados observados. Restauración de service_only."
+      ],
+      "limitaciones": [
+        "Atribución acreditada en este controlador y recorrido. La persistencia después de reiniciar fue confirmada en D42-12."
+      ]
+    },
+    {
+      "id": "D42-11",
+      "estado": "aprobada_parcialmente",
+      "comprobaciones_reportadas": {
+        "correctas": 7,
+        "total": 10
+      },
+      "resultados": [
+        "D1-05: error real con disponibilidad aparente. Recuperación de Apagada y Cine tras fallo de comunicación y retorno de alimentación.",
+        "Aviso vencido no reapareció. Finalizaron reintentos y órdenes pendientes. Ajustes de recuperación restaurados.",
+        "Comparación sin pausa correcta según el propietario, con disponibilidad aparente."
+      ],
+      "limitaciones": [
+        "La entidad nunca pasó a unavailable. No se reprodujeron la transición natural, la comparación de Recuperar al reconectar deshabilitado y el aviso pausado durante indisponibilidad real.",
+        "Verificación de estados deshabilitada. Cantidad de reintentos posteriores, tiempos de recuperación y cronología completa no informados."
+      ]
+    },
+    {
+      "id": "D42-12",
+      "estado": "aprobada_fisicamente",
+      "comprobaciones_reportadas": {
+        "correctas": 11,
+        "total": 11
+      },
+      "resultados": [
+        "Recarga ordinaria descarta el aviso, recupera Cine y reevalúa la regla.",
+        "Reinicio de Core conserva Cine y Apagada, preferencias y control manual persistente, sin reaparición de avisos.",
+        "La recarga compatible conserva temporización. Panel y diagnóstico funcionales; service_only restaurada."
+      ],
+      "limitaciones": []
+    }
+  ],
+  "revalidaciones": [
+    {
+      "id": "D42-07-A",
+      "caso": "D42-07",
+      "incidencia": "INC-D42-01",
+      "inicial": "El propietario reportó una recarga manual al cambiar prioridades.",
+      "repeticion": {
+        "mas_reciente": "rojo",
+        "mas_antigua": "azul",
+        "orden_identificador": "azul",
+        "recarga_manual": false
+      },
+      "cierre": "Observación no reproducida; sin defecto confirmado ni causa demostrada."
+    },
+    {
+      "caso": "D42-08",
+      "inicial": "Cancelación inicialmente pendiente al usar el ID de definición.",
+      "id_definicion": "16df0188de3c4772bb7c77def6566b11",
+      "request_id": "smart_led_manager:notice:16df0188de3c4772bb7c77def6566b11",
+      "cierre": "Cancelación correcta con el ID completo de la solicitud activa."
+    },
+    {
+      "caso": "D42-10",
+      "inicial": "El propietario no encontró las políticas de control manual.",
+      "ruta": "Smart LED Manager → Configuración → Prioridades → Control manual",
+      "cierre": "Repetición satisfactoria, incluida la persistencia tras reiniciar Core comprobada en D42-12."
+    }
+  ],
+  "d1_05": {
+    "caso": "D42-11",
+    "estado": "aprobada_fisicamente",
+    "registro": "d1-05-owner-log.txt",
+    "registrador": "custom_components.smart_led_manager.coordinator",
+    "fuente": "custom_components/smart_led_manager/coordinator.py:886",
+    "hora_local_reportada": "14:19:30",
+    "ocurrencias_reportadas": 1,
+    "disponibilidad_aparente_mantenida": true,
+    "detalle_fisico": "Al recibir energía, el controlador mostró primero el color anterior y luego pasó automáticamente al estado solicitado por Smart LED Manager."
+  },
+  "confirmacion_del_propietario": {
+    "limpieza_global_y_restauracion_habitual": null,
+    "aprobacion_documental_definitiva": null
+  }
+}

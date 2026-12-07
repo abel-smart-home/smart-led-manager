@@ -7,6 +7,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Validación física individual — D.4.2
+
+- El propietario ejecutó los doce casos con Raspberry Pi 5, Core
+  2026.12.0, ZHA y una tira RGB sobre el candidato `ea39287`.
+  Once se aprobaron físicamente y D42-11 se aprobó parcialmente.
+  D1-05 quedó acreditado con un fallo real mientras ZHA aún mostraba
+  disponibilidad. M-17 quedó acreditado en las variantes individuales
+  ejecutadas. La consolidación documental espera aprobación definitiva.
+  [Resultados y limitaciones](docs/haos-d42-owner-results.md).
+
 ### Estabilización — D.4.1
 
 - La restauración exige tipos válidos en las solicitudes guardadas. Core

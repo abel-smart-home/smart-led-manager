@@ -31,7 +31,8 @@ La hoja de ruta mantiene todo el alcance aprobado para `0.1.0`; distribuirlo en 
 - [x] Pruebas automatizadas de los casos M-01 a M-20 aplicables al software.
 - [ ] Validación consolidada **parcial en hardware físico**. M-10 y M-15
   quedaron aprobados en su alcance de laboratorio durante D.4.1. M-17
-  conserva sus variantes físicas pendientes en D.4.2 y M-06 requiere dos
+  está acreditado en las variantes individuales ejecutadas en D.4.2.
+  Las variantes sin evidencia siguen abiertas. M-06 requiere dos
   controladores Zigbee reales en D.4.3.
   [Inventario por origen de evidencia](haos-test-plan.md#comprobaciones-para-d4).
 
@@ -148,8 +149,8 @@ adaptativa permanecen en beta.1.
 - **D.1 cerrado funcional y visualmente en HAOS VirtualBox.** El
   propietario aprobó 9 de los 10 casos principales y las dos
   comprobaciones complementarias de D1-04. D1-05 fue no reproducible
-  en VirtualBox, conserva su aprobación por inyección automatizada y
-  su comprobación física pasa a D.4.
+  en VirtualBox y conserva su aprobación por inyección automatizada.
+  La comprobación física de D1-05 quedó acreditada en D42-11.
   [Resultados de D.1](haos-test-plan.md#recuperación-d1-en-haos-virtualbox).
 - **D.2 cerrado funcional y visualmente en HAOS VirtualBox.** El
   propietario aprobó los diez casos principales y la comprobación
@@ -189,7 +190,7 @@ adaptativa permanecen en beta.1.
 | Etapa | Alcance aprobado |
 | --- | --- |
 | D.4.1 | Cerrada el 6 de diciembre de 2026. El propietario aprobó los diez casos y la validación visual en HAOS VirtualBox con Core 2026.12.0. Incluye M-10, M-15 y recuperación de almacenamiento en su alcance de laboratorio. [Auditoría](d41-audit.md) · [Resultados D41-01 a D41-10](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41). |
-| D.4.2 | Iniciada con el SHA funcional aprobado de D.4.1, `ea39287`. Doce casos preparados para Raspberry Pi 5, ZHA y una tira física. Ejecución y reporte del propietario pendientes. [Preparación](haos-d42-preparation.md) · [Guía D42-01 a D42-12](haos-d42-checks.md) · [Ficha de resultados](haos-d42-owner-results.md). |
+| D.4.2 | Doce casos ejecutados sobre `ea39287` en Raspberry Pi 5, ZHA y una tira RGB. Once aprobados físicamente y D42-11 parcial. D1-05 acreditado; `unavailable` natural no reproducido. Cero defectos nuevos confirmados. Consolidación pendiente de aprobación definitiva. [Resultados](haos-d42-owner-results.md) · [Variantes pendientes](haos-test-plan.md#propuesta-para-variantes-físicas-pendientes). |
 | D.4.3 | Independencia y grupos con dos controladores Zigbee. |
 | D.4.4 | Matter Hub y Alexa reales. |
 | D.4.5 | Estabilidad prolongada durante 72 horas. |

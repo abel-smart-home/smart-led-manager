@@ -292,12 +292,26 @@ de la primera entrega técnica de D.4.1.
 
 El propietario cerró D.4.1 el 6 de diciembre de 2026 con diez casos y
 validación visual aprobados en HAOS VirtualBox con Core 2026.12.0.
-El PR #3 sigue abierto en borrador y D.4.2 está preparada para su
-autorización por separado.
-El traslado a la instalación física, la fusión, el etiquetado,
+El PR #3 sigue abierto en borrador. La fusión, el etiquetado,
 la release y el envío al catálogo conservan su autorización independiente.
 [Auditoría](d41-audit.md) · [Aceptación D.4.1](haos-d41-checks.md) ·
 [Guía de preparación D.4.2](haos-d42-preparation.md).
+
+### Validación individual D.4.2
+
+El propietario actualizó directamente desde alpha.2 y ejecutó doce
+casos en Raspberry Pi 5 con Core 2026.12.0, Supervisor 2026.12.0,
+HAOS 18.5, ZHA y una tira RGB. Once casos se aprobaron físicamente
+y D42-11 se aprobó parcialmente. D1-05 quedó acreditado mediante
+el fallo real de envío. M-17 queda cubierto en las variantes físicas
+individuales ejecutadas. Siguen pendientes la aprobación definitiva
+de la consolidación y las variantes documentadas.
+
+El candidato, el árbol del componente y el ZIP de D.4.1 siguen
+vigentes para este recorrido. Las etapas D.4.3–D.4.6 mantienen su
+autorización de inicio independiente.
+[Resultados del propietario](haos-d42-owner-results.md) ·
+[Trazabilidad física](haos-test-plan.md#trazabilidad-física-de-d42).
 
 ## Camino a `0.1.0`
 

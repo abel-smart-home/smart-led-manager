@@ -1224,8 +1224,9 @@ conjuntamente el componente y la configuración compatible anterior.
 
 ### Comprobaciones para D.4
 
-Este inventario consolida el estado vigente después del cierre de D.4.1.
-La validación individual de D.4.2 está autorizada y espera su ejecución.
+Este inventario incorpora el recorrido individual de D.4.2 y
+conserva los resultados de D.4.1. La consolidación documental
+de D.4.2 espera aprobación definitiva del propietario.
 Las etapas posteriores conservan sus autorizaciones independientes.
 
 | Caso | Etapa | Comprobación y estado |
@@ -1233,17 +1234,17 @@ Las etapas posteriores conservan sus autorizaciones independientes.
 | M-10 | D.4.1 | Aprobado en práctica por el propietario en laboratorio. La VM verificó el registro de entidades al deshabilitar, rehabilitar y eliminar el modo. [Política de limpieza](d41-audit.md#política-de-entity-registry-y-m-10). |
 | M-15 | D.4.1 | Aprobado por el propietario mediante evidencia de laboratorio. Se comprobaron configuración alterada, grupos y restricciones de los flujos nativos, WebSocket y servicios. |
 | Almacenamiento corrupto | D.4.1 | Antecedente de corrupción sintáctica de alpha.2 cerrado por evidencia de cuarentena, restauración y escritura interrumpida sobre copias de laboratorio. Se conserva el antecedente M-19. [Política del Store](d41-audit.md#política-de-recuperación-del-store). |
-| D1-05 | D.4.2 | Fallo real de envío con una entidad Zigbee que sigue reportando disponible. Mantiene su aprobación automatizada por inyección. [Registro de D.1](#comprobaciones-físicas-pendientes). |
-| M-17 | D.4.2 | Parcial. Completar las variantes físicas heredadas de animaciones y cancelación con la tira individual. |
-| C-12, C-13, C-17, C-18 y C-20 | D.4.2 | Repetición física individual de umbrales, histéresis, avisos enmascarados, edición de reglas y ciclo de vida. La retirada definitiva de la ConfigEntry se prueba en un entorno aislado. |
-| Variantes físicas individuales de A, B y B.1 | D.4.2 | Conservan sus estados y requieren la tira física prevista. [Auditoría C.2](design/auditoria-c2.md). |
+| D1-05 | D.4.2 | Aprobado físicamente con el fallo registrado mientras la entidad aún mostraba disponibilidad. Conserva la aprobación por inyección. [Registro físico](design/d42-evidence/d1-05-owner-log.txt). |
+| M-17 | D.4.2 | Acreditado para las variantes físicas individuales ejecutadas. Siguen abiertas las variantes heredadas sin evidencia y la medición de intervalos. |
+| C-12, C-13, C-17, C-18 y C-20 | D.4.2 | Repetición individual acreditada en los escenarios reportados. La fuente numérica inválida no se reprodujo. La retirada definitiva de la ConfigEntry conserva la evidencia de laboratorio. [Detalle](#trazabilidad-física-de-d42). |
+| Variantes físicas individuales de A, B y B.1 | D.4.2 | Se acreditan las variantes reportadas. Las demás conservan su alcance documentado. [Detalle](#trazabilidad-física-de-d42). |
 | M-06 | D.4.3 | Independencia entre dos zonas con dos controladores Zigbee reales. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
 | C-04 y C-08 | D.4.3 | Destinos superpuestos y cambios de membresía con las variantes de grupos y varias luces Zigbee. |
 | Grupos Zigbee y hardware histórico de A, B, B.1 y C | D.4.3 | Conserva R-06, variantes de varios controladores, redistribución de destinos y el registro pendiente de firmware. [Antecedentes](#pendientes-consolidados-de-alpha2). |
 | D3-10 | D.4.4 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
 | D31-10 | D.4.4 | Apagado inteligente, aviso prioritario, retorno al apagado y una ejecución por orden de voz con Matter Hub y Alexa reales. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
 | Estabilidad prolongada | D.4.5 | Pendientes las 72 horas. La ronda de cambios y recargas con Demo pertenece a D.4.1. |
-| Atribución de cambios manuales | D.4.2–D.4.5 | Pendiente con dispositivos físicos. Las regresiones de D.4.1 verifican el ciclo de vida de la detección optativa. |
+| Atribución de cambios manuales | D.4.2–D.4.5 | Acreditada en las variantes reportadas para el GLEDOPTO de D.4.2. Contextos ambiguos y otros controladores conservan su estado anterior. |
 | Cierre de evidencia | D.4.6 | Consolidar los estados y las limitaciones al concluir las etapas autorizadas. |
 
 ## Resultados técnicos de D.4.1
@@ -1413,17 +1414,37 @@ Apagada solicita apagar mientras gana. Sin modo libera la selección
 y deja al motor evaluar las demás solicitudes.
 [Registro de los reinicios y del estado de las seis luces](design/d41-evidence/demo-restart-d41.json).
 
-## Inicio de la validación física D.4.2
+## Validación física individual D.4.2
 
 El propietario autorizó la validación individual con el SHA funcional
-`ea39287f7a8f508966c4c48f68470ad6b024684e`. Se usará el ZIP ya
-aprobado en D.4.1. El entorno previsto es Raspberry Pi 5 con HAOS y
-ZHA, coordinador Sonoff MG24 Plus y un GLEDOPTO GL-C-007P RGB+CCT.
-El modelo, firmware, Core y entidad exacta quedan para la ficha
-del propietario. Los doce casos D42-01 a D42-12 están pendientes
-de ejecución y de reporte físico. La validación Demo del propietario
-en Core 2026.12.0 y la CI de Core 2026.11.0–2026.11.3 conservan
-los alcances registrados en D.4.1.
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. Utilizó el ZIP de
+D.4.1 para actualizar directamente desde alpha.2 y ejecutó los doce
+casos en Raspberry Pi 5 con Core 2026.12.0, Supervisor 2026.12.0,
+HAOS 18.5, ZHA, Sonoff MG24 Plus y un GLEDOPTO GL-C-007P con
+una tira física RGB. Once casos se aprobaron físicamente en el
+alcance ejecutado y D42-11 se aprobó parcialmente. Cero casos
+fallidos y cero defectos nuevos confirmados. El candidato conserva el
+árbol `b08444002901c99b6df291627f42675ba8b7fa19`.
+
+En D42-11 se reprodujo y acreditó físicamente D1-05. ZHA conservó
+disponibilidad aparente durante el fallo de envío. La tira recuperó
+Apagada o Cine tras el retorno de alimentación en las variantes
+reportadas. La entidad nunca pasó a `unavailable`; quedan abiertas
+la recuperación por transición de disponibilidad, la comparación
+con resincronización deshabilitada y la pausa en indisponibilidad real.
+La política sin pausa se observó con disponibilidad aparente. La
+verificación adicional de estados estaba deshabilitada durante D42-11.
+
+La observación de recarga en D42-07 (INC-D42-01) se cerró como no
+reproducida tras D42-07-A. La cancelación anticipada de D42-08 se
+acreditó al repetir con el identificador de la solicitud activa.
+D42-10 se completó al aclarar la ruta de Control manual y comprobar
+la persistencia en D42-12. La consolidación espera aprobación definitiva.
+
+La validación Demo de D.4.1 usó Core 2026.12.0. La matriz técnica de
+D.4.1 y del commit de preparación `185932b8191bbaa6125b8f2bc74d017316065574`
+cubrió Core 2026.11.0, 2026.11.2 y 2026.11.3. Los resultados físicos
+de esta sección corresponden al reporte del propietario, no a esa CI.
 
 [Preparación y reversión](haos-d42-preparation.md) ·
 [Recorrido físico](haos-d42-checks.md) ·
@@ -1432,44 +1453,58 @@ los alcances registrados en D.4.1.
 
 ### Trazabilidad física de D.4.2
 
-Esta tabla conserva la evidencia anterior. La columna de resultado de
-D.4.2 permanece pendiente hasta recibir un reporte del propietario.
-Una variante con destino único cubre solo ese alcance.
+Esta tabla conserva el estado anterior y registra la evidencia aportada
+por el propietario. La ejecución con una tira acredita las variantes
+descritas en el resultado.
 
 | Identificador histórico | Caso D42 | Variante concreta | Evidencia requerida | Estado anterior | Resultado D.4.2 | Limitaciones |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-06 / M-17 | D42-08 | Parpadeo, pulsación, cambio de periodo, salida a fijo/apagado, aviso, cancelación y recarga | Observación física, ganador, fin de la animación y órdenes con hora si se pueden medir | F-06 aprobado en su escenario histórico. M-17 parcial | Pendiente | Mantener abierta cada variante física sin evidencia |
-| F-08 | D42-05 | Azul/verde/rojo, interpolación, dato inválido y regreso a un valor válido | Lectura de origen, ganador y color visto en la tira | Aprobada con su revisión histórica | Pendiente de repetición | Un ayudante acredita la respuesta de la tira con entrada controlada |
-| F-10 | D42-10 | Control nativo con política de acción manual explícita y reafirmación | Solicitudes manuales, reportes y estado físico | Aprobada con su revisión histórica | Pendiente de repetición | La atribución optativa tiene pasos propios |
-| R-01, R-02 y R-02-C | D42-11 | Fallo con disponibilidad aparente, recuperación vigente, aviso vencido o cancelado | Hora de corte y de cada orden, estado ZHA, error y ganador | Aprobadas en escenarios de alpha.1 | Pendiente de repetición | Conservan su aprobación histórica. D1-05 sigue su clasificación propia |
-| R-03 y R-04 | D42-08, D42-12 | Reinicio con intención persistente, recarga y animación anterior | Ganadores y tareas antes y después, observación de la tira | Reinicio y recarga físicos en su alcance histórico. Eliminación en laboratorio alpha.2 | Pendiente de repetición | La eliminación de la ConfigEntry se conserva en laboratorio |
-| A-01 | D42-01 | Conservación de configuración existente al instalar el SHA aprobado | Conjunto de IDs, reglas, modos y diagnóstico antes y después | Migración desde alpha.2 aprobada en VirtualBox | Pendiente si ya hay una entrada compatible | El cambio exacto alpha.2 → A no se ejecuta sobre la Raspberry Pi |
-| A-02, A-03 y A-04 | D42-01, D42-04 | Dispositivo de zona y selector, identidad al renombrar | Entidades antes y después y ejecución del script guardado | Aprobadas en VirtualBox | Pendiente | La asignación de áreas y la migración de todos los IDs conservan su evidencia anterior |
-| A-05 | D42-04 | Interruptor opcional refleja la selección del modo Apagado | Estado del interruptor y tira apagada | Aprobada en VirtualBox | Pendiente si se comprueba la opción | Exposición de voz en D.4.4 |
+| F-06 / M-17 | D42-08 | Parpadeo, pulsación, cambio de periodo, salida a fijo/apagado, aviso, cancelación y recarga | Observación física, ganador, fin de la animación y órdenes con hora si se pueden medir | F-06 aprobado en su escenario histórico. M-17 parcial | Acreditadas las variantes físicas individuales de D42-08, incluida cancelación con el ID activo | Medición de intervalos, variantes heredadas sin evidencia y varios destinos siguen abiertos |
+| F-08 | D42-05 | Azul/verde/rojo, interpolación, dato inválido y regreso a un valor válido | Lectura de origen, ganador y color visto en la tira | Aprobada con su revisión histórica | Colores e interpolación acreditados. Sensor físico comprobado | Dato inválido y retorno desde ese estado no reproducidos |
+| F-10 | D42-10 | Control nativo con política de acción manual explícita y reafirmación | Solicitudes manuales, reportes y estado físico | Aprobada con su revisión histórica | Acreditado el comportamiento local con `service_only` y control explícito | Atribución optativa comprobada para este controlador. Se conservan las variantes históricas no observadas |
+| R-01, R-02 y R-02-C | D42-11 | Fallo con disponibilidad aparente, recuperación vigente, aviso vencido o cancelado | Hora de corte y de cada orden, estado ZHA, error y ganador | Aprobadas en escenarios de alpha.1 | Acreditados el fallo con disponibilidad aparente, la recuperación del ganador y el descarte de un aviso vencido | Retorno desde `unavailable` y cancelación durante indisponibilidad conservan la evidencia anterior |
+| R-03 y R-04 | D42-08, D42-12 | Reinicio con intención persistente, recarga y animación anterior | Ganadores y tareas antes y después, observación de la tira | Reinicio y recarga físicos en su alcance histórico. Eliminación en laboratorio alpha.2 | Acreditadas recarga, persistencia tras reiniciar Core y cancelación de animaciones en una tira | Eliminación de la ConfigEntry conserva la evidencia de laboratorio |
+| A-01 | D42-01 | Conservación de configuración existente al instalar el SHA aprobado | Conjunto de IDs, reglas, modos y diagnóstico antes y después | Migración desde alpha.2 aprobada en VirtualBox | Actualización física directa alpha.2 → alpha.3. Modos, reglas, interruptores y scripts conservados | SHA anterior no informado. La comparación exhaustiva de IDs y la transición concreta a A conservan la evidencia anterior |
+| A-02, A-03 y A-04 | D42-01, D42-04 | Dispositivo de zona y selector, identidad al renombrar | Entidades antes y después y ejecución del script guardado | Aprobadas en VirtualBox | Acreditados selector, identidad de zona y script tras renombrar | Asignación de áreas y migración de todos los IDs conservan su evidencia anterior |
+| A-05 | D42-04 | Interruptor opcional refleja la selección del modo Apagado | Estado del interruptor y tira apagada | Aprobada en VirtualBox | Acreditado el interruptor local con la selección Apagada | Exposición de voz en D.4.4 |
 | A-06 | — | Eliminación selectiva de registros y dispositivos | Inventario antes y después en instancia aislada | Aprobada en VirtualBox | Evidencia de laboratorio conservada | Fuera del recorrido físico ordinario |
-| A-07 y A-08 | D42-07, D42-12 | Persistencia de una zona, modos y prioridades | Coincidencia antes y después de reiniciar, secuencia física de ganadores | Aprobadas en VirtualBox | Pendiente | Independencia con dos dispositivos en D.4.3 |
-| B-02 | D42-06 | Editar una regla de estado activa y aplicar la definición nueva | Mismo ID, revisión confirmada y respuesta física | Aprobada en VirtualBox. Repetición física pendiente | Pendiente | Apunta los campos efectivamente editados |
-| B-04 | D42-05 | Crear, editar y quitar puntos, validando duplicados y mínimo de puntos | Borrador y validación visible, configuración y tira tras guardar un cambio válido | Aprobada en VirtualBox. Repetición física pendiente | Pendiente | La protección del formulario es evidencia de interfaz |
-| B-07 y B-08 | D42-06, D42-12 | Regla enmascarada editada o deshabilitada, recarga y retirada de su intención | Ganador, destinatario resuelto, estado habilitado y tira al liberar Cine | Aprobadas en VirtualBox. Repetición física pendiente | Pendiente | Cambiar de una luz real a otra queda para D.4.3 |
-| B-09 y B-10 | D42-05, D42-12 | Revaluación de reglas y ausencia de intentos anteriores tras guardar y recargar | Actividad, reglas recuperadas y tira. Una carrera requiere sus propias marcas de tiempo | Aprobadas en VirtualBox | Pendiente para el recorrido ordinario | La carrera de la tarea diferida conserva su prueba de laboratorio si no se reproduce |
-| B1-05, B1-06 y B1-07 | D42-05 | Simulación, descarte del borrador y guardado confirmado | Comparación de borrador y definición guardada, ausencia de llamadas desde el simulador y respuesta real tras cambiar el ayudante | Aprobadas en VirtualBox, repetición física pendiente | Pendiente | La previsualización acredita interfaz y ausencia de efectos, nunca un color físico |
-| B1-10 | D42-05, D42-07, D42-11 | Editar la misma regla en opciones nativas y repetir prioridades y recuperación | ID y puntos conservados, estado físico y diagnóstico posterior | Aprobada en VirtualBox, repetición física pendiente | Pendiente | La prueba emplea una sola luz |
-| C-12 | D42-05 | Cuatro operadores y fronteras exactas con fijo, puntos y rangos | Tabla de valores, estado activo y color visto, unidad de origen | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | Una fuente doméstica en otra unidad requiere su propia calibración |
-| C-13 | D42-05 | Oscilación en la banda, recuperación de un dato inválido y conservación del umbral | Límites, estado de la fuente, ganador y estado físico | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | `unknown` y `unavailable` solo si ocurren de forma segura. NaN y no numérico siguen en sus pruebas controladas |
-| C-14 y C-17 | D42-06 | Botón o cambio de estado, renovación por el mismo evento durante enmascaramiento | Solo un ID, caducidad actualizada y ausencia de reaparición física | C-14 cubierto en laboratorio. Repetición física de C-17 pendiente | Pendiente | Otros disparadores conservan su propio alcance |
-| C-18 | D42-06 | Editar color, prioridad y representación del destino mientras hay enmascaramiento, luego deshabilitar | Revisión guardada, destino único y color actual al liberar la superior | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | Reasignación entre luces físicas en D.4.3 |
-| C-20 | D42-08, D42-12 | Recarga, reinicio y trabajo anterior detenido; panel, prioridad y recuperación vigentes | Elección del modo, temporizadores, actividad y estado físico | Evidencia de VirtualBox y D.4.1 | Pendiente de repetición no destructiva | Eliminación y reinstalación definitiva conservan la evidencia aislada de D.4.1 |
-| D1-03, D1-04 y D1-04-A/B | D42-11 | Reconexión con ajuste activo/inactivo, último modo, descarte de aviso vencido | Cambio de disponibilidad, órdenes y luz al recuperar | Aprobadas en VirtualBox | Pendiente | Solo una tira, ciclos mediante desconexión habitual |
-| D1-05 | D42-11 | Fallo real al despachar mientras ZHA aún muestra disponible | Estado `on` o `off` al enviar más error real con hora, ganador, reintentos y respuesta física | Aprobada por inyección automatizada. No reproducible en VirtualBox | Pendiente | Si no se observa la ventana y el fallo de forma segura, queda pendiente o no reproducible |
-| D1-06, D1-07 y D1-08 | D42-03, D42-08, D42-11 | Perfil acotado, reporte comparable, transición y cancelación | Perfil efectivo, llamadas, resultados de verificación y estado visible | Aprobadas en VirtualBox | Pendiente | No se miden efectos entre dos luces ni se infiere estado físico de un reporte |
-| D1-10 y D2-10 | D42-12 | Recuperación del perfil, modos/reglas tras recarga o reinicio y descarte de avisos | Preferencias, diagnósticos y estado físico antes y después | Aprobadas en VirtualBox | Pendiente | Ciclos de actualización y reversión históricos se conservan en laboratorio |
-| D2-01–D2-04 y D2-06 | D42-09, D42-11 | Tiempo real, pausa, interrupciones, caducidad y pausa por indisponibilidad | Cronología, saldo lógico, estado ZHA y respuesta física | Aprobadas en VirtualBox | Pendiente | No se repite la variante concurrente de dos luces |
-| D2-07–D2-09 | D42-06, D42-09, D42-12 | Repetición/cancelación de avisos o eventos y recarga compatible | ID, saldo, plazo original y ganador | Aprobadas en VirtualBox | Pendiente en las variantes descritas | Cambios de membresía y variantes de edición funcional que no se repitan mantienen su alcance anterior |
-| D3-01, D3-02, D3-04 y D3-05 | D42-04 | Selección local y script nativo que conserva identidad y modo | Trazas del script, selector y tira | Aprobadas en VirtualBox | Pendiente | Otras zonas, errores de IDs eliminados y voz conservan sus evidencias propias |
-| D3-06 y D3-09 | D42-07, D42-09, D42-11, D42-12 | Retorno del modo, pausa y recarga compatible sin repetir el script | Ganador, temporizadores y trazas cuando se use el script | Aprobadas en VirtualBox | Pendiente | Aliases, reversión y otras entidades conservan su alcance anterior |
-| D31-03–D31-06 y D31-05-A | D42-04, D42-07–D42-09, D42-11 | Apagada, aviso que puede encender, temporización y recuperación vigente | Estado `off`, órdenes, plazos y observación de la tira | Aprobadas en VirtualBox | Pendiente en variantes ejecutadas | El aviso con permiso explícito denegado y otras prioridades que no se repitan conservan su evidencia anterior |
-| D31-08 y D31-09 | D42-04, D42-12 | Selección de Apagada, persistencia y liberación | Estado de luz y selección tras liberar o reiniciar | Aprobadas en VirtualBox. Identidad y residuos cubiertos en laboratorio D.4.1 | Pendiente para la repetición individual | Reversión y eliminación siguen en la evidencia anterior |
+| A-07 y A-08 | D42-07, D42-12 | Persistencia de una zona, modos y prioridades | Coincidencia antes y después de reiniciar, secuencia física de ganadores | Aprobadas en VirtualBox | Acreditadas prioridades de una luz y persistencia tras recarga y reinicio de Core | Independencia con dos dispositivos en D.4.3 |
+| B-02 | D42-06 | Editar una regla de estado activa y aplicar la definición nueva | Mismo ID, revisión confirmada y respuesta física | Aprobada en VirtualBox. Repetición física pendiente | Edición de una regla bajo máscara acreditada en D42-06 | Edición sin máscara y comprobaciones de campos e ID no desglosadas conservan su evidencia anterior |
+| B-04 | D42-05 | Crear, editar y quitar puntos, validando duplicados y mínimo de puntos | Borrador y validación visible, configuración y tira tras guardar un cambio válido | Aprobada en VirtualBox. Repetición física pendiente | Validación, edición, rangos y puntos comprobados en D42-05 | Variantes específicas de validación sin detalle conservan su evidencia anterior |
+| B-07 y B-08 | D42-06, D42-12 | Regla enmascarada editada o deshabilitada, recarga y retirada de su intención | Ganador, destinatario resuelto, estado habilitado y tira al liberar Cine | Aprobadas en VirtualBox. Repetición física pendiente | Acreditadas edición y deshabilitación bajo máscara y reevaluación tras recarga | Cambio entre dos luces físicas queda para D.4.3 |
+| B-09 y B-10 | D42-05, D42-12 | Revaluación de reglas y ausencia de intentos anteriores tras guardar y recargar | Actividad, reglas recuperadas y tira. Una carrera requiere sus propias marcas de tiempo | Aprobadas en VirtualBox | Reevaluación ordinaria tras recarga y ausencia de trabajo obsoleto observable | La carrera de la tarea diferida conserva su prueba de laboratorio |
+| B1-05, B1-06 y B1-07 | D42-05 | Simulación, descarte del borrador y guardado confirmado | Comparación de borrador y definición guardada, ausencia de llamadas desde el simulador y respuesta real tras cambiar el ayudante | Aprobadas en VirtualBox, repetición física pendiente | Simulación, descarte y validación del formulario comprobados. Respuesta física observada con ayudante y sensor | El simulador acredita comportamiento de interfaz. No se midieron llamadas |
+| B1-10 | D42-05, D42-07, D42-11 | Editar la misma regla en opciones nativas y repetir prioridades y recuperación | ID y puntos conservados, estado físico y diagnóstico posterior | Aprobada en VirtualBox, repetición física pendiente | Acreditadas prioridades y recuperación individual en las variantes ejecutadas | La edición desde opciones nativas y comparación de IDs y puntos, sin detalle, conservan su evidencia anterior |
+| C-12 | D42-05 | Cuatro operadores y fronteras exactas con fijo, puntos y rangos | Tabla de valores, estado activo y color visto, unidad de origen | Evidencia de VirtualBox. Repetición Zigbee pendiente | Acreditados cuatro operadores, fronteras, rangos e interpolación reportados | Configuraciones por operador no desglosadas y calibraciones en otras unidades conservan su alcance anterior |
+| C-13 | D42-05 | Oscilación en la banda, recuperación de un dato inválido y conservación del umbral | Límites, estado de la fuente, ganador y estado físico | Evidencia de VirtualBox. Repetición Zigbee pendiente | Acreditada histéresis de los cuatro operadores | Fuente inválida no reproducida. `unknown`, `unavailable`, NaN y valores no numéricos conservan evidencia de laboratorio y automatizada |
+| C-14 y C-17 | D42-06 | Botón o cambio de estado, renovación por el mismo evento durante enmascaramiento | Solo un ID, caducidad actualizada y ausencia de reaparición física | C-14 cubierto en laboratorio. Repetición física de C-17 pendiente | Acreditados botón, sensor de ventana, renovación por botón y caducidad sin reaparición | Otras combinaciones de disparador, renovación y máscara sin detalle conservan su alcance anterior |
+| C-18 | D42-06 | Editar color, prioridad y representación del destino mientras hay enmascaramiento, luego deshabilitar | Revisión guardada, destino único y color actual al liberar la superior | Evidencia de VirtualBox. Repetición Zigbee pendiente | Acreditadas edición y deshabilitación bajo máscara en una tira | Campos y representaciones concretos no desglosados. Reasignación entre luces físicas en D.4.3 |
+| C-20 | D42-08, D42-12 | Recarga, reinicio y trabajo anterior detenido; panel, prioridad y recuperación vigentes | Elección del modo, temporizadores, actividad y estado físico | Evidencia de VirtualBox y D.4.1 | Acreditados recarga, reinicio de Core, retorno del modo y ausencia observable de trabajo obsoleto | La eliminación y reinstalación definitivas conservan la evidencia aislada de D.4.1 |
+| D1-03, D1-04 y D1-04-A/B | D42-11 | Reconexión con ajuste activo/inactivo, último modo, descarte de aviso vencido | Cambio de disponibilidad, órdenes y luz al recuperar | Aprobadas en VirtualBox | Acreditados el retorno de Apagada y Cine y el descarte del aviso vencido tras fallo y retorno de alimentación | La transición de disponibilidad y la comparación con recuperación deshabilitada no se reprodujeron |
+| D1-05 | D42-11 | Fallo real al despachar mientras ZHA aún muestra disponible | Estado `on` o `off` al enviar más error real con hora, ganador, reintentos y respuesta física | Aprobada por inyección automatizada. No reproducible en VirtualBox | Aprobada físicamente. Fallo real registrado a las 14:19:30 con disponibilidad aparente | [Registro del propietario](design/d42-evidence/d1-05-owner-log.txt). Reintentos posteriores y tiempo de estabilización no informados |
+| D1-06, D1-07 y D1-08 | D42-03, D42-08, D42-11 | Perfil acotado, reporte comparable, transición y cancelación | Perfil efectivo, llamadas, resultados de verificación y estado visible | Aprobadas en VirtualBox | Acreditados el fin de reintentos y órdenes pendientes, la transición y la cancelación física | Cantidad de reintentos no informada. Verificación adicional deshabilitada durante D42-11 |
+| D1-10 y D2-10 | D42-12 | Recuperación del perfil, modos/reglas tras recarga o reinicio y descarte de avisos | Preferencias, diagnósticos y estado físico antes y después | Aprobadas en VirtualBox | Acreditadas persistencia de configuración, recuperación tras recarga o reinicio y ausencia de avisos obsoletos | Ciclos de actualización y reversión históricos conservan su evidencia anterior |
+| D2-01–D2-04 y D2-06 | D42-09, D42-11 | Tiempo real, pausa, interrupciones, caducidad y pausa por indisponibilidad | Cronología, saldo lógico, estado ZHA y respuesta física | Aprobadas en VirtualBox | Acreditadas temporización, pausa por prioridad, interrupciones y caducidad. Resultado sin pausa con disponibilidad aparente | La pausa durante `unavailable` no se reprodujo. La variante concurrente de dos luces sigue pendiente |
+| D2-07–D2-09 | D42-06, D42-09, D42-12 | Repetición/cancelación de avisos o eventos y recarga compatible | ID, saldo, plazo original y ganador | Aprobadas en VirtualBox | Acreditadas renovación, cancelación y conservación de temporización en recarga compatible | Membresía, concurrencia y ediciones no descritas conservan su alcance anterior |
+| D3-01, D3-02, D3-04 y D3-05 | D42-04 | Selección local y script nativo que conserva identidad y modo | Trazas del script, selector y tira | Aprobadas en VirtualBox | Acreditados selector local, script nativo, identidad y script al renombrar la zona | Otras zonas, errores de IDs eliminados y voz conservan sus evidencias propias |
+| D3-06 y D3-09 | D42-07, D42-09, D42-11, D42-12 | Retorno del modo, pausa y recarga compatible sin repetir el script | Ganador, temporizadores y trazas cuando se use el script | Aprobadas en VirtualBox | Acreditados retorno del modo, pausa y recarga compatible en las variantes reportadas | Traza del script para cada combinación, aliases, reversión y otras entidades conservan su alcance anterior |
+| D31-03–D31-06 y D31-05-A | D42-04, D42-07–D42-09, D42-11 | Apagada, aviso que puede encender, temporización y recuperación vigente | Estado `off`, órdenes, plazos y observación de la tira | Aprobadas en VirtualBox | Acreditados Apagada, aviso que puede encender y retorno de la intención vigente | Permiso explícito denegado y combinaciones no reportadas conservan evidencia anterior |
+| D31-08 y D31-09 | D42-04, D42-12 | Selección de Apagada, persistencia y liberación | Estado de luz y selección tras liberar o reiniciar | Aprobadas en VirtualBox. Identidad y residuos cubiertos en laboratorio D.4.1 | Acreditadas selección de Apagada, persistencia tras reiniciar y liberación por Sin modo | Reversión y eliminación conservan la evidencia anterior |
 | M-10, M-15 y almacenamiento corrupto | — | Registro de entidades, autorización bajo inyección y Store | [Evidencia D.4.1](design/d41-evidence/README.md) | Aprobados o cerrados por el propietario en su alcance de laboratorio | Evidencia de laboratorio conservada | Fuera de operaciones destructivas en producción |
 | M-06, F-02, C-04, C-08 y grupos Zigbee | D.4.3 | Independencia, superposición y cambios de membresía con destinos físicos distintos | Dos controladores, órdenes y observación de ambas tiras | Pendientes físicas en el inventario | Pendiente en D.4.3 | Una sola tira en D.4.2 |
 | D3-10 y D31-10 | D.4.4 | Voz, scripts y exposición por Matter Hub/Alexa | Trazas de la orden de voz y observación física | Pendientes externas para alpha.3 | Pendiente en D.4.4 | Los controles externos se registran en D.4.2 como posibles interferencias |
 | Estabilidad prolongada | D.4.5 | Ejecución física de 72 horas | Registro continuo y eventos físicos | Pendiente | Pendiente en D.4.5 | El recorrido corto de D.4.2 no acredita 72 horas |
+
+### Propuesta para variantes físicas pendientes
+
+La siguiente distribución queda pendiente de aprobación. Completar
+las comprobaciones de una sola tira no exige incorporarlas a D.4.3.
+
+| Pendiente | Propuesta de continuidad |
+| --- | --- |
+| Transición natural a `unavailable`, retorno de disponibilidad, recuperación deshabilitada y comparación de pausa | Repetición breve de D42-11 si aparece una transición natural en una sesión autorizada. El propietario podría incluir una observación pasiva durante D.4.5 si aprueba ese alcance. Conservar los parámetros de ZHA |
+| Fuente numérica inválida y reevaluación al recuperar el dato | Complemento individual de D42-05 si una fuente física pierde naturalmente su dato. Mantener la evidencia de laboratorio para las entradas inválidas controladas |
+| Medición de intervalos y deduplicación | Medir invocaciones con marcas de tiempo de Home Assistant en un complemento acotado de D42-02/D42-08. La medición del tráfico o tiempos físicos Zigbee exigiría evidencia distinta y aprobación si requiere instrumental |
+| Verificación adicional de estados y atribución con reportes ambiguos | Complemento individual con una luz que reporte estados comparables. Registrar por separado verificación de estado, fallo de envío y observación física. Mantener las políticas automáticas como optativas |
+| M-06, grupos y demás variantes con varios destinos | D.4.3 tras autorización expresa, con dos controladores Zigbee |
+| D3-10, D31-10, pruebas de voz y estabilización prolongada | Matter Hub/Alexa en D.4.4, recorrido de 72 horas en D.4.5 y consolidación de alpha.3 en D.4.6, cada etapa con su autorización |

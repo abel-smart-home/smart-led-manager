@@ -1,10 +1,11 @@
 # Preparación de D.4.2 en HAOS con una tira física
 
 El propietario autorizó D.4.2 sobre la revisión aprobada en D.4.1.
-El banco previsto es Raspberry Pi 5 con HAOS y ZHA, coordinador
-Sonoff MG24 Plus y controlador GLEDOPTO GL-C-007P RGB+CCT con una
-tira conectada. Confirma los datos reales en la
-[ficha de inventario](haos-d42-owner-results.md#ficha-de-inventario).
+El recorrido se ejecutó en Raspberry Pi 5 con HAOS y ZHA, coordinador
+Sonoff MG24 Plus y controlador GLEDOPTO GL-C-007P con una tira RGB
+conectada. El inventario, la actualización desde alpha.2 y las
+comprobaciones de restauración que faltan por confirmar están en la
+[ficha del propietario](haos-d42-owner-results.md).
 El propietario opera y observa la instalación. Codex prepara la
 guía, contrasta el código y analiza las evidencias que se compartan.
 ChatGPT revisa el alcance y las conclusiones.

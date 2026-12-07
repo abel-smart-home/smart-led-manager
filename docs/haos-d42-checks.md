@@ -440,23 +440,26 @@ mantener azul P20 cuando Cine ocupe el único modo de la zona.
    de presencia. La regla debe retirarse y volver a estar activa
    bajo Cine. Desactiva Cine con el ayudante encendido y verifica
    el último estado verde. Apaga el ayudante y corrobora Base.
-4. Para los empates, deja solo Base P20. En
-   **Smart LED Manager → Configuración → Prioridades**, apunta el
-   desempate original. Con el ajuste aplicado, crea dos solicitudes
-   por **Acciones → Activar solicitud**, ambas P55 y 30 % de
-   brillo (77), sin persistencia ni duración. Usa
-   `d42_a_empate` azul y `d42_z_empate` rojo.
+4. Para los empates, deja solo Base P20. En **Smart LED Manager →
+   Configuración → Prioridades**, apunta el desempate original.
+   Elige una política, pulsa **Guardar**, espera **Configuración
+   guardada** y
+   comprueba que la opción sigue seleccionada. Solo entonces crea
+   dos solicitudes nuevas por **Acciones → Activar solicitud**,
+   ambas P55 y 30 % de brillo (77), sin persistencia ni duración.
+   Usa `d42_a_empate` azul y `d42_z_empate` rojo.
 
    | Ajuste guardado | Orden de activación | Resultado |
    | --- | --- | --- |
    | La solicitud más reciente | Azul y luego rojo | Rojo |
-   | La solicitud más antigua | Rojo y luego azul | Rojo |
+   | La solicitud más antigua | Azul y luego rojo | Azul |
    | Orden del identificador | Rojo y luego azul | Azul, ID `d42_a_empate` |
 
-   Cancela las dos por ID entre recorridos. Guarda el ajuste antes
-   de volver a crearlas, porque guardar opciones puede recargar
-   la integración y terminar las solicitudes transitorias. Si se
-   perdiera `d42_base), repite el paso 1 antes del emparejamiento.
+   Cancela las dos por ID entre recorridos. Guardar las opciones
+   puede recargar la integración y terminar las solicitudes
+   transitorias. Si desaparece `d42_base`, repite el paso 1 antes
+   de crear el par. D42-07-A confirmó los tres resultados sin una
+   recarga manual adicional.
 
 **Aprueba** si se observa la secuencia de ganadores y colores,
 también el retorno a Apagado y el resultado de cada desempate
@@ -488,8 +491,9 @@ mínimo de **Configuración → Prioridades → Protección de la red
    temporal D42» verde, brillo 30 %, efecto Pulsación, periodo
    6 s, P75 y duración 20 s en tiempo real. Con Cine seleccionado,
    ejecútalo y cancela su solicitud concreta desde **Acciones →
-   Cancelar solicitud** antes del vencimiento. Usa el ID del
-   diagnóstico. Debe volver Cine y desaparecer la animación.
+   Cancelar solicitud** antes del vencimiento. Usa el
+   [ID de la solicitud activa](#id-para-cancelar-un-aviso).
+   Debe volver Cine y desaparecer la animación.
 5. Con Pulso D42 seleccionado, ejecuta **Configuración → Dispositivos
    y servicios → Smart LED Manager → menú de la entrada → Recargar**.
    Comprueba que el panel abre, que el modo persistente se recupera
@@ -505,6 +509,23 @@ los fotogramas anteriores. La velocidad puede quedar limitada
 por la protección de red y la respuesta Zigbee. Deja pendiente
 cualquier variante de M-17 sin evidencia. **Para seguir**, activa
 Base y cancela cualquier aviso D42 residual.
+
+### ID para cancelar un aviso
+
+Mientras el aviso está activo o pausado, abre **Smart LED Manager →
+Configuración → Diagnóstico** y pulsa **Descargar diagnóstico**. En el
+JSON local, busca el nombre del aviso dentro de `runtime.requests`
+y copia el valor completo de `request_id` de su solicitud. También
+puedes buscar `smart_led_manager:notice:` en el archivo. Selecciona
+**Herramientas para desarrolladores → Acciones → Smart LED Manager:
+Cancelar solicitud** y pega ese valor en el campo de identificador.
+
+En D42-08, la definición guardada tenía el ID
+`16df0188de3c4772bb7c77def6566b11`. La ejecución
+activa tenía el `request_id`
+`smart_led_manager:notice:16df0188de3c4772bb7c77def6566b11`.
+**Cancelar solicitud** actúa sobre la ejecución y conserva la
+definición guardada.
 
 ## D42-09 · Pausa, reanudación y caducidad de avisos
 
@@ -540,7 +561,7 @@ transición 0 y brillo moderado. El rojo P90 ya existe.
    manejar una sola pestaña, deja abiertos los avisos guardados
    antes de comenzar.
 4. **Cancelación.** Mientras Ámbar pausa esté enmascarado, copia
-   su ID del diagnóstico descargado y cancélalo con
+   el [`request_id` completo](#id-para-cancelar-un-aviso) y cancélalo con
    **Acciones → Cancelar solicitud**. Al terminar Rojo debe
    volver Base directamente. La ejecución ámbar desaparece.
 5. **Caducidad absoluta.** Ejecuta Cobertura y, un segundo después,
@@ -561,9 +582,12 @@ con seguridad. Cancela los avisos que queden y deja Base.
 ## D42-10 · Control manual y atribución física
 
 **Antes y entidades.** Luz D42, Base P20, Cine P60, aviso P90.
-Anota la política habitual y empieza en **Smart LED Manager →
-Configuración → Prioridades → Control manual → Solo mediante
-una acción manual explícita** (`service_only`). Revisa antes
+En la barra lateral abre **Smart LED Manager**, elige la tarjeta
+**Configuración** y entra en **Prioridades**. En la sección **Control
+manual**, abre «¿Qué ocurre cuando alguien cambia una luz
+manualmente?». Anota la política habitual y empieza en **Solo mediante
+una acción manual explícita** (`service_only`). Pulsa **Guardar**
+si cambiaste la opción y espera la confirmación. Revisa antes
 si ya está vigente un control manual habitual sobre esa luz.
 Si lo hay, acuerda cómo aislarlo y restaurarlo antes de usar la
 acción de prueba, que trabaja con una solicitud estable por luz.
@@ -584,8 +608,9 @@ acción de prueba, que trabaja con una solicitud estable por luz.
    coinciden, faltan o son ambiguos. Evita inferir su origen por
    el color o la hora de un único reporte.
 3. Solo tras un recorrido estable, selecciona **Respetar cambios
-   detectados durante 15 minutos** (`temporary`) y espera la
-   confirmación de la recarga. Activa Base. Cambia la luz desde HA
+   detectados durante 15 minutos** (`temporary`) en la misma
+   sección y pulsa **Guardar**. Espera la confirmación del guardado
+   y a que la integración esté disponible. Activa Base. Cambia la luz desde HA
    a verde 30 %. Si el cambio se atribuye a una intervención
    externa y genera una solicitud manual, confirma P60 y
    vencimiento de 15 minutos desde el último cambio detectado.
@@ -595,7 +620,7 @@ acción de prueba, que trabaja con una solicitud estable por luz.
    posterior reinicia el plazo, regístralo con sus tiempos.
 4. Si la atribución anterior es estable, limpia la solicitud
    temporal, elige **Respetar cambios manuales detectados**
-   (`respect`) y repite con Base P20 y un cambio directo a
+   (`respect`), guarda y repite con Base P20 y un cambio directo a
    morado 30 %. Si se crea la solicitud persistente, anota
    su ID y prueba **Recargar** desde la entrada. Si coincide con
    tu ventana de mantenimiento, reinicia Core desde
@@ -606,7 +631,7 @@ acción de prueba, que trabaja con una solicitud estable por luz.
    no genera detecciones tardías ni órdenes repetidas.
 5. Desactiva el control manual explícito para la luz D42 para
    retirar ambas variantes manuales y vuelve a **Solo mediante
-   una acción manual explícita**. Comprueba que Base vuelve
+   una acción manual explícita**. Guarda y comprueba que Base vuelve
    a ganar y Diagnóstico queda libre de solicitudes manuales D42.
 
 **Aprueba** cada política en su alcance observado si se conserva
@@ -627,6 +652,16 @@ habilitado para probar la resincronización. Anota
 habilitado. El perfil Equilibrado tiene ocho reintentos en
 5, 5, 10, 20, 40, 60, 60 y 60 s programados. Los tiempos de
 llamada y confirmación se suman según las condiciones reales.
+
+Para interpretar el resultado, registra por separado el estado que ZHA
+publica en **Estados**, el fallo de envío en los registros, la recuperación
+de la intención en **Diagnóstico** y lo que hace la tira. Una orden
+puede fallar mientras ZHA sigue mostrando `on` u `off`. El retorno de
+alimentación puede permitir aplicar la intención retenida aunque nunca
+hubiera una transición a `unavailable`. **Comprobar respuesta de la
+luz**, cuando está habilitado, compara el estado que reporta Home
+Assistant con la intención aplicada. La respuesta física se anota
+mediante observación.
 
 1. Abre **Herramientas para desarrolladores → Estados** para
    controlar disponibilidad, **Diagnóstico** para ver ganadora,
@@ -672,7 +707,8 @@ llamada y confirmación se suman según las condiciones reales.
    mismo no solicita resincronización por ese ajuste. Los fallos
    de envío y sus reintentos se observan por separado. Si la
    verificación de estados se usa, registra **Sin confirmar**
-   aparte de un fallo de llamada con disponibilidad aparente.
+   si la comparación del estado reportado no confirma la intención.
+   Consigna el fallo de llamada por separado, si ocurrió.
    Restaura el ajuste original y confirma el control nativo.
 6. Para la variante de D.2, aprovecha los ciclos ya previstos
    si ZHA se vuelve no disponible. Usa un aviso de 10 s con
