@@ -30,7 +30,7 @@ propietario autorice la etapa y apruebe el SHA que se instalará.
 
 ## Instalar el candidato que se apruebe
 
-El candidato de D.4.1 que espera revisión es
+El SHA funcional aprobado para D.4.1 es
 `ea39287f7a8f508966c4c48f68470ad6b024684e`. La entrega identifica su
 ZIP y su huella. [Seguimiento de publicación](release.md#candidato-de-estabilización-d41).
 

@@ -279,7 +279,7 @@ D.4 requiere un plan independiente aprobado por el propietario.
 
 ### Candidato de estabilización D.4.1
 
-El candidato técnico es
+El SHA funcional aprobado es
 [`ea39287f7a8f508966c4c48f68470ad6b024684e`](https://github.com/abel-smart-home/smart-led-manager/commit/ea39287f7a8f508966c4c48f68470ad6b024684e),
 con versión `0.1.0-alpha.3`. El ZIP
 `Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip` contiene 47 archivos
@@ -290,8 +290,10 @@ Se conserva D.3.1 como base recuperable y `51256f5` como antecedente
 de la primera entrega técnica de D.4.1.
 [Manifiesto del ZIP y de sus archivos](../SHA256SUMS_D41.txt).
 
-D.4.1 queda para revisión del propietario. El PR #3 sigue abierto
-en borrador y la preparación de D.4.2 se limita a la guía.
+El propietario cerró D.4.1 el 6 de diciembre de 2026 con diez casos y
+validación visual aprobados en HAOS VirtualBox con Core 2026.12.0.
+El PR #3 sigue abierto en borrador y D.4.2 está preparada para su
+autorización por separado.
 El traslado a la instalación física, la fusión, el etiquetado,
 la release y el envío al catálogo conservan su autorización independiente.
 [Auditoría](d41-audit.md) · [Aceptación D.4.1](haos-d41-checks.md) ·

@@ -7,7 +7,9 @@ y correcciones reproducibles en laboratorio. El punto de partida es
 `0b28990c08e9b7e6c0103a09f6fad19ca6c456f4`. La huella del ZIP
 aprobado coincide con
 `702468e1b2e9d07b3c1781114ab6876bcd686731886de9f7d65c8b5e94faea11`.
-El candidato D.4.1 conserva la versión `0.1.0-alpha.3`.
+El propietario cerró D.4.1 el 6 de diciembre de 2026 sobre
+`ea39287f7a8f508966c4c48f68470ad6b024684e`, versión `0.1.0-alpha.3`.
+[Resultados del propietario](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41).
 [Aceptación D41-01 a D41-10](haos-d41-checks.md).
 
 ## Hallazgos reproducidos
@@ -74,8 +76,9 @@ si Home Assistant lo considera disponible. La acción nativa que usa el
 inexistente. Un script que acciona directamente el `entity_id` del
 interruptor puede apuntar a un interruptor nuevo con la misma cadena
 si Home Assistant la reutiliza.
-El resultado técnico de laboratorio queda disponible para la aprobación
-del propietario. [Evidencia](design/d41-evidence/virtualbox.json).
+El propietario aprobó M-10 en práctica en laboratorio. M-15 quedó
+aprobado por revisión de evidencia de laboratorio.
+[Evidencia](design/d41-evidence/virtualbox.json).
 
 ## Riesgos pendientes de comprobación
 
@@ -112,9 +115,20 @@ un error y el modo puede permanecer seleccionado durante la sesión.
 Al recargar se recupera la última selección duradera. Si el disco
 vuelve a admitir escrituras, selecciona otra vez el mismo modo para
 reintentar el guardado. Durante el apagado de Core se mantiene su
-mecanismo nativo de escritura final.
+mecanismo nativo de escritura final. El propietario aprobó el
+cierre del antecedente de corrupción por revisión de estas pruebas.
 [Store en Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/helpers/storage.py#L622-L652) ·
 [Escritura atómica en Core 2026.11.3](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/util/file.py#L18-L43).
+
+## Arranque nativo de Demo
+
+El comportamiento observado por el propietario se reprodujo con la
+ConfigEntry deshabilitada en un clon con Core 2026.12.0. El código de
+Demo inicializa estados y colores propios y las seis lecturas
+coincidieron con ese código. En un reinicio separado, las dos peticiones
+persistentes de Smart LED Manager recuperaron su estado ganador.
+[Entradas y resultados](design/d41-evidence/demo-restart-d41.json) ·
+[Código de Demo en Core 2026.12.0](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/demo/light.py#L28-L126).
 
 ## Inventario de cambios
 

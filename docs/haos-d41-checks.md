@@ -1,7 +1,7 @@
 # Aceptación de D.4.1 en laboratorio
 
 La base aprobada es D.3.1, SHA `f49def6ca81fae05d1a665a49a5f3fc57580bb96`.
-El candidato que se presenta al propietario tiene SHA
+El componente aprobado por el propietario tiene SHA
 `ea39287f7a8f508966c4c48f68470ad6b024684e`, versión `0.1.0-alpha.3`.
 Usa `Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip`. Contiene los 47
 archivos del componente y su SHA-256 es
@@ -9,6 +9,12 @@ archivos del componente y su SHA-256 es
 [Manifiesto de huellas por archivo](../SHA256SUMS_D41.txt).
 El trabajo con archivos alterados se limita a copias de una VM aislada
 con Core 2026.11.3 y luces Demo. [Auditoría](d41-audit.md).
+
+**Aceptación cerrada el 6 de diciembre de 2026.** El propietario
+aprobó 10 de 10 casos y la validación visual en HAOS VirtualBox
+con Core 2026.12.0. Cinco casos se aprobaron en práctica y cinco
+mediante revisión de evidencias.
+[Resultados definitivos](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41).
 
 ## Comprobaciones de Codex
 
@@ -34,15 +40,15 @@ referencian el alcance comprobable sin asignar IDs históricos nuevos.
 
 | Caso de origen | Evidencia y expediente actual | Comprobación pendiente o parcial |
 | --- | --- | --- |
-| D41-01 · Integridad de la base aprobada e inventario | D41-01 y manifiesto del ZIP actual | Revisión del propietario |
+| D41-01 · Integridad de la base aprobada e inventario | D41-01 y manifiesto del ZIP actual | Aprobada en práctica |
 | D41-02 · Ciclo de vida, concurrencia, cancelación y recarga | D41-02 y OBS-D41-01 | La atribución de cambios físicos sigue en el plan histórico |
-| D41-03 · M-10 y Entity Registry | D41-03 y recorrido de scripts con ID estable | Aprobación de M-10 por el propietario. Un script que apunta a un `entity_id` reutilizado tiene la semántica nativa de Home Assistant |
-| D41-04 · M-15 y autorización de destinos | D41-04 y laboratorio de Demo, flujos, servicios y WebSocket | Aprobación de M-15 por el propietario y variantes físicas históricas |
+| D41-03 · M-10 y Entity Registry | D41-03 y recorrido de scripts con ID estable | Aprobada en práctica. Un script que apunta a un `entity_id` reutilizado tiene la semántica nativa de Home Assistant |
+| D41-04 · M-15 y autorización de destinos | D41-04 y laboratorio de Demo, flujos, servicios y WebSocket | Aprobada por evidencia de laboratorio. Las variantes físicas históricas conservan su etapa |
 | D41-05 · Almacenamiento corrupto y recuperación | D41-05 y laboratorio de cuarentena y restauración | La inyección de fallos queda acreditada técnicamente |
-| D41-06 · Instalación limpia | D41-06 y OBS-D41-03, instalación directa del ZIP final | Recorrido práctico del propietario |
+| D41-06 · Instalación limpia | D41-06 y OBS-D41-03, instalación directa del ZIP final | Aprobada por evidencia |
 | D41-07 · Actualización y reversión compatible | D41-07, migración histórica alpha.2 y reversión con copias compatibles | La matriz completa de migraciones históricas corresponde a RC |
 | D41-08 · Estabilidad y regresiones en VirtualBox | D41-08, prioridades Demo y CI | La prueba prolongada de 72 horas corresponde a D.4.5 |
-| D41-09 · Matriz completa de CI y revisión visual de regresión | D41-09, CI de Linux y evidencias visuales | Revisión visual del propietario |
+| D41-09 · Matriz completa de CI y revisión visual de regresión | D41-09, CI de Linux y evidencias visuales | Validación visual del propietario aprobada |
 | D41-10 · Consolidación de pendientes y preparación de la instalación física | D41-10, inventario por etapa y guía de D.4.2 | Autorización independiente antes de iniciar D.4.2 |
 | Escritura interrumpida, solicitada en OBS-D41-04 | D41-05, reemplazo atómico y respuesta de la acción | Fallo inyectado y verificado, sin corte físico de energía |
 | Eliminación normal y simultánea, solicitada en OBS-D41-02 | D41-06, D41-F06 y evidencia separada por ruta | Incidencia del frontend nativo conservada en el historial |
@@ -97,6 +103,7 @@ descarta el borrador y vuelve al modo. Debe conservar su nombre guardado.
    secciones, la selección Apagado en Sala, el modo de Cocina y las
    definiciones de la regla y el aviso. Ejecuta el aviso otra vez y
    comprueba el regreso a apagado.
+
 4. **Eliminación normal y reinstalación, solo en una VM desechable.**
    Sal del panel Smart LED Manager. Abre **Configuración → Dispositivos y
    servicios → Smart LED Manager → ⋮ → Eliminar** y confirma. Verifica
@@ -113,6 +120,12 @@ descarta el borrador y vuelve al modo. Debe conservar su nombre guardado.
    Después elimina los elementos «D41» de prueba y el ayudante, o
    restaura la copia de la VM. Conserva el componente y la configuración
    compatibles juntos si necesitas revertir.
+
+Cuando una luz Demo queda en **Sin modo**, Core puede devolverle sus
+valores iniciales al arrancar. Un modo **Apagada** que sigue vigente se
+recupera como solicitud de apagado. Ambos recorridos se verificaron
+por separado en Core 2026.12.0.
+[Resultado de los reinicios](haos-test-plan.md#reinicio-de-luces-demo-en-core-2026120).
 
 ### Casos revisables por evidencias
 

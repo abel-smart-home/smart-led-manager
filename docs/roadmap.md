@@ -29,11 +29,11 @@ La hoja de ruta mantiene todo el alcance aprobado para `0.1.0`; distribuirlo en 
 - [x] Compatibilidad de carga con entradas y Store de alpha.1 sin migración de
   esquema.
 - [x] Pruebas automatizadas de los casos M-01 a M-20 aplicables al software.
-- [ ] Validación consolidada **parcial en hardware físico**: 16 casos M están
-  completos sumando la evidencia Raspberry/Zigbee y el laboratorio HAOS, M-10,
-  M-15 y M-17 permanecen parciales, y M-06 sigue pendiente con dos
-  controladores Zigbee reales aunque aprobó la simulación con dos luces Demo.
-  `docs/haos-test-plan.md` separa explícitamente cada origen de evidencia.
+- [ ] Validación consolidada **parcial en hardware físico**. M-10 y M-15
+  quedaron aprobados en su alcance de laboratorio durante D.4.1. M-17
+  conserva sus variantes físicas pendientes en D.4.2 y M-06 requiere dos
+  controladores Zigbee reales en D.4.3.
+  [Inventario por origen de evidencia](haos-test-plan.md#comprobaciones-para-d4).
 
 ## `0.1.0-alpha.3` — destinos y disparadores completos
 
@@ -188,7 +188,7 @@ adaptativa permanecen en beta.1.
 
 | Etapa | Alcance aprobado |
 | --- | --- |
-| D.4.1 | Preparación, auditoría y estabilización en laboratorio. Incluye ConfigEntry, M-10, M-15, almacenamiento, instalación, reversión y matriz técnica. La revisión técnica cubre detección manual en descarga y fallo de escritura. La aprobación del propietario sigue pendiente. [Auditoría](d41-audit.md) · [Aceptación D41-01 a D41-10](haos-d41-checks.md). |
+| D.4.1 | Cerrada el 6 de diciembre de 2026. El propietario aprobó los diez casos y la validación visual en HAOS VirtualBox con Core 2026.12.0. Incluye M-10, M-15 y recuperación de almacenamiento en su alcance de laboratorio. [Auditoría](d41-audit.md) · [Resultados D41-01 a D41-10](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41). |
 | D.4.2 | Validación física individual con una tira. [Preparación para Raspberry Pi 5 y ZHA](haos-d42-preparation.md). |
 | D.4.3 | Independencia y grupos con dos controladores Zigbee. |
 | D.4.4 | Matter Hub y Alexa reales. |

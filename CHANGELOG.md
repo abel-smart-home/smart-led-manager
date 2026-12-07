@@ -20,9 +20,11 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   Las acciones que cambian una solicitud duradera confirman la escritura
   del Store antes de informar éxito. Si falla, Diagnóstico informa del
   guardado sin confirmar y se conserva la última copia válida.
-- El plan D.4 fue aprobado el 4 de diciembre de 2026. D.4.1 se presenta
-  para revisión técnica del propietario. Los estados físicos y externos
-  siguen registrados en el plan de pruebas.
+- El propietario cerró D.4.1 el 6 de diciembre de 2026 con 10 de 10 casos
+  y validación visual aprobados en HAOS VirtualBox con Core 2026.12.0.
+  Cinco casos se aprobaron en práctica con luces Demo y cinco por
+  revisión de evidencias. M-10, M-15 y el antecedente de almacenamiento
+  corrupto quedaron resueltos en su alcance de laboratorio.
   [Auditoría](docs/d41-audit.md) · [Inventario](docs/haos-test-plan.md#comprobaciones-para-d4).
 
 ### Añadido — D.3.1

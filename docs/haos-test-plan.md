@@ -1224,16 +1224,15 @@ conjuntamente el componente y la configuración compatible anterior.
 
 ### Comprobaciones para D.4
 
-Este inventario conserva el estado de los casos al cerrar D.3.1.
-El propietario aprobó el plan D.4 el 4 de diciembre de 2026 y autorizó
-ejecutar exclusivamente D.4.1. Las pruebas de hardware, voz y
-estabilidad prolongada esperan autorización para su etapa.
+Este inventario consolida el estado vigente después del cierre de D.4.1.
+Las pruebas de hardware, voz y estabilidad prolongada esperan la
+autorización de su etapa.
 
 | Caso | Etapa | Comprobación y estado |
 | --- | --- | --- |
-| M-10 | D.4.1 | Parcial en el historial. La VM comprueba la fila de Entity Registry después de deshabilitar, rehabilitar y eliminar el modo. El propietario conserva la decisión de cierre. [Política de limpieza](d41-audit.md#política-de-entity-registry-y-m-10). |
-| M-15 | D.4.1 | Parcial en el historial. El laboratorio comprueba configuración alterada, grupos y restricciones de los flujos nativos, WebSocket y servicios. El propietario conserva la decisión de cierre. |
-| Almacenamiento corrupto | D.4.1 | Antecedente de sintaxis total pendiente en alpha.2. Se prueba recuperación sobre copias de laboratorio. Se conserva el antecedente M-19. [Política del Store](d41-audit.md#política-de-recuperación-del-store). |
+| M-10 | D.4.1 | Aprobado en práctica por el propietario en laboratorio. La VM verificó el registro de entidades al deshabilitar, rehabilitar y eliminar el modo. [Política de limpieza](d41-audit.md#política-de-entity-registry-y-m-10). |
+| M-15 | D.4.1 | Aprobado por el propietario mediante evidencia de laboratorio. Se comprobaron configuración alterada, grupos y restricciones de los flujos nativos, WebSocket y servicios. |
+| Almacenamiento corrupto | D.4.1 | Antecedente de corrupción sintáctica de alpha.2 cerrado por evidencia de cuarentena, restauración y escritura interrumpida sobre copias de laboratorio. Se conserva el antecedente M-19. [Política del Store](d41-audit.md#política-de-recuperación-del-store). |
 | D1-05 | D.4.2 | Fallo real de envío con una entidad Zigbee que sigue reportando disponible. Mantiene su aprobación automatizada por inyección. [Registro de D.1](#comprobaciones-físicas-pendientes). |
 | M-17 | D.4.2 | Parcial. Completar las variantes físicas heredadas de animaciones y cancelación con la tira individual. |
 | C-12, C-13, C-17, C-18 y C-20 | D.4.2 | Repetición física individual de umbrales, histéresis, avisos enmascarados, edición de reglas y ciclo de vida. La retirada definitiva de la ConfigEntry se prueba en un entorno aislado. |
@@ -1244,6 +1243,7 @@ estabilidad prolongada esperan autorización para su etapa.
 | D3-10 | D.4.4 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
 | D31-10 | D.4.4 | Apagado inteligente, aviso prioritario, retorno al apagado y una ejecución por orden de voz con Matter Hub y Alexa reales. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
 | Estabilidad prolongada | D.4.5 | Pendientes las 72 horas. La ronda de cambios y recargas con Demo pertenece a D.4.1. |
+| Atribución de cambios manuales | D.4.2–D.4.5 | Pendiente con dispositivos físicos. Las regresiones de D.4.1 verifican el ciclo de vida de la detección optativa. |
 | Cierre de evidencia | D.4.6 | Consolidar los estados y las limitaciones al concluir las etapas autorizadas. |
 
 ## Resultados técnicos de D.4.1
@@ -1331,9 +1331,9 @@ puntos en la fecha se ejecutan en Linux.
 
 ### Observaciones de revisión D.4.1
 
-El nuevo candidato es `ea39287f7a8f508966c4c48f68470ad6b024684e`. La
-revisión del propietario sigue pendiente. Se registran por separado
-la instalación limpia nueva y las pruebas de actualización históricas.
+El candidato presentado para revisión fue
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. Se registran por separado
+su instalación limpia y las pruebas de actualización históricas.
 
 | Observación | Resultado técnico |
 | --- | --- |
@@ -1356,3 +1356,59 @@ completa.
 [Registro de instalación y eliminación](design/d41-evidence/candidate-clean-install.json) ·
 [Guía del propietario](haos-d41-checks.md) ·
 [Inventario físico por etapa](#comprobaciones-para-d4).
+
+## Cierre definitivo del propietario en D.4.1
+
+El 6 de diciembre de 2026 el propietario aprobó
+`ea39287f7a8f508966c4c48f68470ad6b024684e` en HAOS VirtualBox con
+Core **2026.12.0** y luces Demo. El resultado fue **10/10**, con cinco
+casos aprobados en práctica y cinco mediante revisión de evidencias.
+La validación visual se aprobó. Quedaron cero fallos y cero casos
+ordinarios pendientes.
+
+| Caso | Aprobación del propietario |
+| --- | --- |
+| D41-01 · Integridad y actualización | En práctica |
+| D41-02 · Ciclo de vida y concurrencia | En práctica |
+| D41-03 · M-10 y entidades residuales | En práctica |
+| D41-04 · M-15 y autorización de destinos | Por evidencia |
+| D41-05 · Almacenamiento y escritura interrumpida | Por evidencia |
+| D41-06 · Instalación limpia y eliminación | Por evidencia |
+| D41-07 · Actualización, persistencia y reversión | Por evidencia |
+| D41-08 · Estabilidad y prioridades | En práctica |
+| D41-09 · CI y validación visual | En práctica |
+| D41-10 · Inventario y preparación física | Por evidencia |
+
+Core 2026.12.0 corresponde a la validación práctica del propietario.
+Los resultados automatizados del instalable se obtuvieron en
+2026.11.0, 2026.11.2 y 2026.11.3. Las pruebas anteriores de Codex
+en VirtualBox se hicieron con Core 2026.11.3. M-10 y M-15 quedan
+aprobados en laboratorio, y se cierra el antecedente de almacenamiento
+corrupto. Se conserva el historial de `_panel_custom` al eliminar por
+API con el panel abierto y del intento inicial de `browser_update`.
+Las pruebas físicas Zigbee, la atribución física de cambios manuales,
+Matter Hub, Alexa y las 72 horas siguen en el inventario de D.4.2–D.4.6.
+[Inventario](#comprobaciones-para-d4) ·
+[Incidencias de CI](#ci-del-candidato).
+
+### Reinicio de luces Demo en Core 2026.12.0
+
+El propietario observó que algunas luces Demo regresaban encendidas
+y con otros colores al reiniciar. En un clon aislado con el mismo
+Core se apagaron algunas luces y se cambiaron los colores de otras.
+Con la entrada de Smart LED Manager deshabilitada, el siguiente
+arranque devolvió las seis luces a los estados iniciales de Demo.
+Las cinco que iniciaron encendidas reportaron brillo 180. Oficina
+volvió a RGBW `[255, 0, 0, 255]` y Sala a RGBWW
+`[255, 0, 0, 255, 0]`, como establece el código de Demo. Se
+clasifica la observación como comportamiento nativo de Demo.
+[Código de Demo en Core 2026.12.0](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/demo/light.py#L28-L126).
+
+En un reinicio separado, con Smart LED Manager habilitado, Oficina
+recuperó el modo persistente Apagada y Sala recuperó el modo azul
+`[0, 40, 255]` con brillo 102. Diagnóstico informó los dos
+ganadores esperados. Al volver a Sin modo se retiraron ambos
+ganadores y las luces conservaron el estado reportado en ese momento.
+Apagada solicita apagar mientras gana. Sin modo libera la selección
+y deja al motor evaluar las demás solicitudes.
+[Registro de los reinicios y del estado de las seis luces](design/d41-evidence/demo-restart-d41.json).

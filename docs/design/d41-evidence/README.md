@@ -67,3 +67,23 @@ automatización. El navegador no registró excepciones durante la
 eliminación normal. En una repetición separada, un DELETE por API con
 el panel todavía abierto reprodujo el error de `_panel_custom` en
 `frontend_latest`. Core eliminó correctamente ambas entradas.
+
+## Cierre del 6 de diciembre de 2026
+
+El propietario aprobó diez casos y la revisión visual en HAOS
+VirtualBox con Core 2026.12.0. La comprobación aislada de Codex en
+esa misma versión reprodujo el arranque nativo de Demo con la
+ConfigEntry deshabilitada y verificó por separado la recuperación
+de dos modos persistentes.
+[Resultados del propietario](../../haos-test-plan.md#cierre-definitivo-del-propietario-en-d41) ·
+[Evidencia de los reinicios](demo-restart-d41.json).
+
+Después de guardar estas evidencias, se retiraron `SLM-D41-Lab`,
+`SLM-D41-Migration` y `SLM-D41-CleanReview`. Cada clon tenía un
+solo disco propio, sin discos descendientes ni instantáneas. Se
+confirmó la retirada del registro de las tres máquinas y de sus tres
+discos. El espacio libre medido en la unidad C aumentó
+28 111 716 352 bytes (26,18 GiB). Se conservaron las cinco
+máquinas preexistentes y el laboratorio D.3.1 con sus instantáneas
+compatibles `d3-compatible` y `d31-compatible`. Los ZIP y las
+evidencias publicadas se conservaron.

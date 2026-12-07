@@ -1,0 +1,326 @@
+{
+  "platform": "HAOS 18.4, VirtualBox, SLM-D41-CleanReview",
+  "core": "2026.12.0",
+  "sha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "phases": {
+    "beforeRestart": {
+      "disabledBy": "user",
+      "requireRestart": false,
+      "states": {
+        "light.bed_light": {
+          "state": "on",
+          "brightness": 61,
+          "color_mode": "color_temp",
+          "rgb_color": [
+            255,
+            164,
+            82
+          ],
+          "hs_color": [
+            28.55,
+            67.974
+          ],
+          "color_temp_kelvin": 2631
+        },
+        "light.ceiling_lights": {
+          "state": "off"
+        },
+        "light.kitchen_lights": {
+          "state": "on",
+          "brightness": 88,
+          "color_mode": "hs",
+          "rgb_color": [
+            106,
+            255,
+            77
+          ],
+          "hs_color": [
+            110,
+            70
+          ]
+        },
+        "light.office_rgbw_lights": {
+          "state": "off"
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 97,
+          "color_mode": "rgbww",
+          "rgb_color": [
+            0,
+            170,
+            35
+          ],
+          "rgbww_color": [
+            0,
+            170,
+            35,
+            0,
+            0
+          ],
+          "hs_color": [
+            132.353,
+            100
+          ]
+        },
+        "light.entrance_color_white_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "hs",
+          "rgb_color": [
+            255,
+            64,
+            112
+          ],
+          "hs_color": [
+            345,
+            75
+          ]
+        }
+      }
+    },
+    "demoOnlyRestart": {
+      "slmEntryState": "not_loaded",
+      "slmDisabledBy": "user",
+      "expectedFromDemo": {
+        "light.bed_light": {
+          "state": "off"
+        },
+        "light.ceiling_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "color_temp",
+          "color_temp_kelvin": 2631
+        },
+        "light.kitchen_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "hs",
+          "hs_color": [
+            345,
+            75
+          ]
+        },
+        "light.office_rgbw_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "rgbw",
+          "rgbw_color": [
+            255,
+            0,
+            0,
+            255
+          ]
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "rgbww",
+          "rgbww_color": [
+            255,
+            0,
+            0,
+            255,
+            0
+          ]
+        },
+        "light.entrance_color_white_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "hs",
+          "hs_color": [
+            345,
+            75
+          ]
+        }
+      },
+      "reported": {
+        "light.bed_light": {
+          "state": "off"
+        },
+        "light.ceiling_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "color_temp",
+          "rgb_color": [
+            255,
+            164,
+            82
+          ],
+          "hs_color": [
+            28.55,
+            67.974
+          ],
+          "color_temp_kelvin": 2631
+        },
+        "light.kitchen_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "hs",
+          "rgb_color": [
+            255,
+            64,
+            112
+          ],
+          "hs_color": [
+            345,
+            75
+          ]
+        },
+        "light.office_rgbw_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "rgbw",
+          "rgb_color": [
+            255,
+            128,
+            128
+          ],
+          "rgbw_color": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "hs_color": [
+            0,
+            49.804
+          ]
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "rgbww",
+          "rgb_color": [
+            255,
+            127,
+            125
+          ],
+          "rgbww_color": [
+            255,
+            0,
+            0,
+            255,
+            0
+          ],
+          "hs_color": [
+            0.923,
+            50.98
+          ]
+        },
+        "light.entrance_color_white_lights": {
+          "state": "on",
+          "brightness": 180,
+          "color_mode": "hs",
+          "rgb_color": [
+            255,
+            64,
+            112
+          ],
+          "hs_color": [
+            345,
+            75
+          ]
+        }
+      },
+      "allSixMatch": true
+    },
+    "persistentModesRestart": {
+      "sameEntry": true,
+      "winners": {
+        "light.office_rgbw_lights": "smart_led_manager:mode:c160427851864298a01f6dd04203cc1b",
+        "light.living_room_rgbww_lights": "smart_led_manager:mode:75883570ce84406eb52f6566469a755d"
+      },
+      "modeOffId": "c160427851864298a01f6dd04203cc1b",
+      "modeBlueId": "75883570ce84406eb52f6566469a755d",
+      "before": {
+        "light.office_rgbw_lights": {
+          "state": "off"
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 102,
+          "color_mode": "rgbww",
+          "rgb_color": [
+            0,
+            40,
+            255
+          ],
+          "rgbww_color": [
+            0,
+            40,
+            255,
+            0,
+            0
+          ],
+          "hs_color": [
+            230.588,
+            100
+          ]
+        }
+      },
+      "after": {
+        "light.office_rgbw_lights": {
+          "state": "off"
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 102,
+          "color_mode": "rgbww",
+          "rgb_color": [
+            0,
+            40,
+            255
+          ],
+          "rgbww_color": [
+            0,
+            40,
+            255,
+            0,
+            0
+          ],
+          "hs_color": [
+            230.588,
+            100
+          ]
+        }
+      },
+      "diagnosticsAgree": true
+    },
+    "releasedSelections": {
+      "slmWinners": {},
+      "reportedStatesAfterRelease": {
+        "light.office_rgbw_lights": {
+          "state": "off"
+        },
+        "light.living_room_rgbww_lights": {
+          "state": "on",
+          "brightness": 102,
+          "color_mode": "rgbww",
+          "rgb_color": [
+            0,
+            40,
+            255
+          ],
+          "rgbww_color": [
+            0,
+            40,
+            255,
+            0,
+            0
+          ],
+          "hs_color": [
+            230.588,
+            100
+          ]
+        }
+      }
+    }
+  },
+  "componentZipSha256": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da",
+  "reference": "https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/demo/light.py#L28-L126",
+  "notes": [
+    "El huésped se actualizó de Core 2026.11.3 a 2026.12.0 para esta comprobación puntual.",
+    "La primera espera del reinicio con los modos persistentes agotó el plazo en la consola. Se repitió solo ese reinicio con las mismas selecciones. El primer recorrido, con Smart LED Manager deshabilitado, se conservó."
+  ]
+}
