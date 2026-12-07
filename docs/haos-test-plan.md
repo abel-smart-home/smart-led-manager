@@ -1225,8 +1225,8 @@ conjuntamente el componente y la configuración compatible anterior.
 ### Comprobaciones para D.4
 
 Este inventario consolida el estado vigente después del cierre de D.4.1.
-Las pruebas de hardware, voz y estabilidad prolongada esperan la
-autorización de su etapa.
+La validación individual de D.4.2 está autorizada y espera su ejecución.
+Las etapas posteriores conservan sus autorizaciones independientes.
 
 | Caso | Etapa | Comprobación y estado |
 | --- | --- | --- |
@@ -1412,3 +1412,64 @@ ganadores y las luces conservaron el estado reportado en ese momento.
 Apagada solicita apagar mientras gana. Sin modo libera la selección
 y deja al motor evaluar las demás solicitudes.
 [Registro de los reinicios y del estado de las seis luces](design/d41-evidence/demo-restart-d41.json).
+
+## Inicio de la validación física D.4.2
+
+El propietario autorizó la validación individual con el SHA funcional
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. Se usará el ZIP ya
+aprobado en D.4.1. El entorno previsto es Raspberry Pi 5 con HAOS y
+ZHA, coordinador Sonoff MG24 Plus y un GLEDOPTO GL-C-007P RGB+CCT.
+El modelo, firmware, Core y entidad exacta quedan para la ficha
+del propietario. Los doce casos D42-01 a D42-12 están pendientes
+de ejecución y de reporte físico. La validación Demo del propietario
+en Core 2026.12.0 y la CI de Core 2026.11.0–2026.11.3 conservan
+los alcances registrados en D.4.1.
+
+[Preparación y reversión](haos-d42-preparation.md) ·
+[Recorrido físico](haos-d42-checks.md) ·
+[Ficha del propietario](haos-d42-owner-results.md) ·
+[Índice de evidencia D.4.2](design/d42-evidence/README.md).
+
+### Trazabilidad física de D.4.2
+
+Esta tabla conserva la evidencia anterior. La columna de resultado de
+D.4.2 permanece pendiente hasta recibir un reporte del propietario.
+Una variante con destino único cubre solo ese alcance.
+
+| Identificador histórico | Caso D42 | Variante concreta | Evidencia requerida | Estado anterior | Resultado D.4.2 | Limitaciones |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-06 / M-17 | D42-08 | Parpadeo, pulsación, cambio de periodo, salida a fijo/apagado, aviso, cancelación y recarga | Observación física, ganador, fin de la animación y órdenes con hora si se pueden medir | F-06 aprobado en su escenario histórico. M-17 parcial | Pendiente | Mantener abierta cada variante física sin evidencia |
+| F-08 | D42-05 | Azul/verde/rojo, interpolación, dato inválido y regreso a un valor válido | Lectura de origen, ganador y color visto en la tira | Aprobada con su revisión histórica | Pendiente de repetición | Un ayudante acredita la respuesta de la tira con entrada controlada |
+| F-10 | D42-10 | Control nativo con política de acción manual explícita y reafirmación | Solicitudes manuales, reportes y estado físico | Aprobada con su revisión histórica | Pendiente de repetición | La atribución optativa tiene pasos propios |
+| R-01, R-02 y R-02-C | D42-11 | Fallo con disponibilidad aparente, recuperación vigente, aviso vencido o cancelado | Hora de corte y de cada orden, estado ZHA, error y ganador | Aprobadas en escenarios de alpha.1 | Pendiente de repetición | Conservan su aprobación histórica. D1-05 sigue su clasificación propia |
+| R-03 y R-04 | D42-08, D42-12 | Reinicio con intención persistente, recarga y animación anterior | Ganadores y tareas antes y después, observación de la tira | Reinicio y recarga físicos en su alcance histórico. Eliminación en laboratorio alpha.2 | Pendiente de repetición | La eliminación de la ConfigEntry se conserva en laboratorio |
+| A-01 | D42-01 | Conservación de configuración existente al instalar el SHA aprobado | Conjunto de IDs, reglas, modos y diagnóstico antes y después | Migración desde alpha.2 aprobada en VirtualBox | Pendiente si ya hay una entrada compatible | El cambio exacto alpha.2 → A no se ejecuta sobre la Raspberry Pi |
+| A-02, A-03 y A-04 | D42-01, D42-04 | Dispositivo de zona y selector, identidad al renombrar | Entidades antes y después y ejecución del script guardado | Aprobadas en VirtualBox | Pendiente | La asignación de áreas y la migración de todos los IDs conservan su evidencia anterior |
+| A-05 | D42-04 | Interruptor opcional refleja la selección del modo Apagado | Estado del interruptor y tira apagada | Aprobada en VirtualBox | Pendiente si se comprueba la opción | Exposición de voz en D.4.4 |
+| A-06 | — | Eliminación selectiva de registros y dispositivos | Inventario antes y después en instancia aislada | Aprobada en VirtualBox | Evidencia de laboratorio conservada | Fuera del recorrido físico ordinario |
+| A-07 y A-08 | D42-07, D42-12 | Persistencia de una zona, modos y prioridades | Coincidencia antes y después de reiniciar, secuencia física de ganadores | Aprobadas en VirtualBox | Pendiente | Independencia con dos dispositivos en D.4.3 |
+| B-02 | D42-06 | Editar una regla de estado activa y aplicar la definición nueva | Mismo ID, revisión confirmada y respuesta física | Aprobada en VirtualBox. Repetición física pendiente | Pendiente | Apunta los campos efectivamente editados |
+| B-04 | D42-05 | Crear, editar y quitar puntos, validando duplicados y mínimo de puntos | Borrador y validación visible, configuración y tira tras guardar un cambio válido | Aprobada en VirtualBox. Repetición física pendiente | Pendiente | La protección del formulario es evidencia de interfaz |
+| B-07 y B-08 | D42-06, D42-12 | Regla enmascarada editada o deshabilitada, recarga y retirada de su intención | Ganador, destinatario resuelto, estado habilitado y tira al liberar Cine | Aprobadas en VirtualBox. Repetición física pendiente | Pendiente | Cambiar de una luz real a otra queda para D.4.3 |
+| B-09 y B-10 | D42-05, D42-12 | Revaluación de reglas y ausencia de intentos anteriores tras guardar y recargar | Actividad, reglas recuperadas y tira. Una carrera requiere sus propias marcas de tiempo | Aprobadas en VirtualBox | Pendiente para el recorrido ordinario | La carrera de la tarea diferida conserva su prueba de laboratorio si no se reproduce |
+| B1-05, B1-06 y B1-07 | D42-05 | Simulación, descarte del borrador y guardado confirmado | Comparación de borrador y definición guardada, ausencia de llamadas desde el simulador y respuesta real tras cambiar el ayudante | Aprobadas en VirtualBox, repetición física pendiente | Pendiente | La previsualización acredita interfaz y ausencia de efectos, nunca un color físico |
+| B1-10 | D42-05, D42-07, D42-11 | Editar la misma regla en opciones nativas y repetir prioridades y recuperación | ID y puntos conservados, estado físico y diagnóstico posterior | Aprobada en VirtualBox, repetición física pendiente | Pendiente | La prueba emplea una sola luz |
+| C-12 | D42-05 | Cuatro operadores y fronteras exactas con fijo, puntos y rangos | Tabla de valores, estado activo y color visto, unidad de origen | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | Una fuente doméstica en otra unidad requiere su propia calibración |
+| C-13 | D42-05 | Oscilación en la banda, recuperación de un dato inválido y conservación del umbral | Límites, estado de la fuente, ganador y estado físico | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | `unknown` y `unavailable` solo si ocurren de forma segura. NaN y no numérico siguen en sus pruebas controladas |
+| C-14 y C-17 | D42-06 | Botón o cambio de estado, renovación por el mismo evento durante enmascaramiento | Solo un ID, caducidad actualizada y ausencia de reaparición física | C-14 cubierto en laboratorio. Repetición física de C-17 pendiente | Pendiente | Otros disparadores conservan su propio alcance |
+| C-18 | D42-06 | Editar color, prioridad y representación del destino mientras hay enmascaramiento, luego deshabilitar | Revisión guardada, destino único y color actual al liberar la superior | Evidencia de VirtualBox. Repetición Zigbee pendiente | Pendiente | Reasignación entre luces físicas en D.4.3 |
+| C-20 | D42-08, D42-12 | Recarga, reinicio y trabajo anterior detenido; panel, prioridad y recuperación vigentes | Elección del modo, temporizadores, actividad y estado físico | Evidencia de VirtualBox y D.4.1 | Pendiente de repetición no destructiva | Eliminación y reinstalación definitiva conservan la evidencia aislada de D.4.1 |
+| D1-03, D1-04 y D1-04-A/B | D42-11 | Reconexión con ajuste activo/inactivo, último modo, descarte de aviso vencido | Cambio de disponibilidad, órdenes y luz al recuperar | Aprobadas en VirtualBox | Pendiente | Solo una tira, ciclos mediante desconexión habitual |
+| D1-05 | D42-11 | Fallo real al despachar mientras ZHA aún muestra disponible | Estado `on` o `off` al enviar más error real con hora, ganador, reintentos y respuesta física | Aprobada por inyección automatizada. No reproducible en VirtualBox | Pendiente | Si no se observa la ventana y el fallo de forma segura, queda pendiente o no reproducible |
+| D1-06, D1-07 y D1-08 | D42-03, D42-08, D42-11 | Perfil acotado, reporte comparable, transición y cancelación | Perfil efectivo, llamadas, resultados de verificación y estado visible | Aprobadas en VirtualBox | Pendiente | No se miden efectos entre dos luces ni se infiere estado físico de un reporte |
+| D1-10 y D2-10 | D42-12 | Recuperación del perfil, modos/reglas tras recarga o reinicio y descarte de avisos | Preferencias, diagnósticos y estado físico antes y después | Aprobadas en VirtualBox | Pendiente | Ciclos de actualización y reversión históricos se conservan en laboratorio |
+| D2-01–D2-04 y D2-06 | D42-09, D42-11 | Tiempo real, pausa, interrupciones, caducidad y pausa por indisponibilidad | Cronología, saldo lógico, estado ZHA y respuesta física | Aprobadas en VirtualBox | Pendiente | No se repite la variante concurrente de dos luces |
+| D2-07–D2-09 | D42-06, D42-09, D42-12 | Repetición/cancelación de avisos o eventos y recarga compatible | ID, saldo, plazo original y ganador | Aprobadas en VirtualBox | Pendiente en las variantes descritas | Cambios de membresía y variantes de edición funcional que no se repitan mantienen su alcance anterior |
+| D3-01, D3-02, D3-04 y D3-05 | D42-04 | Selección local y script nativo que conserva identidad y modo | Trazas del script, selector y tira | Aprobadas en VirtualBox | Pendiente | Otras zonas, errores de IDs eliminados y voz conservan sus evidencias propias |
+| D3-06 y D3-09 | D42-07, D42-09, D42-11, D42-12 | Retorno del modo, pausa y recarga compatible sin repetir el script | Ganador, temporizadores y trazas cuando se use el script | Aprobadas en VirtualBox | Pendiente | Aliases, reversión y otras entidades conservan su alcance anterior |
+| D31-03–D31-06 y D31-05-A | D42-04, D42-07–D42-09, D42-11 | Apagada, aviso que puede encender, temporización y recuperación vigente | Estado `off`, órdenes, plazos y observación de la tira | Aprobadas en VirtualBox | Pendiente en variantes ejecutadas | El aviso con permiso explícito denegado y otras prioridades que no se repitan conservan su evidencia anterior |
+| D31-08 y D31-09 | D42-04, D42-12 | Selección de Apagada, persistencia y liberación | Estado de luz y selección tras liberar o reiniciar | Aprobadas en VirtualBox. Identidad y residuos cubiertos en laboratorio D.4.1 | Pendiente para la repetición individual | Reversión y eliminación siguen en la evidencia anterior |
+| M-10, M-15 y almacenamiento corrupto | — | Registro de entidades, autorización bajo inyección y Store | [Evidencia D.4.1](design/d41-evidence/README.md) | Aprobados o cerrados por el propietario en su alcance de laboratorio | Evidencia de laboratorio conservada | Fuera de operaciones destructivas en producción |
+| M-06, F-02, C-04, C-08 y grupos Zigbee | D.4.3 | Independencia, superposición y cambios de membresía con destinos físicos distintos | Dos controladores, órdenes y observación de ambas tiras | Pendientes físicas en el inventario | Pendiente en D.4.3 | Una sola tira en D.4.2 |
+| D3-10 y D31-10 | D.4.4 | Voz, scripts y exposición por Matter Hub/Alexa | Trazas de la orden de voz y observación física | Pendientes externas para alpha.3 | Pendiente en D.4.4 | Los controles externos se registran en D.4.2 como posibles interferencias |
+| Estabilidad prolongada | D.4.5 | Ejecución física de 72 horas | Registro continuo y eventos físicos | Pendiente | Pendiente en D.4.5 | El recorrido corto de D.4.2 no acredita 72 horas |

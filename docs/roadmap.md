@@ -182,14 +182,14 @@ adaptativa permanecen en beta.1.
   como parte de esa comprobación. La causa exacta del bloqueo original
   queda sin atribuir. [Cierre de D.3.1](haos-test-plan.md#resultados-definitivos-del-propietario-en-d31) ·
   [Guía y reversión compatible](haos-d31-checks.md).
-- **D.4, plan aprobado el 4 de diciembre de 2026.** La autorización
-  de ejecución cubre exclusivamente D.4.1. Cada etapa posterior conserva
-  su propia autorización de inicio.
+- **D.4, plan aprobado el 4 de diciembre de 2026.** El propietario
+  cerró D.4.1 y autorizó la ejecución individual de D.4.2. D.4.3 a
+  D.4.6 conservan su autorización de inicio independiente.
 
 | Etapa | Alcance aprobado |
 | --- | --- |
 | D.4.1 | Cerrada el 6 de diciembre de 2026. El propietario aprobó los diez casos y la validación visual en HAOS VirtualBox con Core 2026.12.0. Incluye M-10, M-15 y recuperación de almacenamiento en su alcance de laboratorio. [Auditoría](d41-audit.md) · [Resultados D41-01 a D41-10](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41). |
-| D.4.2 | Validación física individual con una tira. [Preparación para Raspberry Pi 5 y ZHA](haos-d42-preparation.md). |
+| D.4.2 | Iniciada con el SHA funcional aprobado de D.4.1, `ea39287`. Doce casos preparados para Raspberry Pi 5, ZHA y una tira física. Ejecución y reporte del propietario pendientes. [Preparación](haos-d42-preparation.md) · [Guía D42-01 a D42-12](haos-d42-checks.md) · [Ficha de resultados](haos-d42-owner-results.md). |
 | D.4.3 | Independencia y grupos con dos controladores Zigbee. |
 | D.4.4 | Matter Hub y Alexa reales. |
 | D.4.5 | Estabilidad prolongada durante 72 horas. |
