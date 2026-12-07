@@ -190,11 +190,11 @@ adaptativa permanecen en beta.1.
 | Etapa | Alcance aprobado |
 | --- | --- |
 | D.4.1 | Cerrada el 6 de diciembre de 2026. El propietario aprobó los diez casos y la validación visual en HAOS VirtualBox con Core 2026.12.0. Incluye M-10, M-15 y recuperación de almacenamiento en su alcance de laboratorio. [Auditoría](d41-audit.md) · [Resultados D41-01 a D41-10](haos-test-plan.md#cierre-definitivo-del-propietario-en-d41). |
-| D.4.2 | Doce casos ejecutados sobre `ea39287` en Raspberry Pi 5, ZHA y una tira RGB. Once aprobados físicamente y D42-11 parcial. D1-05 acreditado; `unavailable` natural no reproducido. Cero defectos nuevos confirmados. Consolidación pendiente de aprobación definitiva. [Resultados](haos-d42-owner-results.md) · [Variantes pendientes](haos-test-plan.md#propuesta-para-variantes-físicas-pendientes). |
-| D.4.3 | Independencia y grupos con dos controladores Zigbee. |
-| D.4.4 | Matter Hub y Alexa reales. |
-| D.4.5 | Estabilidad prolongada durante 72 horas. |
-| D.4.6 | Consolidación final de evidencias, incidencias y estados. |
+| D.4.2 | Cerrada y aprobada definitivamente por el propietario. Doce casos sobre `ea39287`, once aprobados físicamente y D42-11 parcial. D1-05 acreditado y `unavailable` natural no reproducido. Cero fallos y cero defectos nuevos confirmados. El propietario confirmó las siete comprobaciones de restauración. [Resultados](haos-d42-owner-results.md) · [Variantes pendientes](haos-test-plan.md#propuesta-para-variantes-físicas-pendientes). |
+| D.4.3 | **Aplazada por disponibilidad de hardware. No iniciada.** M-06 e independencia, arbitraje, destinos superpuestos, grupos, cambios de membresía, avisos simultáneos, recuperación, animaciones y limitación por luz con dos controladores Zigbee. [Plan de reanudación](haos-test-plan.md#reanudación-de-d43). |
+| D.4.4 | Matter Hub y Alexa reales. Puede ejecutarse con el hardware actual si el propietario autoriza expresamente continuar durante el aplazamiento de D.4.3. |
+| D.4.5 | Estabilidad prolongada durante 72 horas. Puede ejecutarse con el hardware actual si el propietario autoriza expresamente continuar durante el aplazamiento de D.4.3. |
+| D.4.6 | Consolidación final de evidencias, incidencias y estados. Pendiente de autorización. |
 
 [Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
 
@@ -222,8 +222,16 @@ Se publica únicamente tras cerrar los requisitos aprobados de la versión regul
 
 ## Después de `0.1.0`
 
-- Controladores WLED y ESPHome Addressable Light.
-- WS2812B, WS2815, SK6812 y otras tiras direccionables.
-- Segmentos, píxeles individuales y señales simultáneas por segmento.
 - Dashboard operativo general sólo si las superficies nativas dejan necesidades
-  adicionales justificadas; el editor especializado B.1 no adelanta ese alcance.
+  adicionales justificadas. El editor especializado B.1 conserva su alcance.
+
+### Tiras direccionables
+
+| Estado | Alcance |
+| --- | --- |
+| Implementado en alpha.3 | Arbitraje por entidad `light` autorizada y proyección de intenciones RGB sobre sus capacidades en Home Assistant. La instalación física aprobada en D.4.2 usó una tira RGB controlada por ZHA. |
+| Previsto en la arquitectura | Un controlador futuro podrá traducir intenciones a destinos direccionables sin introducir protocolos ni píxeles en el motor de prioridades. Una entidad `light` expuesta por otra integración sigue el contrato genérico de Home Assistant. |
+| Desarrollo futuro | Controladores específicos para WLED y ESPHome Addressable Light, tiras WS2812B, WS2815, SK6812 y otros dispositivos compatibles. Segmentos, píxeles individuales, efectos y señales simultáneas por segmento. Estas funciones aún no están implementadas. |
+| Pruebas físicas | Aplazadas por el propietario. Quedan pendientes las pruebas con el hardware, controladores y destinos direccionables previstos. |
+
+[Arquitectura](architecture.md) · [Requisitos](requirements.md).

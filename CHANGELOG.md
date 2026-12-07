@@ -14,7 +14,9 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   Once se aprobaron físicamente y D42-11 se aprobó parcialmente.
   D1-05 quedó acreditado con un fallo real mientras ZHA aún mostraba
   disponibilidad. M-17 quedó acreditado en las variantes individuales
-  ejecutadas. La consolidación documental espera aprobación definitiva.
+  ejecutadas. El propietario aprobó definitivamente D.4.2 y confirmó
+  las siete comprobaciones de restauración. D.4.3 queda aplazada por
+  falta de un segundo controlador Zigbee.
   [Resultados y limitaciones](docs/haos-d42-owner-results.md).
 
 ### Estabilización — D.4.1

@@ -304,14 +304,34 @@ casos en Raspberry Pi 5 con Core 2026.12.0, Supervisor 2026.12.0,
 HAOS 18.5, ZHA y una tira RGB. Once casos se aprobaron físicamente
 y D42-11 se aprobó parcialmente. D1-05 quedó acreditado mediante
 el fallo real de envío. M-17 queda cubierto en las variantes físicas
-individuales ejecutadas. Siguen pendientes la aprobación definitiva
-de la consolidación y las variantes documentadas.
+individuales ejecutadas. El propietario aprobó definitivamente la
+consolidación y confirmó la restauración de la instalación. Las
+variantes físicas no acreditadas conservan su estado documentado.
 
 El candidato, el árbol del componente y el ZIP de D.4.1 siguen
 vigentes para este recorrido. Las etapas D.4.3–D.4.6 mantienen su
 autorización de inicio independiente.
 [Resultados del propietario](haos-d42-owner-results.md) ·
 [Trazabilidad física](haos-test-plan.md#trazabilidad-física-de-d42).
+
+### Decisión de publicación tras D.4.2
+
+Se mantiene `0.1.0-alpha.3` como candidato interno. Se aplaza la
+publicación formal hasta completar o reclasificar expresamente
+Matter Hub/Alexa, la estabilidad de 72 horas y la consolidación final.
+D.4.3 queda aplazada por falta del segundo controlador Zigbee,
+con su alcance de varios destinos registrado para retomar.
+
+GitHub conserva `main` y la rama del PR #3 en borrador, sin etiquetas
+ni releases. El manifest y el changelog identifican `0.1.0-alpha.3`,
+pyproject usa `0.1.0a3` y HACS declara Core 2026.11.0 como mínimo.
+La licencia es Apache-2.0, los avisos de terceros permanecen en el
+repositorio y el manifest no declara dependencias de ejecución
+adicionales. La revisión del contenido que se distribuya, permisos,
+aviso de pre-release y artefacto final sigue formando parte de las
+puertas de publicación. [Licencia](../LICENSE) ·
+[Avisos de terceros](../THIRD_PARTY_NOTICES.md) ·
+[Validación del catálogo](marketplace.md).
 
 ## Camino a `0.1.0`
 

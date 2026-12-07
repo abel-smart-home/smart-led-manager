@@ -3,15 +3,16 @@
 El propietario ejecutó los doce casos con Raspberry Pi 5, ZHA y
 una tira RGB, con 11 aprobados físicamente y D42-11 aprobado
 parcialmente. Esta carpeta conserva el reporte estructurado y el texto
-del error que el propietario compartió. La consolidación espera su
-aprobación definitiva. Conserva los respaldos y adjuntos privados
-fuera del repositorio.
+del error que el propietario compartió. El propietario aprobó
+definitivamente D.4.2 y confirmó las siete comprobaciones de
+restauración de su instalación. Los respaldos y adjuntos privados
+se conservan fuera del repositorio.
 
 | Registro | Uso |
 | --- | --- |
 | [Reporte estructurado](owner-report.json) | Entorno, atributos con la luz apagada, resultados por caso, revalidaciones y limitaciones declaradas por el propietario. Los datos no informados se dejan sin valor |
 | [Mensaje de D1-05](d1-05-owner-log.txt) | Transcripción literal del error compartido por el propietario. El reporte incluye registrador, fuente, hora local y observación de la tira |
-| [Ficha y resultados del propietario](../../haos-d42-owner-results.md) | Registra el equipo real, la ejecución física y el estado de cada subcaso |
+| [Ficha y resultados del propietario](../../haos-d42-owner-results.md) | Equipo real, ejecución física, alcance por subcaso y restauración confirmada |
 | [Guía D42-01 a D42-12](../../haos-d42-checks.md) | Pasos, observaciones físicas, resultados esperados y limpieza |
 | [Trazabilidad histórica](../../haos-test-plan.md#trazabilidad-física-de-d42) | Alcance acreditado en una tira y variantes que conservan su estado anterior |
 | [Evidencia D.4.1](../d41-evidence/README.md) | Antecedentes de laboratorio, estados Demo y CI del componente aprobado |

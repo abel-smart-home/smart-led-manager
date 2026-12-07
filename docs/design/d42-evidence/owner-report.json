@@ -2,7 +2,7 @@
   "origen": {
     "tipo": "reporte del propietario",
     "referencia": "Smart LED Manager — Consolidación documental de D.4.2",
-    "validacion": "Acciones y observaciones físicas del propietario; consolidación pendiente de su aprobación definitiva.",
+    "validacion": "Acciones y observaciones físicas del propietario; D.4.2 y su consolidación documental aprobadas definitivamente por el propietario.",
     "fecha_horaria_detallada": null
   },
   "candidato": {
@@ -292,7 +292,17 @@
     "detalle_fisico": "Al recibir energía, el controlador mostró primero el color anterior y luego pasó automáticamente al estado solicitado por Smart LED Manager."
   },
   "confirmacion_del_propietario": {
-    "limpieza_global_y_restauracion_habitual": null,
-    "aprobacion_documental_definitiva": null
+    "limpieza_global_y_restauracion_habitual": true,
+    "aprobacion_documental_definitiva": true,
+    "sha_documental_aprobado": "a5ca9bfb7c3e4d48526944c7cb5a6cf129f7e648",
+    "comprobaciones_de_restauracion": [
+      "Solicitudes y avisos temporales cancelados.",
+      "Reglas temporales retiradas o deshabilitadas.",
+      "Modos, scripts y ayudantes temporales retirados o conservados sin interferir.",
+      "Nombre original de la zona restaurado.",
+      "Automatizaciones y controles externos habituales restaurados.",
+      "Funcionamiento habitual de la tira comprobado.",
+      "Panel y Diagnóstico funcionando correctamente."
+    ]
   }
 }

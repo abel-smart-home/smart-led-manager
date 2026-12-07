@@ -1224,9 +1224,9 @@ conjuntamente el componente y la configuración compatible anterior.
 
 ### Comprobaciones para D.4
 
-Este inventario incorpora el recorrido individual de D.4.2 y
-conserva los resultados de D.4.1. La consolidación documental
-de D.4.2 espera aprobación definitiva del propietario.
+Este inventario incorpora el cierre definitivo de D.4.2 aprobado
+por el propietario y conserva los resultados de D.4.1. D.4.3 está
+aplazada por disponibilidad de hardware. La etapa no se ha iniciado.
 Las etapas posteriores conservan sus autorizaciones independientes.
 
 | Caso | Etapa | Comprobación y estado |
@@ -1238,7 +1238,7 @@ Las etapas posteriores conservan sus autorizaciones independientes.
 | M-17 | D.4.2 | Acreditado para las variantes físicas individuales ejecutadas. Siguen abiertas las variantes heredadas sin evidencia y la medición de intervalos. |
 | C-12, C-13, C-17, C-18 y C-20 | D.4.2 | Repetición individual acreditada en los escenarios reportados. La fuente numérica inválida no se reprodujo. La retirada definitiva de la ConfigEntry conserva la evidencia de laboratorio. [Detalle](#trazabilidad-física-de-d42). |
 | Variantes físicas individuales de A, B y B.1 | D.4.2 | Se acreditan las variantes reportadas. Las demás conservan su alcance documentado. [Detalle](#trazabilidad-física-de-d42). |
-| M-06 | D.4.3 | Independencia entre dos zonas con dos controladores Zigbee reales. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
+| M-06 | D.4.3 | Aplazada por falta de un segundo controlador Zigbee físico. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
 | C-04 y C-08 | D.4.3 | Destinos superpuestos y cambios de membresía con las variantes de grupos y varias luces Zigbee. |
 | Grupos Zigbee y hardware histórico de A, B, B.1 y C | D.4.3 | Conserva R-06, variantes de varios controladores, redistribución de destinos y el registro pendiente de firmware. [Antecedentes](#pendientes-consolidados-de-alpha2). |
 | D3-10 | D.4.4 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
@@ -1439,7 +1439,10 @@ La observación de recarga en D42-07 (INC-D42-01) se cerró como no
 reproducida tras D42-07-A. La cancelación anticipada de D42-08 se
 acreditó al repetir con el identificador de la solicitud activa.
 D42-10 se completó al aclarar la ruta de Control manual y comprobar
-la persistencia en D42-12. La consolidación espera aprobación definitiva.
+la persistencia en D42-12. El propietario aprobó definitivamente
+el recorrido y la consolidación de `a5ca9bf`, y confirmó las siete
+comprobaciones de restauración de su instalación física.
+[Confirmaciones de restauración](haos-d42-owner-results.md#restauración-confirmada-por-el-propietario).
 
 La validación Demo de D.4.1 usó Core 2026.12.0. La matriz técnica de
 D.4.1 y del commit de preparación `185932b8191bbaa6125b8f2bc74d017316065574`
@@ -1491,7 +1494,7 @@ descritas en el resultado.
 | D31-03–D31-06 y D31-05-A | D42-04, D42-07–D42-09, D42-11 | Apagada, aviso que puede encender, temporización y recuperación vigente | Estado `off`, órdenes, plazos y observación de la tira | Aprobadas en VirtualBox | Acreditados Apagada, aviso que puede encender y retorno de la intención vigente | Permiso explícito denegado y combinaciones no reportadas conservan evidencia anterior |
 | D31-08 y D31-09 | D42-04, D42-12 | Selección de Apagada, persistencia y liberación | Estado de luz y selección tras liberar o reiniciar | Aprobadas en VirtualBox. Identidad y residuos cubiertos en laboratorio D.4.1 | Acreditadas selección de Apagada, persistencia tras reiniciar y liberación por Sin modo | Reversión y eliminación conservan la evidencia anterior |
 | M-10, M-15 y almacenamiento corrupto | — | Registro de entidades, autorización bajo inyección y Store | [Evidencia D.4.1](design/d41-evidence/README.md) | Aprobados o cerrados por el propietario en su alcance de laboratorio | Evidencia de laboratorio conservada | Fuera de operaciones destructivas en producción |
-| M-06, F-02, C-04, C-08 y grupos Zigbee | D.4.3 | Independencia, superposición y cambios de membresía con destinos físicos distintos | Dos controladores, órdenes y observación de ambas tiras | Pendientes físicas en el inventario | Pendiente en D.4.3 | Una sola tira en D.4.2 |
+| M-06, F-02, C-04, C-08 y grupos Zigbee | D.4.3 | Independencia, superposición y cambios de membresía con destinos físicos distintos | Dos controladores, órdenes y observación de ambas tiras | Pendientes físicas en el inventario | Aplazada por disponibilidad de hardware | Una sola tira en D.4.2 |
 | D3-10 y D31-10 | D.4.4 | Voz, scripts y exposición por Matter Hub/Alexa | Trazas de la orden de voz y observación física | Pendientes externas para alpha.3 | Pendiente en D.4.4 | Los controles externos se registran en D.4.2 como posibles interferencias |
 | Estabilidad prolongada | D.4.5 | Ejecución física de 72 horas | Registro continuo y eventos físicos | Pendiente | Pendiente en D.4.5 | El recorrido corto de D.4.2 no acredita 72 horas |
 
@@ -1508,3 +1511,25 @@ las comprobaciones de una sola tira no exige incorporarlas a D.4.3.
 | Verificación adicional de estados y atribución con reportes ambiguos | Complemento individual con una luz que reporte estados comparables. Registrar por separado verificación de estado, fallo de envío y observación física. Mantener las políticas automáticas como optativas |
 | M-06, grupos y demás variantes con varios destinos | D.4.3 tras autorización expresa, con dos controladores Zigbee |
 | D3-10, D31-10, pruebas de voz y estabilización prolongada | Matter Hub/Alexa en D.4.4, recorrido de 72 horas en D.4.5 y consolidación de alpha.3 en D.4.6, cada etapa con su autorización |
+
+### Reanudación de D.4.3
+
+**Aplazada por disponibilidad de hardware. No iniciada.** El
+propietario dispone de un único controlador Zigbee. Cuando cuente
+con un segundo controlador y autorice la etapa, registra modelo,
+firmware, entidad y capacidades de cada luz. Prepara un respaldo y
+verifica primero ambos destinos desde Home Assistant y ZHA. Autoriza
+solo las dos luces del recorrido, una por zona al comenzar, y registra
+los ajustes de recuperación y de intervalo de órdenes.
+
+| Recorrido que debe retomarse | Evidencia que debe quedar |
+| --- | --- |
+| M-06, zonas y prioridades por luz | Comprobar dos ganadores efectivos, uno por destino, y que cambiar un modo o prioridad en una zona deja intacta la intención de la otra |
+| F-02, C-04 y C-08 | Probar destinos superpuestos, grupos y cambios de membresía. Registrar el destinatario resuelto y el comportamiento de cada tira antes y después de cada cambio |
+| Avisos simultáneos y recuperación | Registrar la temporización por luz, la convergencia al ganador y la recuperación de un controlador sin órdenes ni cambios inesperados en el otro |
+| Animaciones y protección de red | Registrar cancelación y sustitución por destino, los intervalos de órdenes de cada luz y las diferencias entre invocaciones de Home Assistant y comportamiento físico |
+
+El inventario histórico de A, B, B.1 y C, incluidos R-06 y M-06, conserva
+su alcance previo. Los resultados con luces Demo permiten preparar
+el recorrido y mantienen su clasificación de laboratorio.
+[Trazabilidad individual y de varios destinos](#trazabilidad-física-de-d42).

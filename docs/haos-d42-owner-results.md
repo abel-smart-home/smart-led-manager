@@ -3,8 +3,8 @@
 El propietario completó el recorrido con una sola tira física y
 comunicó los resultados principales y las revalidaciones. Se registran
 **12 casos ejecutados, 11 aprobados físicamente, uno aprobado
-parcialmente y cero fallidos**. La consolidación documental queda
-pendiente de su aprobación definitiva.
+parcialmente y cero fallidos**. El propietario aprobó definitivamente
+D.4.2 y la consolidación documental del SHA `a5ca9bf`.
 [Preparación](haos-d42-preparation.md) · [Doce casos](haos-d42-checks.md).
 [Reporte estructurado del propietario](design/d42-evidence/owner-report.json).
 
@@ -32,15 +32,22 @@ pendiente de su aprobación definitiva.
 El reporte estructurado conserva los atributos completos tal como se
 obtuvieron inicialmente con la luz apagada.
 
-### Restauración pendiente de confirmar
+### Restauración confirmada por el propietario
 
 El propietario confirmó la restauración de la política `service_only`, el
-desempate y los ajustes de recuperación. Queda por confirmar que retiró
-las solicitudes, reglas, modos, avisos y ayudantes creados para D.4.2,
-restauró las automatizaciones o controles externos que hubiera aislado,
-y volvió a la configuración, nombre de zona y operación habitual de
-la tira. Si algún control se mantuvo activo durante todo el recorrido,
-basta indicarlo. Conserva localmente los respaldos y sus datos de acceso.
+desempate y los ajustes de recuperación. Para el cierre definitivo
+confirmó también estas siete comprobaciones:
+
+1. Canceló las solicitudes y los avisos temporales.
+2. Retiró o deshabilitó las reglas temporales.
+3. Retiró los modos, scripts y ayudantes temporales o los conservó sin interferencia.
+4. Restauró el nombre original de la zona.
+5. Restauró las automatizaciones y controles externos habituales.
+6. Comprobó el funcionamiento habitual de la tira.
+7. Comprobó el funcionamiento del panel y de Diagnóstico.
+
+Los detalles del respaldo y las horas de las pruebas conservan el
+alcance de lo informado.
 [Lista de limpieza y reversión](haos-d42-preparation.md#limpieza-y-reversión).
 
 ## Resumen por caso
