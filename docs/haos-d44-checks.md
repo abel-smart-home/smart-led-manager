@@ -128,8 +128,10 @@ retorno a apagado que efectivamente se vea en el puente o Alexa.
 ## D44-05 · Repetición e idempotencia
 
 1. Con Cine D44 seleccionado, en **Configuración → Diagnóstico**
-   pulsa **Descargar diagnóstico**. En el archivo local, busca el
-   modo en `runtime.requests` y anota su `request_id` y `activated_at`.
+   pulsa **Descargar diagnóstico**. Abre el archivo local y busca
+   «Cine D44» entre las solicitudes `requests` de la sección
+   `runtime`, que puede aparecer dentro de `data`. Anota su
+   `request_id` y `activated_at`.
    Anota la última traza del script y el contador, si lo usas.
 2. Repite dos veces, por separado, la orden real de D44-03. Espera a
    que el script termine entre órdenes. Tras cada orden aceptada anota
@@ -247,12 +249,14 @@ registra el alcance parcial.
    Lectura. Anota el **Nombre sugerido** y, si se muestra, el **Nombre
    actual en Home Assistant**. Guarda un script temporal local, sin
    exponerlo, que use el selector **Lectura D44 — nombre de tu zona**.
-2. En el editor de Lectura, cambia **Nombre para el interruptor** o activa
-   **Incluir zona en el nombre sugerido**, de uno en uno y con guardado
-   confirmado. Puedes completar **Otros nombres (aliases)** con una
-   variante breve, si está libre en Alexa y Home Assistant. Evita cambiar
-   manualmente el ID de entidad. Revisa el nombre y aliases efectivos de
-   HA, y si conserva el mismo ID y una sola entidad.
+2. En el editor de Lectura puedes comprobar primero **Incluir zona
+   en el nombre sugerido** dejando vacío **Nombre para el interruptor**.
+   Después escribe un nombre personalizado distintivo en **Nombre
+   para el interruptor** y espera la confirmación de **Guardar**.
+   Registra el nombre efectivo, conservando cualquier personalización
+   previa en HA. Si hay un alias libre, agrégalo en **Otros nombres
+   (aliases)** y guarda. Evita cambiar manualmente el ID de entidad.
+   Comprueba que se conserva el mismo ID y una sola entidad.
 3. Mantén solo Lectura como exposición temporal y confirma que el filtro
    sigue seleccionando ese mismo ID. Anota el nombre en Alexa antes y
    después. Si Alexa conserva el nombre antiguo o necesita un nombre
