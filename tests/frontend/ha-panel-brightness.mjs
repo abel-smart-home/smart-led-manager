@@ -45,6 +45,7 @@ export async function checkPanelBrightness({ api, run, send, ws, mutate, saveAdm
   const mode = await saveAdmin("mode", { ...definition, name: "B.1 · Brillo", brightness: 127 });
   const preserving = await saveAdmin("mode", { ...definition, name: "B.1 · Conservar", brightness: null });
   const off = await saveAdmin("mode", { ...definition, name: "B.1 · Apagada", brightness: 254, turn_on: false });
+  await openPanel();
   await editMode(mode.mode_id);
   assert.equal(await value(slider), "50");
   await change(slider, 70);

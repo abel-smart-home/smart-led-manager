@@ -20,3 +20,12 @@ Las ejecuciones de CI se registran con sus enlaces en el
 Separar los resultados de la matriz histórica de los de la revisión
 de B.1. CI-01, CI-02 y la causa remota de CI-03 conservan su
 [seguimiento independiente](../research/ci-investigation.md).
+
+En `00cf35d`, los recorridos Chromium del push y PR completaron las
+comprobaciones anteriores a B.1 y se detuvieron al abrir su primer modo.
+El caso nuevo esperaba el panel mientras seguía abierta la pantalla
+nativa de automatizaciones. Se corrigió la preparación del caso nuevo
+para navegar explícitamente al panel. Se conservan las aserciones y los
+resultados de ambas ejecuciones.
+[Trabajo push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48159673227/job/147808491487) ·
+[Trabajo PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48159683579/job/147808530001).

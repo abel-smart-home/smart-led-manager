@@ -51,12 +51,14 @@ test("null and omitted brightness are separate from invalid numeric inputs", () 
 });
 
 test("the shared slider exposes percentage units and can disable editing while preserving brightness", () => {
-  const t = { brightness: "Brillo", brightnessUnset: "Conservar brillo de la luz" };
+  const t = { brightness: "Brillo", brightnessUnset: "Conservar brillo de la luz", brightnessUnchanged: "Sin modificar" };
   const normal = brightnessControl(t, 50);
   assert.match(normal, /type="range" min="1" max="100" step="1" value="50"/);
   assert.match(normal, /aria-label="Brillo" aria-valuetext="50 %"/);
+  assert.match(normal, /aria-hidden="true".*1 %.*50 %.*100 %/);
   assert.doesNotMatch(normal, /disabled/);
   const preserved = brightnessControl(t, 50, { mode: true, keep: true });
   assert.match(preserved, /aria-valuetext="Conservar brillo de la luz"/);
+  assert.match(preserved, /data-brightness-value>Sin modificar/);
   assert.match(preserved, /disabled/);
 });

@@ -1346,7 +1346,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     .actions{justify-content:flex-end;position:sticky;bottom:0;padding:16px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--primary-background-color) 24%)}details{margin-top:12px}
     dialog{box-sizing:border-box;width:min(520px,calc(100% - 32px));border:1px solid var(--divider-color);border-radius:16px;padding:22px;color:var(--primary-text-color);background:var(--card-background-color)}
     dialog::backdrop{background:rgba(0,0,0,.50)}dialog .actions{position:static;background:none;padding-bottom:0}button:focus-visible,[data-brightness-input]:focus-visible{outline:3px solid var(--primary-color);outline-offset:2px}
-    .slm-brightness{min-width:0}.slm-brightness input{min-height:28px;margin:0;padding:0;accent-color:var(--primary-color)}
+    .slm-brightness{min-width:0}.slm-brightness>span{display:flex;justify-content:space-between;gap:8px}
+    .slm-brightness input{min-height:28px;margin:0;padding:0;accent-color:var(--primary-color)}
+    .slm-brightness-scale{font-size:.8em;font-weight:normal;color:var(--secondary-text-color)}
     @media(max-width:700px){main{padding-top:16px}.rule{grid-template-columns:1fr}.rule-actions button{flex:1}.point{grid-template-columns:44px 1fr}.point label,.point button{grid-column:2}.actions button{flex:1}.form-grid{grid-template-columns:1fr}}
   `; }
 
