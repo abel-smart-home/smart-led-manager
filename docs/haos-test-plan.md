@@ -1241,8 +1241,8 @@ Las etapas posteriores conservan sus autorizaciones independientes.
 | M-06 | D.4.3 | Aplazada por falta de un segundo controlador Zigbee físico. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
 | C-04 y C-08 | D.4.3 | Destinos superpuestos y cambios de membresía con las variantes de grupos y varias luces Zigbee. |
 | Grupos Zigbee y hardware histórico de A, B, B.1 y C | D.4.3 | Conserva R-06, variantes de varios controladores, redistribución de destinos y el registro pendiente de firmware. [Antecedentes](#pendientes-consolidados-de-alpha2). |
-| D3-10 | D.4.4 | Comprobación externa de scripts y voz con Matter Hub y Alexa reales. [Registro de D.3](#resultados-del-propietario-en-d3). |
-| D31-10 | D.4.4 | Apagado inteligente, aviso prioritario, retorno al apagado y una ejecución por orden de voz con Matter Hub y Alexa reales. [Guía D.3.1](haos-d31-checks.md#plan-práctico-del-propietario). |
+| D3-10 | D.4.4 | Protocolo preparado. Voz, una ejecución por orden, permanencia del modo y regreso tras aviso. Ejecución física pendiente de revisión del propietario. [D44-02 a D44-06](haos-d44-checks.md#d44-02--script-nativo-y-exposición). |
+| D31-10 | D.4.4 | Protocolo preparado. Apagado por voz, aviso prioritario, retorno a Apagada y encendido posterior. Ejecución física pendiente de revisión del propietario. [D44-07](haos-d44-checks.md#d44-07--apagado-inteligente-mediante-voz). |
 | Estabilidad prolongada | D.4.5 | Pendientes las 72 horas. La ronda de cambios y recargas con Demo pertenece a D.4.1. |
 | Atribución de cambios manuales | D.4.2–D.4.5 | Acreditada en las variantes reportadas para el GLEDOPTO de D.4.2. Contextos ambiguos y otros controladores conservan su estado anterior. |
 | Cierre de evidencia | D.4.6 | Consolidar los estados y las limitaciones al concluir las etapas autorizadas. |
@@ -1533,3 +1533,27 @@ El inventario histórico de A, B, B.1 y C, incluidos R-06 y M-06, conserva
 su alcance previo. Los resultados con luces Demo permiten preparar
 el recorrido y mantienen su clasificación de laboratorio.
 [Trazabilidad individual y de varios destinos](#trazabilidad-física-de-d42).
+
+## Preparación de la validación física D.4.4
+
+El propietario autorizó preparar la validación de Matter Hub y Alexa
+en su Raspberry Pi con una sola tira RGB y el candidato
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. D.4.3 sigue aplazada por
+falta de un segundo controlador Zigbee. Los casos D44-01 a D44-10
+están pendientes de revisión y ejecución física por el propietario.
+
+| Antecedente | Alcance de D.4.4 |
+| --- | --- |
+| Alpha.2 con Matter Hub `2.0.60` | D44-01 registra la edición y versión instaladas hoy. D44-08 y D44-09 repiten interruptor persistente, identidad y nombres para alpha.3 |
+| D3-10 | D44-02 a D44-06 comprueban exposición de un script, voz, una ejecución por orden, permanencia del modo y arbitraje durante el aviso. D44-08 y D44-09 comprueban por separado el interruptor y la identidad |
+| D31-10 | D44-07 comprueba el retorno a Apagada después del aviso y el encendido posterior. D44-08 comprueba la variante del interruptor de un modo Apagada si se puede exponer con seguridad |
+| Ciclo de vida de D.4.2 | D44-10 comprueba recarga y restauración con el puente habitual. El reinicio de Core se registra por separado si el propietario lo autoriza para una ventana concreta |
+
+El precedente de `browser_update` en `99a5b2f` conserva los dos fallos
+de importación nativa de Home Assistant y las ejecuciones aprobadas
+del tercer intento del PR y del push. CI y validación física de voz
+mantienen registros independientes.
+[Preparación](haos-d44-preparation.md) ·
+[Guía y criterios](haos-d44-checks.md) ·
+[Inventario y fichas](haos-d44-owner-results.md) ·
+[Evidencias y seguimiento de CI](design/d44-evidence/README.md#seguimiento-de-browser_update-del-cierre-d42).
