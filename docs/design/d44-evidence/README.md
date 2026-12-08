@@ -1,24 +1,40 @@
 # Evidencias de D.4.4 con Matter Hub y Alexa
 
-El propietario autorizó preparar diez casos en el candidato `ea39287`.
-La ejecución física queda pendiente de su revisión. El ensayo usa
-una sola tira y conserva el estado de las etapas D.4.1 a D.4.3.
+El propietario ejecutó diez casos sobre `ea39287` con una sola tira,
+RiDDiX Matter Hub 2.1.0 y un Echo Show 8 de segunda generación. Reportó
+69 de 69 comprobaciones correctas y confirmó las diez comprobaciones
+de restauración. La consolidación documental está pendiente de su
+aprobación definitiva.
 
 | Referencia | Qué conserva |
 | --- | --- |
-| [Inventario y fichas](../../haos-d44-owner-results.md) | Resultados que comunicará el propietario |
+| [Inventario y fichas](../../haos-d44-owner-results.md) | Resultados comunicados por el propietario y restauración confirmada |
+| [Reporte estructurado](owner-report.json) | Fuente, alcance del entorno, resultados, limitaciones y observaciones de usabilidad |
 | [Preparación y restauración](../../haos-d44-preparation.md) | Filtros, exposición reversible y configuración inicial |
 | [Recorrido D44](../../haos-d44-checks.md) | Secuencia, pruebas complementarias y criterios |
 | [Antecedente alpha.2](../../haos-test-plan.md#alexa-y-matter-hub--validación-alpha2) | Validación histórica de interruptores físicos con Matter Hub `2.0.60` |
 | [Contrato D.3](../d3-reference/Smart_LED_Manager_D3_diseno_aprobado.md) | Scripts y caso externo D3-10 |
 | [Guía D.3.1](../../haos-d31-checks.md#plan-práctico-del-propietario) | Apagada, liberación y caso externo D31-10 |
 | [Cierre D.4.2](../../haos-d42-owner-results.md) | Candidato, resultados Zigbee individuales y restauración anterior |
+| [Propuesta D.4.4.1](../d441-usability/requirements.md) | Cuatro mejoras preliminares, pendientes de diseño y autorización |
 
 El reporte anterior del propietario describe scripts habituales como
 «a dormir», «modo pasión» y «luz ambiente» reconocidos como interruptores
-por Alexa. Se conserva como antecedente. Si se observa de nuevo alguno
-sin afectar otros equipos, registra el resultado por separado de la
-prueba controlada de D.4.4.
+por Alexa. Esas ejecuciones conservan su alcance histórico. El ejemplo
+**Modo pasion** usa una acción directa de luz con rojo, 90 % y transición
+de 8 s, después de controlar un Sonoff y esperar un segundo. No se
+informó la identidad de la luz destino ni se acreditó la migración o
+ejecución de ese script habitual como parte de D.4.4.
+
+El reporte conserva los recuentos y las observaciones del propietario
+sin marcas de tiempo por orden ni valores literales de trazas, de
+`request_id` o de `activated_at`. D44-05 terminó con el contador
+acumulado en 5 y el recorrido ideal desde cero sumaba 4. Se conserva la
+observación de una ejecución por orden y la diferencia sigue sin
+reconciliar. D44-06 mantuvo el contador en 6 antes y después de los avisos.
+D44-09 acreditó **Luz para leer prueba** como alias reconocido en ese
+puente y Echo. `preferEntityAlias` y el mecanismo del reconocimiento
+quedaron sin comprobar.
 
 ## Qué acredita cada evidencia
 
@@ -82,3 +98,22 @@ Core y del navegador y compara los registros disponibles antes de
 proponer una reproducción acotada que capture el estado de la petición
 nativa. Mantén la aserción de errores activa y presenta la propuesta
 antes de cualquier cambio funcional.
+
+## Seguimiento de browser_update de la preparación D.4.4
+
+- En el primer commit, `8ad38d3`, el PR agotó la espera de Chromium
+  antes de comenzar el recorrido de actualización. [Registro del arranque](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47952727662/job/147094755458).
+- En `c000e41` el primer intento del PR volvió a registrar una importación
+  fallida de `frontend_latest` durante el retorno histórico a D.1.
+  [Registro de la importación](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47952990264/job/147095660816).
+- El push y la única repetición del PR sobre `c000e41` pasaron.
+  [CI del push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47952983018) ·
+  [Repetición del PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47952990264/job/147098090376).
+
+Propuesta para una intervención autorizada: capturar la salida
+`stderr` de Chromium desde el arranque, la disponibilidad de DevTools,
+el código HTTP y los eventos de red de las peticiones fallidas, y sus
+marcas de tiempo antes y después de reiniciar Core. Conservar las
+aserciones y una comparación con un intento satisfactorio en el mismo
+SHA. Los antecedentes muestran dónde se detectó cada fallo. La causa
+de cada uno sigue sin demostrarse.

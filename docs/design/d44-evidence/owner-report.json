@@ -1,0 +1,344 @@
+{
+  "origen": {
+    "tipo": "reporte del propietario",
+    "referencia": "Smart LED Manager — Consolidación documental de D.4.4",
+    "aprobacion_definitiva_de_la_consolidacion": "pendiente",
+    "fecha_de_cada_prueba": null
+  },
+  "candidato": {
+    "version": "0.1.0-alpha.3",
+    "sha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+    "arbol": "b08444002901c99b6df291627f42675ba8b7fa19",
+    "zip": "Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip",
+    "archivos_zip": 47,
+    "sha256_zip": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da"
+  },
+  "entorno": {
+    "host": "Raspberry Pi 5",
+    "core": "2026.12.0",
+    "supervisor": "2026.12.0",
+    "haos": "18.5",
+    "zigbee": "ZHA",
+    "coordinador": "Sonoff MG24 Plus",
+    "controlador": "GLEDOPTO GL-C-007P",
+    "tira": "RGB convencional",
+    "entidad": "light.gledopto_gl_c_007p",
+    "zona": "Recamara",
+    "modo_habitual": "Base",
+    "politica_manual": "service_only",
+    "intervalo_minimo_segundos": 0.75,
+    "perfil_recuperacion": "Equilibrado",
+    "firmware_adicional_no_informado": true,
+    "matter_hub": {
+      "producto": "Home Assistant Matter Hub",
+      "proveedor": "RiDDiX",
+      "version": "2.1.0",
+      "instalacion": "Aplicación de HAOS",
+      "puente": "Climate & Covers",
+      "metodo": "Etiquetas de entidades",
+      "etiqueta": "Control por alexa",
+      "opciones_efectivas_no_informadas": true
+    },
+    "alexa": {
+      "dispositivo": "Echo Show 8, segunda generación",
+      "idioma": "Español de México",
+      "zona_horaria_reportada": "Pacífico",
+      "version_app": null
+    },
+    "respaldo_recuperable_confirmado": true,
+    "fecha_respaldo": null,
+    "exposicion_habitual_registrada": true
+  },
+  "resumen": {
+    "casos_ejecutados": 10,
+    "casos_aprobados_fisicamente": 10,
+    "comprobaciones_correctas": 69,
+    "comprobaciones_totales": 69,
+    "casos_principales_fallidos": 0,
+    "defectos_funcionales_nuevos_confirmados": 0
+  },
+  "casos": [
+    {
+      "id": "D44-01",
+      "nombre": "Inventario y preparación",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 7,
+      "total": 7,
+      "observaciones": [
+        "Matter Hub operativo.",
+        "Alexa operativa.",
+        "GLEDOPTO operativo.",
+        "Destino único confirmado.",
+        "Panel y Diagnóstico operativos.",
+        "Respaldo recuperable confirmado.",
+        "Exposición habitual registrada."
+      ]
+    },
+    {
+      "id": "D44-02",
+      "nombre": "Script nativo y exposición",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 6,
+      "total": 6,
+      "observaciones": [
+        "Modo creado sin interruptor opcional.",
+        "Selector Nombre — Zona probado.",
+        "Ejecución manual correcta.",
+        "Contador correcto.",
+        "Exposición por etiqueta correcta.",
+        "Dispositivo único en Alexa."
+      ],
+      "script_id": "script.activar_cine_d42",
+      "nombre_efectivo_alexa": "Cine tira prueba"
+    },
+    {
+      "id": "D44-03",
+      "nombre": "Activación por voz",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 5,
+      "total": 5,
+      "observaciones": [
+        "Comando reconocido.",
+        "Una ejecución del script.",
+        "Un incremento del contador.",
+        "Cine seleccionado y ganador.",
+        "Tira morada."
+      ]
+    },
+    {
+      "id": "D44-04",
+      "nombre": "Permanencia del modo",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 4,
+      "total": 4,
+      "observaciones": [
+        "El script vuelve a off.",
+        "Alexa vuelve a mostrar apagado.",
+        "Cine sigue seleccionado.",
+        "La tira permanece encendida."
+      ]
+    },
+    {
+      "id": "D44-05",
+      "nombre": "Repetición e idempotencia",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 6,
+      "total": 6,
+      "observaciones": [
+        "Dos órdenes adicionales correctas.",
+        "Una ejecución por orden según el propietario.",
+        "Contador confirmado.",
+        "request_id conservado.",
+        "activated_at conservado.",
+        "Sin solicitudes duplicadas ni destellos observados."
+      ],
+      "contador_final_reportado": 5,
+      "contador_esperado_en_recorrido_ideal_desde_cero": 4,
+      "origen_incremento_adicional": null,
+      "cronologia_exhaustiva": null,
+      "request_id_literal": null,
+      "activated_at_literal": null,
+      "limitacion": "El propietario confirmó una ejecución por orden y estabilidad de la solicitud. El total acumulado no se pudo reconciliar; no acredita un duplicado."
+    },
+    {
+      "id": "D44-06",
+      "nombre": "Avisos prioritarios",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 7,
+      "total": 7,
+      "observaciones": [
+        "Cine activado por voz.",
+        "El aviso rojo interrumpe Cine.",
+        "Cine sigue seleccionado.",
+        "Cine se recupera sin repetir el script.",
+        "El contador no cambia durante los avisos.",
+        "El aviso ámbar se pausa y reanuda.",
+        "Cine se recupera al finalizar ambos avisos."
+      ],
+      "contador_antes_de_avisos": 6,
+      "contador_despues_de_avisos": 6
+    },
+    {
+      "id": "D44-07",
+      "nombre": "Apagado inteligente",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 7,
+      "total": 7,
+      "observaciones": [
+        "Script de Apagada funciona localmente.",
+        "Apagada activada por voz.",
+        "Termina el script y Apagada permanece.",
+        "El controlador sigue alimentado.",
+        "El aviso rojo enciende temporalmente la tira.",
+        "Apagada se recupera sin repetir el script.",
+        "Cine vuelve a encender por voz."
+      ]
+    },
+    {
+      "id": "D44-08",
+      "nombre": "Interruptor persistente",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 9,
+      "total": 9,
+      "observaciones": [
+        "Interruptor único en Alexa.",
+        "Activación de Lectura por voz.",
+        "Desactivación de Lectura por voz.",
+        "Sincronización de Home Assistant hacia Alexa.",
+        "Interruptor encendido durante el aviso.",
+        "Cambiar a Cine desactiva Lectura.",
+        "Desactivar Lectura no afecta Cine.",
+        "Interruptor del modo Apagada encendido con la tira apagada.",
+        "Aviso sobre Apagada y retorno correctos."
+      ]
+    },
+    {
+      "id": "D44-09",
+      "nombre": "Nombres e identidad",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 7,
+      "total": 7,
+      "observaciones": [
+        "Nombre personalizado correcto.",
+        "Alias registrado en Home Assistant.",
+        "entity_id conservado.",
+        "Sin entidades duplicadas.",
+        "El script anterior sigue funcionando.",
+        "Nombre efectivo en Alexa comprobado.",
+        "Alias reconocido por Alexa."
+      ],
+      "entity_id": "switch.recamara_recamara_lectura_d44",
+      "nombre_efectivo_alexa": "Lectura nocturna prueba",
+      "alias_reconocido": "Luz para leer prueba",
+      "preferEntityAlias": null
+    },
+    {
+      "id": "D44-10",
+      "nombre": "Persistencia y restauración",
+      "resultado": "aprobada_fisicamente_en_alcance_reportado",
+      "correctas": 11,
+      "total": 11,
+      "observaciones": [
+        "Recarga conserva modo seleccionado.",
+        "Recarga conserva interruptor e identidad.",
+        "Interruptor funciona por Alexa después de recargar.",
+        "Script funciona por Alexa después de recargar.",
+        "Una ejecución por cada orden recibida.",
+        "Reinicio de Core conserva modo seleccionado.",
+        "Alexa funciona después de reiniciar Core.",
+        "Sin ejecuciones espontáneas ni solicitudes duplicadas.",
+        "Panel y Diagnóstico funcionan.",
+        "Matter Hub conserva su emparejamiento.",
+        "Configuración habitual restaurada."
+      ]
+    }
+  ],
+  "restauracion": {
+    "confirmada": true,
+    "comprobaciones": [
+      {
+        "numero": 1,
+        "confirmada": true,
+        "observacion": "Etiqueta Control por alexa retirada de los scripts e interruptores D44."
+      },
+      {
+        "numero": 2,
+        "confirmada": true,
+        "observacion": "Dispositivos habituales de Alexa disponibles."
+      },
+      {
+        "numero": 3,
+        "confirmada": true,
+        "observacion": "Avisos temporales activos cancelados."
+      },
+      {
+        "numero": 4,
+        "confirmada": true,
+        "observacion": "Base seleccionado en Recamara."
+      },
+      {
+        "numero": 5,
+        "confirmada": true,
+        "observacion": "Scripts temporales Cine, Reposo y Lectura eliminados."
+      },
+      {
+        "numero": 6,
+        "confirmada": true,
+        "observacion": "Modos Cine D44, Apagada D44 y Lectura D44 eliminados."
+      },
+      {
+        "numero": 7,
+        "confirmada": true,
+        "observacion": "Avisos Rojo D44 y Ámbar D44 eliminados."
+      },
+      {
+        "numero": 8,
+        "confirmada": true,
+        "observacion": "Contadores y ayudantes temporales eliminados."
+      },
+      {
+        "numero": 9,
+        "confirmada": true,
+        "observacion": "Política service_only confirmada."
+      },
+      {
+        "numero": 10,
+        "confirmada": true,
+        "observacion": "Funcionamiento habitual de la tira, Matter Hub, Alexa y panel confirmado."
+      }
+    ]
+  },
+  "antecedentes": {
+    "scripts_habituales": [
+      "a dormir",
+      "modo pasión",
+      "luz ambiente"
+    ],
+    "modo_pasion": {
+      "nombre_reportado": "Modo pasion",
+      "secuencia": [
+        "Controla un Sonoff.",
+        "Espera un segundo.",
+        "Ejecuta light.turn_on con RGB rojo, 90 % de brillo y transición de 8 s."
+      ],
+      "destino_identificado_como_gledopto": null,
+      "migracion_o_ejecucion_en_d44_acreditada": false
+    }
+  },
+  "observaciones_ux": [
+    {
+      "id": "UX-01",
+      "estado": "mejora_aprobada_para_diseño",
+      "mensaje": "Detected manual control light.gledopto_gl_c_007p",
+      "accion": "smart_led_manager.set_manual_override",
+      "enabled": false,
+      "destino": "light.gledopto_gl_c_007p",
+      "pudo_continuar": true,
+      "origen_confirmado": null
+    },
+    {
+      "id": "UX-02",
+      "estado": "mejora_aprobada_para_diseño",
+      "observacion": "Presentación técnica de brillo 0–255 en superficies gráficas, incluidas reglas avanzadas."
+    },
+    {
+      "id": "UX-03",
+      "estado": "propuesta_de_investigacion",
+      "observacion": "El modo recién creado apareció en el selector nativo de scripts tras Ctrl + F5. Causa no confirmada."
+    },
+    {
+      "id": "UX-04",
+      "estado": "solicitud_del_propietario_para_diseño",
+      "observacion": "Un tercer botón para eliminar un modo desde la tarjeta del listado."
+    }
+  ],
+  "limites": [
+    "Registro basado en lo que comunicó el propietario. No se aportaron marcas de tiempo por orden, IDs literales de trazas, mediciones Zigbee, lista exhaustiva de dispositivos ni opciones internas efectivas del puente.",
+    "El alias reconocido corresponde a RiDDiX 2.1.0 y Echo Show 8 del recorrido. La opción preferEntityAlias y el mecanismo del reconocimiento no quedaron comprobados.",
+    "D.4.3 y las variantes físicas pendientes de D.4.2 conservan su clasificación."
+  ],
+  "d441": {
+    "estado": "propuesta_pendiente_de_diseno_y_autorizacion",
+    "orden_propuesto": "Antes de D.4.5 para validar las 72 horas sobre el candidato con las mejoras aprobadas."
+  }
+}

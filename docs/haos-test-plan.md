@@ -245,6 +245,12 @@ Queda propuesta para alpha.3 una estrategia de nombres o aliases breves que
 pueda incluir la zona cuando existan duplicados, conservando los `unique_id` y
 las automatizaciones existentes.
 
+En alpha.3, D44-08 y D44-09 acreditaron la activación y desactivación
+por voz de Lectura, sincronización, selección durante avisos,
+identidad, nombre personalizado y el alias observado con Matter Hub
+2.1.0. La aprobación original de Cine y Lectura en 2.0.60 conserva
+su propio alcance. [Resultados de D.4.4](#resultados-físicos-de-d44).
+
 ## Clasificación y traducciones — verificadas
 
 Con el commit `8e21b28`, el propietario confirmó en HAOS `2026.11.2` que:
@@ -1241,8 +1247,8 @@ Las etapas posteriores conservan sus autorizaciones independientes.
 | M-06 | D.4.3 | Aplazada por falta de un segundo controlador Zigbee físico. Las dos luces Demo conservan su resultado de laboratorio. [Registro de alpha.2](#pendientes-consolidados-de-alpha2). |
 | C-04 y C-08 | D.4.3 | Destinos superpuestos y cambios de membresía con las variantes de grupos y varias luces Zigbee. |
 | Grupos Zigbee y hardware histórico de A, B, B.1 y C | D.4.3 | Conserva R-06, variantes de varios controladores, redistribución de destinos y el registro pendiente de firmware. [Antecedentes](#pendientes-consolidados-de-alpha2). |
-| D3-10 | D.4.4 | Protocolo preparado. Voz, una ejecución por orden, permanencia del modo y regreso tras aviso. Ejecución física pendiente de revisión del propietario. [D44-02 a D44-06](haos-d44-checks.md#d44-02--script-nativo-y-exposición). |
-| D31-10 | D.4.4 | Protocolo preparado. Apagado por voz, aviso prioritario, retorno a Apagada y encendido posterior. Ejecución física pendiente de revisión del propietario. [D44-07](haos-d44-checks.md#d44-07--apagado-inteligente-mediante-voz). |
+| D3-10 | D.4.4 | Acreditado físicamente con el script de prueba, permanencia de Cine, repetición y retorno tras aviso. Las ejecuciones de los scripts habituales conservan su alcance histórico. [D44-02 a D44-06](haos-d44-owner-results.md#d44-02--script-nativo-y-exposición). |
+| D31-10 | D.4.4 | Acreditados apagado por voz, aviso prioritario, vuelta a Apagada y encendido posterior por voz. [D44-07](haos-d44-owner-results.md#d44-07--apagado-inteligente). |
 | Estabilidad prolongada | D.4.5 | Pendientes las 72 horas. La ronda de cambios y recargas con Demo pertenece a D.4.1. |
 | Atribución de cambios manuales | D.4.2–D.4.5 | Acreditada en las variantes reportadas para el GLEDOPTO de D.4.2. Contextos ambiguos y otros controladores conservan su estado anterior. |
 | Cierre de evidencia | D.4.6 | Consolidar los estados y las limitaciones al concluir las etapas autorizadas. |
@@ -1469,7 +1475,7 @@ descritas en el resultado.
 | R-03 y R-04 | D42-08, D42-12 | Reinicio con intención persistente, recarga y animación anterior | Ganadores y tareas antes y después, observación de la tira | Reinicio y recarga físicos en su alcance histórico. Eliminación en laboratorio alpha.2 | Acreditadas recarga, persistencia tras reiniciar Core y cancelación de animaciones en una tira | Eliminación de la ConfigEntry conserva la evidencia de laboratorio |
 | A-01 | D42-01 | Conservación de configuración existente al instalar el SHA aprobado | Conjunto de IDs, reglas, modos y diagnóstico antes y después | Migración desde alpha.2 aprobada en VirtualBox | Actualización física directa alpha.2 → alpha.3. Modos, reglas, interruptores y scripts conservados | SHA anterior no informado. La comparación exhaustiva de IDs y la transición concreta a A conservan la evidencia anterior |
 | A-02, A-03 y A-04 | D42-01, D42-04 | Dispositivo de zona y selector, identidad al renombrar | Entidades antes y después y ejecución del script guardado | Aprobadas en VirtualBox | Acreditados selector, identidad de zona y script tras renombrar | Asignación de áreas y migración de todos los IDs conservan su evidencia anterior |
-| A-05 | D42-04 | Interruptor opcional refleja la selección del modo Apagado | Estado del interruptor y tira apagada | Aprobada en VirtualBox | Acreditado el interruptor local con la selección Apagada | Exposición de voz en D.4.4 |
+| A-05 | D42-04 | Interruptor opcional refleja la selección del modo Apagado | Estado del interruptor y tira apagada | Aprobada en VirtualBox | Acreditado el interruptor local con la selección Apagada | D44-08 acredita la variante con voz en el alcance reportado |
 | A-06 | — | Eliminación selectiva de registros y dispositivos | Inventario antes y después en instancia aislada | Aprobada en VirtualBox | Evidencia de laboratorio conservada | Fuera del recorrido físico ordinario |
 | A-07 y A-08 | D42-07, D42-12 | Persistencia de una zona, modos y prioridades | Coincidencia antes y después de reiniciar, secuencia física de ganadores | Aprobadas en VirtualBox | Acreditadas prioridades de una luz y persistencia tras recarga y reinicio de Core | Independencia con dos dispositivos en D.4.3 |
 | B-02 | D42-06 | Editar una regla de estado activa y aplicar la definición nueva | Mismo ID, revisión confirmada y respuesta física | Aprobada en VirtualBox. Repetición física pendiente | Edición de una regla bajo máscara acreditada en D42-06 | Edición sin máscara y comprobaciones de campos e ID no desglosadas conservan su evidencia anterior |
@@ -1495,7 +1501,7 @@ descritas en el resultado.
 | D31-08 y D31-09 | D42-04, D42-12 | Selección de Apagada, persistencia y liberación | Estado de luz y selección tras liberar o reiniciar | Aprobadas en VirtualBox. Identidad y residuos cubiertos en laboratorio D.4.1 | Acreditadas selección de Apagada, persistencia tras reiniciar y liberación por Sin modo | Reversión y eliminación conservan la evidencia anterior |
 | M-10, M-15 y almacenamiento corrupto | — | Registro de entidades, autorización bajo inyección y Store | [Evidencia D.4.1](design/d41-evidence/README.md) | Aprobados o cerrados por el propietario en su alcance de laboratorio | Evidencia de laboratorio conservada | Fuera de operaciones destructivas en producción |
 | M-06, F-02, C-04, C-08 y grupos Zigbee | D.4.3 | Independencia, superposición y cambios de membresía con destinos físicos distintos | Dos controladores, órdenes y observación de ambas tiras | Pendientes físicas en el inventario | Aplazada por disponibilidad de hardware | Una sola tira en D.4.2 |
-| D3-10 y D31-10 | D.4.4 | Voz, scripts y exposición por Matter Hub/Alexa | Trazas de la orden de voz y observación física | Pendientes externas para alpha.3 | Pendiente en D.4.4 | Los controles externos se registran en D.4.2 como posibles interferencias |
+| D3-10 y D31-10 | D.4.4 | Voz, scripts y exposición por Matter Hub/Alexa | Trazas reportadas y observación física | Pendientes externas para alpha.3 | Acreditadas las variantes ejecutadas en D.4.4 | El reporte conserva el alcance de una sola tira y del puente probado |
 | Estabilidad prolongada | D.4.5 | Ejecución física de 72 horas | Registro continuo y eventos físicos | Pendiente | Pendiente en D.4.5 | El recorrido corto de D.4.2 no acredita 72 horas |
 
 ### Propuesta para variantes físicas pendientes
@@ -1510,7 +1516,7 @@ las comprobaciones de una sola tira no exige incorporarlas a D.4.3.
 | Medición de intervalos y deduplicación | Medir invocaciones con marcas de tiempo de Home Assistant en un complemento acotado de D42-02/D42-08. La medición del tráfico o tiempos físicos Zigbee exigiría evidencia distinta y aprobación si requiere instrumental |
 | Verificación adicional de estados y atribución con reportes ambiguos | Complemento individual con una luz que reporte estados comparables. Registrar por separado verificación de estado, fallo de envío y observación física. Mantener las políticas automáticas como optativas |
 | M-06, grupos y demás variantes con varios destinos | D.4.3 tras autorización expresa, con dos controladores Zigbee |
-| D3-10, D31-10, pruebas de voz y estabilización prolongada | Matter Hub/Alexa en D.4.4, recorrido de 72 horas en D.4.5 y consolidación de alpha.3 en D.4.6, cada etapa con su autorización |
+| Estabilización prolongada y consolidación | Recorrido de 72 horas en D.4.5 y consolidación de alpha.3 en D.4.6, cada etapa con su autorización. D.4.4 registra por separado la voz ya comprobada |
 
 ### Reanudación de D.4.3
 
@@ -1538,22 +1544,38 @@ el recorrido y mantienen su clasificación de laboratorio.
 
 El propietario autorizó preparar la validación de Matter Hub y Alexa
 en su Raspberry Pi con una sola tira RGB y el candidato
-`ea39287f7a8f508966c4c48f68470ad6b024684e`. D.4.3 sigue aplazada por
-falta de un segundo controlador Zigbee. Los casos D44-01 a D44-10
-están pendientes de revisión y ejecución física por el propietario.
+`ea39287f7a8f508966c4c48f68470ad6b024684e`. La guía quedó publicada
+en `c000e41a0e4eeb391484b42ea573d8e3aefabc0a`.
+[Preparación](haos-d44-preparation.md) · [Guía y criterios](haos-d44-checks.md).
 
-| Antecedente | Alcance de D.4.4 |
+## Resultados físicos de D.4.4
+
+El propietario reportó **10 casos físicamente aprobados en el alcance
+ejecutado, 69 de 69 comprobaciones correctas y 10 de 10 confirmaciones
+de restauración**. Cero casos fallidos y cero defectos nuevos
+confirmados. Usó el mismo entorno Zigbee de D.4.2, Core 2026.12.0,
+Matter Hub de RiDDiX 2.1.0 como aplicación HAOS y un Echo Show 8 de
+segunda generación. La consolidación está pendiente de su aprobación.
+
+| Antecedente | Evidencia acreditada por el propietario |
 | --- | --- |
-| Alpha.2 con Matter Hub `2.0.60` | D44-01 registra la edición y versión instaladas hoy. D44-08 y D44-09 repiten interruptor persistente, identidad y nombres para alpha.3 |
-| D3-10 | D44-02 a D44-06 comprueban exposición de un script, voz, una ejecución por orden, permanencia del modo y arbitraje durante el aviso. D44-08 y D44-09 comprueban por separado el interruptor y la identidad |
-| D31-10 | D44-07 comprueba el retorno a Apagada después del aviso y el encendido posterior. D44-08 comprueba la variante del interruptor de un modo Apagada si se puede exponer con seguridad |
-| Ciclo de vida de D.4.2 | D44-10 comprueba recarga y restauración con el puente habitual. El reinicio de Core se registra por separado si el propietario lo autoriza para una ventana concreta |
+| Alpha.2 con Matter Hub `2.0.60` | D44-08 y D44-09 acreditan en alpha.3 la activación y desactivación por voz de Lectura, sincronización hacia Alexa, selección durante un aviso, identidad y nombre. En 2.1.0 se reconoció el alias `Luz para leer prueba`. Las variantes históricas de otros dispositivos conservan su estado |
+| D3-10 | D44-02 a D44-06 acreditan el script de prueba expuesto por etiqueta, activación por voz, retorno del script y de su representación a apagado, permanencia de Cine y retorno tras avisos sin repetir el script. Se conserva el recuento por orden reportado y la diferencia acumulada de D44-05 |
+| D31-10 | D44-07 acredita Apagada por voz con el GLEDOPTO alimentado, aviso que enciende y retorna a Apagada, y encendido posterior por voz. D44-08 acredita el interruptor seleccionado del modo Apagada y su estado durante el aviso |
+| Ciclo de vida de D.4.2 | D44-10 acredita recarga, reinicio de Core, respuesta desde Alexa, identidad conservada, emparejamiento intacto y restauración habitual. Las variantes físicas de D.4.2 no ejecutadas en su momento conservan su clasificación |
 
-El precedente de `browser_update` en `99a5b2f` conserva los dos fallos
-de importación nativa de Home Assistant y las ejecuciones aprobadas
-del tercer intento del PR y del push. CI y validación física de voz
-mantienen registros independientes.
-[Preparación](haos-d44-preparation.md) ·
-[Guía y criterios](haos-d44-checks.md) ·
-[Inventario y fichas](haos-d44-owner-results.md) ·
-[Evidencias y seguimiento de CI](design/d44-evidence/README.md#seguimiento-de-browser_update-del-cierre-d42).
+Los scripts habituales «a dormir», «modo pasión» y «luz ambiente»
+mantienen su alcance histórico. D.4.4 aporta observación física y
+resultados reportados de Alexa, HA, Diagnóstico y trazas. Quedan
+fuera de esa evidencia una cronología exhaustiva, medición de tráfico
+Zigbee y atribución del reconocimiento de aliases a una opción del
+puente. D.4.3 sigue aplazada.
+
+Se propone D.4.4.1 para revisar cuatro mejoras de usabilidad antes de
+las 72 horas de D.4.5, previa aprobación de su diseño e implementación.
+El seguimiento de `browser_update` conserva por separado las
+importaciones nativas fallidas, el tiempo de arranque de Chromium
+agotado y las ejecuciones satisfactorias documentadas.
+[Inventario y resultados](haos-d44-owner-results.md) ·
+[Evidencias y seguimiento de CI](design/d44-evidence/README.md) ·
+[Requisitos preliminares de D.4.4.1](design/d441-usability/requirements.md).

@@ -1,13 +1,14 @@
 # Validación física Matter Hub y Alexa D44-01 a D44-10
 
-El propietario ejecutará este recorrido después de revisar el plan. Usa
-una sola tira autorizada. Anota lo que sucede en cada eslabón: Alexa
+El propietario completó este recorrido con una sola tira autorizada.
+Esta guía conserva el procedimiento preparado como referencia.
+Anota lo que sucede en cada eslabón: Alexa
 envía la orden por Matter Hub, Home Assistant ejecuta el script o cambia
 el interruptor, Smart LED Manager resuelve el ganador y ZHA comunica con
 el GLEDOPTO. Un script finalizado, un modo seleccionado, un ganador por
 luz y el color visible son observaciones distintas.
 [Preparación y exposición](haos-d44-preparation.md) ·
-[Fichas por caso](haos-d44-owner-results.md#fichas-por-caso).
+[Resultados del propietario por caso](haos-d44-owner-results.md#fichas-por-caso).
 
 ## D44-01 · Inventario y preparación
 

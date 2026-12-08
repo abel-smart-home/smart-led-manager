@@ -1,10 +1,10 @@
 # Preparación de D.4.4 con Matter Hub y Alexa
 
 El propietario autorizó preparar la validación con su hardware actual y
-revisará el plan antes de ejecutarlo. D.4.1 y D.4.2 están cerradas.
-D.4.3 sigue aplazada por falta de un segundo controlador. El propietario
-opera la Raspberry Pi, Matter Hub y Alexa. Los diez casos comienzan
-pendientes.
+ejecutó los diez casos. Esta guía conserva el procedimiento para
+consultarlo. D.4.1 y D.4.2 están cerradas y D.4.3 sigue aplazada
+por falta de un segundo controlador. El propietario opera la
+Raspberry Pi, Matter Hub y Alexa.
 [Ficha de inventario](haos-d44-owner-results.md#inventario-del-propietario) ·
 [Guía de los diez casos](haos-d44-checks.md).
 
@@ -65,15 +65,14 @@ de respaldo y recuperación del ZIP sigue disponible como referencia.
 
 ## Exponer una sola entidad de prueba
 
-La evidencia de alpha.2 usó Matter Hub `2.0.60`. El propietario
-confirmará qué edición y versión están instaladas hoy. Se consultó el
-contrato oficial de RiDDiX para `v2.0.60`, que admite filtros por
-identificador de entidad y documenta que la orden de encendido dispara
-un script expuesto. El tipo de dispositivo y su nombre visible en Alexa
-se anotan según lo que muestre esa instalación. Para otra versión o
-fork, contrasta sus instrucciones antes de aplicar un filtro. Si la
-interfaz instalada no ofrece el ajuste documentado, anota la diferencia
-y detén la exposición hasta revisar esa edición.
+La evidencia de alpha.2 usó Matter Hub `2.0.60`. En D.4.4 el
+propietario confirmó Home Assistant Matter Hub de **RiDDiX 2.1.0**,
+aplicación de HAOS, y expuso las entidades temporales con la etiqueta
+**Control por alexa** en el puente existente **Climate & Covers**.
+Quedaron sin informar sus opciones efectivas de mapeo. Para repetir
+con otra edición, verifica los filtros y capacidades de esa versión
+antes de cambiar la exposición.
+[Documentación de RiDDiX v2.1.0](https://github.com/RiDDiX/home-assistant-matter-hub/blob/v2.1.0/README.md#entity-filters) ·
 [Documentación versionada de RiDDiX v2.0.60](https://github.com/RiDDiX/home-assistant-matter-hub/blob/v2.0.60/README.md#entity-filters) ·
 [Configuración de puentes en RiDDiX](https://riddix.github.io/home-assistant-matter-hub/getting-started/bridge-configuration) ·
 [Configuración del proyecto original t0bst4r](https://github.com/t0bst4r/home-assistant-matter-hub/blob/main/docs/Getting%20Started/Bridge%20Configuration.md).

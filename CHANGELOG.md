@@ -7,6 +7,17 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Validación física de voz — D.4.4
+
+- El propietario reportó 10 casos físicos aprobados, 69 comprobaciones
+  correctas y las 10 comprobaciones de restauración confirmadas sobre
+  `ea39287`, con Matter Hub 2.1.0 y Alexa. Queda pendiente la aprobación
+  definitiva de la consolidación documental.
+  [Resultados y limitaciones](docs/haos-d44-owner-results.md).
+- D.4.4.1 se propone para revisar cuatro mejoras de usabilidad
+  observadas durante el recorrido, con su diseño y autorización
+  pendientes. [Requisitos preliminares](docs/design/d441-usability/requirements.md).
+
 ### Validación física individual — D.4.2
 
 - El propietario ejecutó los doce casos con Raspberry Pi 5, Core

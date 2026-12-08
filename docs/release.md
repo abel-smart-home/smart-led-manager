@@ -333,6 +333,21 @@ puertas de publicación. [Licencia](../LICENSE) ·
 [Avisos de terceros](../THIRD_PARTY_NOTICES.md) ·
 [Validación del catálogo](marketplace.md).
 
+### Validación de voz D.4.4
+
+El propietario reportó diez casos físicos aprobados en su alcance,
+69 comprobaciones correctas y restauración confirmada sobre
+`ea39287`, con Matter Hub 2.1.0 y Echo Show 8 de segunda generación.
+La consolidación documental está pendiente de su aprobación definitiva.
+Los resultados precedentes de alpha.2 conservan su propio alcance.
+[Resultados y limitaciones](haos-d44-owner-results.md).
+
+El candidato, la versión y el ZIP conservan su identidad. La
+publicación formal sigue aplazada. D.4.3 se mantiene aplazada y se
+propone revisar D.4.4.1 antes de validar las 72 horas de D.4.5, con
+la autorización que corresponda y la consolidación final pendiente.
+[Requisitos preliminares de usabilidad](design/d441-usability/requirements.md).
+
 ## Camino a `0.1.0`
 
 La alfa no equivale a la versión regular. `0.1.0` sólo puede publicarse cuando
