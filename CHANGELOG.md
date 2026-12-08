@@ -7,6 +7,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Brillo porcentual del panel — D.4.4.1-B.1
+
+- Modos, reglas, plantillas y avisos muestran el brillo de 1 a 100 %.
+  Al volver al porcentaje inicial se conserva el entero original.
+  Los modos recuperan el valor del borrador al desmarcar **Conservar
+  brillo** y mantienen **Apagada** como intención independiente.
+- El panel indica las unidades de los campos de tiempo y el intervalo
+  de prioridad. Los formularios nativos y las acciones conservan su
+  formato técnico durante esta etapa. [Alcance y evidencias](docs/design/d441-usability/b1-evidence/README.md).
+
 ### Cierre documental de la investigación — D.4.4.1-A
 
 - El propietario aprobó los resultados dentro del alcance investigado

@@ -2,6 +2,27 @@ export function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+export function brightnessPercent(raw) {
+  if (!Number.isInteger(raw) || raw < 1 || raw > 255) {
+    throw new RangeError("Brightness must be an integer from 1 to 255");
+  }
+  return Math.max(1, Math.floor((200 * raw + 255) / 510));
+}
+
+export function brightnessRaw(percent) {
+  if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+    throw new RangeError("Brightness percent must be an integer from 1 to 100");
+  }
+  return Math.floor((255 * percent + 50) / 100);
+}
+
+export function editedBrightness(original, percent) {
+  // An omitted rule value uses the historical default. A mode with
+  // unset brightness asks to preserve the light's level until configured.
+  if (original !== null && percent === brightnessPercent(original ?? 255)) return original;
+  return brightnessRaw(percent);
+}
+
 export function rgbToHex(rgb) {
   return `#${rgb
     .map((channel) => Number(channel).toString(16).padStart(2, "0"))

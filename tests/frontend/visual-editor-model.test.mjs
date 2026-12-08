@@ -445,3 +445,73 @@ test("a reload between the status read and catalog read keeps the draft revision
   assert.equal(editor._revision, "older");
   assert.equal(editor._draft.name, "Edit in progress");
 });
+
+test("brightness edits preserve the draft reference after rejected and conflicting writes", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  const original = {
+    id: "saved", type: "state", name: "Puerta", source: "binary_sensor.door",
+    state: "on", brightness: 127, rgb_color: [0, 0, 255],
+  };
+  editor._panel = { config: { entry_id: "lab" } };
+  editor._view = "rules";
+  editor._revision = "before";
+  editor._runtimeStatus = "ready";
+  editor._draft = deepClone(original);
+  editor._original = deepClone(original);
+  const label = {};
+  editor.shadowRoot.querySelector = (selector) => selector === "[data-brightness-value]" ? label : null;
+  let rejection;
+  const updates = [];
+  editor._hass = {
+    callWS: async (message) => {
+      if (message.type.endsWith("/mutate")) {
+        updates.push(message.rule.brightness);
+        throw { code: rejection };
+      }
+      const revision = rejection === "conflict" ? "concurrent" : "before";
+      if (message.type.endsWith("/status")) return { status: "ready", applied_revision: revision };
+      return { revision, rules: [{ rule: original }] };
+    },
+  };
+  const move = (value) => editor._changeBrightness({ valueAsNumber: value, setAttribute() {} });
+  move(70);
+  assert.equal(label.textContent, "70 %");
+  rejection = "invalid_rule";
+  await editor._save();
+  assert.equal(editor._draft.brightness, 179);
+  assert.equal(editor._original.brightness, 127);
+
+  move(50);
+  editor._set("name", "Puerta renombrada");
+  rejection = "conflict";
+  await editor._save();
+  assert.deepEqual(updates, [179, 127]);
+  assert.equal(editor._draft.name, "Puerta renombrada");
+  assert.equal(editor._draft.brightness, 127);
+  assert.equal(editor._original.brightness, 127);
+  assert.equal(editor._revision, "before");
+  assert.match(editor.shadowRoot.innerHTML, /another session/);
+});
+
+test("template and plan editors carry brightness into the same full-editor draft", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  editor._view = "rules";
+  const readout = {};
+  editor.shadowRoot.querySelector = (selector) => selector === "[data-brightness-value]" ? readout : null;
+  for (const category of ["temperature", "humidity", "power", "energy", "presence", "security", "scheduleTemplate", "notifications"]) {
+    editor._create(category);
+    assert.match(editor.shadowRoot.innerHTML, /type="range" min="1" max="100"/);
+    const original = category === "notifications" ? 204 : 255;
+    assert.equal(editor._draft.brightness, original);
+    editor._changeBrightness({ valueAsNumber: 30, setAttribute() {} });
+    assert.equal(editor._draft.brightness, 77);
+    if (category !== "notifications") {
+      editor._templateEditor = editor._planEditor = false;
+      assert.match(editor._renderEditor(), /aria-valuetext="30 %"/);
+      editor._changeBrightness({ valueAsNumber: 100, setAttribute() {} });
+      assert.equal(editor._draft.brightness, original);
+    }
+  }
+});

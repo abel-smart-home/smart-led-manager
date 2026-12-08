@@ -3,6 +3,16 @@
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g,
   (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
+export function brightnessControl(t, percent, { mode = false, keep = false } = {}) {
+  const value = percent + " %";
+  return `<label class="slm-brightness"><span>${t.brightness}
+    <strong data-brightness-value>${keep ? t.brightnessUnset : value}</strong></span>
+    <input type="range" min="1" max="100" step="1" value="${percent}"
+      aria-label="${t.brightness}" aria-valuetext="${keep ? t.brightnessUnset : value}"
+      data-brightness-input ${mode ? "data-admin-brightness-input" : "data-template-brightness"}
+      ${keep ? "disabled" : ""}></label>`;
+}
+
 export function panelNavigation(t, className, actions = "") {
   return `<div class="${className} slm-navigation">
     <button data-back="top">← ${t.back}</button>

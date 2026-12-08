@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
+import { checkPanelBrightness } from "./ha-panel-brightness.mjs";
 
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
@@ -924,4 +925,6 @@ await withPanelBrowser({
   assert.equal((await ws("admin/get")).admin.status[zone.zone_id].selected_mode_id, null);
   await captureSetting("mobile", "d3-native-release");
   console.log("D3-02: native mode clear omitted the mode ID and released only its zone");
+
+  await checkPanelBrightness({ api, run, send, ws, mutate, saveAdmin, openPanel, zone: nightZone, light: office, sources, output });
 });

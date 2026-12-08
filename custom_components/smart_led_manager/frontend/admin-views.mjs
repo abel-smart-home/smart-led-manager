@@ -1,6 +1,6 @@
-import { escapeHtml as esc, inputField, panelNavigation, selectField } from "./rule-controls.mjs";
+import { brightnessControl, escapeHtml as esc, inputField, panelNavigation, selectField } from "./rule-controls.mjs";
 import { renderSettings, settingsMenu, SETTINGS_VIEWS } from "./settings-views.mjs";
-import { rgbToHex } from "./visual-editor-model.mjs";
+import { brightnessPercent, rgbToHex } from "./visual-editor-model.mjs";
 
 export const ADMIN_TEXT = {
   es: {
@@ -38,6 +38,7 @@ export const ADMIN_TEXT = {
     effect: "Efecto", simulateEffect: "Simular efecto",
     stopPreview: "Detener simulación", previewHint: "Simulación en pantalla. No controla luces reales.",
     colorUnset: "Conservar color de la luz", brightnessUnset: "Conservar brillo de la luz",
+    brightnessIllustrative: "Brillo actual de la luz · ilustrativo",
     external: "Interruptor del modo", haControl: "Control desde Home Assistant",
     haAvailability: "Este modo está disponible en las acciones de scripts y automatizaciones, aunque no crees un interruptor.",
     haAmbience: "Para un ambiente completo",
@@ -128,6 +129,7 @@ export const ADMIN_TEXT = {
     effect: "Effect", simulateEffect: "Simulate effect",
     stopPreview: "Stop simulation", previewHint: "On-screen simulation. It does not control real lights.",
     colorUnset: "Keep the light's color", brightnessUnset: "Keep the light's brightness",
+    brightnessIllustrative: "Current light brightness · illustrative",
     external: "Mode switch", haControl: "Control from Home Assistant",
     haAvailability: "This mode is available in script and automation actions even if you do not create a switch.",
     haAmbience: "For a complete room setup",
@@ -309,8 +311,8 @@ function adminEditor(model) {
   const lightingOn = draft.turn_on !== false;
   const color = draft.rgb_color ? rgbToHex(draft.rgb_color) : "#ffffff";
   const animation = draft.animation ?? "fixed";
-  const brightness = draft.brightness ?? 255;
-  const percent = Math.max(1, Math.round(brightness * 100 / 255));
+  const keep = draft.brightness == null;
+  const percent = brightnessPercent(draft.brightness ?? model.configuredModeBrightness ?? 255);
   const seconds = Math.min(60, Math.max(0.5, Number(draft.period) || 1));
   const zone = data.zones.find((item) => item.zone_id === draft.zone_id);
   const zones = data.zones.map((item) => [item.zone_id, item.name]);
@@ -327,12 +329,12 @@ function adminEditor(model) {
         <div><strong>${t.color}</strong><div class="slm-palette">${palette}</div>
           <input aria-label="${t.color}" type="color" data-admin-color-input value="${color}">
           ${draft.rgb_color === null ? `<small class="muted">${t.colorUnset}</small>` : ""}</div>
-        <label><span>${t.brightness} <span data-admin-brightness>${draft.brightness === null ? t.brightnessUnset : percent + "%"}</span></span>
-          <input type="range" min="1" max="100" value="${percent}" data-admin-brightness-input></label>
+        ${brightnessControl(t, percent, { mode: true, keep })}
+        ${checkBox("keep_brightness", t.brightnessUnset, keep)}
         ${selectField(t.effect, "animation", ["fixed", "pulse", "blink"].map((id) => [id, t[id]]), animation)}
         <div class="slm-preview"><div class="slm-strip ${effect ? "slm-" + animation : ""}"
-          style="--strip:${color};--intensity:${percent / 100};--period:${seconds}s"></div></div>
-        <div class="slm-preview-meta"><span data-admin-effect-meta>${t[animation]} · ${percent}%</span>
+          style="--strip:${color};--intensity:${keep ? 0.75 : percent / 100};--period:${seconds}s"></div></div>
+        <div class="slm-preview-meta"><span data-admin-effect-meta>${t[animation]} · ${keep ? t.brightnessIllustrative : percent + " %"}</span>
           ${animation !== "fixed" ? `<button type="button" data-preview-effect>${effect ? t.stopPreview : t.simulateEffect}</button>` : ""}</div>
         ` : `
         <p class="slm-ha-advice slm-off-help">${t.offHelp}</p>
@@ -342,13 +344,12 @@ function adminEditor(model) {
       </section>
       ${modeControl(model, zone)}
       <details class="slm-mode-section" data-admin-expanded="advanced"><summary>${t.modeAdvanced}</summary>
-        ${inputField(t.priority, "priority", draft.priority, "number", 'min="0" max="100" step="1"')}
+        ${inputField(t.priorityField, "priority", draft.priority, "number", 'min="0" max="100" step="1"')}
         ${inputField(t.transition, "transition", draft.transition, "number", 'min="0" max="300" step="any"')}
         ${lightingOn ? `
           ${animation !== "fixed" ? inputField(t.period, "period", draft.period, "number", 'min="0.5" max="60" step="any"') : ""}
           ${checkBox("allow_turn_on", t.turnOn, draft.allow_turn_on)}
           ${checkBox("keep_color", t.colorUnset, draft.rgb_color === null)}
-          ${checkBox("keep_brightness", t.brightnessUnset, draft.brightness === null)}
         ` : ""}
         ${targetPicker(t, t.modeLights, managed.filter((light) => zone?.targets.includes(light.entity_id)), draft.targets)}
       </details>
@@ -370,8 +371,8 @@ function modeGroups(data, t, ready) {
         const online = mode.targets.filter((id) => available.has(id)).length;
         const state = online ? t[status?.state] : t.unavailableMode;
         const lightingOn = mode.turn_on !== false;
-        const brightness = mode.brightness === null ? t.brightnessUnset
-          : `${t.brightness} ${Math.max(1, Math.round(mode.brightness * 100 / 255))}%`;
+        const brightness = mode.brightness == null ? t.brightnessUnset
+          : `${t.brightness} ${brightnessPercent(mode.brightness)} %`;
         const lighting = lightingOn ? `${brightness} · ${t[mode.animation ?? "fixed"]}` : t.lightingOff;
         return `<article class="slm-row slm-mode-row ${on ? "slm-active" : ""}">
           <span class="slm-mode-swatch" style="--swatch:${lightingOn && mode.rgb_color ? rgbToHex(mode.rgb_color) : "var(--divider-color)"}" aria-hidden="true"></span>

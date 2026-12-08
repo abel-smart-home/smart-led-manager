@@ -51,7 +51,14 @@ La investigación D.4.4.1-A se completó dentro del alcance ejecutado y
 Abel aprobó sus once decisiones el 8 de diciembre de 2026. El contrato
 técnico conserva las condiciones de validación de la edición porcentual,
 aprueba la recarga normal de los selectores en los entornos comprobados
-y registra la futura ruta administrativa. La implementación D.4.4.1-B
-y la validación D.4.4.1-C esperan autorización. Los 25 casos están pendientes.
+y registra la futura ruta administrativa. En el cierre de A, la
+implementación y los 25 casos integrales seguían pendientes.
 [Índice de cierre](d441-usability/research/closure.md) ·
 [Contrato técnico aprobado](d441-usability/research/approved-technical-contract.md).
+
+La autorización posterior abarca exclusivamente **B.1**, brillo
+porcentual del panel y unidades. La implementación de B.1 queda
+pendiente de revisión y aprobación. Los ajustes nativos, los demás
+subbloques, la aceptación integral y la intervención sobre CI
+conservan sus autorizaciones independientes.
+[B.1 y sus comprobaciones parciales](d441-usability/b1-evidence/README.md).

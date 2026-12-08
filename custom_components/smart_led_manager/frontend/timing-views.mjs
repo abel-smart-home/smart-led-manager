@@ -1,5 +1,5 @@
 import { escapeHtml as esc, selectField } from "./rule-controls.mjs";
-import { rgbToHex } from "./visual-editor-model.mjs";
+import { brightnessPercent, rgbToHex } from "./visual-editor-model.mjs";
 
 const waits = [60, 300, 900, 1800, 3600];
 const decimal = (value) => Number(value.toFixed(3));
@@ -130,7 +130,7 @@ export function timingPreview(run, rule, t, canRun) {
       const color = offline ? "#555" : masked ? "#dc4040" : requested ? rgbToHex(rule.rgb_color) : "#3975e5";
       const motion = requested && ["pulse", "blink"].includes(rule.animation) ? "preview-" + rule.animation : "";
       return `<div><strong>${target}</strong><div class="template-strip slm-timing-strip">
-        <span class="${motion}" style="--strip:${color};--preview-intensity:${requested ? (rule.brightness ?? 255) / 255 : 1};--period:${rule.period ?? 1}s"></span>
+        <span class="${motion}" style="--strip:${color};--preview-intensity:${requested ? brightnessPercent(rule.brightness ?? 255) / 100 : 1};--period:${rule.period ?? 1}s"></span>
         <div>${t.timingStates[state]}</div></div>
         <p class="muted" data-time-target="${index}">${!run ? t.timingStates.idle : left <= 0 ? t.timingStates.finished :
           `${t.timingStates[paused ? "paused" : "active"]} · ${t.timeRemaining(decimal(left))}`}</p></div>`;

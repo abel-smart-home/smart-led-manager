@@ -1,5 +1,5 @@
-import { escapeHtml as esc, inputField, numberField, panelNavigation, scheduleControls, selectField } from "./rule-controls.mjs";
-import { rgbToHex } from "./visual-editor-model.mjs";
+import { brightnessControl, escapeHtml as esc, inputField, numberField, panelNavigation, scheduleControls, selectField } from "./rule-controls.mjs";
+import { brightnessPercent, rgbToHex } from "./visual-editor-model.mjs";
 import { timingControls } from "./timing-views.mjs";
 
 export const PLAN_TEXT = {
@@ -13,7 +13,7 @@ export const PLAN_TEXT = {
     notice_entry_not_ready: "Espera a que la integración termine de aplicar la configuración.",
     noticeHelp: "Guarda avisos temporales y selecciónalos por nombre en la acción Ejecutar aviso guardado de Home Assistant.",
     previewNotice: "Simular aviso en pantalla", stopNotice: "Detener simulación",
-    noticeDuration: "Duración del aviso (s)", noticePeriod: "Periodo del efecto (s)",
+    noticeDuration: "Duración del aviso (s)",
     continuous: "Regla continua", scheduleTitle: "Iluminación por horarios",
     continuousTypeHelp: "Controla la iluminación mientras se cumplan las condiciones o los horarios configurados.",
     previewActivation: "Simular las condiciones",
@@ -34,7 +34,7 @@ export const PLAN_TEXT = {
     notice_entry_not_ready: "Wait for the integration to finish applying its settings.",
     noticeHelp: "Save temporary notices and choose one by name in Home Assistant's Run saved notice action.",
     previewNotice: "Simulate notice on screen", stopNotice: "Stop simulation",
-    noticeDuration: "Notice duration (s)", noticePeriod: "Effect period (s)",
+    noticeDuration: "Notice duration (s)",
     continuous: "Continuous rule", scheduleTitle: "Scheduled lighting",
     continuousTypeHelp: "Controls lighting while the configured conditions or schedules are met.",
     previewActivation: "Simulate conditions",
@@ -56,7 +56,6 @@ export function planTitle(rule, t) {
 export function renderPlan(model) {
   const { rule: r, t, targets, preview, busy, status, error, canSave } = model;
   const isNotice = r.type === "notice";
-  const percent = Math.max(1, Math.round(r.brightness * 100 / 255));
   return `<main class="template-editor plan-editor">
     ${panelNavigation(t, "toolbar", status && !busy ? `<button data-reload>${t.checkStatus}</button>` : "")}
     <h1>${isNotice ? t.noticeCatalog : planTitle(r, t)}</h1>
@@ -70,11 +69,10 @@ export function renderPlan(model) {
       <section class="card"><h3>${t.templateTargets}</h3>${targets}</section>
       <section class="card"><h3>${t.templateColor}</h3>
         <label>${t.color}<input type="color" data-color value="${rgbToHex(r.rgb_color)}"></label>
-        <label><span>${t.brightness} <span data-template-brightness-label>${percent}%</span></span>
-          <input type="range" min="1" max="100" data-template-brightness value="${percent}"></label>
+        ${brightnessControl(t, brightnessPercent(r.brightness ?? 255))}
         ${selectField(t.effect, "animation", ["fixed","pulse","blink"].map(key => [key,t[key]]), r.animation)}
         ${isNotice ? numberField(t.noticeDuration, "duration", r.duration, 'min="0.1" max="86400" step="any"') : ""}
-        ${r.animation !== "fixed" ? numberField(t.noticePeriod, "period", r.period, isNotice ? 'min="0.5" max="60"' : 'min="0.1" max="3600"') : ""}
+        ${r.animation !== "fixed" ? numberField(t.period, "period", r.period, isNotice ? 'min="0.5" max="60"' : 'min="0.1" max="3600"') : ""}
       </section>
       ${isNotice ? timingControls(r, t) : ""}
       <section class="card"><h3>${isNotice ? t.previewNotice : t.previewActivation}</h3>
@@ -83,7 +81,7 @@ export function renderPlan(model) {
       </section>
       <label class="check"><input type="checkbox" data-boolean="enabled" ${r.enabled ? "checked" : ""}>${t.enabled}</label>
       <details class="card" data-admin-expanded="plan-advanced"><summary>${t.advancedOptions}</summary>
-        <div class="form-grid">${numberField(t.priority, "priority", r.priority, 'min="0" max="100" step="1"')}
+        <div class="form-grid">${numberField(t.priorityField, "priority", r.priority, 'min="0" max="100" step="1"')}
           ${numberField(t.transition, "transition", r.transition, 'min="0" max="300" step="any"')}
           ${!isNotice ? numberField(t.activationDelay, "for_seconds", r.for_seconds, 'min="0" max="604800" step="any"') : ""}
         </div>${model.advancedTargets}

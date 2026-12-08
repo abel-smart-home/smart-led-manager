@@ -1599,10 +1599,19 @@ UX-03 registró 28 de 28 actualizaciones con recarga normal en Core
 instalación del propietario. D441-21 conserva el criterio de foco tras
 eliminar un modo. Se mantienen los pendientes físicos históricos.
 
-D.4.4.1-B espera autorización. D.4.4.1-C sigue pendiente, con 0 de 25
-casos ejecutados sobre la futura implementación. Los resultados de las
+D.4.4.1-C sigue pendiente, con 0 de 25 casos integrales ejecutados.
+Los resultados de las
 sondas en proceso, Demo, contenedores, HAOS VirtualBox y maqueta tienen
 su propio alcance. D.4.4.1-A no añade comprobaciones físicas.
 [Cierre y evidencias de A](design/d441-usability/research/closure.md) ·
 [Plan de aceptación](design/d441-usability/acceptance-criteria.md) ·
 [Referencia y nota de foco](design/README.md#registro-documental-de-d441).
+
+### Comprobaciones parciales de D.4.4.1-B.1
+
+La autorización posterior cubre únicamente el brillo porcentual y las
+unidades del panel. El seguimiento de B.1 registra pruebas automatizadas
+y de laboratorio, con el entorno y alcance de cada evidencia. Los 25
+casos integrales siguen pendientes y se mantienen los resultados y
+pendientes físicos históricos. D441-09 conserva su alcance en B.2.
+[Registro parcial de B.1](design/d441-usability/b1-evidence/acceptance-results.md).

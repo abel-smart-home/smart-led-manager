@@ -11,8 +11,10 @@ import {
   recoveryMetrics, validInterval, validRecovery,
 } from "./settings-views.mjs";
 import {
+  brightnessPercent,
   cssGradient,
   deepClone,
+  editedBrightness,
   gradientStopEntries,
   hexToRgb,
   nextPoint,
@@ -25,6 +27,7 @@ import {
 } from "./visual-editor-model.mjs";
 import {
   CONTROL_TEXT,
+  brightnessControl,
   conditionControls,
   conditionSources,
   defaultSchedule,
@@ -66,6 +69,7 @@ const TEXT = {
     enabled: "Habilitada",
     disabled: "Deshabilitada",
     priority: "Prioridad",
+    priorityField: "Prioridad (0–100)",
     source: "Origen",
     targets: "Destinos",
     conditions: "Condiciones",
@@ -102,12 +106,12 @@ const TEXT = {
     excluded: "Excluidas por autorización",
     color: "Color",
     brightness: "Brillo",
-    transition: "Transición",
+    transition: "Transición (s)",
     animation: "Animación",
     fixed: "Fija",
     blink: "Parpadeo",
     pulse: "Pulsación",
-    period: "Periodo",
+    period: "Duración del ciclo (s)",
     duration: "Duración del evento (segundos)",
     activation: "Activación numérica",
     noThreshold: "Siempre activa",
@@ -177,6 +181,7 @@ const TEXT = {
     enabled: "Enabled",
     disabled: "Disabled",
     priority: "Priority",
+    priorityField: "Priority (0–100)",
     source: "Source",
     targets: "Targets",
     conditions: "Conditions",
@@ -213,12 +218,12 @@ const TEXT = {
     excluded: "Excluded by authorization",
     color: "Color",
     brightness: "Brightness",
-    transition: "Transition",
+    transition: "Transition (s)",
     animation: "Animation",
     fixed: "Fixed",
     blink: "Blink",
     pulse: "Pulse",
-    period: "Period",
+    period: "Cycle duration (s)",
     duration: "Event duration (seconds)",
     activation: "Numeric activation",
     noThreshold: "Always active",
@@ -288,6 +293,7 @@ const RUNTIME_READ_DELAYS = [0, 150, 450, 1000, 2000];
 const detachedEditors = new WeakMap();
 const EDITOR_SESSION_FIELDS = [
   "_view", "_rules", "_selections", "_selected", "_draft", "_original", "_admin", "_adminDraft", "_adminExpanded",
+  "_configuredModeBrightness",
   "_revision", "_catalogRevision", "_pendingMutation", "_creating", "_notice", "_error", "_exitView", "_exitFocus", "_saveDestination",
   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
@@ -737,6 +743,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   }
 
   _resetControls() {
+    this._configuredModeBrightness = undefined;
     this._searches.clear();
     this._pointInput.clear();
     this._eventPairs = Object.entries(this._draft?.trigger?.event_data ?? {});
@@ -1028,6 +1035,31 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     else this._refreshSave();
   }
 
+  _changeBrightness(input) {
+    const percent = input.valueAsNumber;
+    const mode = this._adminDraft === "mode";
+    const original = mode ? this._original.brightness ?? null : this._original.brightness;
+    const raw = editedBrightness(original, percent);
+    if (raw === undefined) delete this._draft.brightness;
+    else this._draft.brightness = raw;
+    this._notice = undefined;
+
+    // Intensity edits do not change which light, color, or condition is
+    // being simulated. Update the existing elements without moving focus.
+    const text = percent + " %";
+    input.setAttribute("aria-valuetext", text);
+    const root = this.shadowRoot;
+    root.querySelector("[data-brightness-value]").textContent = text;
+    for (const strip of root.querySelectorAll("[data-brightness-preview]")) {
+      strip.style.setProperty("--preview-intensity", percent / 100);
+    }
+    if (mode) {
+      root.querySelector(".slm-strip").style.setProperty("--intensity", percent / 100);
+      root.querySelector("[data-admin-effect-meta]").textContent = this._t[this._draft.animation ?? "fixed"] + " · " + text;
+    }
+    this._refreshSave();
+  }
+
   _refreshSave() {
     const button = this.shadowRoot.querySelector("[data-save]");
     if (button) button.disabled = !this._canWrite() || !this._validDraft();
@@ -1313,7 +1345,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     .point{display:grid;grid-template-columns:64px 1fr 1fr auto;gap:10px;align-items:end;margin:10px 0}.swatch{height:38px;border-radius:8px;border:1px solid var(--divider-color)}.preview{display:flex;gap:12px;align-items:center;margin-top:12px}.preview .swatch{width:52px}
     .actions{justify-content:flex-end;position:sticky;bottom:0;padding:16px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--primary-background-color) 24%)}details{margin-top:12px}
     dialog{box-sizing:border-box;width:min(520px,calc(100% - 32px));border:1px solid var(--divider-color);border-radius:16px;padding:22px;color:var(--primary-text-color);background:var(--card-background-color)}
-    dialog::backdrop{background:rgba(0,0,0,.50)}dialog .actions{position:static;background:none;padding-bottom:0}button:focus-visible{outline:3px solid var(--primary-color);outline-offset:2px}
+    dialog::backdrop{background:rgba(0,0,0,.50)}dialog .actions{position:static;background:none;padding-bottom:0}button:focus-visible,[data-brightness-input]:focus-visible{outline:3px solid var(--primary-color);outline-offset:2px}
+    .slm-brightness{min-width:0}.slm-brightness input{min-height:28px;margin:0;padding:0;accent-color:var(--primary-color)}
     @media(max-width:700px){main{padding-top:16px}.rule{grid-template-columns:1fr}.rule-actions button{flex:1}.point{grid-template-columns:44px 1fr}.point label,.point button{grid-column:2}.actions button{flex:1}.form-grid{grid-template-columns:1fr}}
   `; }
 
@@ -1334,6 +1367,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     return renderAdministration({
       view: this._view, t: this._t, kind: this._adminDraft, draft: this._draft,
       original: this._original, dirty: this._dirty(), aliasInput: this._searches.get("switchAlias"),
+      configuredModeBrightness: this._configuredModeBrightness,
       data: this._admin, ready: this._canWrite(), canSave: this._canWrite() && this._validDraft(),
       saving: this._saving, effect: this._effectPreview,
       version: this._version, recoveryState: this._recoveryState,
@@ -1536,7 +1570,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const p = this._numericPreview;
     const preview = p ? `<div class="preview" data-preview-result><span class="swatch" style="background:${esc(p.hex)}"></span>
       <div><strong>${esc(p.hex)} · RGB(${p.rgb.join(", ")})</strong><p>${t.intervalResult} ${esc(p.lower)}${p.lower !== p.upper ? `–${esc(p.upper)}` : ""}${unitLabel}</p></div></div>
-      ${template ? this._previewStrip(p.rgb, true, "", true) : ""}` : "";
+      ${this._previewStrip(p.rgb, true, "", true)}` : "";
     return activation + `<section class="card"><h3>${t.points}</h3>${style}
       <h3>${t.colorBar}</h3><div class="visual"><div class="colorbar" style="background:${cssGradient(plot, mode)}"></div>${markers}</div>
       <h3>${t.graph}</h3><svg class="axis" viewBox="0 0 900 115" role="group" aria-label="${t.graph}">
@@ -1556,11 +1590,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   }
 
   _previewStrip(rgb, active, animation = "", numeric = false) {
-    const brightness = this._draft.brightness / 255;
+    const brightness = active ? brightnessPercent(this._draft.brightness ?? 255) / 100 : 0;
     const effect = ["blink", "pulse"].includes(animation) ? `preview-${animation}` : "";
     const period = Math.max(0.1, Math.min(3600, Number(this._draft.period) || 1));
     return `<div class="template-strip" aria-hidden="true" ${numeric ? "data-preview-result" : ""}>
-      <span class="${effect}" style="--strip:${rgbToHex(rgb)};--preview-intensity:${active ? brightness : 0};--period:${period}s"></span></div>`;
+      <span class="${effect}" ${active ? "data-brightness-preview" : ""}
+        style="--strip:${rgbToHex(rgb)};--preview-intensity:${brightness};--period:${period}s"></span></div>`;
   }
 
   _renderTemplate() {
@@ -1570,7 +1605,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const unit = this._unit();
     const status = this._runtimeMessage();
     const active = status || this._notice;
-    const brightness = Math.max(1, Math.round(r.brightness * 100 / 255));
     return `<main class="template-editor">
       ${panelNavigation(t, "toolbar", status ? `<button data-reload ${this._saving || this._loading ? "disabled" : ""}>${t.checkStatus}</button>` : "")}
       <h1>${t.templateTitles[r.category]}</h1>
@@ -1594,8 +1628,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       </div><label class="check"><input type="checkbox" data-target-all ${r.target_selection.all_managed ? "checked" : ""}>${t.allManaged}</label></section>
       <section class="card"><h3>${t.templateColor}</h3>
         ${numeric ? "" : `<label>${t.color}<input type="color" data-color value="${rgbToHex(r.rgb_color)}"></label>`}
-        <label><span>${t.brightness} <span data-template-brightness-label>${brightness}%</span></span>
-          <input type="range" min="1" max="100" value="${brightness}" data-template-brightness></label>
+        ${brightnessControl(t, brightnessPercent(r.brightness ?? 255))}
         ${numeric ? "" : selectField(t.effect, "animation", ["fixed", "pulse", "blink"].map((key) => [key, t[key]]), r.animation)}
       </section>
       ${numeric ? "" : `<section class="card"><h3>${t.afterRule}</h3>
@@ -1607,7 +1640,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         <p class="muted">${t.simulationHelp}</p></section>`}
       <details class="card" data-admin-expanded="template-advanced"><summary>${t.advancedOptions}</summary>
         <div class="form-grid">
-          ${numberField(t.priority, "priority", r.priority, 'min="0" max="100" step="1"')}
+          ${numberField(t.priorityField, "priority", r.priority, 'min="0" max="100" step="1"')}
           ${numberField(t.transition, "transition", r.transition, 'min="0" max="300" step="any"')}
           ${numberField(t.activationDelay, "for_seconds", r.for_seconds, 'min="0" max="604800" step="any"')}
           ${!numeric && r.animation !== "fixed" ? numberField(t.period, "period", r.period, 'min="0.1" max="3600" step="any"') : ""}
@@ -1768,13 +1801,15 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       <section class="card"><h3>${t.colorSection}</h3><div class="form-grid">
         ${r.type !== "numeric" || !r.points ? `<label>${t.color}<input type="color" data-color
           value="${rgbToHex(r.rgb_color ?? [255,255,255])}"></label>` : ""}
-        ${numberField(t.brightness, "brightness", draftValue(r, "brightness", 255), 'min="1" max="255"')}
+        ${brightnessControl(t, brightnessPercent(r.brightness ?? 255))}
         ${numberField(t.transition, "transition", draftValue(r, "transition", 0), 'min="0" step="0.1"')}
         ${selectField(t.animation, "animation", ["fixed","blink","pulse"].map((key) => [key, t[key]]), r.animation ?? "fixed")}
         ${r.animation && r.animation !== "fixed" ? numberField(t.period, "period", draftValue(r, "period", 1), 'min="0.1" step="0.1"') : ""}
-      </div><p class="muted">${t.transitionHelp}</p></section>
+      </div><p class="muted">${t.transitionHelp}</p>
+      ${r.type !== "numeric" || !r.points ? this._previewStrip(r.rgb_color ?? [255, 255, 255], true, r.animation) +
+        `<p class="muted">${t.previewHint}</p>` : ""}</section>
       <section class="card"><h3>${t.policySection}</h3><div class="form-grid">
-        ${numberField(t.priority, "priority", draftValue(r, "priority", 40), 'min="0" max="100"')}
+        ${numberField(t.priorityField, "priority", draftValue(r, "priority", 40), 'min="0" max="100"')}
         ${r.type === "state" ? numberField(t.releaseDelay, "release_seconds", draftValue(r, "release_seconds", 0), 'min="0" max="604800" step="any"') : ""}
         ${r.type === "event" ? numberField(t.duration, "duration", draftValue(r, "duration", 5), 'min="0.1" max="86400" step="any"') : ""}
       </div>${r.type === "event" ? `<p class="muted">${t.durationHelp}</p>` : ""}</section>
@@ -1905,13 +1940,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       }
       this._changeField(el.dataset.customState, el.value, false);
     });
-    on("[data-template-brightness]", "input", (el) => {
-      this._set("brightness", Math.round(Number(el.value) * 255 / 100), false);
-      root.querySelector("[data-template-brightness-label]").textContent = el.value + "%";
-      if (this._simulatedState && this._simulatedState === this._draft.state) {
-        root.querySelector(".template-strip span")?.style.setProperty("--preview-intensity", Number(el.value) / 100);
-      }
-    });
+    on("[data-brightness-input]", "input", (el) => this._changeBrightness(el));
     click("[data-exit-continue]", () => this._closeExit());
     on("[data-exit-dialog]", "cancel", (_dialog, event) => {
       event.preventDefault();
@@ -1956,7 +1985,11 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     on("[data-admin-boolean]", "change", (el) => {
       const field = el.dataset.adminBoolean;
       if (field === "keep_color") this._set("rgb_color", el.checked ? null : [255, 255, 255]);
-      else if (field === "keep_brightness") this._set("brightness", el.checked ? null : 255);
+      else if (field === "keep_brightness") {
+        if (el.checked) this._configuredModeBrightness = this._draft.brightness;
+        this._set("brightness", el.checked ? null : this._configuredModeBrightness ?? 255);
+        root.querySelector('[data-admin-boolean="keep_brightness"]')?.focus({preventScroll: true});
+      }
       else this._set(field, el.checked);
     });
     const aliasInput = root.querySelector("[data-switch-alias]");
@@ -1985,15 +2018,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     });
     click("[data-admin-color]", (el) => this._set("rgb_color", hexToRgb(el.dataset.adminColor)));
     on("[data-admin-color-input]", "change", (el) => this._set("rgb_color", hexToRgb(el.value)));
-    on("[data-admin-brightness-input]", "input", (el) => {
-      const percent = Number(el.value);
-      this._set("brightness", Math.round(percent * 255 / 100), false);
-      root.querySelector("[data-admin-brightness]").textContent = percent + "%";
-      root.querySelector("[data-admin-effect-meta]").textContent = this._t[this._draft.animation] + " · " + percent + "%";
-      root.querySelector(".slm-strip").style.setProperty("--intensity", percent / 100);
-      const preserve = root.querySelector('[data-admin-boolean="keep_brightness"]');
-      if (preserve) preserve.checked = false;
-    });
     click("[data-preview-effect]", () => { this._effectPreview = !this._effectPreview; this._render(); });
     on("[data-search]", "input", (el) => {
       this._searches.set(el.dataset.search, el.value);
