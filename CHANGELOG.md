@@ -7,6 +7,14 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Cierre documental de la investigación — D.4.4.1-A
+
+- El propietario aprobó los resultados dentro del alcance investigado
+  y las once decisiones técnicas, con sus condiciones de validación.
+  D.4.4.1-B sigue pendiente de autorización y D.4.4.1-C mantiene
+  0 de 25 casos ejecutados sobre la futura implementación.
+  [Cierre, contrato y evidencias](docs/design/d441-usability/research/closure.md).
+
 ### Validación física de voz — D.4.4
 
 - El propietario reportó 10 casos físicos aprobados, 69 comprobaciones

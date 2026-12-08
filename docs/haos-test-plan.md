@@ -1592,9 +1592,17 @@ agotado y las ejecuciones satisfactorias documentadas.
 | Eliminar modos | D441-17 a D441-21 | Pendientes |
 | Regresión, accesibilidad, ciclo de vida y voz | D441-22 a D441-25 | Pendientes |
 
-La aprobación cubre el diseño y el plan de aceptación. La
-implementación y la investigación experimental de UX-03 quedan sin
-autorizar. Las capturas son referencias de la maqueta. El nivel de
-actualización de selectores y las decisiones de API quedan pendientes.
+La investigación D.4.4.1-A quedó aprobada dentro del alcance ejecutado.
+UX-03 registró 28 de 28 actualizaciones con recarga normal en Core
+2026.11.0, 2026.11.2 y 2026.11.3 en contenedores oficiales y en Core
+2026.12.0 en HAOS VirtualBox. Queda por comprobar el comportamiento de la
+instalación del propietario. D441-21 conserva el criterio de foco tras
+eliminar un modo. Se mantienen los pendientes físicos históricos.
+
+D.4.4.1-B espera autorización. D.4.4.1-C sigue pendiente, con 0 de 25
+casos ejecutados sobre la futura implementación. Los resultados de las
+sondas en proceso, Demo, contenedores, HAOS VirtualBox y maqueta tienen
+su propio alcance. D.4.4.1-A no añade comprobaciones físicas.
+[Cierre y evidencias de A](design/d441-usability/research/closure.md) ·
 [Plan de aceptación](design/d441-usability/acceptance-criteria.md) ·
 [Referencia y nota de foco](design/README.md#registro-documental-de-d441).

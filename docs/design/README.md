@@ -47,7 +47,11 @@ Abel eligió registrar el paquete intacto con esta nota. El contrato
 prevalece y la comprobación de foco de **D441-21** queda pendiente.
 Las capturas REF-D441-10 y 11 muestran el diálogo abierto.
 
-La implementación, la investigación de UX-03 y las pruebas en HAOS
-esperan autorización. Siguen pendientes el nivel de refresco de
-selectores, la posible opción `brightness_pct` y la necesidad de
-una nueva ruta de escritura administrativa.
+La investigación D.4.4.1-A se completó dentro del alcance ejecutado y
+Abel aprobó sus once decisiones el 8 de diciembre de 2026. El contrato
+técnico conserva las condiciones de validación de la edición porcentual,
+aprueba la recarga normal de los selectores en los entornos comprobados
+y registra la futura ruta administrativa. La implementación D.4.4.1-B
+y la validación D.4.4.1-C esperan autorización. Los 25 casos están pendientes.
+[Índice de cierre](d441-usability/research/closure.md) ·
+[Contrato técnico aprobado](d441-usability/research/approved-technical-contract.md).

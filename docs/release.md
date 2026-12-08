@@ -344,12 +344,15 @@ Los resultados precedentes de alpha.2 conservan su propio alcance.
 [Resultados y limitaciones](haos-d44-owner-results.md).
 
 El candidato, la versión y el ZIP conservan su identidad. La
-publicación formal sigue aplazada, con el seguimiento de CI pendiente
-de investigación. D.4.3 sigue aplazada. El diseño y el plan de 25
-casos de D.4.4.1 están aprobados. Su implementación espera autorización.
+publicación formal sigue aplazada. D.4.3 sigue aplazada. D.4.4.1-A
+cerró la investigación en el alcance ejecutado, con once decisiones
+aprobadas. Permanecen abiertas las causas de CI-01 y CI-02 y la causa
+remota de CI-03. D.4.4.1-B y D.4.4.1-C requieren autorización y hay
+0 de 25 casos ejecutados sobre la futura implementación.
 Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado
 y autorizar el recorrido. La consolidación final queda pendiente.
 [Diseño D.4.4.1](design/d441-usability/README.md) ·
+[Cierre y contrato técnico D.4.4.1-A](design/d441-usability/research/closure.md) ·
 [Seguimiento CI](design/d44-evidence/README.md#seguimiento-de-browser_update-de-la-consolidación-d44).
 
 ## Camino a `0.1.0`

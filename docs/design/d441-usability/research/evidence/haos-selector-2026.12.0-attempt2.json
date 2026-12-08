@@ -1,0 +1,11 @@
+{
+  "core": "2026.12.0",
+  "chromium": "158.0.8127.108",
+  "os": "HAOS 18.4 VirtualBox",
+  "functionalSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "componentVersion": "0.1.0-alpha.3",
+  "ui": [],
+  "lifecycle": [],
+  "officialEvents": [],
+  "failure": "target_in_multiple_zones"
+}
