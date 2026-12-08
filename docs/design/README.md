@@ -26,3 +26,28 @@ Orden de referencia: políticas vigentes de AGENTS.md y seguridad del backend > 
 - [Comparación de Recuperación D.1 instalada en Core](d1-evidence/README.md)
 - [Contrato, maqueta e imágenes originales de D.2](d2-reference/README.md)
 - [Comparación de D.2 instalada en Core](d2-evidence/README.md)
+- [Diseño y plan aprobados de D.4.4.1](d441-usability/README.md)
+
+## Registro documental de D.4.4.1
+
+Abel aprobó UX-01 a UX-04 y el plan de 25 casos. El HTML y las
+28 capturas corresponden a una maqueta local. Se conservaron intactos
+los 36 archivos de diseño del paquete. Los resultados de la maqueta
+no cuentan como pruebas en Home Assistant.
+[Contrato](d441-usability/diseno_aprobado.md) ·
+[Plan de aceptación](d441-usability/acceptance-criteria.md) ·
+[Índice de capturas](d441-usability/reference/README.md).
+
+**Diferencia de foco tras confirmar la eliminación.** En la maqueta
+local, al eliminar Cine desde el listado, el foco inicial sí estaba
+en **Cancelar**. Tras confirmar y desaparecer la tarjeta, el foco
+quedó en el documento (`body`). El contrato pide devolver el foco
+al origen o al siguiente control lógico si se elimina el origen.
+Abel eligió registrar el paquete intacto con esta nota. El contrato
+prevalece y la comprobación de foco de **D441-21** queda pendiente.
+Las capturas REF-D441-10 y 11 muestran el diálogo abierto.
+
+La implementación, la investigación de UX-03 y las pruebas en HAOS
+esperan autorización. Siguen pendientes el nivel de refresco de
+selectores, la posible opción `brightness_pct` y la necesidad de
+una nueva ruta de escritura administrativa.

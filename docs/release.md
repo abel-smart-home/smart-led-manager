@@ -338,15 +338,19 @@ puertas de publicación. [Licencia](../LICENSE) ·
 El propietario reportó diez casos físicos aprobados en su alcance,
 69 comprobaciones correctas y restauración confirmada sobre
 `ea39287`, con Matter Hub 2.1.0 y Echo Show 8 de segunda generación.
-La consolidación documental está pendiente de su aprobación definitiva.
+Abel aprobó definitivamente D.4.4, la consolidación documental
+`861a3dc` y el candidato vigente.
 Los resultados precedentes de alpha.2 conservan su propio alcance.
 [Resultados y limitaciones](haos-d44-owner-results.md).
 
 El candidato, la versión y el ZIP conservan su identidad. La
-publicación formal sigue aplazada. D.4.3 se mantiene aplazada y se
-propone revisar D.4.4.1 antes de validar las 72 horas de D.4.5, con
-la autorización que corresponda y la consolidación final pendiente.
-[Requisitos preliminares de usabilidad](design/d441-usability/requirements.md).
+publicación formal sigue aplazada, con el seguimiento de CI pendiente
+de investigación. D.4.3 sigue aplazada. El diseño y el plan de 25
+casos de D.4.4.1 están aprobados. Su implementación espera autorización.
+Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado
+y autorizar el recorrido. La consolidación final queda pendiente.
+[Diseño D.4.4.1](design/d441-usability/README.md) ·
+[Seguimiento CI](design/d44-evidence/README.md#seguimiento-de-browser_update-de-la-consolidación-d44).
 
 ## Camino a `0.1.0`
 

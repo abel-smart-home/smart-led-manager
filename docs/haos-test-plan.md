@@ -1555,7 +1555,8 @@ ejecutado, 69 de 69 comprobaciones correctas y 10 de 10 confirmaciones
 de restauración**. Cero casos fallidos y cero defectos nuevos
 confirmados. Usó el mismo entorno Zigbee de D.4.2, Core 2026.12.0,
 Matter Hub de RiDDiX 2.1.0 como aplicación HAOS y un Echo Show 8 de
-segunda generación. La consolidación está pendiente de su aprobación.
+segunda generación. Abel aprobó definitivamente D.4.4, la
+consolidación de `861a3dc` y el candidato vigente.
 
 | Antecedente | Evidencia acreditada por el propietario |
 | --- | --- |
@@ -1571,11 +1572,29 @@ fuera de esa evidencia una cronología exhaustiva, medición de tráfico
 Zigbee y atribución del reconocimiento de aliases a una opción del
 puente. D.4.3 sigue aplazada.
 
-Se propone D.4.4.1 para revisar cuatro mejoras de usabilidad antes de
-las 72 horas de D.4.5, previa aprobación de su diseño e implementación.
+Abel aprobó el diseño de las cuatro mejoras de usabilidad de D.4.4.1
+y su plan de 25 casos. Todos están pendientes. D.4.5 espera un
+candidato actualizado aprobado y autorización para iniciar las 72 horas.
 El seguimiento de `browser_update` conserva por separado las
 importaciones nativas fallidas, el tiempo de arranque de Chromium
 agotado y las ejecuciones satisfactorias documentadas.
 [Inventario y resultados](haos-d44-owner-results.md) ·
 [Evidencias y seguimiento de CI](design/d44-evidence/README.md) ·
-[Requisitos preliminares de D.4.4.1](design/d441-usability/requirements.md).
+[Diseño y plan de 25 casos de D.4.4.1](design/d441-usability/README.md).
+
+## Plan aprobado de D.4.4.1
+
+| Alcance | Casos | Estado |
+| --- | --- | --- |
+| Liberar control manual | D441-01 a D441-05 | Pendientes |
+| Brillo y unidades | D441-06 a D441-12 | Pendientes |
+| Selectores nativos | D441-13 a D441-16 | Pendientes |
+| Eliminar modos | D441-17 a D441-21 | Pendientes |
+| Regresión, accesibilidad, ciclo de vida y voz | D441-22 a D441-25 | Pendientes |
+
+La aprobación cubre el diseño y el plan de aceptación. La
+implementación y la investigación experimental de UX-03 quedan sin
+autorizar. Las capturas son referencias de la maqueta. El nivel de
+actualización de selectores y las decisiones de API quedan pendientes.
+[Plan de aceptación](design/d441-usability/acceptance-criteria.md) ·
+[Referencia y nota de foco](design/README.md#registro-documental-de-d441).

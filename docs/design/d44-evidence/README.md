@@ -3,8 +3,8 @@
 El propietario ejecutó diez casos sobre `ea39287` con una sola tira,
 RiDDiX Matter Hub 2.1.0 y un Echo Show 8 de segunda generación. Reportó
 69 de 69 comprobaciones correctas y confirmó las diez comprobaciones
-de restauración. La consolidación documental está pendiente de su
-aprobación definitiva.
+de restauración. Abel aprobó definitivamente D.4.4, la consolidación
+`861a3dc` y el candidato vigente `ea39287`.
 
 | Referencia | Qué conserva |
 | --- | --- |
@@ -16,7 +16,7 @@ aprobación definitiva.
 | [Contrato D.3](../d3-reference/Smart_LED_Manager_D3_diseno_aprobado.md) | Scripts y caso externo D3-10 |
 | [Guía D.3.1](../../haos-d31-checks.md#plan-práctico-del-propietario) | Apagada, liberación y caso externo D31-10 |
 | [Cierre D.4.2](../../haos-d42-owner-results.md) | Candidato, resultados Zigbee individuales y restauración anterior |
-| [Propuesta D.4.4.1](../d441-usability/requirements.md) | Cuatro mejoras preliminares, pendientes de diseño y autorización |
+| [Diseño aprobado de D.4.4.1](../d441-usability/README.md) | Cuatro mejoras y 25 casos aprobados para diseño. Implementación sin autorizar y casos pendientes |
 
 El reporte anterior del propietario describe scripts habituales como
 «a dormir», «modo pasión» y «luz ambiente» reconocidos como interruptores
@@ -117,3 +117,37 @@ marcas de tiempo antes y después de reiniciar Core. Conservar las
 aserciones y una comparación con un intento satisfactorio en el mismo
 SHA. Los antecedentes muestran dónde se detectó cada fallo. La causa
 de cada uno sigue sin demostrarse.
+
+## Seguimiento de browser_update de la consolidación D.4.4
+
+En el commit `861a3dccbf9b017cd157288ab4b05805c95fc6ca` el primer
+intento del PR falló al importar `frontend_latest/74629.9e8b5b8144abd62d.js`
+de Home Assistant al volver a D.1. La comprobación acumuló una
+excepción en el navegador y la aserción de ausencia de errores falló.
+El push y el segundo intento del PR completaron el recorrido.
+[Fallo inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47972735246/job/147162580569) ·
+[Push satisfactorio](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47972726728/job/147162552602) ·
+[Segundo intento satisfactorio](https://github.com/abel-smart-home/smart-led-manager/actions/runs/47972735246/job/147164362189).
+
+El mismo log recoge `SyntaxError: The requested module './rule-controls.mjs' does not provide an export named 'panelNavigation'`.
+El recorrido instala deliberadamente la revisión original de C.2.6,
+carga el módulo antiguo desde el service worker y comprueba ese mensaje
+en la fase **original C.2.6 defect**. La fase histórica se registró antes
+del fallo posterior de importación nativa. El mensaje de `panelNavigation`
+acredita la reproducción prevista de la revisión histórica.
+[Prueba del recorrido de caché](../../../tests/frontend/ha-upgrade.mjs) ·
+[Registro del incidente original](../../haos-test-plan.md#incidente-de-actualización-de-c25-a-c26).
+
+El log también advirtió que el acceso a `device_registry.devices`
+como mapping mediante `.values()` dejará de funcionar en Home Assistant
+**2027.9.0**, según el propio aviso. Las dos ocurrencias señalan
+`visual_editor.py:757` durante las fases de C.2.5. La revisión
+histórica C.2.5 usa `.devices.values()`; el candidato `ea39287`
+itera `.devices`. Se mantiene el aviso con su contexto histórico.
+El log no establece una relación causal con el fallo de importación.
+
+Antes de publicar alpha.3 queda pendiente investigar las importaciones
+nativas intermitentes y el tiempo de arranque de Chromium agotado,
+capturando `stderr`, peticiones fallidas y sus marcas de tiempo en
+relación con los reinicios de Core. La comparación deberá conservar
+las aserciones y distinguir los errores esperados del recorrido histórico.

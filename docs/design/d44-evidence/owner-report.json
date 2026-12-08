@@ -2,7 +2,9 @@
   "origen": {
     "tipo": "reporte del propietario",
     "referencia": "Smart LED Manager — Consolidación documental de D.4.4",
-    "aprobacion_definitiva_de_la_consolidacion": "pendiente",
+    "aprobacion_definitiva_de_la_consolidacion": "aprobada_por_Abel",
+    "sha_documental_aprobado": "861a3dccbf9b017cd157288ab4b05805c95fc6ca",
+    "candidato_funcional_aprobado": true,
     "fecha_de_cada_prueba": null
   },
   "candidato": {
@@ -338,7 +340,10 @@
     "D.4.3 y las variantes físicas pendientes de D.4.2 conservan su clasificación."
   ],
   "d441": {
-    "estado": "propuesta_pendiente_de_diseno_y_autorizacion",
+    "estado_en_la_consolidacion_inicial": "propuesta_pendiente_de_diseno_y_autorizacion",
+    "estado": "diseno_aprobado_implementacion_no_autorizada",
+    "casos_de_aceptacion_aprobados_en_diseno": 25,
+    "casos_de_aceptacion_pendientes_de_ejecucion": 25,
     "orden_propuesto": "Antes de D.4.5 para validar las 72 horas sobre el candidato con las mejoras aprobadas."
   }
 }

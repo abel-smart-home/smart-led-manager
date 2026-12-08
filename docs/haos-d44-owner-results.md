@@ -4,8 +4,8 @@ El propietario ejecutó los diez casos sobre el candidato `ea39287`.
 Reportó **10 aprobados físicamente, 69 de 69 comprobaciones
 correctas y 10 de 10 comprobaciones de restauración confirmadas**.
 Cero casos principales fallidos y cero defectos funcionales nuevos
-confirmados. Esta consolidación queda pendiente de su aprobación
-definitiva.
+confirmados. Abel aprobó definitivamente D.4.4, la consolidación de
+`861a3dccbf9b017cd157288ab4b05805c95fc6ca` y el candidato vigente.
 [Reporte estructurado](design/d44-evidence/owner-report.json) ·
 [Procedimiento original](haos-d44-checks.md).
 
@@ -185,4 +185,4 @@ propietario liberó el control con `smart_led_manager.set_manual_override`,
 `enabled: false` y el destino correspondiente. Pudo continuar. Una
 solicitud residual es compatible con la observación y su origen quedó
 sin confirmar. Las cuatro observaciones de usabilidad quedan en
-[requisitos preliminares de D.4.4.1](design/d441-usability/requirements.md).
+[diseño aprobado de D.4.4.1](design/d441-usability/README.md).

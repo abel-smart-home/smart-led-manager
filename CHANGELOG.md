@@ -11,12 +11,12 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 - El propietario reportó 10 casos físicos aprobados, 69 comprobaciones
   correctas y las 10 comprobaciones de restauración confirmadas sobre
-  `ea39287`, con Matter Hub 2.1.0 y Alexa. Queda pendiente la aprobación
-  definitiva de la consolidación documental.
+  `ea39287`, con Matter Hub 2.1.0 y Alexa. Abel aprobó definitivamente
+  D.4.4, su consolidación y el candidato vigente.
   [Resultados y limitaciones](docs/haos-d44-owner-results.md).
-- D.4.4.1 se propone para revisar cuatro mejoras de usabilidad
-  observadas durante el recorrido, con su diseño y autorización
-  pendientes. [Requisitos preliminares](docs/design/d441-usability/requirements.md).
+- Abel aprobó el diseño de UX-01 a UX-04 y el plan de 25 casos de
+  D.4.4.1. Los casos siguen pendientes y la implementación aún
+  requiere autorización. [Paquete de diseño](docs/design/d441-usability/README.md).
 
 ### Validación física individual — D.4.2
 
