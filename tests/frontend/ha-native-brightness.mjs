@@ -50,6 +50,20 @@ export async function checkNativeBrightness({
     await run(item + ".click()");
   }
   const form = "deepFind('step-flow-form')";
+  async function captureOptions(name) {
+    const field = `Array.from(deepFind('ha-form', ${form}?.shadowRoot)?.shadowRoot
+      .querySelectorAll('ha-selector') ?? []).find(field => field.name === 'brightness_pct')`;
+    await waitFor(() => run("!!" + field), "rendered brightness selector");
+    await run(`(() => {
+      (${field}).scrollIntoView({ block: 'center' });
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
+    })()`);
+    assert.ok(await run(`(() => {
+      const bounds = (${field}).getBoundingClientRect();
+      return bounds.height > 0 && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    })()`), "brightness selector is outside the screenshot");
+    await capture(name);
+  }
   async function options(section, step) {
     await send("Page.navigate", { url: origin + "/config/integrations/integration/smart_led_manager" });
     const settings = `Array.from(deepFind('ha-config-entry-row[data-entry-id="${entryId}"]')?.shadowRoot
@@ -83,7 +97,7 @@ export async function checkNativeBrightness({
   });
   await layout("light", 1280, 900);
   await options("modes", "add_mode");
-  await capture("01-crear-modo");
+  await captureOptions("01-crear-modo");
   await replaceFormFields({ name: "B.2 · Creado", zone_id: zone.zone_id, targets: [light], brightness_intent: "set" });
   await submit();
   const error = `${form}?.step?.errors?.base === 'invalid_brightness_percentage'`;
@@ -100,10 +114,10 @@ export async function checkNativeBrightness({
   const data = `deepFind('ha-form', ${form}.shadowRoot).data`;
   await waitFor(() => run(`${data}.brightness_pct === 50 && ${data}.brightness_intent === 'keep'`), "suggested exact round trip");
   assert.equal(await run(`${data}.turn_on`), false);
-  await capture("03-editar-127-y-apagada");
+  await captureOptions("03-editar-127-y-apagada");
   await replaceFormFields({ name: "B.2 · Precisión conservada", brightness_intent: "set", brightness_pct: 70 });
   await replaceFormFields({ brightness_pct: 50 });
-  await capture("04-establecer-50");
+  await captureOptions("04-establecer-50");
   await submit();
   await applied();
   assert.equal((await getMode(mode.mode_id)).brightness, 127);
@@ -111,13 +125,13 @@ export async function checkNativeBrightness({
   await layout("dark", 390, 844);
   await editMode(mode.mode_id);
   await replaceFormFields({ brightness_intent: "keep_light" });
-  await capture("05-conservar-brillo-luz");
+  await captureOptions("05-conservar-brillo-luz");
   await submit();
   await applied();
   assert.equal((await getMode(mode.mode_id)).brightness, null);
   evidence.forms.push({ action: "keep_light", raw: null });
   await options("rules", "add_state_rule");
-  await capture("06-regla-de-estado");
+  await captureOptions("06-regla-de-estado");
 
   // The current HA editor loads defaults when an action starts with no data.
   // Native save writes the real script/automation file via Core.
@@ -154,7 +168,10 @@ export async function checkNativeBrightness({
       assert.ok(await run(`!${checkbox("brightness_pct")}.checked && !${checkbox("brightness")}.checked`), service + " has an implicit brightness field");
       const initial = await run(`(${dataExpression})`);
       assert.ok(!Object.hasOwn(initial, "brightness") && !Object.hasOwn(initial, "brightness_pct"));
-      if (service === "notify" && isScript) await capture("07-aviso-sin-brillo");
+      if (service === "notify" && isScript) {
+        await run("nativeB2.field('brightness_pct').scrollIntoView({block:'center'})");
+        await capture("07-aviso-sin-brillo");
+      }
       await run(`${checkbox("brightness_pct")}.click()`);
       const change = (field, value) => run(`nativeB2.field(${JSON.stringify(field)}).dispatchEvent(
         new CustomEvent('value-changed', { detail: { value: ${JSON.stringify(value)} }, bubbles: true, composed: true })

@@ -21,7 +21,7 @@ simulados carecían de metadatos locales y Core intentó importar
 `hassil` mediante un componente ajeno. Se aplicó al fixture de B.2 la
 misma preparación de servicios simulados que usa la suite existente.
 El push de esa revisión también registró una importación nativa fallida
-en `browser_update`, en la reversión histórica a D.1. El cierre
+en `browser_update`, al reinstalar D.1 después de volver a C.2.6. El cierre
 documental `195bc91` registró un arranque de Chromium agotado en el PR.
 Estos antecedentes mantienen su clasificación y sus ejecuciones originales.
 [Primer Chromium B.2](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48710367289/job/149731849576) ·
@@ -34,6 +34,27 @@ La comprobación focalizada de actualización arranca primero B.1
 acciones históricas e instala B.2 sobre la misma configuración. Compara
 los enteros en el motor, el resultado de ejecución y los bytes YAML
 antes y después. Usa el mismo entorno de navegador del recorrido de caché.
+
+En `15a874b` pasaron las cuatro ejecuciones automáticas. El push y el
+PR comprobaron ocho acciones históricas en B.1 y B.2, con el mismo
+YAML y los mismos enteros tras ejecutar. En cada Core de la matriz
+pasaron 362 pruebas y Ruff, con 87,02 % de cobertura de ramas.
+Pasaron las 28 pruebas frontend, Chromium, `browser_update`, Hassfest
+y HACS/Marketplace. Chromium, sobre Core 2026.11.3, comprobó tres
+guardados de modos, ocho recorridos de acciones gráficas con guardado
+y ejecución, y el rechazo de ambas claves sin crear una solicitud.
+Las doce capturas de esa ejecución conservaron evidencia de los valores
+y errores. La revisión visual detectó que el encuadre inicial de
+algunos formularios dejaba el control de brillo fuera del área visible.
+La comprobación de captura enfoca ese control sin cambiar el componente.
+[CI push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48711126909) ·
+[CI PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48711131121) ·
+[Validadores push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48711125592) ·
+[Validadores PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48711131368).
+
+La ejecución local en Windows pasó 316 pruebas, con 3 omitidas,
+170 subpruebas y 80,66 % de cobertura. La suite integrada requiere
+`fcntl`, por lo que su comprobación completa corresponde a Linux.
 
 | Caso | Alcance de las comprobaciones parciales |
 | --- | --- |
