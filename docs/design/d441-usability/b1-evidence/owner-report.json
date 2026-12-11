@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "source": "Reporte del propietario en el chat del proyecto",
+  "commit": "a19c02ea228dd1598c7dd8b246203343f065656b",
+  "component_tree": "eaceb239c5d11c30afc4a3c416266a0af2ad533f",
+  "environment": {
+    "physical": true,
+    "platform": "Raspberry Pi 5",
+    "installation": "Home Assistant OS",
+    "core": "2026.12.2",
+    "lighting": "Tira LED real"
+  },
+  "historical_inventory": ["ZHA", "Sonoff Dongle MG24 Plus", "GLEDOPTO GL-C-007P", "light.gledopto_gl_c_007p"],
+  "cases": {
+    "B1-01": "approved",
+    "B1-02": "approved",
+    "B1-03": "approved",
+    "B1-04": "approved",
+    "B1-05": "approved",
+    "B1-06": "approved",
+    "B1-07": "approved",
+    "B1-08": "approved",
+    "B1-09": "approved",
+    "B1-10": "approved"
+  },
+  "visual": "approved",
+  "new_defects_reported": 0,
+  "owner_observation": "Todo lo probé en mi instalación física con mi Raspberry Pi 5 y mi tira LED, todo funcionó bien"
+}

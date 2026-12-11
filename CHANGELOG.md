@@ -16,6 +16,9 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - El panel indica las unidades de los campos de tiempo y el intervalo
   de prioridad. Los formularios nativos y las acciones conservan su
   formato técnico durante esta etapa. [Alcance y evidencias](docs/design/d441-usability/b1-evidence/README.md).
+- Abel aprobó definitivamente B.1 en `a19c02e` con 10 de 10 casos
+  físicos en Raspberry Pi 5, Core 2026.12.2 y validación visual.
+  [Resultados del propietario](docs/design/d441-usability/b1-evidence/owner-results.md).
 
 ### Cierre documental de la investigación — D.4.4.1-A
 

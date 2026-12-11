@@ -4,6 +4,10 @@ Las comprobaciones de B.1 cubren variantes acotadas de D441. La aceptación
 integral de los 25 casos sigue pendiente en D.4.4.1-C.
 [Plan aprobado](../acceptance-criteria.md)
 
+Este registro describe las comprobaciones parciales de Codex. Abel
+aprobó después sus diez casos físicos B1-01 a B1-10 y la validación
+visual. [Registro de una única ejecución física](owner-results.md).
+
 | Caso | Evidencia de B.1 | Alcance pendiente |
 | --- | --- | --- |
 | D441-06 | Las pruebas de conversión cubren 1–100 %. El navegador sobre Core comprueba modo guardado, edición de nombre y color y persistencia en el catálogo | Ejecución física y aceptación integral |

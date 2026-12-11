@@ -56,9 +56,7 @@ implementación y los 25 casos integrales seguían pendientes.
 [Índice de cierre](d441-usability/research/closure.md) ·
 [Contrato técnico aprobado](d441-usability/research/approved-technical-contract.md).
 
-La autorización posterior abarca exclusivamente **B.1**, brillo
-porcentual del panel y unidades. La implementación de B.1 queda
-pendiente de revisión y aprobación. Los ajustes nativos, los demás
-subbloques, la aceptación integral y la intervención sobre CI
-conservan sus autorizaciones independientes.
-[B.1 y sus comprobaciones parciales](d441-usability/b1-evidence/README.md).
+El propietario cerró definitivamente **B.1** con 10 de 10 pruebas
+físicas y validación visual sobre `a19c02e`. La autorización posterior
+cubre exclusivamente **B.2**, formularios y acciones nativas.
+[Cierre de B.1](d441-usability/b1-evidence/owner-results.md).

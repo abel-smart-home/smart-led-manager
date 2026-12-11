@@ -1615,3 +1615,10 @@ y de laboratorio, con el entorno y alcance de cada evidencia. Los 25
 casos integrales siguen pendientes y se mantienen los resultados y
 pendientes físicos históricos. D441-09 conserva su alcance en B.2.
 [Registro parcial de B.1](design/d441-usability/b1-evidence/acceptance-results.md).
+
+El 10 de diciembre de 2026 Abel aprobó B1-01 a B1-10 y la revisión
+visual sobre `a19c02e` en HAOS, Core 2026.12.2, Raspberry Pi 5
+y una tira real. El propietario corrigió la mención inicial de
+VirtualBox. Se contabiliza una única ejecución física, con 10 de
+10 aprobadas y cero defectos nuevos reportados. Los 25 casos
+integrales conservan su estado. [Registro físico](design/d441-usability/b1-evidence/owner-results.md).

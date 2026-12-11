@@ -20,7 +20,11 @@ confirme que puede recuperar el respaldo.
    Si también desea deshacer las ediciones del catálogo hechas durante
    la prueba, restaure el respaldo de Home Assistant creado al inicio.
 
-El instalador de B.1 es para laboratorio, pendiente de auditoría y
-aprobación. El instalador vigente sigue siendo
+El artefacto inicial de laboratorio
+`Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.1_a19c02e.zip` corresponde
+al candidato intermedio aprobado que ya utiliza el propietario.
+Su SHA-256 es
+`500efb2a7a8fb1215d0425239b4bcaada6d18d3a18b5ad0d6e0413313299d043`.
+El respaldo aprobado anterior es
 `Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip` con SHA-256
 `016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da`.
