@@ -229,6 +229,20 @@ test("a store failure remains visible after refresh removes the release button",
   assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
 });
 
+test("a later refresh retires the release confirmation when a new manual is active", async () => {
+  let snapshot = diagnosticSnapshot("r1");
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true }), ({ type }) =>
+    type.endsWith("release_manual")
+      ? { entity_id: manualLight, manual_revision: "r1", status: "confirmed", removed: [`manual:${manualLight}`] }
+      : snapshot);
+  await editor._releaseManual(manualLight);
+  assert.match(editor.shadowRoot.innerHTML, /liberado correctamente/);
+  snapshot = diagnosticSnapshot("r2", { explicit: true, warning: true });
+  await editor._getDiagnostics();
+  assert.match(editor.shadowRoot.innerHTML, /Control manual solicitado · Desplazado temporalmente/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /liberado correctamente/);
+});
+
 test("a diagnosed confirmation survives a failed read and a disconnected mutation is not replayed", async () => {
   const calls = [];
   let failRead = true;

@@ -121,6 +121,8 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       const deadline = masking.requests.find(({ request_id }) => request_id === noticeId).expires_at;
       await refresh();
       await display(release + ":enabled");
+      assert.ok(await run(`!pick(${JSON.stringify(card)}).closest('article').textContent.includes('liberado correctamente')`),
+        "a new manual does not reuse the confirmation of an earlier release");
       await capture(`ref-03-${suffix}`, card, "[data-release-manual]");
       await click(release);
       await confirmed();

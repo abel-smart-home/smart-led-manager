@@ -69,3 +69,9 @@ componente.
 [CI push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869485850) ·
 [CI PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869493464) ·
 [Primer artefacto visual de B.3](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869485850/artifacts/16567171918).
+
+La revisión visual posterior detectó que una confirmación de
+liberación podía seguir visible después de actualizar el diagnóstico
+con un manual posterior. La confirmación queda vinculada a la
+revisión que se liberó. Una relectura que muestra una revisión nueva
+retira la confirmación anterior y conserva el estado vigente.

@@ -674,7 +674,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         if (isCurrent()) {
           this._diagnostics = payload;
           for (const [target, feedback] of this._manualFeedback) {
-            if (feedback.label === "manualStorage" && payload.runtime?.manual_release?.[target]?.persistence_pending === false) {
+            const live = payload.runtime?.manual_release?.[target];
+            const resolvedStorage = feedback.label === "manualStorage" && live?.persistence_pending === false;
+            const resolvedRefresh = feedback.label === "manualRefreshFailed" && live;
+            const oldConfirmation = feedback.confirmedRevision && live &&
+              live.revision !== feedback.confirmedRevision;
+            if (resolvedStorage || resolvedRefresh || oldConfirmation) {
               this._manualFeedback.delete(target);
             }
           }
@@ -747,7 +752,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         currentManual && live.manual_release[target]?.revision !== light.revision
           ? "manualNew" : result.removed?.length ? "manualDone" : "manualNoChange";
     }
-    this._manualFeedback.set(target, { label, error });
+    this._manualFeedback.set(target, {
+      label, error, confirmedRevision: !error && confirmed ? light.revision : undefined,
+    });
     if (isShowing()) this._render();
   }
 
