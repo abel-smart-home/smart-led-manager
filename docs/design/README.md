@@ -57,6 +57,9 @@ implementación y los 25 casos integrales seguían pendientes.
 [Contrato técnico aprobado](d441-usability/research/approved-technical-contract.md).
 
 El propietario cerró definitivamente **B.1** con 10 de 10 pruebas
-físicas y validación visual sobre `a19c02e`. La autorización posterior
-cubre exclusivamente **B.2**, formularios y acciones nativas.
-[Cierre de B.1](d441-usability/b1-evidence/owner-results.md).
+físicas y validación visual sobre `a19c02e`. Cerró definitivamente
+**B.2** sobre `a9d9b3e` con 12 de 12 casos, dos comprobaciones
+complementarias y validación visual en HAOS VirtualBox, Core
+2026.12.2. La autorización siguiente cubre exclusivamente **B.3**.
+[Cierre de B.1](d441-usability/b1-evidence/owner-results.md) ·
+[Cierre de B.2](d441-usability/b2-evidence/owner-results.md).

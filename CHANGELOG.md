@@ -16,6 +16,10 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   `brightness_pct` como alternativa al entero histórico. Los avisos
   conservan la intensidad máxima cuando se omiten ambos campos.
   [Alcance y pruebas](docs/design/d441-usability/b2-evidence/README.md).
+- Abel cerró B.2 sobre `a9d9b3e` con 12 de 12 casos, dos
+  comprobaciones complementarias y validación visual en HAOS
+  VirtualBox, Core 2026.12.2. Su validación física queda reservada
+  para D.4.4.1-C. [Resultados](docs/design/d441-usability/b2-evidence/owner-results.md).
 
 ### Brillo porcentual del panel — D.4.4.1-B.1
 

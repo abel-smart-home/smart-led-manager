@@ -1,0 +1,37 @@
+{
+  "stage": "D.4.4.1-B.2",
+  "reported_by": "propietario",
+  "date": "2026-12-11",
+  "environment": "HAOS VirtualBox",
+  "core": "2026.12.2",
+  "sha": "a9d9b3ec00c13bf4102b62e1d60aa77cbfcc00fb",
+  "component_tree": "cf800ffe9564037239f3ecee8634483a2ffcb409",
+  "installer": {
+    "name": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.2_a9d9b3e.zip",
+    "files": 48,
+    "bytes": 538486,
+    "sha256": "1abdf0e9f4b06dae1a6ea024886ee0a3d9b8639cee52ea8182fd4b9664d07e31"
+  },
+  "results": {
+    "B2-01": "approved",
+    "B2-02": "approved",
+    "B2-03": "approved",
+    "B2-04": "approved",
+    "B2-05": "approved",
+    "B2-06": "approved",
+    "B2-07": "approved",
+    "B2-08": "approved",
+    "B2-09": "approved",
+    "B2-10": "approved_through_supplemental_checks",
+    "B2-11": "approved",
+    "B2-12": "approved"
+  },
+  "supplemental_checks": {
+    "B2-10-A": {"result": "approved", "action": "smart_led_manager.notify", "brightness": 127},
+    "B2-10-B": {"result": "approved", "action": "smart_led_manager.notify", "brightness_omitted": true}
+  },
+  "totals": {"approved": 12, "supplemental_approved": 2, "failed": 0, "pending": 0, "new_defects": 0},
+  "visual": "approved",
+  "physical": "deferred_to_D.4.4.1-C",
+  "observations": "Sin observaciones adicionales"
+}

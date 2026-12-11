@@ -6,7 +6,7 @@
 | 2026.11.2 | 20261028.6 | Matriz de integración Linux |
 | 2026.11.3 | 20261028.8 | Matriz y navegador Chromium sobre Core oficial con Demo |
 | 2026.12.0 | 20261125.4 | Inspección de fuentes. Recorrido instalado por acreditar |
-| 2026.12.2 | 20261125.5 | Inspección de fuentes. Recorrido instalado por acreditar |
+| 2026.12.2 | 20261125.5 | Recorrido instalado y revisión visual del propietario en HAOS VirtualBox |
 
 El artefacto de `browser` contiene `d441-b2` cuando completa su
 recorrido. Su inventario distingue formularios, persistencia, datos de
@@ -55,6 +55,26 @@ La comprobación de captura enfoca ese control sin cambiar el componente.
 La ejecución local en Windows pasó 316 pruebas, con 3 omitidas,
 170 subpruebas y 80,66 % de cobertura. La suite integrada requiere
 `fcntl`, por lo que su comprobación completa corresponde a Linux.
+
+En el candidato `a9d9b3e` se conservaron las 362 pruebas por Core,
+87,02 % de cobertura de ramas, 28 pruebas frontend, Ruff, Chromium,
+Hassfest y HACS/Marketplace. El push completó `browser_update`. El
+PR falló en una importación dinámica del frontend nativo de Home
+Assistant al volver de D.3 a D.2, en el recorrido histórico anterior a
+B.2. El incidente sigue abierto y su causa remota definitiva queda por
+determinar. La revisión `15a874b` con el mismo árbol funcional pasó sus
+cuatro ejecuciones. Core 2026.12.0 conserva el alcance de inspección.
+[CI push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48712066485) ·
+[CI PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48712072092) ·
+[Trabajo con fallo](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48712072092/job/149737578254) ·
+[Artefacto de Chromium](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48712066485/artifacts/16486209475).
+
+El propietario aprobó B2-01 a B2-12, las dos comprobaciones que
+completan B2-10 y la validación visual en Core 2026.12.2. La
+actualización de ocho scripts y automatizaciones históricas,
+los ocho recorridos gráficos, los tres modos persistidos y las
+doce capturas corresponden al laboratorio de Codex sobre Core
+2026.11.3 y frontend 20261028.8. [Resultados del propietario](owner-results.md).
 
 | Caso | Alcance de las comprobaciones parciales |
 | --- | --- |

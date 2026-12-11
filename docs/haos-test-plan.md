@@ -1622,3 +1622,14 @@ y una tira real. El propietario corrigió la mención inicial de
 VirtualBox. Se contabiliza una única ejecución física, con 10 de
 10 aprobadas y cero defectos nuevos reportados. Los 25 casos
 integrales conservan su estado. [Registro físico](design/d441-usability/b1-evidence/owner-results.md).
+
+### Comprobaciones parciales de D.4.4.1-B.2
+
+El 11 de diciembre de 2026 Abel aprobó B2-01 a B2-12 en HAOS
+VirtualBox y Core 2026.12.2, sobre `a9d9b3e`. Aprobó las dos
+comprobaciones que completan B2-10 y la validación visual. Reportó
+cero fallos y cero pendientes del recorrido. La prueba física de B.2
+queda reservada para C. Se mantienen los 25 casos integrales
+pendientes y los pendientes físicos históricos.
+[Registro del propietario](design/d441-usability/b2-evidence/owner-results.md) ·
+[Regresiones y CI](design/d441-usability/b2-evidence/acceptance-results.md).

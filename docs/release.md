@@ -349,9 +349,13 @@ cerró la investigación en el alcance ejecutado, con once decisiones
 aprobadas. Permanecen abiertas las causas de CI-01 y CI-02 y la causa
 remota de CI-03. D.4.4.1-B.1 queda cerrada con 10 de 10 casos físicos
 y validación visual en Core 2026.12.2. `a19c02e` es el candidato
-intermedio aprobado y `ea39287` conserva su instalador como respaldo
-aprobado. B.2 está autorizada. C mantiene 0 de 25 casos integrales
-ejecutados. [Validación del propietario](design/d441-usability/b1-evidence/owner-results.md).
+intermedio aprobado físicamente. `a9d9b3e` queda aprobado para B.2
+en HAOS VirtualBox, Core 2026.12.2, con 12 de 12 casos, dos
+comprobaciones complementarias y validación visual. `ea39287`
+conserva su instalador como respaldo aprobado. B.3 está autorizada.
+C mantiene 0 de 25 casos integrales ejecutados.
+[Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
+[Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
 Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado
 y autorizar el recorrido. La consolidación final queda pendiente.
 [Diseño D.4.4.1](design/d441-usability/README.md) ·
