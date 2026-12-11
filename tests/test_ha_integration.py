@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import probatio
 import pytest
+from homeassistant.auth.const import GROUP_ID_USER
 from homeassistant.components import frontend
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
@@ -71,6 +72,7 @@ from custom_components.smart_led_manager.registry import (
     zone_device_identifier,
     zone_select_unique_id,
 )
+from custom_components.smart_led_manager.storage import StorageWriteError
 from custom_components.smart_led_manager.visual_editor import PANEL_PATH
 
 pytestmark = [
@@ -112,6 +114,80 @@ async def test_config_flow_creates_allowlisted_entry(hass) -> None:
     assert result["options"][CONF_TIE_BREAKER] == "newest"
     assert result["options"][CONF_MANUAL_POLICY] == "service_only"
     assert result["options"][CONF_MIN_COMMAND_INTERVAL] > 0
+
+
+async def test_release_manual_websocket_permissions_and_store_result(
+    hass, hass_ws_client, hass_read_only_access_token,
+) -> None:
+    """Use authenticated socket sessions and compare state across rejected commands."""
+    a, b, c, group = "light.strip", "light.desk", "light.external", "light.group"
+    for light in (a, b, c):
+        hass.states.async_set(light, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    hass.states.async_set(group, STATE_OFF, {"entity_id": [a, b]})
+    orders = []
+
+    async def record(call):
+        orders.append(call.data)
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    hass.services.async_register("light", SERVICE_TURN_OFF, record)
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_LIGHTS: [a, b, group]}, minor_version=2)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    await coordinator.async_set_manual_override(frozenset({a, b}), enabled=True)
+    admin = await hass_ws_client()
+    user = await hass.auth.async_create_user("Ordinary user", group_ids=[GROUP_ID_USER])
+    token = await hass.auth.async_create_refresh_token(user, "https://example.com/")
+    ordinary = await hass_ws_client(access_token=hass.auth.async_create_access_token(token))
+    reader = await hass_ws_client(access_token=hass_read_only_access_token)
+    counter = 0
+
+    async def call(client, kind="release_manual", **fields):
+        nonlocal counter
+        counter += 1
+        await client.send_json({
+            "id": counter, "type": f"{DOMAIN}/admin/{kind}", "entry_id": entry.entry_id,
+            **fields,
+        })
+        return await client.receive_json()
+
+    diagnostic = (await call(admin, "diagnostics"))["result"]["runtime"]
+    manual_revision = diagnostic["manual_release"][a]["revision"]
+    args = {"entity_id": a, "manual_revision": manual_revision}
+    before = await coordinator.engine.async_requests()
+    on_disk = await coordinator.storage.async_load()
+    before_orders = list(orders)
+    for client in (ordinary, reader):
+        denied = await call(client, **args)
+        assert denied["error"]["code"] == "unauthorized"
+    for target in (c, group, "group.office", "Office", [a], "sensor.strip", "light."):
+        denied = await call(admin, **{**args, "entity_id": target})
+        assert not denied["success"]
+    assert not (await call(admin, **args, entry_id="different-entry"))["success"]
+    assert await coordinator.engine.async_requests() == before
+    assert await coordinator.storage.async_load() == on_disk
+    assert orders == before_orders
+    assert (await coordinator.async_diagnostics())["winners"] == diagnostic["winners"]
+
+    with patch.object(coordinator.storage, "async_save", side_effect=StorageWriteError()):
+        uncertain = (await call(admin, **args))["result"]
+    assert uncertain["status"] == "uncertain"
+    assert uncertain["persistence"] == "unconfirmed"
+    assert await coordinator.storage.async_load() == on_disk
+    assert (await coordinator.async_diagnostics())["winners"] == {b: f"manual:{b}"}
+    repair = (await call(admin, **args, repair_only=True))["result"]
+    assert repair["status"] == "confirmed"
+    assert repair["removed"] == []
+    assert [record["request_id"] for record in await coordinator.storage.async_load()] == [f"manual:{b}"]
+    assert (await call(admin, **args))["result"]["status"] == "no_change"
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert entry.runtime_data is not coordinator
+    assert (await call(admin, **args))["error"]["code"] == "manual_changed"
+    assert (await entry.runtime_data.async_diagnostics())["winners"] == {b: f"manual:{b}"}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert (await call(admin, **args))["error"]["code"] == "entry_not_loaded"
 
 
 async def test_brightness_action_templates_keep_legacy_values_and_validate_before_io(

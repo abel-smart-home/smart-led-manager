@@ -8,7 +8,7 @@ import {
 } from "./timing-views.mjs";
 import {
   PREFERENCE_VIEWS, SETTINGS_STYLES, SETTINGS_TEXT, SETTINGS_VIEWS,
-  recoveryMetrics, validInterval, validRecovery,
+  manualControls, recoveryMetrics, validInterval, validRecovery,
 } from "./settings-views.mjs";
 import {
   brightnessPercent,
@@ -297,7 +297,7 @@ const EDITOR_SESSION_FIELDS = [
   "_revision", "_catalogRevision", "_pendingMutation", "_creating", "_notice", "_error", "_exitView", "_exitFocus", "_saveDestination",
   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
-  "_recoveryState", "_diagnostics", "_diagError",
+  "_recoveryState", "_diagnostics", "_diagError", "_manualFeedback",
 ];
 
 class SmartLEDManagerVisualEditor extends HTMLElement {
@@ -314,6 +314,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._admin = undefined;
     this._adminDraft = undefined;
     this._adminExpanded = new Map();
+    this._manualFeedback = new Map();
     this._effectPreview = false;
     this._creating = false;
     this._loading = false;
@@ -372,6 +373,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._selections = {};
       this._admin = undefined;
       this._diagnostics = undefined;
+      this._diagBusy = false;
+      this._manualFeedback.clear();
       this._runtimeStatus = "checking";
       this._error = this._draft ? this._t.missingEntry : undefined;
       this._notice = undefined;
@@ -427,11 +430,16 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._onReconnect = () => {
       this._runtimeStatus = "checking";
       this._loadGeneration++;
+      if (this._view === "diagnostics") this._getDiagnostics(false, true);
       if (this._readsCatalog() || this._pendingMutation) this._load();
     };
     this._onDisconnect = () => {
       this._loadGeneration++;
       this._runtimeStatus = "offline";
+      this._diagBusy = false;
+      for (const [target, feedback] of this._manualFeedback) {
+        if (feedback.busy) this._manualFeedback.set(target, { label: "manualStatusUnknown", error: true });
+      }
       this._invalidatePreviews();
       this._render();
     };
@@ -455,6 +463,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       }, "smart_led_manager_request_changed"),
     ];
     this._modeSubscriptions.forEach((subscription) => subscription?.catch(() => {}));
+    if (this._view === "diagnostics") this._getDiagnostics(false, true);
     if (this._readsCatalog() || this._pendingMutation) this._load();
   }
   get _entryId() { return this._panel?.config?.entry_id; }
@@ -635,12 +644,14 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (load && this._readsCatalog()) this._load();
   }
 
-  async _getDiagnostics(download = false) {
-    if (this._diagBusy) return;
+  async _getDiagnostics(download = false, refresh = false) {
+    if (this._diagBusy && !refresh) return false;
     const generation = this._loadGeneration;
     const entryId = this._entryId;
+    const read = {};
+    this._diagRead = read;
     const isCurrent = () => this.isConnected && this._view === "diagnostics" &&
-      this._loadGeneration === generation && this._entryId === entryId;
+      this._loadGeneration === generation && this._entryId === entryId && this._diagRead === read;
     this._diagBusy = true;
     this._diagError = undefined;
     this._render();
@@ -656,6 +667,11 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         const payload = await this._hass.callWS({ type: "smart_led_manager/admin/diagnostics", entry_id: entryId });
         if (!isCurrent()) return;
         this._diagnostics = payload;
+        for (const [target, feedback] of this._manualFeedback) {
+          if (feedback.label === "manualStorage" && payload.runtime?.manual_release?.[target]?.persistence_pending === false) {
+            this._manualFeedback.delete(target);
+          }
+        }
         if (download) file = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       }
       if (file && isCurrent()) {
@@ -666,14 +682,62 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
+      return isCurrent();
     } catch {
       if (isCurrent()) this._diagError = download ? this._t.downloadFailed : this._t.diagnosticsFailed;
+      return false;
     } finally {
       if (isCurrent()) {
         this._diagBusy = false;
         this._render();
       }
     }
+  }
+
+  async _releaseManual(target) {
+    const runtime = this._diagnostics?.runtime;
+    const light = runtime?.manual_release?.[target];
+    if (this._hass?.user?.is_admin !== true || this._runtimeStatus === "offline" ||
+        this._diagBusy || this._diagError || !light?.applicable || !manualControls(runtime, target).length ||
+        this._manualFeedback.get(target)?.busy) return;
+    const entryId = this._entryId;
+    const feedback = { busy: true, label: "manualBusy" };
+    this._manualFeedback.set(target, feedback);
+    const isCurrent = () => this._entryId === entryId && this._manualFeedback.get(target) === feedback;
+    const isShowing = () => this.isConnected && this._view === "diagnostics";
+    this._render();
+    let result;
+    let errorCode;
+    try {
+      result = await this._hass.callWS({
+        type: "smart_led_manager/admin/release_manual", entry_id: entryId,
+        entity_id: target, manual_revision: light.revision,
+      });
+    } catch (error) {
+      errorCode = error?.code;
+    }
+    if (!isCurrent()) return;
+    const labels = {
+      manual_changed: "manualChanged", conflict: "manualConfigChanged",
+      entry_not_loaded: "manualConfigChanged", entry_not_found: "manualConfigChanged",
+      invalid_manual_target: "manualUnavailable", unauthorized: "manualUnavailable",
+    };
+    let label = labels[errorCode] ?? "manualStatusUnknown";
+    let error = true;
+    const confirmed = result?.entity_id === target && result?.manual_revision === light.revision;
+    if (confirmed && result.status === "uncertain") label = "manualStorage";
+    const refreshed = isShowing() && await this._getDiagnostics(false, true);
+    if (!isCurrent()) return;
+    if (confirmed && ["confirmed", "no_change"].includes(result.status)) {
+      const live = this._diagnostics?.runtime;
+      const currentManual = refreshed && live && manualControls(live, target).length;
+      error = (!refreshed || !live) && isShowing();
+      label = error ? "manualRefreshFailed" :
+        currentManual && live.manual_release[target]?.revision !== light.revision
+          ? "manualNew" : result.removed?.length ? "manualDone" : "manualNoChange";
+    }
+    this._manualFeedback.set(target, { label, error });
+    if (isShowing()) this._render();
   }
 
   _openSmartCategory(category) {
@@ -1374,6 +1438,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       saving: this._saving, effect: this._effectPreview,
       version: this._version, recoveryState: this._recoveryState,
       diagnostics: this._diagnostics, diagError: this._diagError, diagBusy: Boolean(this._diagBusy),
+      canReleaseManual: this._hass?.user?.is_admin === true && this._runtimeStatus !== "offline" && !this._diagError,
+      manualFeedback: this._manualFeedback,
       locale: this._language, timeZone: this._hass?.config?.time_zone,
       friendly: (id) => this._hass?.states?.[id]?.attributes?.friendly_name ?? id,
       status: this._adminStatus(this._readsCatalog()),
@@ -1843,7 +1909,11 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (focus) {
       const element = [...this.shadowRoot.querySelectorAll(`[${focus.name}]`)]
         .find((candidate) => candidate.getAttribute(focus.name) === focus.value);
-      element?.focus({ preventScroll: true });
+      const lightHeading = focus.name === "data-release-manual" && (!element || element.disabled)
+        ? [...this.shadowRoot.querySelectorAll("[data-diagnostic-light]")]
+            .find((heading) => heading.dataset.diagnosticLight === focus.value)
+        : undefined;
+      (lightHeading || element)?.focus({ preventScroll: true });
       if (element && typeof active.selectionStart === "number") {
         element.setSelectionRange?.(active.selectionStart, active.selectionEnd);
       }
@@ -1875,6 +1945,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     });
     click("[data-refresh-diagnostics]", () => this._getDiagnostics());
     click("[data-download-diagnostics]", () => this._getDiagnostics(true));
+    click("[data-release-manual]", (el) => this._releaseManual(el.dataset.releaseManual));
     click("[data-admin-create]", () => this._editAdmin());
     click("[data-admin-edit]", (el) => this._editAdmin(el.dataset.adminEdit));
     click("[data-admin-delete]", (el) => {

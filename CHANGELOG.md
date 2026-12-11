@@ -7,6 +7,14 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Liberación manual y Diagnóstico — D.4.4.1-B.3
+
+- Diagnóstico ofrece al administrador la liberación individual del
+  control manual solicitado y detectado. El motor vuelve a aplicar la
+  intención vigente por luz y los avisos superiores conservan su plazo.
+- El diagnóstico distingue intención, órdenes pendientes, persistencia
+  y estado reportado por Home Assistant. [Alcance y pruebas](docs/design/d441-usability/b3-evidence/README.md).
+
 ### Brillo porcentual nativo — D.4.4.1-B.2
 
 - Opciones nativas de modos y reglas con edición porcentual explícita,

@@ -63,3 +63,8 @@ complementarias y validación visual en HAOS VirtualBox, Core
 2026.12.2. La autorización siguiente cubre exclusivamente **B.3**.
 [Cierre de B.1](d441-usability/b1-evidence/owner-results.md) ·
 [Cierre de B.2](d441-usability/b2-evidence/owner-results.md).
+
+El alcance implementado de **B.3** reúne la liberación manual
+individual y la actualización de Diagnóstico. Su revisión técnica
+y la aprobación del propietario quedan registradas por separado.
+[Registro de B.3](d441-usability/b3-evidence/README.md).

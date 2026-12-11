@@ -1,4 +1,5 @@
 import { escapeHtml as esc, numberField, selectField } from "./rule-controls.mjs";
+import { rgbToHex } from "./visual-editor-model.mjs";
 
 export const PREFERENCE_VIEWS = ["general", "priorities", "recovery"];
 export const SETTINGS_VIEWS = [...PREFERENCE_VIEWS, "diagnostics", "nativeSettings"];
@@ -48,12 +49,26 @@ export const SETTINGS_TEXT = {
     loseLight: "Simular desconexión", restoreLight: "Simular reconexión", resetDemo: "Reiniciar demostración",
     recoveryState: { available: "Luz disponible · modo Cine de ejemplo", lost: "Luz desconectada · ahora corresponde el modo Lectura", restored: "Luz disponible · se aplica el modo Lectura vigente" },
     deliveryTitle: "Envío y recuperación por luz", attemptsLabel: "Intentos adicionales", nextAttempt: "Próximo intento",
-    deliveryStates: { sent: "Enviado (sin verificar)", awaiting: "Esperando confirmación", matched: "Estado reportado coincidente", retrying: "Recuperación en curso", unavailable: "No disponible", unconfirmed: "Sin confirmar", exhausted: "Agotado", blocked: "Bloqueado por permiso, capacidad o política" },
+    deliveryStates: { sent: "Enviado (sin verificar)", awaiting: "Esperando confirmación", matched: "Estado reportado coincidente (Home Assistant)", retrying: "Recuperación en curso", unavailable: "No disponible", unconfirmed: "Sin confirmar", exhausted: "Reintentos agotados", blocked: "Bloqueado por permiso, capacidad o política" },
     diagHelp: "Las solicitudes ganadoras describen la intención del motor. Home Assistant puede aceptar una orden sin confirmar que la luz física la recibió.",
-    enabledRules: "Reglas habilitadas", activeModes: "Modos activos", engineState: "Estado del coordinador", entryState: "Estado de la integración",
-    activeRequests: "Solicitudes activas", idleRequests: "No hay solicitudes activas.", perLight: "Ganadoras por luz", noWinners: "Sin solicitudes ganadoras.",
-    maskedFor: "Enmascarada en", winsFor: "Ganadora en", animations: "Animaciones activas", queued: "Órdenes pendientes", latestError: "Último error", noError: "Sin error registrado",
-    retainedIntent: "Intenciones retenidas", recovering: "Recuperaciones en curso", unavailableLights: "Luces no disponibles",
+    enabledRules: "Reglas habilitadas", activeModes: "Modos seleccionados", engineState: "Estado del sistema de iluminación", entryState: "Estado de la integración",
+    activeRequests: "Controles de iluminación activos", idleRequests: "No hay controles activos.", perLight: "Control de iluminación por luz", noWinners: "Sin control de iluminación vigente",
+    maskedFor: "Desplazada temporalmente en", winsFor: "Controla actualmente", animations: "Animaciones activas", queued: "Órdenes pendientes", latestError: "Último error", noError: "Sin error registrado",
+    retainedIntent: "Iluminación conservada", recovering: "Recuperaciones en curso", unavailableLights: "Luces no disponibles",
+    currentLighting: "Control actual", currentPriority: "Prioridad actual", reportedAvailability: "Disponibilidad (Home Assistant)",
+    lightAvailable: "Disponible", manualRequested: "Control manual solicitado", manualDetected: "Control manual detectado",
+    manualCurrent: "Activo", manualMasked: "Desplazado temporalmente", manualAbsent: "Sin control manual vigente",
+    releaseManual: "Liberar control manual", releaseHelp: "Puedes liberar este control para que Smart LED Manager vuelva a decidir la iluminación correspondiente.",
+    intentPreview: "Vista previa de la intención de iluminación", intentOff: "Iluminación apagada",
+    deliveryState: "Estado de envío", retainedNow: "Intención vigente", pendingNow: "Pendiente",
+    manualBusy: "Liberando control manual…", manualDone: "Control manual liberado correctamente",
+    manualNoChange: "Sin control manual vigente", manualStatusUnknown: "No se pudo confirmar la operación. Actualiza el diagnóstico antes de volver a actuar.",
+    manualStorage: "No se pudo confirmar la operación. El guardado de la liberación sigue pendiente.",
+    manualChanged: "El control manual cambió. Consulta el estado actualizado.",
+    manualNew: "El control anterior se liberó. Hay un control manual nuevo.",
+    manualConfigChanged: "La configuración cambió. Actualiza el diagnóstico.",
+    manualUnavailable: "La luz no está disponible para esta operación.",
+    manualRefreshFailed: "La liberación se confirmó, pero el diagnóstico no se pudo actualizar.",
     activity: "Actividad reciente", emptyActivity: "Sin cambios registrados.", noData: "No disponible", noItems: "Ninguno", refreshDiagnostics: "Actualizar",
     downloadDiagnostics: "Descargar diagnóstico", diagnosticsFailed: "No se pudo consultar el diagnóstico.", downloadFailed: "No se pudo descargar el diagnóstico.",
     engineStates: { idle: "En espera", active: "Activo", error: "Con error", stopped: "Detenido" },
@@ -106,12 +121,26 @@ export const SETTINGS_TEXT = {
     loseLight: "Simulate disconnection", restoreLight: "Simulate reconnection", resetDemo: "Reset demonstration",
     recoveryState: { available: "Light available · example Cinema mode", lost: "Light disconnected · Reading mode is now scheduled", restored: "Light available · the current Reading mode is applied" },
     deliveryTitle: "Delivery and recovery by light", attemptsLabel: "Additional attempts", nextAttempt: "Next attempt",
-    deliveryStates: { sent: "Sent (unverified)", awaiting: "Waiting for confirmation", matched: "Reported state matches", retrying: "Recovery in progress", unavailable: "Unavailable", unconfirmed: "Unconfirmed", exhausted: "Exhausted", blocked: "Blocked by permission, capability, or policy" },
+    deliveryStates: { sent: "Sent (unverified)", awaiting: "Waiting for confirmation", matched: "Reported state matches (Home Assistant)", retrying: "Recovery in progress", unavailable: "Unavailable", unconfirmed: "Unconfirmed", exhausted: "Retries exhausted", blocked: "Blocked by permission, capability, or policy" },
     diagHelp: "Winning requests are the engine's desired state. A command accepted by Home Assistant does not confirm delivery to the physical light.",
-    enabledRules: "Enabled rules", activeModes: "Active modes", engineState: "Coordinator status", entryState: "Integration status",
-    activeRequests: "Active requests", idleRequests: "There are no active requests.", perLight: "Winners by light", noWinners: "No winning requests.",
-    maskedFor: "Masked on", winsFor: "Winning on", animations: "Active animations", queued: "Pending commands", latestError: "Latest error", noError: "No error recorded",
-    retainedIntent: "Retained intentions", recovering: "Recoveries in progress", unavailableLights: "Unavailable lights",
+    enabledRules: "Enabled rules", activeModes: "Selected modes", engineState: "Lighting system status", entryState: "Integration status",
+    activeRequests: "Active lighting controls", idleRequests: "There are no active lighting controls.", perLight: "Lighting control by light", noWinners: "No current lighting control",
+    maskedFor: "Temporarily overridden on", winsFor: "Currently controls", animations: "Active animations", queued: "Pending commands", latestError: "Latest error", noError: "No error recorded",
+    retainedIntent: "Retained lighting intent", recovering: "Recoveries in progress", unavailableLights: "Unavailable lights",
+    currentLighting: "Current control", currentPriority: "Current priority", reportedAvailability: "Availability (Home Assistant)",
+    lightAvailable: "Available", manualRequested: "Requested manual control", manualDetected: "Detected manual control",
+    manualCurrent: "Active", manualMasked: "Temporarily overridden", manualAbsent: "No current manual control",
+    releaseManual: "Release manual control", releaseHelp: "Release this control to let Smart LED Manager decide which lighting should apply.",
+    intentPreview: "Lighting intent preview", intentOff: "Lighting off",
+    deliveryState: "Delivery status", retainedNow: "Current intent", pendingNow: "Pending",
+    manualBusy: "Releasing manual control…", manualDone: "Manual control released",
+    manualNoChange: "No current manual control", manualStatusUnknown: "Could not confirm the operation. Refresh diagnostics before taking another action.",
+    manualStorage: "Could not confirm the operation. Saving the release is still pending.",
+    manualChanged: "Manual control changed. Check the updated state.",
+    manualNew: "The previous control was released. A new manual control is active.",
+    manualConfigChanged: "The configuration changed. Refresh diagnostics.",
+    manualUnavailable: "This light is not available for this operation.",
+    manualRefreshFailed: "The release was confirmed, but diagnostics could not be refreshed.",
     activity: "Recent activity", emptyActivity: "No changes recorded.", noData: "Unavailable", noItems: "None", refreshDiagnostics: "Refresh",
     downloadDiagnostics: "Download diagnostics", diagnosticsFailed: "Could not read diagnostics.", downloadFailed: "Could not download diagnostics.",
     engineStates: { idle: "Idle", active: "Active", error: "Error", stopped: "Stopped" },
@@ -209,11 +238,27 @@ function recoveryForm({ t, draft, ready, canSave, saving, recoveryState: stage }
     <button data-recovery-step="available">${t.resetDemo}</button></div></section></div>`;
 }
 
-function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendly, locale, timeZone }) {
+export function manualControls(runtime, target) {
+  return [`manual:${target}`, `manual:detected:${target}`].flatMap((id, index) => {
+    const decision = runtime.request_decisions?.[id];
+    if (decision?.winning_targets.includes(target)) return [{ index, current: true }];
+    if (decision?.masked_targets.includes(target)) return [{ index, current: false }];
+    return [];
+  });
+}
+
+function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendly, locale, timeZone,
+  canReleaseManual, manualFeedback }) {
   const runtime = diagnostics?.runtime;
   const options = diagnostics?.entry?.options;
   const requestsById = new Map(runtime?.requests?.map((request) => [request.request_id, request]));
-  const requestName = (id) => requestsById.get(id)?.name || id;
+  const requestName = (id) => {
+    const request = requestsById.get(id);
+    const target = request?.targets?.[0];
+    if (id === `manual:${target}` && request?.source === "manual_action") return t.manualRequested;
+    if (id === `manual:detected:${target}` && request?.source === "physical_state_change") return t.manualDetected;
+    return request?.name || id;
+  };
   const rows = (entries) => `<dl class="slm-diagnostic-rows">${entries.map(([label, value]) =>
     `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
   const listLights = (values) => values?.map(friendly).join(", ") || (values ? t.noItems : t.noData);
@@ -222,44 +267,77 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
   const issue = runtime?.last_error;
   const error = !runtime ? t.noData : issue ? [t.issueKinds[issue.kind] ?? t.noData, issue.target && friendly(issue.target)].filter(Boolean).join(" · ") : t.noError;
   const requests = Object.entries(runtime?.request_decisions ?? {});
-  const winners = Object.entries(runtime?.winners ?? {});
   const displayTime = (value) => value ? new Date(value).toLocaleString(locale, { timeZone }) : t.noData;
   const summary = [
     [t.lights, runtime?.managed_targets?.length],
     [t.zones, diagnostics ? options?.zones?.length ?? 0 : undefined],
     [t.enabledRules, diagnostics ? (options?.rules ?? []).filter((rule) => rule.type !== "notice" && rule.enabled !== false).length : undefined],
   ];
+  const cards = (runtime?.managed_targets ?? []).map((light) => {
+    const winner = runtime.winners[light];
+    const request = requestsById.get(winner);
+    const ownedZones = (runtime.mode_catalog?.zones ?? []).filter((zone) => zone.targets.includes(light));
+    const modes = ownedZones.map((zone) => activeModes?.find((mode) =>
+      mode.mode_id === runtime.mode_catalog.selected[zone.zone_id])?.name).filter(Boolean);
+    const manual = manualControls(runtime, light);
+    const release = runtime.manual_release?.[light];
+    const feedback = manualFeedback?.get(light);
+    const report = runtime.delivery?.[light];
+    const button = canReleaseManual && release?.applicable && manual.length > 0;
+    const command = request?.command;
+    const lightColor = command?.turn_on && command.color ? rgbToHex(command.color) : "#777777";
+    const intensity = command?.turn_on ? (command.brightness ?? 255) / 255 : 0.3;
+    const winnerName = winner ? requestName(winner) : t.noWinners;
+    return `<article class="slm-diagnostic-light">
+      <header><div><h3 data-diagnostic-light="${esc(light)}" tabindex="-1">${esc(friendly(light))}</h3>
+        <small>${esc([light, ...ownedZones.map((zone) => zone.name)].join(" · "))}</small></div>
+        <small>${esc(t.reportedAvailability)} · ${esc(runtime.unavailable_managed_targets?.includes(light) ? t.noData : t.lightAvailable)}</small></header>
+      ${rows([[t.activeModes, modes.join(", ") || t.noItems], [t.currentLighting, winnerName],
+        [t.currentPriority, request?.priority ?? t.noItems],
+        [t.manualGroup, manual.length ? manual.map(({ index, current }) =>
+          `${index ? t.manualDetected : t.manualRequested} · ${current ? t.manualCurrent : t.manualMasked}`).join(" / ") : t.manualAbsent]])}
+      ${command ? `<div class="slm-diagnostic-preview"><small>${t.intentPreview}</small>
+        <div class="slm-diagnostic-strip" aria-hidden="true" style="--intent-color:${lightColor};--intent-opacity:${intensity}">
+          ${"<i></i>".repeat(24)}</div><span>${esc(command.turn_on ? winnerName : t.intentOff)}</span></div>` : ""}
+      ${button ? `<p>${t.releaseHelp}</p><button class="primary" data-release-manual="${esc(light)}"
+        aria-label="${esc(t.releaseManual)} · ${esc(friendly(light))}" ${feedback?.busy || diagBusy ? "disabled" : ""}>${feedback?.busy ? t.manualBusy : t.releaseManual}</button>` : ""}
+      ${feedback?.label || release?.persistence_pending ? `<p class="message ${feedback?.error || release?.persistence_pending ? "error" : "notice"}"
+        role="${feedback?.error || release?.persistence_pending ? "alert" : "status"}">${esc(t[feedback?.label] ?? t.manualStorage)}</p>` : ""}
+      <h4>${t.deliveryTitle}</h4>
+      ${rows([[t.deliveryState, t.deliveryStates[report?.state] ?? t.noData],
+        [t.queued, runtime.pending_controller_targets?.includes(light) ? t.pendingNow : t.noItems],
+        [t.retainedIntent, runtime.retained_controller_targets?.includes(light) ? t.retainedNow : t.noItems],
+        ...(Number.isInteger(report?.attempts) ? [[t.attemptsLabel, report.attempts]] : []),
+        ...(report?.next_at ? [[t.nextAttempt, displayTime(report.next_at)]] : [])])}
+      <p class="slm-settings-hint">${t.diagHelp}</p>
+    </article>`;
+  });
   return `<div class="slm-form slm-settings-form" aria-busy="${diagBusy}">
-    <p class="slm-settings-note">${t.diagHelp}</p>
     ${diagError ? `<p class="message error" role="alert">${esc(diagError)}</p>` : ""}
     <div class="slm-diagnostic-summary">${summary.map(([label, count]) =>
       `<div><strong>${count ?? t.noData}</strong><span>${label}</span></div>`).join("")}</div>
+    <h2>${t.perLight}</h2>${cards.length ? cards.join("") : `<p>${t.noData}</p>`}
+    <details class="slm-picker" data-admin-expanded="diagnostic-system"><summary>${t.engineState}</summary>
     <h2>${t.activeModes}</h2><p>${esc(activeModes?.map((mode) => mode.name).join(", ") || (activeModes ? t.noItems : t.noData))}</p>
     <h2>${t.entryState}</h2>${rows([[t.versionLabel, runtime?.version ?? version], [t.engineState, t.engineStates[runtime?.status] ?? t.noData],
       [t.latestError, error], [t.animations, listLights(runtime?.animation_targets)], [t.queued, listLights(runtime?.pending_controller_targets)],
       [t.retainedIntent, listLights(runtime?.retained_controller_targets)], [t.recovering, listLights(runtime?.recovery_targets)],
       [t.unavailableLights, listLights(runtime?.unavailable_managed_targets)]])}
+    </details>
+    <details class="slm-picker" data-admin-expanded="diagnostic-activity"><summary>${t.activeRequests} · ${t.activity}</summary>
     <h2>${t.activeRequests}</h2>${requests.length ? `<ul class="slm-diagnostic-list">${requests.map(([id, decision]) => {
       const request = requestsById.get(id);
       return `<li><strong>${esc(requestName(id))} · ${t.priority} ${esc(request?.priority ?? t.noData)}</strong>
         <small>${t.winsFor} · ${esc(listLights(decision.winning_targets))}</small>
         <small>${t.maskedFor} · ${esc(listLights(decision.masked_targets))}</small></li>`;
     }).join("")}</ul>` : `<p>${runtime ? t.idleRequests : t.noData}</p>`}
-    <h2>${t.perLight}</h2>${winners.length ? rows(winners.map(([light, id]) => [friendly(light), requestName(id)])) : `<p>${runtime ? t.noWinners : t.noData}</p>`}
     ${runtime?.temporary?.length ? `<h2>${t.timingTitle}</h2>${rows(runtime.temporary.map((run) => [
       `${friendly(run.target)} · ${requestName(run.request_id)}`,
       `${t.timingStates[run.state]} · ${t.timeRemaining(run.remaining)} · ${t.timingDeadline} ${displayTime(run.deadline)}`,
     ]))}` : ""}
-    ${runtime?.delivery && Object.keys(runtime.delivery).length ? `<h2>${t.deliveryTitle}</h2>${rows(
-      Object.entries(runtime.delivery).map(([light, report]) => [friendly(light), [
-        t.deliveryStates[report.state] ?? t.noData,
-        Number.isInteger(report.attempts) ? `${t.attemptsLabel} · ${report.attempts}` : null,
-        report.next_at ? `${t.nextAttempt} · ${displayTime(report.next_at)}` : null,
-      ].filter(Boolean).join(" · ")])
-    )}` : ""}
-    <details class="slm-picker" data-admin-expanded="diagnostic-activity"><summary>${t.activity}</summary>
+    <h2>${t.activity}</h2>
       ${runtime?.history?.length ? `<ol class="slm-diagnostic-list">${[...runtime.history].reverse().map((entry) =>
-        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.temporal_state ? `${entry.name} · ${t.timingStates[entry.temporal_state]}` : entry.current ? requestName(entry.current) : t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
+        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.temporal_state ? `${entry.name} · ${t.timingStates[entry.temporal_state]}` : entry.name || entry.current || t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
     </details>
     ${runtime?.captured_at ? `<p role="status" class="slm-settings-hint">${esc(displayTime(runtime.captured_at))}</p>` : ""}
     <div class="slm-actions"><button data-refresh-diagnostics ${diagBusy ? "disabled" : ""}>${t.refreshDiagnostics}</button>
@@ -303,7 +381,21 @@ export const SETTINGS_STYLES = `
   .slm-diagnostic-list li{list-style:none}
   .slm-diagnostic-rows div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
   .slm-diagnostic-rows dd{margin:0;text-align:end}
+  .slm-diagnostic-light{border:1px solid var(--divider-color);border-radius:16px;padding:clamp(12px,2vw,22px);margin:0 0 12px}
+  .slm-diagnostic-light header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+  .slm-diagnostic-light h3,.slm-diagnostic-light h4{font-size:1em;margin:0 0 4px}
+  .slm-diagnostic-light h4{margin-top:16px}
+  .slm-diagnostic-light small,.slm-diagnostic-light dt{color:var(--secondary-text-color)}
+  .slm-diagnostic-light .slm-diagnostic-rows{gap:0}
+  .slm-diagnostic-light .slm-diagnostic-rows div{border:0;border-block-end:1px solid var(--divider-color);border-radius:0;padding:8px 0}
+  .slm-diagnostic-light dd{font-weight:600}
+  .slm-diagnostic-light button{min-height:44px}
+  .slm-diagnostic-light h3:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
+  .slm-diagnostic-preview{background:#202124;color:#f2f5fb;border-radius:10px;padding:14px;display:grid;gap:12px}
+  .slm-diagnostic-preview small{color:#d6d7da}
+  .slm-diagnostic-strip{background:#343434;border-radius:7px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(2px,.4vw,5px);padding:9px}
+  .slm-diagnostic-strip i{height:12px;border-radius:2px;background:var(--intent-color);opacity:var(--intent-opacity)}
   .slm-native-action{border:1px solid var(--divider-color);border-radius:8px;display:inline-flex;align-items:center;padding:8px 12px;color:var(--primary-text-color);text-decoration:none;text-align:center}
   .slm-native-action:hover,.slm-native-action:focus-visible{outline:2px solid var(--primary-color)}
-  @media(max-width:520px){.slm-settings-form [data-reset-preferences]{flex-basis:100%;margin:0}.slm-diagnostic-summary,.slm-diagnostic-rows div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.slm-settings-form [data-reset-preferences]{flex-basis:100%;margin:0}.slm-diagnostic-rows div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;

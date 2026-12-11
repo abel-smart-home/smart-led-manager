@@ -1,0 +1,153 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { waitFor } from "./ha-browser-session.mjs";
+
+// Uses the same installed Core and native frontend as the other browser checks.
+export async function checkManualRelease({ api, run, send, ws, applied, openSettings, a, b, c, mode, output }) {
+  const evidence = join(output, "d441-b3");
+  await mkdir(evidence, { recursive: true });
+  const act = (action, data) => api(`/api/services/smart_led_manager/${action}`, data);
+  const state = async () => (await ws("admin/diagnostics")).runtime;
+  const manual = (targets, color = [150, 55, 215]) => act("set_manual_override", {
+    enabled: true, targets, priority: 75, rgb_color: color, brightness: 180,
+  });
+  const release = `[data-release-manual="${a}"]`;
+  const card = `[data-diagnostic-light="${a}"]`;
+  const manualId = `manual:${a}`;
+  const detectedId = `manual:detected:${a}`;
+  const display = (selector) => waitFor(() => run(`!!pick(${JSON.stringify(selector)})`), selector);
+  const click = (selector) => run(`click(${JSON.stringify(selector)})`);
+  const report = [];
+  const preferences = (await ws("admin/get")).admin.preferences;
+  const modeId = `smart_led_manager:mode:${mode.mode_id}`;
+  const controlForB = (runtime) => runtime.requests.find((item) => item.request_id === `manual:${b}`);
+
+  async function settings(values) {
+    const { applied_revision: revision } = await applied();
+    const response = await ws("admin/mutate", {
+      revision, kind: "priorities", operation: "save", item: values,
+    });
+    await applied(response.revision);
+  }
+  async function refresh() {
+    const before = await run("panel()._diagnostics.runtime.captured_at");
+    await click("[data-refresh-diagnostics]");
+    await waitFor(() => run(`!!pick('[data-refresh-diagnostics]:enabled') &&
+      panel()._diagnostics.runtime.captured_at !== ${JSON.stringify(before)}`), "fresh diagnostics");
+  }
+  async function capture(name, focus) {
+    await run(`pick(${JSON.stringify(focus)}).scrollIntoView({block:'center'})`);
+    await run("document.fonts.ready.then(() => true)");
+    assert.ok(await run("pick('main').scrollWidth <= pick('main').clientWidth + 1"));
+    const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
+    await writeFile(join(evidence, name + ".png"), Buffer.from(screenshot.data, "base64"));
+  }
+  async function confirmed() {
+    await waitFor(() => run(`!pick(${JSON.stringify(release)}) &&
+      pick(${JSON.stringify(card)})?.closest('article').textContent.includes('liberado correctamente')`), "confirmed manual release");
+  }
+  async function advanceKeyboard() {
+    await run(`pick(${JSON.stringify(release)}).focus()`);
+    for (const type of ["rawKeyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    }
+    await confirmed();
+    assert.equal(await run("panel().shadowRoot.activeElement?.dataset.diagnosticLight"), a);
+  }
+
+  await settings({ ...preferences, manual_policy: "service_only" });
+  await act("activate_mode", { mode_id: mode.mode_id });
+  await manual([b]);
+  const untouched = controlForB(await state());
+  assert.ok(untouched);
+  const third = await api("/api/states/" + c);
+  for (const [device, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844]]) {
+    for (const theme of ["light", "dark"]) {
+      const suffix = `${device}-${theme}`;
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+      await manual([a]);
+      await openSettings("diagnostics");
+      await display(release + ":enabled");
+      assert.equal((await state()).winners[a], manualId);
+      await capture(`ref-01-${suffix}`, card);
+      await advanceKeyboard();
+      const base = await state();
+      assert.equal(base.winners[a], modeId);
+      assert.deepEqual(controlForB(base), untouched);
+      assert.ok(!base.request_decisions[manualId]);
+      await capture(`ref-02-${suffix}`, card);
+
+      await manual([a]);
+      const noticeId = `b3-priority-${suffix}`;
+      await act("notify", { request_id: noticeId, name: "Aviso de seguridad", targets: [a],
+        priority: 90, duration: 90, rgb_color: [255, 32, 24] });
+      const masking = await state();
+      assert.equal(masking.winners[a], noticeId);
+      const deadline = masking.requests.find(({ request_id }) => request_id === noticeId).expires_at;
+      await refresh();
+      await display(release + ":enabled");
+      await capture(`ref-03-${suffix}`, card);
+      await click(release);
+      await confirmed();
+      const stillMasked = await state();
+      assert.equal(stillMasked.winners[a], noticeId);
+      assert.equal(stillMasked.requests.find(({ request_id }) => request_id === noticeId).expires_at, deadline);
+      await act("cancel", { request_id: noticeId });
+      assert.equal((await state()).winners[a], modeId);
+
+      await manual([a]);
+      await refresh();
+      await display(release + ":enabled");
+      // A real competing action changes the revision after the tab has read it.
+      await manual([a], [170, 68, 200]);
+      await click(release);
+      await waitFor(() => run(`pick(${JSON.stringify(card)})?.closest('article')
+        .querySelector('[role=alert]')?.textContent.includes('control manual cambió')`),
+      "the backend rejects the obsolete release and refreshes the surviving manual");
+      assert.equal((await state()).winners[a], manualId);
+      await capture(`ref-12-${suffix}`, card);
+      await click(release);
+      await confirmed();
+      report.push({ device, theme, width, height, winner: base.winners[a], notice_deadline: deadline, conflict_preserved_manual: true });
+    }
+  }
+  assert.deepEqual(controlForB(await state()), untouched);
+  assert.deepEqual(await api("/api/states/" + c), third);
+  await settings({ ...preferences, manual_policy: "respect" });
+  const current = await api("/api/states/" + a);
+  await api("/api/states/" + a, { state: "on", attributes: {
+    ...current.attributes, brightness: current.attributes.brightness === 93 ? 94 : 93,
+  } });
+  await waitFor(async () => (await state()).request_decisions[detectedId], "a detected external state change");
+  await openSettings("diagnostics");
+  await click(release);
+  await confirmed();
+  assert.ok(!(await state()).request_decisions[detectedId]);
+  await manual([a]);
+  const changed = await api("/api/states/" + a);
+  await api("/api/states/" + a, { state: "on", attributes: {
+    ...changed.attributes, brightness: changed.attributes.brightness === 91 ? 92 : 91,
+  } });
+  await waitFor(async () => {
+    const decisions = (await state()).request_decisions;
+    return decisions[detectedId] && decisions[manualId];
+  }, "both active manual origins");
+  await refresh();
+  await capture("both-origins-desktop-or-mobile", release);
+  await click(release);
+  await confirmed();
+  assert.ok(!(await state()).request_decisions[detectedId] && !(await state()).request_decisions[manualId]);
+  await act("set_manual_override", { enabled: false, targets: [b] });
+  await settings(preferences);
+  const afterReload = await state();
+  assert.ok(!afterReload.request_decisions[manualId] && !afterReload.request_decisions[detectedId]);
+  assert.equal(afterReload.winners[a], modeId);
+  await writeFile(join(evidence, "browser-results.json"), JSON.stringify({
+    core: "2026.11.3", dimensions: report, managed_lights: [a, b], outside_allowlist: c,
+    detected_manual: true, simultaneous_origins: true, unrelated_manual_unchanged: true,
+    release_persisted_after_configuration_reload: true, physical: false,
+  }, null, 2) + "\n");
+  console.log("B.3: authenticated diagnostics, keyboard and focus, both manual origins, retained priority notice and isolated lights");
+}

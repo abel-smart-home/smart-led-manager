@@ -758,7 +758,7 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
             await async_register_visual_editor_panel(hass, entry)
             async_remove_visual_editor_panel(hass)
 
-        self.assertEqual(register_command.call_count, 13)
+        self.assertEqual(register_command.call_count, 14)
         hass.http.register_view.assert_called_once()
         assets = hass.http.register_view.call_args.args[0]
         hass.async_add_executor_job.assert_awaited_once()

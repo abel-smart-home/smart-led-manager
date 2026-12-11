@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
 import { checkPanelBrightness } from "./ha-panel-brightness.mjs";
 import { checkNativeBrightness } from "./ha-native-brightness.mjs";
+import { checkManualRelease } from "./ha-manual-release.mjs";
 
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
@@ -451,6 +452,7 @@ await withPanelBrowser({
         assert.deepEqual(await api("/api/states/" + light), lightBefore);
       }
       if (view === "diagnostics") {
+        await run("pick('[data-admin-expanded=diagnostic-activity]').open = true");
         assert.equal(await run("panel()._diagnostics.runtime.temporary.find(row => row.target === 'light.office').remaining"), 120);
         assert.ok(await run("pick('main').textContent.includes('Ejecuciones temporales por luz')"));
         await run("Array.from(panel().shadowRoot.querySelectorAll('h2')).find(el => el.textContent.includes('Ejecuciones temporales')).scrollIntoView({block:'center'})");
@@ -929,4 +931,5 @@ await withPanelBrowser({
 
   await checkPanelBrightness({ api, run, send, ws, mutate, saveAdmin, openPanel, zone: nightZone, light: office, sources, output });
   await checkNativeBrightness({ api, run, send, ws, applied, saveAdmin, openNativeModeAction, origin, entryId, zone: nightZone, light: office, output });
+  await checkManualRelease({ api, run, send, ws, applied, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
 });

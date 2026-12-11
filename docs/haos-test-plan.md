@@ -1633,3 +1633,10 @@ queda reservada para C. Se mantienen los 25 casos integrales
 pendientes y los pendientes físicos históricos.
 [Registro del propietario](design/d441-usability/b2-evidence/owner-results.md) ·
 [Regresiones y CI](design/d441-usability/b2-evidence/acceptance-results.md).
+
+### Comprobaciones parciales de D.4.4.1-B.3
+
+Las pruebas de liberación manual y Diagnóstico sobre Core y Demo se
+documentan con su alcance técnico. Los resultados de laboratorio se
+mantienen separados de D.4.4.1-C y de los pendientes físicos históricos.
+[Registro parcial](design/d441-usability/b3-evidence/acceptance-results.md).

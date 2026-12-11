@@ -9,9 +9,10 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from typing import Any
+from uuid import uuid4
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_RGB_COLOR
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
     STATE_OFF,
     STATE_UNAVAILABLE,
@@ -32,6 +33,7 @@ from .const import (
     DEFAULT_MANUAL_POLICY,
     DEFAULT_MIN_COMMAND_INTERVAL,
     DEFAULT_TIE_BREAKER,
+    DOMAIN,
     EVENT_MODE_CHANGED,
     EVENT_REQUEST_CHANGED,
     MAX_ACTIVITY_ITEMS,
@@ -63,7 +65,11 @@ from .modules.configuration import options_revision, read_recovery
 from .modules.modes import ModeManager, ModeValidationError
 from .modules.rule_schema import RuleValidationError, normalize_rule, resume_policy
 from .modules.rules import RuleManager
-from .modules.targeting import AdvancedTargetError, AdvancedTargetResolver
+from .modules.targeting import (
+    AdvancedTargetError,
+    AdvancedTargetResolver,
+    is_aggregate_light,
+)
 from .storage import SmartLEDStorage, StorageWriteError
 
 _LOGGER = logging.getLogger(__name__)
@@ -71,6 +77,18 @@ _LOGGER = logging.getLogger(__name__)
 _NOTICE_REQUEST_PREFIX = "smart_led_manager:notice:"
 
 CoordinatorListener = Callable[[], None]
+
+
+class ManualReleaseError(HomeAssistantError):
+    """The requested manual release is no longer applicable."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _manual_ids(target: str) -> frozenset[str]:
+    return frozenset({f"manual:{target}", f"manual:detected:{target}"})
 
 
 class SmartLEDCoordinator:
@@ -156,6 +174,9 @@ class SmartLEDCoordinator:
         self._unsub_lights: Callable[[], None] | None = None
         self._manual_activated: dict[str, Any] = {}
         self._manual_tasks: set[asyncio.Task[None]] = set()
+        self._manual_runtime = uuid4().hex
+        self._manual_revisions: dict[str, str] = {}
+        self._manual_release_pending: set[str] = set()
         self._persisted_request_ids: set[str] = set()
         self._persistence_pending = False
         self._unrestored_mode_requests: list[dict[str, Any]] = []
@@ -296,6 +317,10 @@ class SmartLEDCoordinator:
                     target, self._is_available(target)
                 )
             changes = await self.engine.async_submit(request, resume=policy)
+        if len(request.targets) == 1:
+            target = next(iter(request.targets))
+            if request.request_id in _manual_ids(target):
+                self._manual_revisions[target] = uuid4().hex
         await self._async_apply_changes(changes)
         await self._async_after_mutation(save=save)
 
@@ -452,8 +477,7 @@ class SmartLEDCoordinator:
         for target in sorted(targets):
             request_id = f"manual:{target}"
             if not enabled:
-                await self.async_cancel(request_id)
-                await self.async_cancel(f"manual:detected:{target}")
+                await self.async_release_manual(target)
                 continue
             state = self.hass.states.get(target)
             effective = command or _command_from_state(state)
@@ -472,6 +496,91 @@ class SmartLEDCoordinator:
                     persistent=True,
                 )
             )
+
+    def _manual_revision(self, target: str) -> str:
+        return self._manual_revisions.get(target, f"{self._manual_runtime}:{target}")
+
+    async def async_release_manual(
+        self,
+        target: str,
+        *,
+        expected_revision: str | None = None,
+        repair_only: bool = False,
+    ) -> dict[str, Any]:
+        """Retire a light's two manual requests and confirm any required write."""
+        async with self._mutation_lock:
+            if (
+                not self._started
+                or self.hass.is_stopping
+                or self.entry.state is not ConfigEntryState.LOADED
+                or self.hass.config_entries.async_get_entry(self.entry.entry_id)
+                is not self.entry
+                or getattr(self.entry, "runtime_data", None) is not self
+                or self.hass.data[DOMAIN]["entries"].get(self.entry.entry_id) is not self
+            ):
+                raise ManualReleaseError(
+                    "entry_not_loaded", "Smart LED Manager config entry is not loaded"
+                )
+            if options_revision(self.entry.options) != self.options_revision:
+                raise ManualReleaseError(
+                    "conflict", "The lighting configuration changed"
+                )
+            if target not in self.targets.authorized or (
+                expected_revision is not None and is_aggregate_light(self.hass, target)
+            ):
+                raise ManualReleaseError(
+                    "invalid_manual_target", "This light is not available for release"
+                )
+            revision = self._manual_revision(target)
+            if expected_revision is not None and revision != expected_revision:
+                raise ManualReleaseError(
+                    "manual_changed", "The manual control changed; refresh diagnostics"
+                )
+
+            ids = _manual_ids(target)
+            pending = self._persistence_pending and (
+                target in self._manual_release_pending
+                or not ids.isdisjoint(self._persisted_request_ids)
+            )
+            removed: list[str] = []
+            save = pending
+
+            def matches(request: Request) -> bool:
+                nonlocal save
+                if request.request_id not in ids or request.targets != {target}:
+                    return False
+                removed.append(request.request_id)
+                save |= (
+                    request.persistent
+                    or request.request_id in self._persisted_request_ids
+                )
+                return True
+
+            changes = () if repair_only else await self.engine.async_cancel_matching(matches)
+            if removed:
+                self._manual_activated.pop(target, None)
+            if not removed and not save:
+                return {
+                    "status": "no_change",
+                    "entity_id": target,
+                    "manual_revision": revision,
+                    "removed": [],
+                    "persistence": "not_required",
+                }
+            if save:
+                self._manual_release_pending.add(target)
+                self._persistence_pending = True
+            try:
+                await self._async_apply_changes(changes)
+            finally:
+                await self._async_after_mutation(save=save, confirm=save)
+            return {
+                "status": "confirmed",
+                "entity_id": target,
+                "manual_revision": revision,
+                "removed": sorted(removed),
+                "persistence": "confirmed" if save else "not_required",
+            }
 
     @callback
     def async_add_listener(self, listener: CoordinatorListener) -> Callable[[], None]:
@@ -511,6 +620,7 @@ class SmartLEDCoordinator:
             }
         decisions = {}
         temporary = []
+        manual_targets = set()
         for request in active:
             eligible = self.targets.authorized.intersection(request.targets)
             clock = timing.get(request.request_id)
@@ -527,6 +637,10 @@ class SmartLEDCoordinator:
                 "winning_targets": sorted(winning),
                 "masked_targets": sorted(eligible.difference(winning)),
             }
+            if len(request.targets) == 1:
+                target = next(iter(request.targets))
+                if request.request_id in _manual_ids(target):
+                    manual_targets.add(target)
             if self._transient_definition(request):
                 temporary.extend(
                     self._temporal_diagnostics(request, clock, winning, now)
@@ -548,6 +662,18 @@ class SmartLEDCoordinator:
             "animation_targets": sorted(self.animations.active_targets),
             "pending_controller_targets": sorted(self.controller.pending_targets),
             "retained_controller_targets": sorted(self.controller.retained_targets),
+            "manual_release": {
+                target: {
+                    "revision": self._manual_revision(target),
+                    "persistence_pending": target in self._manual_release_pending,
+                    "applicable": self._started
+                    and getattr(self.entry, "state", None) is ConfigEntryState.LOADED
+                    and target in manual_targets
+                    and not is_aggregate_light(self.hass, target),
+                }
+                for target in targets
+            },
+            "persistence_pending": self._persistence_pending,
             "recovery_targets": sorted(
                 target
                 for target, task in self._recovery_tasks.items()
@@ -730,11 +856,14 @@ class SmartLEDCoordinator:
         """Delete retained data when Home Assistant removes the entry."""
         await self.storage.async_remove()
 
-    async def _async_after_mutation(self, *, save: bool) -> None:
+    async def _async_after_mutation(self, *, save: bool, confirm: bool = False) -> None:
         await self._async_refresh_metadata()
         try:
             if save:
-                await self._async_save()
+                if confirm:
+                    await self._async_save(require_confirmation=True)
+                else:
+                    await self._async_save()
         finally:
             await self._async_schedule_expiry()
             self._notify_listeners()
@@ -744,18 +873,23 @@ class SmartLEDCoordinator:
         self.request_count = len(requests)
         self.status = "active" if self._winners else "idle"
 
-    async def _async_save(self) -> None:
+    async def _async_save(self, *, require_confirmation: bool = False) -> None:
         serialized = await self.engine.async_serialize(persistent_only=True)
         try:
+            if require_confirmation and self.hass.is_stopping:
+                raise StorageWriteError()
             await self.storage.async_save(
                 [*serialized, *self._unrestored_mode_requests]
             )
+            if require_confirmation and self.hass.is_stopping:
+                raise StorageWriteError()
         except StorageWriteError as err:
             self._persistence_pending = True
             self._set_issue("storage_write_failed", str(err))
             self.status = "error"
             raise
         self._persistence_pending = False
+        self._manual_release_pending.clear()
         if self._diagnostic_issue == {"kind": "storage_write_failed"}:
             self._diagnostic_issue = None
             self.last_error = None
@@ -911,7 +1045,11 @@ class SmartLEDCoordinator:
             "reason": change.reason,
             "result": status,
         }
-        self.history.append(event)
+        self.history.append(
+            {**event, "name": current.name, "source": current.source}
+            if current
+            else event
+        )
         self.hass.bus.async_fire(EVENT_REQUEST_CHANGED, event)
 
     @callback

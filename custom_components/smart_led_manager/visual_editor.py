@@ -15,7 +15,7 @@ import probatio
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback, valid_entity_id
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -35,6 +35,7 @@ from .const import (
     RULE_TYPE_NUMERIC,
     VERSION,
 )
+from .coordinator import ManualReleaseError
 from .core.color import (
     ColorPoint,
     evaluate_rgb,
@@ -78,6 +79,7 @@ from .modules.targeting import (
     is_aggregate_light,
 )
 from .registry import mode_switch_unique_id
+from .storage import StorageWriteError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -127,6 +129,7 @@ async def async_setup_visual_editor(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, websocket_editor_status)
         websocket_api.async_register_command(hass, websocket_admin_get)
         websocket_api.async_register_command(hass, websocket_admin_diagnostics)
+        websocket_api.async_register_command(hass, websocket_admin_release_manual)
         websocket_api.async_register_command(hass, websocket_admin_mutate)
         websocket_api.async_register_command(hass, websocket_admin_mode)
         domain_data[_DATA_COMMANDS] = True
@@ -1196,6 +1199,47 @@ async def websocket_admin_diagnostics(hass, connection, msg) -> None:
         _send_editor_error(connection, msg["id"], err)
         return
     connection.send_result(msg["id"], payload)
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "smart_led_manager/admin/release_manual",
+        probatio.Required("entry_id"): str,
+        probatio.Required("entity_id"): str,
+        probatio.Required("manual_revision"): str,
+        probatio.Optional("repair_only", default=False): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def websocket_admin_release_manual(hass, connection, msg) -> None:
+    """Release one literal managed light through the current coordinator."""
+    target = msg["entity_id"]
+    revision = msg["manual_revision"]
+    try:
+        entry = _entry(hass, msg["entry_id"])
+        if not target.startswith("light.") or not valid_entity_id(target):
+            raise VisualEditorError(
+                "invalid_manual_target", "An individual light entity ID is required"
+            )
+        runtime = entry.runtime_data
+        result = await runtime.async_release_manual(
+            target, expected_revision=revision, repair_only=msg["repair_only"]
+        )
+    except VisualEditorError as err:
+        _send_editor_error(connection, msg["id"], err)
+        return
+    except ManualReleaseError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    except StorageWriteError:
+        result = {
+            "status": "uncertain",
+            "entity_id": target,
+            "manual_revision": revision,
+            "persistence": "unconfirmed",
+        }
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command(

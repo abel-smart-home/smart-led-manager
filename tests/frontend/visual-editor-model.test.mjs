@@ -117,6 +117,138 @@ async function panelComponent() {
   return registry.get("smart-led-manager-visual-editor");
 }
 
+const manualLight = "light.strip";
+function diagnosticSnapshot(revision, { explicit = false, detected = false, warning = false } = {}) {
+  const manual = `manual:${manualLight}`;
+  const physical = `manual:detected:${manualLight}`;
+  const mode = "smart_led_manager:mode:room";
+  const other = "light.second";
+  const winner = warning ? "example-notice" : detected ? physical : explicit ? manual : mode;
+  const decide = (id) => ({
+    winning_targets: id === winner ? [manualLight] : [],
+    masked_targets: id === winner ? [] : [manualLight],
+  });
+  return {
+    entry: { options: {} },
+    runtime: {
+      managed_targets: [manualLight, other],
+      unavailable_managed_targets: [other],
+      pending_controller_targets: [],
+      retained_controller_targets: [manualLight],
+      winners: { [manualLight]: winner },
+      requests: [
+        { request_id: mode, name: "Manual override", source: "mode:room", targets: [manualLight] },
+        { request_id: manual, name: "Manual override light.strip", source: "manual_action", targets: [manualLight] },
+        { request_id: physical, name: "Detected manual control light.strip", source: "physical_state_change", targets: [manualLight] },
+        { request_id: "example-notice", name: "Aviso prioritario", priority: 90, targets: [manualLight] },
+      ],
+      request_decisions: {
+        [mode]: decide(mode),
+        ...(explicit && { [manual]: decide(manual) }),
+        ...(detected && { [physical]: decide(physical) }),
+      },
+      mode_catalog: {
+        zones: [{ zone_id: "room", name: "Sala", targets: [manualLight] }, { zone_id: "second", name: "Paso", targets: [manualLight, other] }],
+        modes: [{ mode_id: "room", name: "Manual override" }],
+        selected: { room: "room" },
+      },
+      manual_release: {
+        [manualLight]: { revision, applicable: explicit || detected },
+        [other]: { revision: "revision-other", applicable: false },
+      },
+      delivery: { [manualLight]: { state: "matched" } },
+      history: [{ timestamp: "2026-12-10T10:00:00Z", target: manualLight, current: "historical-id" }],
+    },
+  };
+}
+
+async function diagnosticEditor(snapshot, callWS) {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  editor.panel = { config: { entry_id: "fixture" } };
+  editor.hass = {
+    locale: { language: "es-419" },
+    user: { is_admin: true },
+    states: { [manualLight]: { attributes: { friendly_name: "Tira de la sala" } } },
+    callWS,
+  };
+  editor._view = "diagnostics";
+  editor._diagnostics = snapshot;
+  editor._render();
+  return editor;
+}
+
+test("diagnostics displays literal controls, multiple zones and delivery separately", async () => {
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true, detected: true, warning: true }));
+  const html = editor.shadowRoot.innerHTML;
+  assert.match(html, /Tira de la sala/);
+  assert.match(html, /light\.strip · Sala · Paso/);
+  assert.match(html, /Control manual solicitado · Desplazado temporalmente/);
+  assert.match(html, /Control manual detectado · Desplazado temporalmente/);
+  assert.match(html, /Aviso prioritario/);
+  assert.match(html, /Manual override/);
+  assert.match(html, /historical-id/);
+  assert.match(html, /Iluminación conservada/);
+  assert.match(html, /Estado reportado coincidente \(Home Assistant\)/);
+  assert.match(html, /Sin control de iluminación vigente/);
+  assert.equal((html.match(/data-release-manual="/g) ?? []).length, 1);
+  editor.hass = { ...editor._hass, user: { is_admin: false }, locale: { language: "en" } };
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
+  assert.match(editor.shadowRoot.innerHTML, /Requested manual control/);
+  assert.match(editor.shadowRoot.innerHTML, /Selected modes/);
+});
+
+test("manual release waits for confirmation and reads the new manual without sending twice", async () => {
+  const calls = [];
+  let respond;
+  const mutation = new Promise((resolve) => { respond = resolve; });
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true }), (message) => {
+    calls.push(message);
+    return message.type.endsWith("release_manual") ? mutation :
+      diagnosticSnapshot("r2", { detected: true });
+  });
+  const work = editor._releaseManual(manualLight);
+  assert.match(editor.shadowRoot.innerHTML, /Liberando control manual/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /liberado correctamente/);
+  await editor._releaseManual(manualLight);
+  assert.equal(calls.length, 1);
+  respond({ entity_id: manualLight, manual_revision: "r1", status: "confirmed", removed: [`manual:${manualLight}`] });
+  await work;
+  assert.deepEqual(calls.map(({ type }) => type), ["smart_led_manager/admin/release_manual", "smart_led_manager/admin/diagnostics"]);
+  assert.match(editor.shadowRoot.innerHTML, /Hay un control manual nuevo/);
+  assert.match(editor.shadowRoot.innerHTML, /Control manual detectado · Activo/);
+});
+
+test("a store failure remains visible after refresh removes the release button", async () => {
+  const snapshot = diagnosticSnapshot("r1");
+  snapshot.runtime.manual_release[manualLight].persistence_pending = true;
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true }), ({ type }) =>
+    type.endsWith("release_manual") ? { entity_id: manualLight, manual_revision: "r1", status: "uncertain" } : snapshot);
+  await editor._releaseManual(manualLight);
+  assert.match(editor.shadowRoot.innerHTML, /role="alert">No se pudo confirmar la operación/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
+});
+
+test("a diagnosed confirmation survives a failed read and a disconnected mutation is not replayed", async () => {
+  const calls = [];
+  let failRead = true;
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true }), ({ type }) => {
+    calls.push(type);
+    if (type.endsWith("release_manual")) return {
+      entity_id: manualLight, manual_revision: "r1", status: "confirmed", removed: [`manual:${manualLight}`],
+    };
+    if (failRead) throw Error("Disconnected");
+    return diagnosticSnapshot("r1");
+  });
+  await editor._releaseManual(manualLight);
+  assert.match(editor.shadowRoot.innerHTML, /La liberación se confirmó/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
+  failRead = false;
+  await editor._getDiagnostics();
+  assert.equal(calls.filter((type) => type.endsWith("release_manual")).length, 1);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
+});
+
 test("panel renders unified rules and uses preview/CRUD contracts", async () => {
   const Panel = await panelComponent();
   const editor = new Panel();
