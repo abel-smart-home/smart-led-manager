@@ -50,3 +50,10 @@ La revisión siguiente pasó localmente Ruff, 331 pruebas Python y
 habilitadas en Windows, y 33 pruebas frontend. Python usó Home
 Assistant 2026.11.2 y excluyó las pruebas integradas con dependencia
 de `fcntl`. La matriz Linux ejecuta también ese módulo.
+
+En `05ca4906412a0385eca9ba34057a37136d61ba22` Chromium confirmó la
+liberación y el foco. La aserción posterior de la prueba falló porque
+seguía ganando `slm_b2_automation_notify`, creado por B.2 en la misma
+instancia Demo. El recorrido de B.3 se prepara retirando únicamente
+los IDs de fixtures de B.2 y comprueba el ganador de partida.
+[Trabajo Chromium](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48868827463/job/150279446709).

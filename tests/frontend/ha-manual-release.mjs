@@ -70,7 +70,16 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
   }
 
   await settings({ ...preferences, manual_policy: "service_only" });
+  // The preceding B.2 native actions deliberately leave requests in the engine.
+  // Remove those exact fixtures before establishing the initial winner for B.3.
+  for (const context of ["script", "automation"]) {
+    for (const action of ["activate", "notify", "set_scene"]) {
+      await act("cancel", { request_id: `slm_b2_${context}_${action}` });
+    }
+  }
+  await act("set_manual_override", { enabled: false, targets: [a] });
   await act("activate_mode", { mode_id: mode.mode_id });
+  assert.equal((await state()).winners[a], modeId, "B.3 starts with the chosen mode as current intent");
   await manual([b]);
   const untouched = controlForB(await state());
   assert.ok(untouched);
