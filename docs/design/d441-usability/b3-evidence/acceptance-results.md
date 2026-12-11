@@ -57,3 +57,15 @@ seguía ganando `slm_b2_automation_notify`, creado por B.2 en la misma
 instancia Demo. El recorrido de B.3 se prepara retirando únicamente
 los IDs de fixtures de B.2 y comprueba el ganador de partida.
 [Trabajo Chromium](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48868827463/job/150279446709).
+
+En `75a5b853f6617947991e7eda6332b80e50814636` Chromium completó el
+recorrido en push y PR. Pasaron 379 pruebas por versión de Core con
+87,53 % de cobertura con ramas habilitadas y 33 pruebas frontend.
+La primera inspección de las 17 capturas mostró que el desplazamiento
+centrado en el título dejaba algunos botones y mensajes fuera de la
+vista móvil. Se ajustó el encuadre y se verificó la visibilidad de ese
+control o mensaje antes de tomar cada captura, con el mismo árbol del
+componente.
+[CI push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869485850) ·
+[CI PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869493464) ·
+[Primer artefacto visual de B.3](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48869485850/artifacts/16567171918).

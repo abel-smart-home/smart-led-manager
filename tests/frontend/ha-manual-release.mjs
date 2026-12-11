@@ -36,9 +36,20 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
     await waitFor(() => run(`!!pick('[data-refresh-diagnostics]:enabled') &&
       panel()._diagnostics.runtime.captured_at !== ${JSON.stringify(before)}`), "fresh diagnostics");
   }
-  async function capture(name, focus) {
-    await run(`pick(${JSON.stringify(focus)}).scrollIntoView({block:'center'})`);
+  async function capture(name, focus, proof) {
     await run("document.fonts.ready.then(() => true)");
+    assert.ok(await run(`(() => {
+      const heading = pick(${JSON.stringify(focus)});
+      heading.scrollIntoView({block:'start'});
+      if (!${Boolean(proof)}) return true;
+      const element = heading.closest('article').querySelector(${JSON.stringify(proof ?? "")});
+      const visible = () => {
+        const rect = element.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= window.innerHeight;
+      };
+      if (!visible()) element.scrollIntoView({block:'center'});
+      return visible();
+    })()`), `Expected control or result visible in ${name}`);
     assert.ok(await run("pick('main').scrollWidth <= pick('main').clientWidth + 1"));
     const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
     await writeFile(join(evidence, name + ".png"), Buffer.from(screenshot.data, "base64"));
@@ -93,13 +104,13 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       await openSettings("diagnostics");
       await display(release + ":enabled");
       assert.equal((await state()).winners[a], manualId);
-      await capture(`ref-01-${suffix}`, card);
+      await capture(`ref-01-${suffix}`, card, "[data-release-manual]");
       await advanceKeyboard();
       const base = await state();
       assert.equal(base.winners[a], modeId);
       assert.deepEqual(controlForB(base), untouched);
       assert.ok(!base.request_decisions[manualId]);
-      await capture(`ref-02-${suffix}`, card);
+      await capture(`ref-02-${suffix}`, card, "[role=status]");
 
       await manual([a]);
       const noticeId = `b3-priority-${suffix}`;
@@ -110,7 +121,7 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       const deadline = masking.requests.find(({ request_id }) => request_id === noticeId).expires_at;
       await refresh();
       await display(release + ":enabled");
-      await capture(`ref-03-${suffix}`, card);
+      await capture(`ref-03-${suffix}`, card, "[data-release-manual]");
       await click(release);
       await confirmed();
       const stillMasked = await state();
@@ -129,7 +140,7 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
         .querySelector('[role=alert]')?.textContent.includes('control manual cambió')`),
       "the backend rejects the obsolete release and refreshes the surviving manual");
       assert.equal((await state()).winners[a], manualId);
-      await capture(`ref-12-${suffix}`, card);
+      await capture(`ref-12-${suffix}`, card, "[role=alert]");
       await click(release);
       await confirmed();
       report.push({ device, theme, width, height, winner: base.winners[a], notice_deadline: deadline, conflict_preserved_manual: true });
