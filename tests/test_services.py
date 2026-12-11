@@ -97,6 +97,152 @@ async def _call(hass: _Hass, service: str, data: dict[str, object]):
 class ServiceTests(unittest.IsolatedAsyncioTestCase):
     """Exercise registration, defaults, authorization, and lifecycle."""
 
+    async def test_four_actions_accept_raw_or_percentage_and_keep_legacy_defaults(self):
+        for service, priority, default, transition in (
+            (SERVICE_ACTIVATE, 50, None, 0),
+            (SERVICE_NOTIFY, 70, 255, 0),
+            (SERVICE_SET_SCENE, 50, None, 1),
+            (SERVICE_SET_MANUAL_OVERRIDE, 60, None, None),
+        ):
+            fixture = _coordinator()
+            hass = _Hass(fixture)
+            async_setup_services(hass)
+            setup = {"targets": ["light.strip"], "rgb_color": [1, 2, 3]}
+            if service == SERVICE_SET_MANUAL_OVERRIDE:
+                setup["enabled"] = True
+            inputs = [
+                ({}, default),
+                *[
+                    ({"brightness": raw}, raw)
+                    for raw in (1, 2, 127, 128, 254, 255, "127")
+                ],
+                *[
+                    ({"brightness_pct": p}, raw)
+                    for p, raw in (
+                        (1, 3),
+                        (30, 77),
+                        (50, 128),
+                        (75, 191),
+                        (100, 255),
+                        ("50", 128),
+                        (50.0, 128),
+                    )
+                ],
+            ]
+            for fields, brightness in inputs:
+                with self.subTest(service=service, fields=fields):
+                    response = await _call(hass, service, {**setup, **fields})
+                    self.assertEqual(response["targets"], ["light.strip"])
+                    if service == SERVICE_SET_MANUAL_OVERRIDE:
+                        args = fixture.async_set_manual_override.await_args.kwargs
+                        command = args["command"]
+                        self.assertEqual(args["priority"], priority)
+                    else:
+                        request = fixture.async_submit.await_args.args[0]
+                        command = request.command
+                        self.assertEqual(request.priority, priority)
+                        self.assertEqual(
+                            request.persistent, service == SERVICE_SET_SCENE
+                        )
+                        if service == SERVICE_NOTIFY:
+                            self.assertEqual(
+                                request.expires_at - request.activated_at,
+                                timedelta(seconds=5),
+                            )
+                    self.assertEqual(
+                        command.brightness,
+                        int(brightness) if brightness is not None else None,
+                    )
+                    self.assertEqual(command.transition, transition)
+                    self.assertEqual(command.color, (1, 2, 3))
+
+    async def test_invalid_percent_and_both_keys_are_rejected_without_mutation(self):
+        fixture = _coordinator()
+        hass = _Hass(fixture)
+        async_setup_services(hass)
+        for service in (
+            SERVICE_ACTIVATE,
+            SERVICE_NOTIFY,
+            SERVICE_SET_SCENE,
+            SERVICE_SET_MANUAL_OVERRIDE,
+        ):
+            setup = {"targets": ["light.strip"], "rgb_color": [1, 2, 3]}
+            if service == SERVICE_SET_MANUAL_OVERRIDE:
+                setup["enabled"] = True
+            for invalid in (
+                0,
+                -1,
+                101,
+                25.5,
+                "",
+                "3.5",
+                False,
+                True,
+                None,
+                float("nan"),
+                float("inf"),
+            ):
+                with self.subTest(service=service, invalid=invalid):
+                    with self.assertRaises(ServiceValidationError) as error:
+                        await _call(hass, service, {**setup, "brightness_pct": invalid})
+                    self.assertEqual(
+                        error.exception.translation_key, "invalid_brightness_percentage"
+                    )
+            with self.assertRaises(ServiceValidationError) as error:
+                await _call(
+                    hass, service, {**setup, "brightness": 127, "brightness_pct": 50}
+                )
+            self.assertEqual(
+                error.exception.translation_key, "conflicting_brightness_fields"
+            )
+        fixture.async_submit.assert_not_awaited()
+        fixture.async_set_manual_override.assert_not_awaited()
+
+    async def test_manual_percentage_keeps_copy_disable_and_authorized_target_branches(
+        self,
+    ):
+        fixture = _coordinator()
+        fixture.targets = TargetResolver(["light.strip", "light.second"])
+        hass = _Hass(fixture)
+        async_setup_services(hass)
+        targets = ["light.strip", "light.second"]
+        for payload, raw, color in (
+            ({}, None, None),
+            ({"brightness_pct": 30}, 77, None),
+            ({"brightness": 127}, 127, None),
+            ({"rgb_color": [1, 2, 3]}, None, (1, 2, 3)),
+            ({"rgb_color": [1, 2, 3], "brightness_pct": 75}, 191, (1, 2, 3)),
+        ):
+            await _call(
+                hass,
+                SERVICE_SET_MANUAL_OVERRIDE,
+                {"targets": targets, "enabled": True, **payload},
+            )
+            call = fixture.async_set_manual_override.await_args
+            self.assertEqual(call.args[0], frozenset(targets))
+            command = call.kwargs["command"]
+            if payload:
+                self.assertEqual((command.brightness, command.color), (raw, color))
+            else:
+                self.assertIsNone(command)
+        for extra in ({}, {"brightness": 127}, {"brightness_pct": 50}):
+            await _call(
+                hass,
+                SERVICE_SET_MANUAL_OVERRIDE,
+                {"targets": targets, "enabled": False, **extra},
+            )
+            self.assertFalse(
+                fixture.async_set_manual_override.await_args.kwargs["enabled"]
+            )
+        fixture.async_set_manual_override.reset_mock()
+        with self.assertRaises(ServiceValidationError):
+            await _call(
+                hass,
+                SERVICE_SET_MANUAL_OVERRIDE,
+                {"targets": ["light.foreign"], "enabled": True, "brightness_pct": 50},
+            )
+        fixture.async_set_manual_override.assert_not_awaited()
+
     async def test_notification_builds_priority_request_with_defaults(self) -> None:
         coordinator = _coordinator()
         hass = _Hass(coordinator)

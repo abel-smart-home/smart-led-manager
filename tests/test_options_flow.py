@@ -6,7 +6,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import probatio
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.config_validation import custom_serializer
 
 from custom_components.smart_led_manager.config_flow import (
     SmartLEDManagerOptionsFlow,
@@ -161,6 +163,171 @@ def _numeric_rule() -> dict[str, object]:
 
 class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
     """Exercise success, rejection, and empty-catalog option paths."""
+
+    async def test_native_mode_brightness_retains_exact_raw_and_mode_identity(self):
+        for original in (1, 2, 127, 128, 254, 255, None):
+            with self.subTest(original=original):
+                mode = {
+                    **_mode(),
+                    "brightness": original,
+                    "turn_on": False,
+                    "switch_name": "Sala",
+                    "switch_aliases": ["Azul sala"],
+                }
+                flow, entry = _flow(
+                    options={CONF_ZONES: [_zone()], CONF_MODES: [mode], "other": "keep"}
+                )
+                form = await flow.async_step_edit_mode({"mode_id": "blue"})
+                fields = {
+                    field["name"]: field
+                    for field in probatio.to_field_list(
+                        form["data_schema"], custom_serializer=custom_serializer
+                    )
+                }
+                self.assertNotIn("brightness", fields)
+                selector = fields["brightness_pct"]["selector"]["number"]
+                self.assertEqual(
+                    (
+                        selector["min"],
+                        selector["max"],
+                        selector["step"],
+                        selector["unit_of_measurement"],
+                    ),
+                    (1, 100, 1, "%"),
+                )
+                if original is not None:
+                    displayed = fields["brightness_pct"]["description"][
+                        "suggested_value"
+                    ]
+                    brightness = {
+                        "brightness_intent": "set",
+                        "brightness_pct": displayed,
+                    }
+                else:
+                    self.assertNotIn("description", fields["brightness_pct"])
+                    brightness = {}
+                item = {
+                    key: value
+                    for key, value in mode.items()
+                    if key not in {"mode_id", "brightness"}
+                }
+                saved = await flow.async_step_edit_mode_form(
+                    {**item, **brightness, "name": "Azul editado", "priority": 52}
+                )
+                stored = saved["data"][CONF_MODES][0]
+                self.assertEqual(stored["mode_id"], "blue")
+                self.assertEqual(stored["brightness"], original)
+                self.assertFalse(stored["turn_on"])
+                self.assertEqual(stored["switch_aliases"], ["Azul sala"])
+                self.assertEqual(saved["data"]["other"], "keep")
+                entry.options = saved["data"]
+                await flow.async_step_edit_mode({"mode_id": "blue"})
+                cleared = await flow.async_step_edit_mode_form(
+                    {**item, "brightness_intent": "keep_light"}
+                )
+                self.assertIsNone(cleared["data"][CONF_MODES][0]["brightness"])
+                self.assertNotIn("brightness_intent", cleared["data"][CONF_MODES][0])
+
+    async def test_native_mode_create_default_explicit_brightness_and_stale_deletion(
+        self,
+    ):
+        options = {CONF_ZONES: [_zone()], CONF_MODES: []}
+        flow, entry = _flow(options=options)
+        mode = {
+            key: value
+            for key, value in _mode().items()
+            if key not in {"mode_id", "brightness"}
+        }
+        result = await flow.async_step_add_mode(mode)
+        self.assertIsNone(result["data"][CONF_MODES][0]["brightness"])
+        result = await flow.async_step_add_mode({**mode, "brightness_intent": "set"})
+        self.assertEqual(result["errors"]["base"], "invalid_brightness_percentage")
+        result = await flow.async_step_add_mode(
+            {**mode, "brightness_intent": "set", "brightness_pct": 30}
+        )
+        self.assertEqual(result["data"][CONF_MODES][0]["brightness"], 77)
+        entry.options = result["data"]
+        await flow.async_step_edit_mode(
+            {"mode_id": result["data"][CONF_MODES][0]["mode_id"]}
+        )
+        entry.options = options
+        result = await flow.async_step_edit_mode_form(
+            {**mode, "brightness_intent": "set", "brightness_pct": 50}
+        )
+        self.assertEqual(result["reason"], "configuration_changed")
+        self.assertEqual(entry.options[CONF_MODES], [])
+
+    async def test_native_rule_duplicates_preserve_raw_and_numeric_draft_cancels(self):
+        state = {**_state_rule(), "brightness": 2}
+        numeric = {**_numeric_rule(), "brightness": 127}
+        event = {
+            "id": "event",
+            "type": "event",
+            "name": "Evento",
+            "targets": ["light.one"],
+            "priority": 70,
+            "duration": 5,
+            "rgb_color": [1, 2, 3],
+            "brightness": 254,
+            "trigger": {"platform": "event", "event_type": "slm_brightness_test"},
+        }
+        rules = [state, numeric, event]
+        with patch(
+            "homeassistant.helpers.trigger.async_validate_trigger_config",
+            new=AsyncMock(),
+        ):
+            for current, kind, pct in (
+                (state, "state", 1),
+                (numeric, "numeric", 50),
+                (event, "event", 100),
+            ):
+                flow, entry = _flow(options={CONF_RULES: rules})
+                await flow.async_step_duplicate_rule({"rule_id": current["id"]})
+                payload = {
+                    key: value
+                    for key, value in current.items()
+                    if key not in {"id", "type", "brightness", "points"}
+                }
+                result = await getattr(flow, f"async_step_duplicate_{kind}_rule")(
+                    {
+                        **payload,
+                        "name": current["name"] + " duplicada",
+                        "brightness_intent": "set",
+                        "brightness_pct": pct,
+                    }
+                )
+                if kind == "numeric":
+                    self.assertEqual(result["step_id"], "numeric_points")
+                    await flow.async_step_add_numeric_point(
+                        {"value": 22, "rgb": [20, 30, 40]}
+                    )
+                    result = await flow.async_step_save_numeric_rule()
+                copy = result["data"][CONF_RULES][-1]
+                self.assertEqual(copy["brightness"], current["brightness"])
+                self.assertNotEqual(copy["id"], current["id"])
+                self.assertFalse(copy["enabled"])
+                self.assertEqual(entry.options[CONF_RULES], rules)
+
+        flow, entry = _flow(options={CONF_RULES: rules})
+        await flow.async_step_edit_rule({"rule_id": numeric["id"]})
+        payload = {
+            key: value
+            for key, value in numeric.items()
+            if key not in {"id", "type", "brightness", "points"}
+        }
+        payload.update(brightness_intent="set", brightness_pct=30)
+        self.assertEqual(
+            (await flow.async_step_edit_numeric_rule(payload))["step_id"],
+            "numeric_points",
+        )
+        await flow.async_step_cancel_numeric_rule()
+        self.assertEqual(entry.options[CONF_RULES][1]["brightness"], 127)
+        await flow.async_step_edit_rule({"rule_id": numeric["id"]})
+        await flow.async_step_edit_numeric_rule(payload)
+        entry.options = {CONF_RULES: [state, event]}
+        rejected = await flow.async_step_save_numeric_rule()
+        self.assertEqual(rejected["reason"], "configuration_changed")
+        self.assertEqual(entry.options[CONF_RULES], [state, event])
 
     async def test_top_level_and_submenus(self) -> None:
         flow, _ = _flow(options={CONF_ZONES: [_zone()], CONF_MODES: [_mode()]})

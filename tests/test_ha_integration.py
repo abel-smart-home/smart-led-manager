@@ -114,6 +114,101 @@ async def test_config_flow_creates_allowlisted_entry(hass) -> None:
     assert result["options"][CONF_MIN_COMMAND_INTERVAL] > 0
 
 
+async def test_brightness_action_templates_keep_legacy_values_and_validate_before_io(
+    hass,
+):
+    """Exercise the registered native schemas and real script template calls."""
+    target = "light.strip"
+    hass.states.async_set(
+        target,
+        STATE_ON,
+        {
+            ATTR_SUPPORTED_COLOR_MODES: [ColorMode.RGB],
+            ATTR_BRIGHTNESS: 127,
+        },
+    )
+    commands = []
+
+    async def record(call):
+        commands.append(dict(call.data))
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    hass.services.async_register("light", SERVICE_TURN_OFF, record)
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_LIGHTS: [target]}, minor_version=2
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    base = {"targets": [target], "rgb_color": [30, 60, 90]}
+    cases = {
+        "raw_127": ("activate", {"brightness": 127}, 127),
+        "raw_128": ("set_scene", {"brightness": "{{ 128 }}"}, 128),
+        "new_50": ("notify", {"brightness_pct": "{{ 50 }}"}, 128),
+        "new_30": ("notify", {"brightness_pct": "{{ '30' }}"}, 77),
+        "full_notice": ("notify", {}, 255),
+        "unconfigured": ("activate", {}, None),
+    }
+    assert await async_setup_component(
+        hass,
+        "script",
+        {
+            "script": {
+                name: {
+                    "sequence": [
+                        {
+                            "action": f"{DOMAIN}.{action}",
+                            "data": {
+                                **base,
+                                "request_id": name,
+                                **brightness,
+                            },
+                        }
+                    ]
+                }
+                for name, (action, brightness, _) in cases.items()
+            }
+        },
+    )
+    for name in cases:
+        await hass.services.async_call("script", name, {}, blocking=True)
+    runtime = entry.runtime_data
+    requests = {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    }
+    assert {name: requests[name].command.brightness for name in cases} == {
+        name: expected for name, (_, _, expected) in cases.items()
+    }
+    metadata = (await async_get_all_descriptions(hass))[DOMAIN]
+    for name in ("activate", "notify", "set_scene", "set_manual_override"):
+        fields = metadata[name]["fields"]
+        assert (
+            "default" not in fields["brightness"]
+            and "default" not in fields["brightness_pct"]
+        )
+        assert (
+            fields["brightness_pct"]["selector"]["number"]["unit_of_measurement"] == "%"
+        )
+    await hass.async_block_till_done()
+    before = len(commands)
+    for invalid, key in (
+        ({"brightness": 127, "brightness_pct": 50}, "conflicting_brightness_fields"),
+        ({"brightness_pct": 50.5}, "invalid_brightness_percentage"),
+    ):
+        with pytest.raises(ServiceValidationError) as error:
+            await hass.services.async_call(
+                DOMAIN,
+                "notify",
+                {**base, "request_id": "bad", **invalid},
+                blocking=True,
+            )
+        assert error.value.translation_key == key
+    assert "bad" not in {
+        request.request_id for request in await runtime.engine.async_requests()
+    }
+    assert len(commands) == before
+
+
 async def test_native_options_reject_future_light_and_keep_offline_authorization(hass):
     entry = MockConfigEntry(
         domain=DOMAIN, data={CONF_LIGHTS: ["light.previously_managed"]}, minor_version=2
@@ -897,7 +992,8 @@ async def test_native_event_options_write_the_shared_temporal_policy(hass) -> No
             "targets": [target],
             "priority": 70,
             "rgb_color": [120, 30, 40],
-            "brightness": 200,
+            "brightness_intent": "set",
+            "brightness_pct": 75,
             "transition": 0,
             "duration": 0.5,
             "temporary_policy": "resume",
@@ -907,6 +1003,7 @@ async def test_native_event_options_write_the_shared_temporal_policy(hass) -> No
     )
     assert output["type"] is FlowResultType.CREATE_ENTRY, output
     (saved,) = entry.options[CONF_RULES]
+    assert saved["brightness"] == 191
     assert (
         saved["temporary_policy"],
         saved["max_wait"],
@@ -1941,7 +2038,8 @@ async def test_options_flow_adds_and_deletes_graphical_rules(hass) -> None:
             "targets": ["light.strip"],
             "priority": 65,
             "rgb_color": [255, 0, 0],
-            "brightness": 200,
+            "brightness_intent": "set",
+            "brightness_pct": 50,
             "transition": 0,
             "enabled": True,
             "conditions": [
@@ -1961,6 +2059,7 @@ async def test_options_flow_adds_and_deletes_graphical_rules(hass) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     state_rule = result["data"][CONF_RULES][0]
     assert state_rule["type"] == "state"
+    assert state_rule["brightness"] == 128
     assert state_rule["targets"] == ["light.strip"]
     assert state_rule["conditions"]["entity_id"] == "input_boolean.presence"
     assert state_rule["schedule"]["after"] == "22:00"
@@ -1981,7 +2080,8 @@ async def test_options_flow_adds_and_deletes_graphical_rules(hass) -> None:
             "targets": ["light.strip"],
             "priority": 40,
             "mode": "interpolate",
-            "brightness": 180,
+            "brightness_intent": "set",
+            "brightness_pct": 70,
             "transition": 1,
             "minimum_change": 0.5,
             "minimum_interval": 5,
@@ -1997,6 +2097,7 @@ async def test_options_flow_adds_and_deletes_graphical_rules(hass) -> None:
     rules = result["data"][CONF_RULES]
     assert len(rules) == 2
     assert rules[1]["type"] == "numeric"
+    assert rules[1]["brightness"] == 179
     assert rules[1]["points"][0] == {"value": 16.0, "rgb": [0, 0, 255]}
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -2145,7 +2246,8 @@ async def test_options_flow_creates_zone_and_mode_definitions(hass) -> None:
             "targets": ["light.one"],
             "priority": 50,
             "rgb_color": [255, 180, 80],
-            "brightness": 160,
+            "brightness_intent": "set",
+            "brightness_pct": 63,
             "transition": 1,
             "allow_turn_on": True,
             "animation": "fixed",
@@ -2158,6 +2260,7 @@ async def test_options_flow_creates_zone_and_mode_definitions(hass) -> None:
     assert mode["zone_id"] == zone["zone_id"]
     assert mode["name"] == "Lectura"
     assert mode["rgb_color"] == [255, 180, 80]
+    assert mode["brightness"] == 161
     assert mode["expose_switch"] is True
     assert mode["turn_on"] is True
 

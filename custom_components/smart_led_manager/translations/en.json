@@ -132,7 +132,8 @@
           "targets": "Mode lights",
           "priority": "Priority",
           "rgb_color": "Optional color",
-          "brightness": "Optional brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Optional transition",
           "turn_on": "Lighting on",
           "allow_turn_on": "Allow turn on",
@@ -142,6 +143,9 @@
           "switch_name": "Switch name",
           "switch_include_zone": "Include the zone in the suggested name",
           "switch_aliases": "Other names (aliases)"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "edit_mode": {
@@ -158,7 +162,8 @@
           "targets": "Mode lights",
           "priority": "Priority",
           "rgb_color": "Optional color",
-          "brightness": "Optional brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Optional transition",
           "turn_on": "Lighting on",
           "allow_turn_on": "Allow turn on",
@@ -168,6 +173,9 @@
           "switch_name": "Switch name",
           "switch_include_zone": "Include the zone in the suggested name",
           "switch_aliases": "Other names (aliases)"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "delete_mode": {
@@ -204,7 +212,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "enabled": "Enabled",
           "target_zones": "Smart LED Manager zones",
@@ -223,6 +232,9 @@
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel.",
           "dwell": "Minimum dwell (hours, minutes and seconds)"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "add_numeric_rule": {
@@ -234,7 +246,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "mode": "Color calculation",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "minimum_change": "Minimum numeric change",
           "minimum_interval": "Minimum update interval",
@@ -262,6 +275,9 @@
           "activation_upper": "Upper limit",
           "activation_hysteresis": "Hysteresis",
           "rgb_color": "Fixed RGB color"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "add_event_rule": {
@@ -273,7 +289,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "duration": "Duration",
           "temporary_policy": "Temporary request behavior",
@@ -294,6 +311,9 @@
           "schedule_before": "End time",
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel."
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "edit_rule": {
@@ -326,7 +346,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "enabled": "Enabled",
           "target_zones": "Smart LED Manager zones",
@@ -345,6 +366,9 @@
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel.",
           "dwell": "Minimum dwell (hours, minutes and seconds)"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "duplicate_state_rule": {
@@ -358,7 +382,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "enabled": "Enabled",
           "target_zones": "Smart LED Manager zones",
@@ -377,6 +402,9 @@
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel.",
           "dwell": "Minimum dwell (hours, minutes and seconds)"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "edit_numeric_rule": {
@@ -388,7 +416,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "mode": "Color calculation",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "minimum_change": "Minimum numeric change",
           "minimum_interval": "Minimum update interval",
@@ -416,6 +445,9 @@
           "activation_upper": "Upper limit",
           "activation_hysteresis": "Hysteresis",
           "rgb_color": "Fixed RGB color"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "duplicate_numeric_rule": {
@@ -427,7 +459,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "mode": "Color calculation",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "minimum_change": "Minimum numeric change",
           "minimum_interval": "Minimum update interval",
@@ -455,6 +488,9 @@
           "activation_upper": "Upper limit",
           "activation_hysteresis": "Hysteresis",
           "rgb_color": "Fixed RGB color"
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "edit_event_rule": {
@@ -466,7 +502,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "duration": "Duration",
           "temporary_policy": "Temporary request behavior",
@@ -487,6 +524,9 @@
           "schedule_before": "End time",
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel."
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "duplicate_event_rule": {
@@ -498,7 +538,8 @@
           "targets": "Managed lights",
           "priority": "Priority",
           "rgb_color": "Color",
-          "brightness": "Brightness",
+          "brightness_intent": "Brightness setting",
+          "brightness_pct": "Brightness percentage",
           "transition": "Transition",
           "duration": "Duration",
           "temporary_policy": "Temporary request behavior",
@@ -519,6 +560,9 @@
           "schedule_before": "End time",
           "schedule_days": "Days of the week",
           "conditions_preserved": "Existing conditions are kept. Edit them in the administration panel."
+        },
+        "data_description": {
+          "brightness_pct": "Choose Set brightness percentage to apply this value. Keeping the configuration retains the saved brightness."
         }
       },
       "numeric_points": {
@@ -601,7 +645,8 @@
       "group_not_authorized": "Select individual lights. Groups cannot be authorized as lights.",
       "unsupported_condition": "Use the supported condition types or edit this rule in the administration panel.",
       "invalid_recovery_profile": "Choose a valid recovery profile.",
-      "invalid_recovery_window": "Check the retry limits and the wait and confirmation times."
+      "invalid_recovery_window": "Check the retry limits and the wait and confirmation times.",
+      "invalid_brightness_percentage": "Enter a whole percentage from 1 to 100."
     },
     "abort": {
       "no_rules": "There are no configured rules",
@@ -700,6 +745,13 @@
         "persistent": "Persistent",
         "custom": "Custom"
       }
+    },
+    "brightness_intent": {
+      "options": {
+        "keep": "Keep current configuration",
+        "set": "Set brightness percentage",
+        "keep_light": "Keep the light's brightness"
+      }
     }
   },
   "entity": {
@@ -768,6 +820,12 @@
     },
     "managed_mode_request": {
       "message": "Internal mode requests can only be changed with mode actions."
+    },
+    "invalid_brightness_percentage": {
+      "message": "Enter a whole percentage from 1 to 100."
+    },
+    "conflicting_brightness_fields": {
+      "message": "Set either brightness percentage or technical brightness."
     }
   },
   "services": {
@@ -795,9 +853,13 @@
           "name": "Color",
           "description": "RGB color to project onto each light's capabilities."
         },
+        "brightness_pct": {
+          "name": "Brightness percentage",
+          "description": "From 1 to 100%. Set either brightness percentage or technical brightness."
+        },
         "brightness": {
-          "name": "Brightness",
-          "description": "Brightness from 1 to 255."
+          "name": "Technical brightness (compatibility)",
+          "description": "Legacy value from 1 to 255. Set either brightness percentage or technical brightness."
         },
         "transition": {
           "name": "Transition",
@@ -861,9 +923,13 @@
           "name": "Color",
           "description": "Notification RGB color."
         },
+        "brightness_pct": {
+          "name": "Brightness percentage",
+          "description": "From 1 to 100%. Leaving both fields empty uses full brightness. Set either brightness percentage or technical brightness."
+        },
         "brightness": {
-          "name": "Brightness",
-          "description": "Notification brightness from 1 to 255."
+          "name": "Technical brightness (compatibility)",
+          "description": "Legacy value from 1 to 255. Set either brightness percentage or technical brightness."
         },
         "duration": {
           "name": "Duration",
@@ -903,9 +969,13 @@
           "name": "Color",
           "description": "Optional RGB scene color."
         },
+        "brightness_pct": {
+          "name": "Brightness percentage",
+          "description": "From 1 to 100%. Set either brightness percentage or technical brightness."
+        },
         "brightness": {
-          "name": "Brightness",
-          "description": "Optional scene brightness from 1 to 255."
+          "name": "Technical brightness (compatibility)",
+          "description": "Legacy value from 1 to 255. Set either brightness percentage or technical brightness."
         },
         "transition": {
           "name": "Transition",
@@ -949,9 +1019,13 @@
           "name": "Color",
           "description": "Optional RGB color; current state is used when omitted."
         },
+        "brightness_pct": {
+          "name": "Brightness percentage",
+          "description": "From 1 to 100%. Set either brightness percentage or technical brightness."
+        },
         "brightness": {
-          "name": "Brightness",
-          "description": "Optional brightness; current state is used when omitted."
+          "name": "Technical brightness (compatibility)",
+          "description": "Legacy value from 1 to 255. Set either brightness percentage or technical brightness."
         },
         "priority": {
           "name": "Priority",

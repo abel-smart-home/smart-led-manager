@@ -7,6 +7,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Brillo porcentual nativo — D.4.4.1-B.2
+
+- Opciones nativas de modos y reglas con edición porcentual explícita,
+  conservación exacta del brillo guardado y opción de conservar el
+  brillo de la luz donde se admite.
+- Las cuatro acciones que reciben brillo directo admiten
+  `brightness_pct` como alternativa al entero histórico. Los avisos
+  conservan la intensidad máxima cuando se omiten ambos campos.
+  [Alcance y pruebas](docs/design/d441-usability/b2-evidence/README.md).
+
 ### Brillo porcentual del panel — D.4.4.1-B.1
 
 - Modos, reglas, plantillas y avisos muestran el brillo de 1 a 100 %.

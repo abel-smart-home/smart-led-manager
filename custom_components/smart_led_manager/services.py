@@ -37,6 +37,7 @@ from .models import (
     Request,
     utc_now,
 )
+from .modules.brightness import brightness_raw
 from .modules.modes import ModeManager, ModeValidationError
 
 ATTR_REQUEST_ID = "request_id"
@@ -45,6 +46,7 @@ ATTR_TARGETS = "targets"
 ATTR_PRIORITY = "priority"
 ATTR_RGB_COLOR = "rgb_color"
 ATTR_BRIGHTNESS = "brightness"
+ATTR_BRIGHTNESS_PCT = "brightness_pct"
 ATTR_TRANSITION = "transition"
 ATTR_DURATION = "duration"
 ATTR_ALLOW_TURN_ON = "allow_turn_on"
@@ -73,7 +75,6 @@ def _request_fields(
     priority_default: int = 50,
     transition_default: float = 0,
     require_color: bool = False,
-    brightness_default: int | object = _MISSING,
     duration_default: float | object = _MISSING,
 ) -> dict[Any, Any]:
     """Build one request schema without duplicate optional markers.
@@ -96,19 +97,40 @@ def _request_fields(
         probatio.Optional(ATTR_ALLOW_TURN_ON, default=True): cv.boolean,
         probatio.Optional(ATTR_PERSISTENT, default=False): cv.boolean,
     }
-    brightness_marker = (
-        probatio.Optional(ATTR_BRIGHTNESS)
-        if brightness_default is _MISSING
-        else probatio.Optional(ATTR_BRIGHTNESS, default=brightness_default)
-    )
     duration_marker = (
         probatio.Optional(ATTR_DURATION)
         if duration_default is _MISSING
         else probatio.Optional(ATTR_DURATION, default=duration_default)
     )
-    fields[brightness_marker] = _BRIGHTNESS
     fields[duration_marker] = _POSITIVE
     return fields
+
+
+def _normalize_brightness(data: dict[str, Any]) -> dict[str, Any]:
+    """Preserve explicit key presence until brightness has been validated."""
+    if ATTR_BRIGHTNESS_PCT not in data:
+        return data
+    if ATTR_BRIGHTNESS in data:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="conflicting_brightness_fields"
+        )
+    try:
+        raw = brightness_raw(data[ATTR_BRIGHTNESS_PCT])
+    except ValueError as err:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="invalid_brightness_percentage"
+        ) from err
+    normalized = dict(data)
+    del normalized[ATTR_BRIGHTNESS_PCT]
+    normalized[ATTR_BRIGHTNESS] = raw
+    return normalized
+
+
+def _brightness_action_schema(fields: dict[Any, Any]) -> probatio.All:
+    return probatio.All(
+        _normalize_brightness,
+        probatio.Schema({**fields, probatio.Optional(ATTR_BRIGHTNESS): _BRIGHTNESS}),
+    )
 
 
 @callback
@@ -195,7 +217,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
             module=module,
             targets=targets,
             priority=call.data[ATTR_PRIORITY],
-            command=_command(call.data),
+            command=_command(
+                call.data, default_brightness=255 if service == SERVICE_NOTIFY else None
+            ),
             activated_at=now,
             updated_at=now,
             expires_at=expires,
@@ -213,7 +237,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_ACTIVATE,
         _handle,
-        schema=probatio.Schema(_request_fields()),
+        schema=_brightness_action_schema(_request_fields()),
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
@@ -227,12 +251,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_NOTIFY,
         _handle,
-        schema=probatio.Schema(
+        schema=_brightness_action_schema(
             {
                 **_request_fields(
                     priority_default=70,
                     require_color=True,
-                    brightness_default=255,
                     duration_default=5,
                 ),
                 probatio.Optional(ATTR_ANIMATION, default="fixed"): probatio.In(
@@ -249,7 +272,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_SCENE,
         _handle,
-        schema=probatio.Schema(_request_fields(transition_default=1)),
+        schema=_brightness_action_schema(_request_fields(transition_default=1)),
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
@@ -277,12 +300,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_MANUAL_OVERRIDE,
         _handle,
-        schema=probatio.Schema(
+        schema=_brightness_action_schema(
             {
                 probatio.Required(ATTR_ENABLED): cv.boolean,
                 probatio.Required(ATTR_TARGETS): _TARGET_SELECTOR,
                 probatio.Optional(ATTR_RGB_COLOR): _RGB_SELECTOR,
-                probatio.Optional(ATTR_BRIGHTNESS): _BRIGHTNESS,
                 probatio.Optional(ATTR_PRIORITY, default=60): _PRIORITY,
             }
         ),
@@ -447,7 +469,9 @@ def _resolve_targets(coordinator, values: list[str]) -> frozenset[str]:
         ) from err
 
 
-def _command(data: dict[str, Any]) -> LightCommand:
+def _command(
+    data: dict[str, Any], *, default_brightness: int | None = None
+) -> LightCommand:
     animation_name = data.get(ATTR_ANIMATION, "fixed")
     animation_kind = {
         "fixed": AnimationKind.NONE,
@@ -459,7 +483,7 @@ def _command(data: dict[str, Any]) -> LightCommand:
     return LightCommand(
         turn_on=True,
         color=color,
-        brightness=data.get(ATTR_BRIGHTNESS),
+        brightness=data.get(ATTR_BRIGHTNESS, default_brightness),
         transition=data.get(ATTR_TRANSITION),
         animation=AnimationSpec(
             kind=animation_kind,

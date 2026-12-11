@@ -27,6 +27,15 @@ activate:
       required: false
       selector:
         color_rgb:
+    brightness_pct:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: "%"
     brightness:
       required: false
       selector:
@@ -110,9 +119,17 @@ notify:
       required: true
       selector:
         color_rgb:
+    brightness_pct:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: "%"
     brightness:
       required: false
-      default: 255
       selector:
         number:
           min: 1
@@ -179,6 +196,15 @@ set_scene:
       required: false
       selector:
         color_rgb:
+    brightness_pct:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: "%"
     brightness:
       required: false
       selector:
@@ -230,6 +256,15 @@ set_manual_override:
       required: false
       selector:
         color_rgb:
+    brightness_pct:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: "%"
     brightness:
       required: false
       selector:

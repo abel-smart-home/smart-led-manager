@@ -132,7 +132,8 @@
           "targets": "Luces del modo",
           "priority": "Prioridad",
           "rgb_color": "Color opcional",
-          "brightness": "Brillo opcional",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición opcional",
           "turn_on": "Iluminación encendida",
           "allow_turn_on": "Permitir encendido",
@@ -142,6 +143,9 @@
           "switch_name": "Nombre para el interruptor",
           "switch_include_zone": "Incluir zona en el nombre sugerido",
           "switch_aliases": "Otros nombres (aliases)"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "edit_mode": {
@@ -158,7 +162,8 @@
           "targets": "Luces del modo",
           "priority": "Prioridad",
           "rgb_color": "Color opcional",
-          "brightness": "Brillo opcional",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición opcional",
           "turn_on": "Iluminación encendida",
           "allow_turn_on": "Permitir encendido",
@@ -168,6 +173,9 @@
           "switch_name": "Nombre para el interruptor",
           "switch_include_zone": "Incluir zona en el nombre sugerido",
           "switch_aliases": "Otros nombres (aliases)"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "delete_mode": {
@@ -204,7 +212,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
@@ -223,6 +232,9 @@
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración.",
           "dwell": "Permanencia mínima (horas, minutos y segundos)"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "add_numeric_rule": {
@@ -234,7 +246,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "mode": "Cálculo del color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "minimum_change": "Variación numérica mínima",
           "minimum_interval": "Intervalo mínimo de actualización",
@@ -262,6 +275,9 @@
           "activation_upper": "Límite superior",
           "activation_hysteresis": "Histéresis",
           "rgb_color": "Color RGB fijo"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "add_event_rule": {
@@ -273,7 +289,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "duration": "Duración",
           "temporary_policy": "Comportamiento temporal",
@@ -294,6 +311,9 @@
           "schedule_before": "Hora de fin",
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración."
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "edit_rule": {
@@ -326,7 +346,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
@@ -345,6 +366,9 @@
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración.",
           "dwell": "Permanencia mínima (horas, minutos y segundos)"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "duplicate_state_rule": {
@@ -358,7 +382,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "enabled": "Habilitada",
           "target_zones": "Zonas de Smart LED Manager",
@@ -377,6 +402,9 @@
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración.",
           "dwell": "Permanencia mínima (horas, minutos y segundos)"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "edit_numeric_rule": {
@@ -388,7 +416,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "mode": "Cálculo del color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "minimum_change": "Variación numérica mínima",
           "minimum_interval": "Intervalo mínimo de actualización",
@@ -416,6 +445,9 @@
           "activation_upper": "Límite superior",
           "activation_hysteresis": "Histéresis",
           "rgb_color": "Color RGB fijo"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "duplicate_numeric_rule": {
@@ -427,7 +459,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "mode": "Cálculo del color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "minimum_change": "Variación numérica mínima",
           "minimum_interval": "Intervalo mínimo de actualización",
@@ -455,6 +488,9 @@
           "activation_upper": "Límite superior",
           "activation_hysteresis": "Histéresis",
           "rgb_color": "Color RGB fijo"
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "edit_event_rule": {
@@ -466,7 +502,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "duration": "Duración",
           "temporary_policy": "Comportamiento temporal",
@@ -487,6 +524,9 @@
           "schedule_before": "Hora de fin",
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración."
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "duplicate_event_rule": {
@@ -498,7 +538,8 @@
           "targets": "Luces administradas",
           "priority": "Prioridad",
           "rgb_color": "Color",
-          "brightness": "Brillo",
+          "brightness_intent": "Qué hacer con el brillo",
+          "brightness_pct": "Brillo en porcentaje",
           "transition": "Transición",
           "duration": "Duración",
           "temporary_policy": "Comportamiento temporal",
@@ -519,6 +560,9 @@
           "schedule_before": "Hora de fin",
           "schedule_days": "Días de la semana",
           "conditions_preserved": "Se conservan las condiciones existentes. Edítalas en el centro de administración."
+        },
+        "data_description": {
+          "brightness_pct": "Elige Establecer un porcentaje para aplicar este valor. Si conservas la configuración, el brillo guardado sigue igual."
         }
       },
       "numeric_points": {
@@ -601,7 +645,8 @@
       "group_not_authorized": "Selecciona luces individuales. Los grupos no se pueden autorizar como luces.",
       "unsupported_condition": "Usa los tipos de condición compatibles o edita esta regla en el centro de administración.",
       "invalid_recovery_profile": "Elige un perfil de recuperación válido.",
-      "invalid_recovery_window": "Revisa los límites de reintentos y los tiempos de espera y confirmación."
+      "invalid_recovery_window": "Revisa los límites de reintentos y los tiempos de espera y confirmación.",
+      "invalid_brightness_percentage": "Introduce un porcentaje entero de 1 a 100."
     },
     "abort": {
       "no_rules": "No hay reglas configuradas",
@@ -700,6 +745,13 @@
         "persistent": "Persistente",
         "custom": "Personalizado"
       }
+    },
+    "brightness_intent": {
+      "options": {
+        "keep": "Mantener configuración actual",
+        "set": "Establecer un porcentaje",
+        "keep_light": "Conservar brillo de la luz"
+      }
     }
   },
   "entity": {
@@ -768,6 +820,12 @@
     },
     "managed_mode_request": {
       "message": "Las solicitudes internas de modo solo pueden modificarse con las acciones de modos."
+    },
+    "invalid_brightness_percentage": {
+      "message": "Introduce un porcentaje entero de 1 a 100."
+    },
+    "conflicting_brightness_fields": {
+      "message": "Indica solo el brillo en porcentaje o el brillo técnico."
     }
   },
   "services": {
@@ -795,9 +853,13 @@
           "name": "Color",
           "description": "Color RGB que se adapta a las capacidades de cada luz."
         },
+        "brightness_pct": {
+          "name": "Brillo en porcentaje",
+          "description": "De 1 a 100 %. Indica solo el brillo en porcentaje o el brillo técnico."
+        },
         "brightness": {
-          "name": "Brillo",
-          "description": "Brillo de 1 a 255."
+          "name": "Brillo técnico (compatibilidad)",
+          "description": "Valor histórico de 1 a 255. Indica solo el brillo en porcentaje o el brillo técnico."
         },
         "transition": {
           "name": "Transición",
@@ -861,9 +923,13 @@
           "name": "Color",
           "description": "Color RGB de la notificación."
         },
+        "brightness_pct": {
+          "name": "Brillo en porcentaje",
+          "description": "De 1 a 100 %. Si dejas ambos campos vacíos, el aviso usa el brillo máximo. Indica solo el brillo en porcentaje o el brillo técnico."
+        },
         "brightness": {
-          "name": "Brillo",
-          "description": "Brillo de la notificación, de 1 a 255."
+          "name": "Brillo técnico (compatibilidad)",
+          "description": "Valor histórico de 1 a 255. Indica solo el brillo en porcentaje o el brillo técnico."
         },
         "duration": {
           "name": "Duración",
@@ -903,9 +969,13 @@
           "name": "Color",
           "description": "Color RGB opcional de la escena."
         },
+        "brightness_pct": {
+          "name": "Brillo en porcentaje",
+          "description": "De 1 a 100 %. Indica solo el brillo en porcentaje o el brillo técnico."
+        },
         "brightness": {
-          "name": "Brillo",
-          "description": "Brillo opcional de la escena, de 1 a 255."
+          "name": "Brillo técnico (compatibilidad)",
+          "description": "Valor histórico de 1 a 255. Indica solo el brillo en porcentaje o el brillo técnico."
         },
         "transition": {
           "name": "Transición",
@@ -949,9 +1019,13 @@
           "name": "Color",
           "description": "Color RGB opcional; si se omite se usa el estado actual."
         },
+        "brightness_pct": {
+          "name": "Brillo en porcentaje",
+          "description": "De 1 a 100 %. Indica solo el brillo en porcentaje o el brillo técnico."
+        },
         "brightness": {
-          "name": "Brillo",
-          "description": "Brillo opcional; si se omite se usa el estado actual."
+          "name": "Brillo técnico (compatibilidad)",
+          "description": "Valor histórico de 1 a 255. Indica solo el brillo en porcentaje o el brillo técnico."
         },
         "priority": {
           "name": "Prioridad",

@@ -45,6 +45,11 @@ from .modules.admin_configuration import (
     validate_zone,
     validate_zone_removal,
 )
+from .modules.brightness import (
+    brightness_percent,
+    edited_brightness,
+    parse_brightness_percent,
+)
 from .modules.configuration import (
     COMMAND_INTERVAL_STEP,
     CONF_RECOVERY,
@@ -159,16 +164,78 @@ def _number_selector(
     maximum: float,
     *,
     step: float | str = 1,
+    unit: str | None = None,
 ) -> selector.NumberSelector:
     """Return a boxed number selector."""
+    config: dict[str, Any] = {"unit_of_measurement": unit} if unit else {}
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
             min=minimum,
             max=maximum,
             step=step,
             mode=selector.NumberSelectorMode.BOX,
+            **config,
         )
     )
+
+
+class _BrightnessPercentSelector(selector.NumberSelector):
+    """Render an official number selector and validate before float coercion."""
+
+    @override
+    def __call__(self, data: Any) -> int:
+        try:
+            return parse_brightness_percent(data)
+        except ValueError as err:
+            raise probatio.Invalid(str(err)) from err
+
+
+def _brightness_fields(
+    original: int | None, *, allow_unset: bool = False
+) -> dict[Any, Any]:
+    options = ["keep", "set"]
+    if allow_unset:
+        options.append("keep_light")
+    description = (
+        {"suggested_value": brightness_percent(original)}
+        if original is not None
+        else None
+    )
+    return {
+        probatio.Optional("brightness_intent", default="keep"): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=options,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key="brightness_intent",
+            )
+        ),
+        probatio.Optional("brightness_pct", description=description): (
+            _BrightnessPercentSelector(
+                selector.NumberSelectorConfig(
+                    min=1,
+                    max=100,
+                    step=1,
+                    unit_of_measurement="%",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            )
+        ),
+    }
+
+
+def _apply_brightness_input(
+    fields: dict[str, Any], original: int | None, *, allow_unset: bool = False
+) -> None:
+    intent = fields.pop("brightness_intent", "keep")
+    percent = fields.pop("brightness_pct", None)
+    if intent == "keep":
+        fields["brightness"] = original
+    elif intent == "set":
+        fields["brightness"] = edited_brightness(original, percent)
+    elif intent == "keep_light" and allow_unset:
+        fields["brightness"] = None
+    else:
+        raise ValueError("invalid brightness intent")
 
 
 def parse_color_points(raw: str) -> list[dict[str, Any]]:
@@ -263,6 +330,12 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         if self._initial_revision is None:
             self._initial_revision = revision
 
+    def _revision_changed(self) -> bool:
+        return (
+            self._initial_revision is not None
+            and options_revision(self.config_entry.options) != self._initial_revision
+        )
+
     def _options(self) -> dict[str, Any]:
         """Return a mutable copy of all current options."""
         self._capture_revision()
@@ -294,10 +367,7 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
 
     def _create_options_entry(self, updates: dict[str, Any]) -> ConfigFlowResult:
         """Merge options so one flow step never discards unrelated settings."""
-        if (
-            self._initial_revision is not None
-            and options_revision(self.config_entry.options) != self._initial_revision
-        ):
+        if self._revision_changed():
             return self.async_abort(reason="configuration_changed")
         options = self._options()
         options.update(updates)
@@ -648,8 +718,14 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Edit a mode while preserving its immutable identifier."""
+        if self._revision_changed():
+            return self.async_abort(reason="configuration_changed")
         mode_id = self._editing_mode_id
-        current = next(mode for mode in self._modes() if mode["mode_id"] == mode_id)
+        current = next(
+            (mode for mode in self._modes() if mode["mode_id"] == mode_id), None
+        )
+        if current is None:
+            return self.async_abort(reason="configuration_changed")
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
@@ -664,6 +740,7 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                         **user_input,
                     },
                     mode_id,
+                    current.get("brightness"),
                 )
             except ModeValidationError as err:
                 errors["base"] = err.key
@@ -728,11 +805,6 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             if current.get("rgb_color") is not None
             else probatio.Optional("rgb_color")
         )
-        brightness_marker = (
-            probatio.Optional("brightness", default=current["brightness"])
-            if current.get("brightness") is not None
-            else probatio.Optional("brightness")
-        )
         transition_marker = (
             probatio.Optional("transition", default=current["transition"])
             if current.get("transition") is not None
@@ -759,8 +831,8 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                     "turn_on", default=current.get("turn_on", True)
                 ): selector.BooleanSelector(),
                 color_marker: selector.ColorRGBSelector(),
-                brightness_marker: _number_selector(1, 255),
-                transition_marker: _number_selector(0, 300, step=0.1),
+                **_brightness_fields(current.get("brightness"), allow_unset=True),
+                transition_marker: _number_selector(0, 300, step=0.1, unit="s"),
                 probatio.Required(
                     "allow_turn_on", default=current.get("allow_turn_on", True)
                 ): selector.BooleanSelector(),
@@ -774,7 +846,7 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                 ),
                 probatio.Required(
                     "period", default=current.get("period", 1.0)
-                ): _number_selector(0.5, 60, step=0.1),
+                ): _number_selector(0.5, 60, step=0.1, unit="s"),
                 probatio.Required(
                     "expose_switch", default=current.get("expose_switch", False)
                 ): selector.BooleanSelector(),
@@ -799,9 +871,14 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         return zone
 
     def _validated_mode(
-        self, user_input: dict[str, Any], mode_id: str
+        self, user_input: dict[str, Any], mode_id: str, brightness: int | None = None
     ) -> ModeDefinition:
-        mode = ModeDefinition.from_dict({**user_input, "mode_id": mode_id})
+        item = {**user_input, "mode_id": mode_id}
+        try:
+            _apply_brightness_input(item, brightness, allow_unset=True)
+        except ValueError as err:
+            raise ModeValidationError("invalid_brightness_percentage") from err
+        mode = ModeDefinition.from_dict(item)
         validate_mode(mode, self._zones(), self._modes())
         return mode
 
@@ -1143,6 +1220,8 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         current: dict[str, Any],
         user_input: dict[str, Any] | None,
     ) -> ConfigFlowResult:
+        if self._revision_changed():
+            return self.async_abort(reason="configuration_changed")
         errors: dict[str, str] = {}
         if user_input is not None:
             error = self._rule_targets_error(user_input)
@@ -1172,6 +1251,8 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         current: dict[str, Any],
         user_input: dict[str, Any] | None,
     ) -> ConfigFlowResult:
+        if self._revision_changed():
+            return self.async_abort(reason="configuration_changed")
         errors: dict[str, str] = {}
         try:
             points = validate_color_points(current.get("points", _DEFAULT_COLOR_POINTS))
@@ -1265,12 +1346,10 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             probatio.Required(
                 "rgb_color", default=current.get("rgb_color", [0, 0, 255])
             ): selector.ColorRGBSelector(),
-            probatio.Required(
-                "brightness", default=current.get("brightness", 255)
-            ): _number_selector(1, 255),
+            **_brightness_fields(current.get("brightness", 255)),
             probatio.Required(
                 "transition", default=current.get("transition", 0)
-            ): _number_selector(0, 300, step=0.1),
+            ): _number_selector(0, 300, step=0.1, unit="s"),
         }
         if include_enabled:
             fields[
@@ -1314,18 +1393,16 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             probatio.Optional(
                 "rgb_color", default=current.get("rgb_color", [0, 0, 255])
             ): selector.ColorRGBSelector(),
-            probatio.Required(
-                "brightness", default=current.get("brightness", 255)
-            ): _number_selector(1, 255),
+            **_brightness_fields(current.get("brightness", 255)),
             probatio.Required(
                 "transition", default=current.get("transition", 1)
-            ): _number_selector(0, 300, step=0.1),
+            ): _number_selector(0, 300, step=0.1, unit="s"),
             probatio.Required(
                 "minimum_change", default=current.get("minimum_change", 0.1)
             ): _number_selector(0, 100000, step="any"),
             probatio.Required(
                 "minimum_interval", default=current.get("minimum_interval", 5)
-            ): _number_selector(0, 3600, step=0.5),
+            ): _number_selector(0, 3600, step=0.5, unit="s"),
         }
         if include_enabled:
             fields[
@@ -1363,6 +1440,8 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
         current: dict[str, Any],
         user_input: dict[str, Any] | None,
     ) -> ConfigFlowResult:
+        if self._revision_changed():
+            return self.async_abort(reason="configuration_changed")
         errors: dict[str, str] = {}
         if user_input is not None:
             error = self._rule_targets_error(user_input)
@@ -1380,13 +1459,12 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                     await trigger_helper.async_validate_trigger_config(
                         self.hass, [dict(normalized["trigger"])]
                     )
-                except (
-                    RuleValidationError,
-                    AdvancedTargetError,
-                    ValueError,
-                    probatio.Invalid,
-                ):
-                    errors["base"] = "invalid_rule"
+                except (AdvancedTargetError, ValueError, probatio.Invalid) as err:
+                    errors["base"] = (
+                        "invalid_brightness_percentage"
+                        if getattr(err, "code", None) == "invalid_brightness_percentage"
+                        else "invalid_rule"
+                    )
                 else:
                     return self._save_rule(normalized)
         return self.async_show_form(
@@ -1421,15 +1499,13 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             probatio.Required(
                 "rgb_color", default=current.get("rgb_color", [255, 128, 0])
             ): selector.ColorRGBSelector(),
-            probatio.Required(
-                "brightness", default=current.get("brightness", 255)
-            ): _number_selector(1, 255),
+            **_brightness_fields(current.get("brightness", 255)),
             probatio.Required(
                 "transition", default=current.get("transition", 0)
-            ): _number_selector(0, 300, step=0.1),
+            ): _number_selector(0, 300, step=0.1, unit="s"),
             probatio.Required(
                 "duration", default=current.get("duration", 5)
-            ): _number_selector(0.1, 86400, step=0.1),
+            ): _number_selector(0.1, 86400, step=0.1, unit="s"),
             probatio.Optional(
                 "temporary_policy", default=current.get("temporary_policy", "real_time")
             ): selector.SelectSelector(
@@ -1537,7 +1613,7 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             )
         )
         fields[probatio.Required("period", default=current.get("period", 1))] = (
-            _number_selector(0.1, 3600, step=0.1)
+            _number_selector(0.1, 3600, step=0.1, unit="s")
         )
 
     def _prepare_rule_input(
@@ -1556,6 +1632,12 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             if key in current
         }
         rule.update(user_input)
+        try:
+            _apply_brightness_input(rule, current.get("brightness", 255))
+        except ValueError as err:
+            raise RuleValidationError(
+                "invalid_brightness_percentage", str(err)
+            ) from err
         rule.pop("conditions_preserved", None)
         conditions = rule.get("conditions")
         if isinstance(conditions, list):
