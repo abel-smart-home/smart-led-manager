@@ -75,3 +75,9 @@ liberación podía seguir visible después de actualizar el diagnóstico
 con un manual posterior. La confirmación queda vinculada a la
 revisión que se liberó. Una relectura que muestra una revisión nueva
 retira la confirmación anterior y conserva el estado vigente.
+
+Las primeras capturas también mostraron un contraste de texto de
+2,90:1 en la confirmación del tema claro. El aviso de Diagnóstico usa
+el color de texto principal del tema y conserva el color semántico en
+el borde y fondo. La prueba instalada verifica el color de texto del
+mensaje en ambos temas.

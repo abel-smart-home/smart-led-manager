@@ -390,6 +390,9 @@ export const SETTINGS_STYLES = `
   .slm-diagnostic-light .slm-diagnostic-rows div{border:0;border-block-end:1px solid var(--divider-color);border-radius:0;padding:8px 0}
   .slm-diagnostic-light dd{font-weight:600}
   .slm-diagnostic-light button{min-height:44px}
+  .slm-diagnostic-light .message{color:var(--primary-text-color);border-inline-start:3px solid}
+  .slm-diagnostic-light .message.error{border-inline-start-color:var(--error-color)}
+  .slm-diagnostic-light .message.notice{border-inline-start-color:var(--success-color)}
   .slm-diagnostic-light h3:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
   .slm-diagnostic-preview{background:#202124;color:#f2f5fb;border-radius:10px;padding:14px;display:grid;gap:12px}
   .slm-diagnostic-preview small{color:#d6d7da}

@@ -43,6 +43,9 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       heading.scrollIntoView({block:'start'});
       if (!${Boolean(proof)}) return true;
       const element = heading.closest('article').querySelector(${JSON.stringify(proof ?? "")});
+      if (element.matches('.message') && getComputedStyle(element).color !== getComputedStyle(heading).color) {
+        throw Error('Diagnostic feedback must use the theme text color');
+      }
       const visible = () => {
         const rect = element.getBoundingClientRect();
         return rect.top >= 0 && rect.bottom <= window.innerHeight;
