@@ -249,6 +249,35 @@ test("a diagnosed confirmation survives a failed read and a disconnected mutatio
   assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
 });
 
+test("reconnection refreshes an interrupted manual release without resending it", async () => {
+  const events = new Map();
+  const calls = [];
+  let respond;
+  const mutation = new Promise((resolve) => { respond = resolve; });
+  const editor = await diagnosticEditor(diagnosticSnapshot("r1", { explicit: true }), (message) => {
+    calls.push(message.type);
+    return message.type.endsWith("release_manual") ? mutation : diagnosticSnapshot("r1");
+  });
+  const connection = {
+    addEventListener: (type, listener) => events.set(type, listener),
+    removeEventListener: (type) => events.delete(type),
+  };
+  editor._hass.connection = connection;
+  editor._subscribeStatus();
+  await editor._diagRead.promise;
+  editor._diagnostics = diagnosticSnapshot("r1", { explicit: true });
+  const work = editor._releaseManual(manualLight);
+  events.get("disconnected")();
+  assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la operación/);
+  events.get("ready")();
+  await editor._diagRead.promise;
+  respond({ entity_id: manualLight, manual_revision: "r1", status: "confirmed" });
+  await work;
+  assert.equal(calls.filter((type) => type.endsWith("release_manual")).length, 1);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-release-manual="/);
+  assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la operación/);
+});
+
 test("panel renders unified rules and uses preview/CRUD contracts", async () => {
   const Panel = await panelComponent();
   const editor = new Panel();

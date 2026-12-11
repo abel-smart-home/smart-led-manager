@@ -644,14 +644,20 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (load && this._readsCatalog()) this._load();
   }
 
-  async _getDiagnostics(download = false, refresh = false) {
-    if (this._diagBusy && !refresh) return false;
-    const generation = this._loadGeneration;
-    const entryId = this._entryId;
+  _getDiagnostics(download = false, refresh = false) {
+    if (this._diagBusy && !refresh) return this._diagRead.promise;
     const read = {};
     this._diagRead = read;
-    const isCurrent = () => this.isConnected && this._view === "diagnostics" &&
-      this._loadGeneration === generation && this._entryId === entryId && this._diagRead === read;
+    read.promise = this._readDiagnostics(read, download);
+    return read.promise;
+  }
+
+  async _readDiagnostics(read, download) {
+    const generation = this._loadGeneration;
+    const entryId = this._entryId;
+    const sameView = () => this.isConnected && this._view === "diagnostics" &&
+      this._loadGeneration === generation && this._entryId === entryId;
+    const isCurrent = () => sameView() && this._diagRead === read;
     this._diagBusy = true;
     this._diagError = undefined;
     this._render();
@@ -665,11 +671,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       }
       if (!file) {
         const payload = await this._hass.callWS({ type: "smart_led_manager/admin/diagnostics", entry_id: entryId });
-        if (!isCurrent()) return;
-        this._diagnostics = payload;
-        for (const [target, feedback] of this._manualFeedback) {
-          if (feedback.label === "manualStorage" && payload.runtime?.manual_release?.[target]?.persistence_pending === false) {
-            this._manualFeedback.delete(target);
+        if (isCurrent()) {
+          this._diagnostics = payload;
+          for (const [target, feedback] of this._manualFeedback) {
+            if (feedback.label === "manualStorage" && payload.runtime?.manual_release?.[target]?.persistence_pending === false) {
+              this._manualFeedback.delete(target);
+            }
           }
         }
         if (download) file = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -682,9 +689,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      return isCurrent();
+      return isCurrent() || (sameView() && await this._diagRead.promise);
     } catch {
-      if (isCurrent()) this._diagError = download ? this._t.downloadFailed : this._t.diagnosticsFailed;
+      if (isCurrent()) {
+        this._diagError = download ? this._t.downloadFailed : this._t.diagnosticsFailed;
+      } else if (sameView()) {
+        return await this._diagRead.promise;
+      }
       return false;
     } finally {
       if (isCurrent()) {

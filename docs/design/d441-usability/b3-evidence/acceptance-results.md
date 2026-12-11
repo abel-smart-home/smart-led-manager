@@ -32,3 +32,21 @@ matriz con la limitación de `fcntl` del complemento de pytest.
 Core 2026.12.0 y 2026.12.2 conservan sus evidencias de etapas
 anteriores. CI-01, CI-02 y CI-03 mantienen su seguimiento
 independiente. [Investigación de CI](../research/ci-investigation.md).
+
+### Primera ejecución de B.3
+
+En `94eba1447f96c8a08f4468e08291cdc683719e1a` pasaron la matriz
+Python y Ruff, el frontend y los validadores. Chromium completó los
+recorridos anteriores, incluido B.2, y agotó la espera de la primera
+liberación por teclado de B.3 en push y PR. La prueba de B.3 pasó a
+comprobar explícitamente el foco y a usar la pulsación de espacio que
+emplea el recorrido de teclado existente. También registra el estado
+real del botón, del diagnóstico y del motor ante un fallo.
+[Chromium push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48867857171/job/150275962611) ·
+[Chromium PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48867869123/job/150276000926).
+
+La revisión siguiente pasó localmente Ruff, 331 pruebas Python y
+170 subpruebas, con 3 omitidas y 81,06 % de cobertura con ramas
+habilitadas en Windows, y 33 pruebas frontend. Python usó Home
+Assistant 2026.11.2 y excluyó las pruebas integradas con dependencia
+de `fcntl`. La matriz Linux ejecuta también ese módulo.

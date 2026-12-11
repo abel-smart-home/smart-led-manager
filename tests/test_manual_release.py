@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util.file import AtomicWriter
 
 from custom_components.smart_led_manager.const import (
@@ -332,3 +333,21 @@ async def test_waiting_release_rejects_a_retired_coordinator(runtime):
     assert [item["request_id"] for item in await runtime.storage.async_load()] == [
         EXPLICIT
     ]
+
+
+async def test_logical_confirmation_is_independent_of_delivery_failure(runtime):
+    await runtime.async_activate_mode("off")
+    await runtime.async_submit(intent(EXPLICIT))
+    runtime.controller.async_apply.side_effect = HomeAssistantError(
+        "injected delivery failure"
+    )
+    result = await runtime.async_release_manual(
+        A, expected_revision=await revision(runtime)
+    )
+    assert result["status"] == "confirmed"
+    assert result["persistence"] == "confirmed"
+    report = await runtime.async_diagnostics()
+    assert report["winners"][A] == MODE
+    assert report["last_error"] == {"kind": "send_failed", "target": A}
+    assert report["recovery_targets"] == [A]
+    assert [item["request_id"] for item in await runtime.storage.async_load()] == [MODE]

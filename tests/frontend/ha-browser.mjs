@@ -931,5 +931,5 @@ await withPanelBrowser({
 
   await checkPanelBrightness({ api, run, send, ws, mutate, saveAdmin, openPanel, zone: nightZone, light: office, sources, output });
   await checkNativeBrightness({ api, run, send, ws, applied, saveAdmin, openNativeModeAction, origin, entryId, zone: nightZone, light: office, output });
-  await checkManualRelease({ api, run, send, ws, applied, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
+  await checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
 });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { waitFor } from "./ha-browser-session.mjs";
 
 // Uses the same installed Core and native frontend as the other browser checks.
-export async function checkManualRelease({ api, run, send, ws, applied, openSettings, a, b, c, mode, output }) {
+export async function checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a, b, c, mode, output }) {
   const evidence = join(output, "d441-b3");
   await mkdir(evidence, { recursive: true });
   const act = (action, data) => api(`/api/services/smart_led_manager/${action}`, data);
@@ -44,14 +44,27 @@ export async function checkManualRelease({ api, run, send, ws, applied, openSett
     await writeFile(join(evidence, name + ".png"), Buffer.from(screenshot.data, "base64"));
   }
   async function confirmed() {
-    await waitFor(() => run(`!pick(${JSON.stringify(release)}) &&
-      pick(${JSON.stringify(card)})?.closest('article').textContent.includes('liberado correctamente')`), "confirmed manual release");
+    try {
+      await waitFor(() => run(`!pick(${JSON.stringify(release)}) &&
+        pick(${JSON.stringify(card)})?.closest('article').textContent.includes('liberado correctamente')`), "confirmed manual release");
+    } catch (error) {
+      const current = await state();
+      const visible = await run(`({ busy: panel()._diagBusy, feedback: panel()._manualFeedback.get(${JSON.stringify(a)}),
+        activeElement: panel().shadowRoot.activeElement?.tagName,
+        button: pick(${JSON.stringify(release)})?.textContent.trim() })`);
+      throw Error(`Manual release check failed: ${JSON.stringify({ winner: current.winners[a], visible })}`, { cause: error });
+    }
   }
   async function advanceKeyboard() {
-    await run(`pick(${JSON.stringify(release)}).focus()`);
-    for (const type of ["rawKeyDown", "keyUp"]) {
-      await send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-    }
+    await send("Page.bringToFront");
+    assert.ok(await run(`(() => {
+      const button = pick(${JSON.stringify(release)});
+      button.focus();
+      return panel().shadowRoot.activeElement === button;
+    })()`), "The individual release button accepts focus");
+    const space = { key: " ", code: "Space", windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 };
+    await send("Input.dispatchKeyEvent", { type: "keyDown", ...space, text: " ", unmodifiedText: " " });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...space });
     await confirmed();
     assert.equal(await run("panel().shadowRoot.activeElement?.dataset.diagnosticLight"), a);
   }
@@ -115,6 +128,27 @@ export async function checkManualRelease({ api, run, send, ws, applied, openSett
   }
   assert.deepEqual(controlForB(await state()), untouched);
   assert.deepEqual(await api("/api/states/" + c), third);
+  const saved = await mutate("create", { rule: {
+    type: "notice", name: "Aviso de prueba B.3", targets: [a], rgb_color: [255, 70, 20],
+    priority: 90, duration: 9, temporary_policy: "resume", max_wait: 60,
+  } });
+  await openSettings("diagnostics");
+  // A matching definition uses the D.2 clock. Release the manual and let the
+  // saved notice finish through that clock, with its original absolute deadline.
+  await manual([a]);
+  await act("run_notice", { notice_id: saved.id });
+  const beforeSaved = await state();
+  const savedId = beforeSaved.winners[a];
+  assert.equal(savedId, `smart_led_manager:notice:${saved.id}`);
+  const savedDeadline = beforeSaved.temporary.find((item) => item.request_id === savedId).deadline;
+  await refresh();
+  await click(release);
+  await confirmed();
+  const afterSaved = (await state()).temporary.find((item) => item.request_id === savedId);
+  assert.equal(afterSaved.deadline, savedDeadline);
+  assert.ok(afterSaved.remaining <= 9);
+  await waitFor(async () => (await state()).winners[a] === modeId, "the saved notice expires naturally");
+  await mutate("delete", { rule_id: saved.id });
   await settings({ ...preferences, manual_policy: "respect" });
   const current = await api("/api/states/" + a);
   await api("/api/states/" + a, { state: "on", attributes: {
@@ -147,6 +181,7 @@ export async function checkManualRelease({ api, run, send, ws, applied, openSett
   await writeFile(join(evidence, "browser-results.json"), JSON.stringify({
     core: "2026.11.3", dimensions: report, managed_lights: [a, b], outside_allowlist: c,
     detected_manual: true, simultaneous_origins: true, unrelated_manual_unchanged: true,
+    saved_notice_kept_deadline_and_expired_naturally: true,
     release_persisted_after_configuration_reload: true, physical: false,
   }, null, 2) + "\n");
   console.log("B.3: authenticated diagnostics, keyboard and focus, both manual origins, retained priority notice and isolated lights");

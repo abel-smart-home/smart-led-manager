@@ -190,6 +190,48 @@ async def test_release_manual_websocket_permissions_and_store_result(
     assert (await call(admin, **args))["error"]["code"] == "entry_not_loaded"
 
 
+async def test_accepted_manual_release_finishes_after_websocket_disconnect(hass, hass_ws_client):
+    """A disconnected client can read the result later without repeating the write."""
+    target = "light.strip"
+    hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    hass.services.async_register("light", SERVICE_TURN_OFF, lambda call: None)
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_LIGHTS: [target]}, minor_version=2)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    await coordinator.async_set_manual_override(frozenset({target}), enabled=True)
+    snapshot = await coordinator.async_diagnostics()
+    client = await hass_ws_client()
+    begun, resume, complete = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    unsub = coordinator.async_add_listener(complete.set)
+    save = coordinator.storage.async_save
+
+    async def gated_write(records):
+        begun.set()
+        await resume.wait()
+        await save(records)
+
+    with patch.object(coordinator.storage, "async_save", side_effect=gated_write) as store:
+        try:
+            await client.send_json({
+                "id": 1, "type": f"{DOMAIN}/admin/release_manual", "entry_id": entry.entry_id,
+                "entity_id": target, "manual_revision": snapshot["manual_release"][target]["revision"],
+            })
+            await asyncio.wait_for(begun.wait(), timeout=10)
+            await client.close()
+        finally:
+            resume.set()
+        await asyncio.wait_for(complete.wait(), timeout=10)
+        assert store.await_count == 1
+    unsub()
+    fresh = await hass_ws_client()
+    await fresh.send_json({"id": 1, "type": f"{DOMAIN}/admin/diagnostics", "entry_id": entry.entry_id})
+    diagnostic = (await fresh.receive_json())["result"]["runtime"]
+    assert not diagnostic["requests"]
+    assert not diagnostic["persistence_pending"]
+    assert await coordinator.storage.async_load() == []
+
+
 async def test_brightness_action_templates_keep_legacy_values_and_validate_before_io(
     hass,
 ):
