@@ -81,3 +81,19 @@ Las primeras capturas también mostraron un contraste de texto de
 el color de texto principal del tema y conserva el color semántico en
 el borde y fondo. La prueba instalada verifica el color de texto del
 mensaje en ambos temas.
+
+### Corrección de auditoría de Actividad reciente
+
+Las pruebas de frontend comprueban ambos orígenes manuales en español
+e inglés, los nombres coincidentes con las cadenas técnicas, los IDs
+históricos y los registros de temporización. Chromium genera ambos
+orígenes y dos avisos de nombre coincidente en Core y coteja el
+diagnóstico original con el texto y las capturas de Actividad reciente.
+
+El primer candidato `d4c64e9` registró un tiempo de arranque agotado
+antes de abrir Chromium en el PR. En el push, Core rechazó el primer
+aviso de prueba con HTTP 400 porque el fixture omitía el campo
+obligatorio `rgb_color`. La preparación del recorrido se corrigió
+sin cambiar la traducción ni retirar aserciones.
+[Chromium push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48885365535/job/150337612781) ·
+[Chromium PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48885382466/job/150337671898).

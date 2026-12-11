@@ -220,7 +220,7 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
     ["b3-audit-detected-name", "Detected manual control", 95],
   ];
   for (const [request_id, name, priority] of customNotices) {
-    await act("notify", { request_id, name, priority, targets: [a], duration: 120 });
+    await act("notify", { request_id, name, priority, targets: [a], duration: 120, rgb_color: [120, 65, 215] });
   }
   const historicalEntries = (await state()).history.filter((event) => event.target === a);
   const rawHistory = [
