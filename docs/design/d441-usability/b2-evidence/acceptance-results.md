@@ -13,6 +13,28 @@ recorrido. Su inventario distingue formularios, persistencia, datos de
 las acciones guardadas y capturas. Los resultados efectivos, SHA y
 enlaces se registran en el [PR #3](https://github.com/abel-smart-home/smart-led-manager/pull/3).
 
+En `6ac718c`, Chromium en el push y el PR completó tres comprobaciones
+persistidas de modos, ocho recorridos de acciones nativas y once capturas
+por ejecución. La matriz Python falló al consultar metadatos globales
+del fixture, después de ejecutar los scripts. Los servicios de luz
+simulados carecían de metadatos locales y Core intentó importar
+`hassil` mediante un componente ajeno. Se aplicó al fixture de B.2 la
+misma preparación de servicios simulados que usa la suite existente.
+El push de esa revisión también registró una importación nativa fallida
+en `browser_update`, en la reversión histórica a D.1. El cierre
+documental `195bc91` registró un arranque de Chromium agotado en el PR.
+Estos antecedentes mantienen su clasificación y sus ejecuciones originales.
+[Primer Chromium B.2](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48710367289/job/149731849576) ·
+[Primer pytest B.2](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48710367289/job/149731849488) ·
+[Importación nativa](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48710367289/job/149731849117) ·
+[Cierre documental](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48708648581/job/149726115187).
+
+La comprobación focalizada de actualización arranca primero B.1
+`a19c02e` con copias de prueba de scripts y automatizaciones, ejecuta
+acciones históricas e instala B.2 sobre la misma configuración. Compara
+los enteros en el motor, el resultado de ejecución y los bytes YAML
+antes y después. Usa el mismo entorno de navegador del recorrido de caché.
+
 | Caso | Alcance de las comprobaciones parciales |
 | --- | --- |
 | D441-09 y D441-10 | Conversión Python/JS, fórmulas completas, fórmulas contra valores de laboratorio, precisión de raw al abrir, editar y guardar. |

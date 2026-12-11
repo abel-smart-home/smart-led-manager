@@ -6,6 +6,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
+import { checkHistoricalBrightness } from "./ha-brightness-upgrade.mjs";
 
 const docker = promisify(execFile);
 const [chrome, workspace, fixture, output] = process.argv.slice(2);
@@ -408,4 +409,8 @@ await withPanelBrowser({
     cards:5, compatibleD3Backup:true, separateD31Backup:true, sameBrowserProfile:true,
     restoredOffModeAndSelection:true, preservedRecovery:true, javascriptErrors:errors.length,
   });
+  const brightness = await checkHistoricalBrightness({
+    api, ws, restart, loaded, command: docker, workspace, fixture, config: compatibleBackup, current: d31, light,
+  });
+  await record("B.1 to B.2 with unchanged native scripts and automations", brightness);
 });

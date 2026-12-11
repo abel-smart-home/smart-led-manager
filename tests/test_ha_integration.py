@@ -134,6 +134,8 @@ async def test_brightness_action_templates_keep_legacy_values_and_validate_befor
 
     hass.services.async_register("light", SERVICE_TURN_ON, record)
     hass.services.async_register("light", SERVICE_TURN_OFF, record)
+    for service in (SERVICE_TURN_ON, SERVICE_TURN_OFF):
+        async_set_service_schema(hass, "light", service, {})
     entry = MockConfigEntry(
         domain=DOMAIN, data={CONF_LIGHTS: [target]}, minor_version=2
     )

@@ -204,6 +204,27 @@ export async function checkNativeBrightness({
       assert.ok(!Object.hasOwn(legacy, "brightness_pct"));
       await executeAndVerify(127);
       evidence.actions.push({ context, service, implicit: initial, percent: newer, legacy, runtime: [128, 127] });
+      if (isScript && service === "notify") {
+        await run(`${checkbox("brightness_pct")}.click()`);
+        await change("brightness_pct", 50);
+        const conflict = await run("deepFind('ha-automation-action-row').action.data");
+        assert.equal(conflict.brightness, 127);
+        assert.equal(conflict.brightness_pct, 50);
+        await run("nativeB2.field('brightness_pct').scrollIntoView({block:'center'})");
+        await capture("10-conflicto-de-campos");
+        evidence.conflict = await run(`document.querySelector('home-assistant').hass.callWS({
+          type: 'call_service', domain: 'smart_led_manager', service: 'notify',
+          service_data: ${JSON.stringify({ ...conflict, request_id: "b2-rejected" })}
+        }
+        ).then(() => null, error => error.message)`);
+        assert.ok(evidence.conflict);
+        assert.ok(!(await ws("admin/diagnostics")).runtime.requests.some((request) => request.request_id === "b2-rejected"));
+        await change("brightness_pct", undefined);
+        await run(`${checkbox("brightness_pct")}?.checked && ${checkbox("brightness_pct")}.click()`);
+        await waitFor(() => run(
+          "!Object.hasOwn(deepFind('ha-automation-action-row').action.data, 'brightness_pct')",
+        ), "cleared conflicting field");
+      }
     }
   }
   const core = (await api("/api/config")).version;
