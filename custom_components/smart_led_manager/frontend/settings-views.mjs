@@ -252,13 +252,18 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
   const runtime = diagnostics?.runtime;
   const options = diagnostics?.entry?.options;
   const requestsById = new Map(runtime?.requests?.map((request) => [request.request_id, request]));
+  const lightingName = (id, target, record) => {
+    if (target && id === `manual:${target}` && record?.source === "manual_action") return t.manualRequested;
+    if (target && id === `manual:detected:${target}` && record?.source === "physical_state_change") return t.manualDetected;
+    return record?.name || id || t.noWinners;
+  };
   const requestName = (id) => {
     const request = requestsById.get(id);
-    const target = request?.targets?.[0];
-    if (id === `manual:${target}` && request?.source === "manual_action") return t.manualRequested;
-    if (id === `manual:detected:${target}` && request?.source === "physical_state_change") return t.manualDetected;
-    return request?.name || id;
+    return lightingName(id, request?.targets?.[0], request);
   };
+  const activityName = (entry) => entry.temporal_state
+    ? `${entry.name} · ${t.timingStates[entry.temporal_state]}`
+    : lightingName(entry.current, entry.target, entry);
   const rows = (entries) => `<dl class="slm-diagnostic-rows">${entries.map(([label, value]) =>
     `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
   const listLights = (values) => values?.map(friendly).join(", ") || (values ? t.noItems : t.noData);
@@ -337,7 +342,7 @@ function diagnosticsForm({ t, diagnostics, diagBusy, diagError, version, friendl
     ]))}` : ""}
     <h2>${t.activity}</h2>
       ${runtime?.history?.length ? `<ol class="slm-diagnostic-list">${[...runtime.history].reverse().map((entry) =>
-        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(entry.temporal_state ? `${entry.name} · ${t.timingStates[entry.temporal_state]}` : entry.name || entry.current || t.noWinners)}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
+        `<li><time datetime="${esc(entry.timestamp)}">${esc(displayTime(entry.timestamp))}</time><span>${esc(friendly(entry.target))} · ${esc(activityName(entry))}</span></li>`).join("")}</ol>` : `<p>${runtime ? t.emptyActivity : t.noData}</p>`}
     </details>
     ${runtime?.captured_at ? `<p role="status" class="slm-settings-hint">${esc(displayTime(runtime.captured_at))}</p>` : ""}
     <div class="slm-actions"><button data-refresh-diagnostics ${diagBusy ? "disabled" : ""}>${t.refreshDiagnostics}</button>

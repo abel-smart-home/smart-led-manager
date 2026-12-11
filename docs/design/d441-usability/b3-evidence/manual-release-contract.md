@@ -52,6 +52,7 @@ luz se bloquea mientras está en curso. La reconexión vuelve a leer
 Diagnóstico y conserva la incertidumbre del resultado interrumpido.
 Las escrituras del Store, el arbitraje y la respuesta reportada por
 Home Assistant tienen garantías independientes de la respuesta física.
+[Procedimiento de recuperación administrativa](administrative-recovery.md).
 
 Dos llamadas con la misma revisión pueden obtener `confirmed` y
 `no_change`. Si se crea un manual nuevo entre ellas, una llamada
@@ -66,7 +67,9 @@ utiliza la cancelación y los límites del controlador vigente.
 La tarjeta muestra el nombre publicado por HA, el ID literal y todas
 las zonas aplicables. Los nombres de manuales generados se distinguen
 por origen e ID. Los nombres personalizados y los datos históricos
-sin origen inequívoco se conservan. El vocabulario ES/EN se aplica
+sin origen inequívoco se conservan. Actividad reciente usa el origen,
+el ID y el destino del propio registro histórico para localizar los
+dos orígenes manuales. El vocabulario ES/EN se aplica
 solo a Diagnóstico y es-419 usa las etiquetas en español.
 
 **Órdenes pendientes** refleja el trabajo de transporte. **Iluminación

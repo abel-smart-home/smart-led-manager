@@ -10,6 +10,7 @@ de una luz dejando que Smart LED Manager determine la intención
 vigente. Un aviso superior conserva su vencimiento y su prioridad.
 
 - [Operación, errores y concurrencia](manual-release-contract.md)
+- [Recuperar un guardado pendiente de liberación](administrative-recovery.md)
 - [Comprobaciones y comparación visual](acceptance-results.md)
 - [Instalación y reversión de laboratorio](install.md)
 - [Diseño y referencias originales](../README.md)

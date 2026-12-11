@@ -203,11 +203,59 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
   const afterReload = await state();
   assert.ok(!afterReload.request_decisions[manualId] && !afterReload.request_decisions[detectedId]);
   assert.equal(afterReload.winners[a], modeId);
+
+  // Both manual origins must be historical winners, even when the off mode
+  // would otherwise win a tie against the detected manual.
+  await settings({ ...preferences, manual_policy: "respect" });
+  await act("deactivate_mode", { mode_id: mode.mode_id });
+  await manual([a]);
+  await act("set_manual_override", { enabled: false, targets: [a] });
+  const beforeExternal = await api("/api/states/" + a);
+  await api("/api/states/" + a, { state: "on", attributes: {
+    ...beforeExternal.attributes, brightness: beforeExternal.attributes.brightness === 95 ? 96 : 95,
+  } });
+  await waitFor(async () => (await state()).winners[a] === detectedId, "the detected manual becomes a historical winner");
+  const customNotices = [
+    ["b3-audit-requested-name", "Manual override", 94],
+    ["b3-audit-detected-name", "Detected manual control", 95],
+  ];
+  for (const [request_id, name, priority] of customNotices) {
+    await act("notify", { request_id, name, priority, targets: [a], duration: 120 });
+  }
+  const historicalEntries = (await state()).history.filter((event) => event.target === a);
+  const rawHistory = [
+    [manualId, "manual_action", `Manual override ${a}`],
+    [detectedId, "physical_state_change", `Detected manual control ${a}`],
+    ...customNotices.map(([id, name]) => [id, "action:notify", name]),
+  ];
+  for (const [id, source, name] of rawHistory) {
+    assert.ok(historicalEntries.some((entry) => entry.current === id && entry.source === source && entry.name === name),
+      `Raw diagnostics retain ${id}, its origin and name`);
+  }
+  await openSettings("diagnostics");
+  const activity = "[data-admin-expanded=diagnostic-activity]";
+  await run(`pick(${JSON.stringify(activity)}).open = true`);
+  const activityLabels = await run(`[...pick(${JSON.stringify(activity + " ol")}).querySelectorAll("li span")]
+    .map((row) => row.textContent.split(" · ").at(-1))`);
+  for (const label of ["Control manual solicitado", "Control manual detectado", ...customNotices.map(([, name]) => name)]) {
+    assert.ok(activityLabels.includes(label), `Recent activity shows ${label}`);
+  }
+  for (const [device, theme, width, height] of [["escritorio", "light", 1280, 900], ["movil", "dark", 390, 844]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    await capture(`actividad-reciente-${device}`, activity + " > h2:last-of-type");
+  }
+  for (const [request_id] of customNotices) await act("cancel", { request_id });
+  await act("set_manual_override", { enabled: false, targets: [a] });
+  await act("activate_mode", { mode_id: mode.mode_id });
+  await settings(preferences);
+
   await writeFile(join(evidence, "browser-results.json"), JSON.stringify({
     core: "2026.11.3", dimensions: report, managed_lights: [a, b], outside_allowlist: c,
     detected_manual: true, simultaneous_origins: true, unrelated_manual_unchanged: true,
     saved_notice_kept_deadline_and_expired_naturally: true,
     release_persisted_after_configuration_reload: true, physical: false,
+    recent_activity: { language: "es", raw_history: rawHistory, displayed_labels: activityLabels },
   }, null, 2) + "\n");
   console.log("B.3: authenticated diagnostics, keyboard and focus, both manual origins, retained priority notice and isolated lights");
 }

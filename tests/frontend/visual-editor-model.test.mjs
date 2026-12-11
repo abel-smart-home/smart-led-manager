@@ -198,6 +198,39 @@ test("diagnostics displays literal controls, multiple zones and delivery separat
   assert.match(editor.shadowRoot.innerHTML, /Selected modes/);
 });
 
+for (const [language, requested, detected, expired] of [
+  ["es-419", "Control manual solicitado", "Control manual detectado", "Caducado"],
+  ["en", "Requested manual control", "Detected manual control", "Expired"],
+]) {
+  test(`diagnostic activity localizes only identifiable manual origins in ${language}`, async () => {
+    const snapshot = diagnosticSnapshot("r1", { explicit: true, detected: true });
+    const manual = `manual:${manualLight}`;
+    const physical = `manual:detected:${manualLight}`;
+    const target = { target: manualLight, timestamp: "2026-12-10T10:00:00Z" };
+    const history = [
+      [{ current: manual, source: "manual_action", name: `Manual override ${manualLight}` }, requested],
+      [{ current: physical, source: "physical_state_change", name: `Detected manual control ${manualLight}` }, detected],
+      [{ current: "smart_led_manager:mode:room", source: "mode:room", name: "Manual override" }, "Manual override"],
+      [{ current: "notice-identical-name", source: "action:notify", name: "Detected manual control" }, "Detected manual control"],
+      [{ current: manual, source: "action:activate", name: `Manual override ${manualLight}` }, `Manual override ${manualLight}`],
+      [{ current: "manual:light.second", source: "manual_action", name: "Manual override light.second" }, "Manual override light.second"],
+      [{ current: physical, name: `Detected manual control ${manualLight}` }, `Detected manual control ${manualLight}`],
+      [{ current: "rule:motion", source: "state:motion", name: "Regla de presencia" }, "Regla de presencia"],
+      [{ current: "legacy-id" }, "legacy-id"],
+      [{ request_id: "saved-notice", temporal_state: "expired", name: "Manual override" }, `Manual override · ${expired}`],
+    ];
+    snapshot.runtime.history = history.map(([event]) => ({ ...target, ...event }));
+    const original = structuredClone(snapshot);
+    const editor = await diagnosticEditor(snapshot);
+    editor.hass = { ...editor._hass, locale: { language } };
+    const activity = editor.shadowRoot.innerHTML.match(/<ol class="slm-diagnostic-list">([\s\S]*?)<\/ol>/)[1];
+    const labels = [...activity.matchAll(/<span>([^<]+)<\/span>/g)].map(([, text]) => text);
+    const expected = history.map(([, label]) => `Tira de la sala · ${label}`).reverse();
+    assert.deepEqual(labels, expected);
+    assert.deepEqual(editor._diagnostics, original);
+  });
+}
+
 test("manual release waits for confirmation and reads the new manual without sending twice", async () => {
   const calls = [];
   let respond;
