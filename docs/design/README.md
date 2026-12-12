@@ -82,4 +82,5 @@ cinco candidatos. El propietario cerró la intervención independiente
 de CI, aceptó sus riesgos residuales y autorizó C sobre `dab1c5e`.
 [Cierre de B.5](d441-usability/b5-evidence/owner-results.md) ·
 [Consolidación de B](d441-usability/b-closure.md) ·
-[Cierre de CI](d441-usability/ci-evidence/owner-approval.md).
+[Cierre de CI](d441-usability/ci-evidence/owner-approval.md) ·
+[Matriz y recorrido de C](d441-usability/c-evidence/README.md).

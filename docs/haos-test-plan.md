@@ -1680,3 +1680,11 @@ sobre `dab1c5e`. C parte de 0 de 25 casos. Los resultados de B y
 las comprobaciones físicas anteriores conservan su alcance y su SHA.
 [Aprobación de CI](design/d441-usability/ci-evidence/owner-approval.md) ·
 [Plan original](design/d441-usability/acceptance-criteria.md).
+
+C registra evidencia en los 25 casos, con 4 completamente
+acreditados en el alcance exigido y 21 parciales. La suite y el
+laboratorio con Demo se registran por separado. Las variantes
+físicas quedan pendientes de Abel. Los resultados físicos previos,
+D42-11 y el aplazamiento de D.4.3 mantienen su alcance.
+[Matriz A/L/F](design/d441-usability/c-evidence/acceptance-matrix.md) ·
+[Recorrido físico F1–F4](design/d441-usability/c-evidence/owner-physical-checks.md).

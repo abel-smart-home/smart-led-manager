@@ -1,0 +1,744 @@
+{
+  "revision": "5e507df585a233cf4be58d94b07270e5240e3303",
+  "component": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+  "artifact": 16621877950,
+  "artifact_sha256": "01be8b41f808ba6032421d795d1888ba74d7db9cdbb0edc258d0688d8e62b086",
+  "screenshots": [
+    {
+      "path": "core-2026.12.2/d441-b5/desktop-dark-home.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "04cc492e9527cf1e00a2b57ed7b2b61e6a5f2fa68ca8a53f4cff545d93d57f07"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/desktop-light-home.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "ae1657febaf8208721a39f75122cd8563f1e93e74b4d01332109440bc12017cf"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-draft-guard.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "f528caf9bfceb1e3f59e2ed790444a376a3dd830e681a4e916426716a5dea938"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-editor.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "1d88d108be3c30744676dd88e3be8f5f7a457a1c55db669a84cc3d4dc90afe5d"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-home.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "3911a4770499d5ca1c80cfec31749df30e500c40448b29368c8de673b6982eba"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-native-drawer.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "6b69a491696b49b8b4ece13f42b6129f629d9dd82ced64a60b9b281bb7b076cd"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-save-conflict.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "2df2f37b9b632afee35e6c614b3d345a7befa4e7ae48f958c387d0e5a1b2319d"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-dark-selector-guidance.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "e2722257aed123a25afe9603c19e6f421d1b00b3a5b90b7e36740848afa40be5"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/mobile-light-home.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "b0b116f4742879793c94fb61cfa67e0a218b060b2f90ccc170549d7e485430cc"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/native-selector-delete.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "76bf09489ba3a287f4b68e0c5a7b07018b05dd0d77aac4cec8cff693d1951747"
+    },
+    {
+      "path": "core-2026.12.2/d441-b5/native-selector-rename.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "06ddcec65440815a5b11b67b771d49e4c6768b75ba6b806cc3133fe81910f097"
+    },
+    {
+      "path": "d441-b1/REF-D441-04-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "549aeea852831cddc4a3da07df89cb7c28c9339577718fffc138d241f4081c28"
+    },
+    {
+      "path": "d441-b1/REF-D441-04-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "0fe7ab497a48aacec90432e3e7471f2b6411fcdfb1d25778fe22c9a6d52bcb2d"
+    },
+    {
+      "path": "d441-b1/REF-D441-04-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "66f2edeee691319ac112b2d6fe625a3820c25a5c8b972aeb4dd60407b2f8cef6"
+    },
+    {
+      "path": "d441-b1/REF-D441-04-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "43c14f91baf1da79600cf96ffcd793bade0c1555ae469824322416ecfe8dcd88"
+    },
+    {
+      "path": "d441-b1/REF-D441-05-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "4dbde8e523d48feccd2cbf189ceda881fde1edd0d8ea8de64f42466b26b4033c"
+    },
+    {
+      "path": "d441-b1/REF-D441-05-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "d81db29d070c831f648c9934b247386c6d01302d9b5f66476f6dbd78078d5096"
+    },
+    {
+      "path": "d441-b1/REF-D441-05-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "15326646157de589dcbe064ffa63b26fbb98f3799c66f3433199f5c5e1599910"
+    },
+    {
+      "path": "d441-b1/REF-D441-05-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "b4c7311b153ff2e088b40e06f2aa8c88f1c55e99a0ea78e4faea012cb555ee28"
+    },
+    {
+      "path": "d441-b1/REF-D441-06-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "090c1977faff077f5b5eb4b5e3b1d9723c0d1405423aeb92aa216eeb94cef08d"
+    },
+    {
+      "path": "d441-b1/REF-D441-06-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "140accc2f8e77e058296f0cdc2837fc89ecb68e8e01afd38968892ff0b025c33"
+    },
+    {
+      "path": "d441-b1/REF-D441-06-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "d3373cc70b233c0532f42bb0961d535bcc8c633d8a44010f364a156a32180e3b"
+    },
+    {
+      "path": "d441-b1/REF-D441-07-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "03deab844b6227fd3699a8e98e0d5994f88cc79397d6696f713c69f2d2e920f8"
+    },
+    {
+      "path": "d441-b1/REF-D441-07-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "7f2d73d26719b23cca9515615733917f879747c8b80afbe2287547642f2c55ed"
+    },
+    {
+      "path": "d441-b1/REF-D441-07-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "33d1142839aeeae5b3786339abbd3ff05b51324e9533536643c0db06d34fa246"
+    },
+    {
+      "path": "d441-b1/REF-D441-07-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "140427c35fa9258983611fbe1fa33ef38814b58056f9bdedee094d63bdeaa545"
+    },
+    {
+      "path": "d441-b1/REF-D441-06-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "28da4d3786ffdf6f88b87a6d7531460fcd2574f9e2f57c7ab894ae11b60e8fad"
+    },
+    {
+      "path": "d441-b1/REF-D441-08-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "3afe2926de42983c77202619956d3749551f9160c57a8dac6df0b8459d670708"
+    },
+    {
+      "path": "d441-b1/REF-D441-08-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "0c277d841fcf0661c931c219d69d9a4d0575c6612bfc05435a270a33bd0f45b9"
+    },
+    {
+      "path": "d441-b1/REF-D441-08-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "453d2703eda4bd86c7f6f4d179ad8f5de6562e28570b8c6317794b264beec02a"
+    },
+    {
+      "path": "d441-b1/REF-D441-08-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "4643cb79e5e653c4031f378dfe985083599db505d6e608cb0ea9171247c6ada4"
+    },
+    {
+      "path": "d441-b1/REF-D441-14-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "8c56136df72c68b2a276a395c8d2ea0730d08205769aebbf9331fe638cac11d5"
+    },
+    {
+      "path": "d441-b1/REF-D441-14-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "e692f1ba6338103d9e22b0d71e73cc98930013c68ba38b1423522ed4ef9191d1"
+    },
+    {
+      "path": "d441-b1/REF-D441-14-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "9a2a2b15f066f59f03ede1be320d35d57e597c9c1ab8bc49037a69fb6612b0bc"
+    },
+    {
+      "path": "d441-b1/REF-D441-14-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "9e6cd77050e8906ce306957e99e2d2d271ac5ec14061ad774091d00c2414da8a"
+    },
+    {
+      "path": "d441-b2/01-crear-modo.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "ea8c9e2e41ed65631520575891e48986ed6188fa9f59210587c6c5777f0a7d57"
+    },
+    {
+      "path": "d441-b2/02-error-porcentaje.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "b0c904638a486b8f55fede51bdbf4d5680a7873e08b40c2a551b302c33ecf0c9"
+    },
+    {
+      "path": "d441-b2/03-editar-127-y-apagada.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "3f57f2c633c980e3bad46aa63d7ef79dfc26ced54d388a91b94a83e9fbf3de90"
+    },
+    {
+      "path": "d441-b2/04-establecer-50.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "502397831ab028023ec01f113c0f2d52e2e83afcf964f66b8b41f7e53d3de508"
+    },
+    {
+      "path": "d441-b2/05-conservar-brillo-luz.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "991e2b68c4f4a23e7880766f97f3841f15f9974d9d16616b5b43e9807ac79efe"
+    },
+    {
+      "path": "d441-b2/06-regla-de-estado.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "a3b7665dac51c2b2f823890359e199c4d9da8809921c461128b4da154d6f1535"
+    },
+    {
+      "path": "d441-b2/07-aviso-sin-brillo.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "66d2a01373478cd1d0e7fdf146dfd753249327ea8e3aabc43d16d27b169af655"
+    },
+    {
+      "path": "d441-b2/08-automation-porcentaje.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "d50b685ed4e5b7a9406cf75e52061f2548452b30cfb9df8e51a2102edfb3f369"
+    },
+    {
+      "path": "d441-b2/08-script-porcentaje.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "cc62525786d8a99fc6f8722cb4160725db1045bc84e379ec5e516fe2ef2c39c3"
+    },
+    {
+      "path": "d441-b2/09-automation-brillo-tecnico.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "03c720a28c74bee4d17b8b2ab7c2d082e555ddf88b84bc9dfabb47265f56f8f4"
+    },
+    {
+      "path": "d441-b2/09-script-brillo-tecnico.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "2a6b1440af8f6c07557bfab48711a4eca528e8cf5b7912d6fa0e9c950ccd4ad8"
+    },
+    {
+      "path": "d441-b2/10-conflicto-de-campos.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "8acba3e69a786fab62012b0c4b0be642c7ad240d4cdf09c3d50938fa423f63cb"
+    },
+    {
+      "path": "d441-b3/actividad-reciente-escritorio.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "08acb9a1b0de50adce513263e9c910b6fa53ef28fff3f6d08ead0509ac0de2ef"
+    },
+    {
+      "path": "d441-b3/actividad-reciente-movil.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "97c16389b569dd52c35a57da778303fdb5fce2fa16c63613b524c37c9c997202"
+    },
+    {
+      "path": "d441-b3/both-origins-desktop-or-mobile.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "4932582a4d5c5d3fedfabfcb63e127a6adccec6f344c76fa598140f24d21bb80"
+    },
+    {
+      "path": "d441-b3/ref-01-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "9ee0e28cf3ca57286cb2cbad8b13968c72bbce4da29a780e34857a4772b31765"
+    },
+    {
+      "path": "d441-b3/ref-01-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "3468eb91a100f2563284dbff325899de3d519a9dfac488ba545426fa95f3a731"
+    },
+    {
+      "path": "d441-b3/ref-01-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "8e4d056bad507e9d32ed3d1365c1a187d6969aa16f8a6fb09a7a393b101287fe"
+    },
+    {
+      "path": "d441-b3/ref-01-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "9d3be6a3ec8edb64142932ea4a4e8fe85e44a39f768ce23aa2d9d910be42240c"
+    },
+    {
+      "path": "d441-b3/ref-02-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "2f586780811637b4bf6d2e6ae09cc40c6782b3ab36beb03ace9253f13643c443"
+    },
+    {
+      "path": "d441-b3/ref-02-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "cd45ffaad16d42bc27aafcd50c712fb938ec4d1ac904cefa88fe1360e8e6bb72"
+    },
+    {
+      "path": "d441-b3/ref-02-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "97b7f204b96410e3e05c5e53aba5413d8c8c7f06e886a816cbbdf438cbd79a6d"
+    },
+    {
+      "path": "d441-b3/ref-02-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "c002d23ca512f0c1ace248f7385693f234324a25cf6edd4322e86eea5f0c72d5"
+    },
+    {
+      "path": "d441-b3/ref-03-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "c9fab8360cfd5dd4c5352733f62c063abc5aa6b668921e68a1c3ac5cfbaaa143"
+    },
+    {
+      "path": "d441-b3/ref-03-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "fc7ebd8de283f974a911d7b50e312d51a47e68cb9527ffad2103fd2f00d9af6e"
+    },
+    {
+      "path": "d441-b3/ref-03-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "b8bdb900b2d32dd8f0676b6397c0f6acb6366232256c784f92c5ee0c99fcbe7b"
+    },
+    {
+      "path": "d441-b3/ref-03-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "6054fa87f4b6312c2f9a64a30685e4731bdee0d5357c8b493abf0b43107a0501"
+    },
+    {
+      "path": "d441-b3/ref-12-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "065edd8a5f44d56316de9591559dfedc24dd9cc96f8a1940f6417aa3c0d9a2ab"
+    },
+    {
+      "path": "d441-b3/ref-12-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "8d9c4eb05d179c70d6d68e8ce01772a01d24e7cd958b0100a4a4f00127df6764"
+    },
+    {
+      "path": "d441-b3/ref-12-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "ba3f9f6fd3f07ea304e5da454f9eeb6d3a18b4d845845447944c71d15e6cdac5"
+    },
+    {
+      "path": "d441-b3/ref-12-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "f0c49958700e757f0edf44c8d93947beab166a83b2269fc588950dea50f399e7"
+    },
+    {
+      "path": "d441-b4/editor-apagada.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "be6006362a4c55fdc4f42c1a37e25173c3be7e6cd42d1589c831e08e49af4c16"
+    },
+    {
+      "path": "d441-b4/focus-after-inactive-deletion.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "aebf4649c017a0b4d7c026bb40c8b1648ca09a3f0f1d5d609a96026c4cdb6ba6"
+    },
+    {
+      "path": "d441-b4/ref-09-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "b2fcfb29f0593ff37ba337e71f4caecc7532cd83725388bc359095343f3e542a"
+    },
+    {
+      "path": "d441-b4/ref-09-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "4302b20aec42d95df1223cd1003f0141bcfd37adcaa19b5798e3fdf00188e83a"
+    },
+    {
+      "path": "d441-b4/ref-09-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "cc74c340f087be34ef72c146ea086b1091d93087ff6a6851a52c5577b80602c0"
+    },
+    {
+      "path": "d441-b4/ref-09-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "bcf44b749a90049c153a70d41900422750b30b648d98d7a5ebbc2317f5de43a6"
+    },
+    {
+      "path": "d441-b4/ref-10-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "ab259ac288facb12b6286dd9cba22cc614dcab0c31c8649b3f6ac7dce0a51e86"
+    },
+    {
+      "path": "d441-b4/ref-10-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "177ea63d6a66873314284233a49d266d8f4955c660767beee8bce65bb9cf30bd"
+    },
+    {
+      "path": "d441-b4/ref-10-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "e11b7e382f27097f7629c6b72b2882015a03d5fa983c9f084a0d0e2fdaf326e8"
+    },
+    {
+      "path": "d441-b4/ref-10-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "9f9f0a9613872b2f0df2884d2f0647ad40b353ec713ee382600aab8a4befb824"
+    },
+    {
+      "path": "d441-b4/ref-11-desktop-light.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "c8e8450ba08e25190e0732f50596bf9ceb6030a714edd7d8a3618202f2ca8530"
+    },
+    {
+      "path": "d441-b4/ref-11-mobile-dark.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "703573387bbdd32d56f51e686989109c22016c1664c0f98699c6007bdb1125fd"
+    },
+    {
+      "path": "d441-b4/ref-11-desktop-dark.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "58f9035b27b6e44d5e26ac5ae409bf79e194a67f1c107bb0c6fca8c634b84e42"
+    },
+    {
+      "path": "d441-b4/ref-11-mobile-light.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "b98c07bff6fa2f9fb1423619b5c0911dedb94cd20974b3d9abc8e2270f37ddd4"
+    },
+    {
+      "path": "d441-b4/selection-conflict.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "a0300bae64ce087b1064abcd7848ecfaac544e9956c0f9c1f42219ef7e5df420"
+    },
+    {
+      "path": "d441-b5/desktop-dark-home.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "42c6a7eb2c008c7bd3ac28852cc8e94d87e268f2e97c8d1bb8943a64ac8801d1"
+    },
+    {
+      "path": "d441-b5/desktop-light-home.png",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "sha256": "1e2aec308992c5bcdb4855907c51b46329745ba3be2ee05b8555859e2dfa4319"
+    },
+    {
+      "path": "d441-b5/mobile-dark-draft-guard.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "1f401ac6b4e4f8f0f891f121f16eb4c40e895ba6eb015c2c77934c9e13c732f4"
+    },
+    {
+      "path": "d441-b5/mobile-dark-editor.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "4b1b12d74ca9421a4be9290d22c72043078f208fe534b4b08306cf04692c4f09"
+    },
+    {
+      "path": "d441-b5/mobile-dark-home.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "3911a4770499d5ca1c80cfec31749df30e500c40448b29368c8de673b6982eba"
+    },
+    {
+      "path": "d441-b5/mobile-dark-native-drawer.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "2ae79c6c251fdfad303ac04c5ac20f33a3428ef5f8c0e0b30d33a6eb5a2b827c"
+    },
+    {
+      "path": "d441-b5/mobile-dark-save-conflict.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "8c4feecb52eb0f1dddf20b785dc85f71e88ce8fe21f9dd0154b1d5c39d88c2fd"
+    },
+    {
+      "path": "d441-b5/mobile-dark-selector-guidance.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "43661b004e49e2c1b45032ec90b83a9efc52bcb1652c3d8dadce62f29ee21edd"
+    },
+    {
+      "path": "d441-b5/mobile-light-home.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "b0b116f4742879793c94fb61cfa67e0a218b060b2f90ccc170549d7e485430cc"
+    },
+    {
+      "path": "d441-b5/native-selector-delete.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "8f8616e4284aa9972f1f2d396da901de1a3ec42c33a4920d6fd2e5b28f2abfef"
+    },
+    {
+      "path": "d441-b5/native-selector-rename.png",
+      "dimensions": [
+        390,
+        844
+      ],
+      "sha256": "8d8be166bc7688a6103e3f1ada014d192297292228fae647146336fa5c983d02"
+    }
+  ]
+}

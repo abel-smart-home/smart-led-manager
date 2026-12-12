@@ -1,0 +1,28 @@
+{
+  "lab": "SLM-D441C-Lab",
+  "type": "VM desechable VirtualBox 7.2.0",
+  "haos": "18.4",
+  "supervisor": "2026.12.2",
+  "core": "2026.12.2",
+  "ova_sha256": "e46c3b9bcf437ff56e5905b29e92ebaef4a50dac376eb8d919c29fbcea33b7be",
+  "snapshot_backup": {
+    "type": "TAR interno con Core detenido",
+    "bytes": 8323584,
+    "sha256": "58a2c1aabfdc4e2731f2ea6c79ef7d670e7d3500c3e1f3041298128433430fd6",
+    "config_entry_index_verified": true,
+    "boot_from_restore_verified": true,
+    "archive_retained": false,
+    "missing_from_public_evidence": "El TAR contiene la configuración y autenticación de la cuenta Demo. Se preservan imagen de verificación, huella y pruebas funcionales."
+  },
+  "retirement": {
+    "graceful": true,
+    "unregistered": true,
+    "disk_unregistered_and_removed": true,
+    "fixture_http_server_stopped": true,
+    "ports_closed": [
+      18126,
+      18733
+    ],
+    "original_virtual_machines_preserved": 5
+  }
+}

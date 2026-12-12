@@ -367,6 +367,9 @@ en el árbol de B.5. [Aprobación de CI](design/d441-usability/ci-evidence/owner
 [Validación de B.4](design/d441-usability/b4-evidence/owner-results.md) ·
 [Consolidación de B](design/d441-usability/b-closure.md).
 C parte de 0 de 25 casos integrales con el mismo instalador de B.5.
+La validación posterior documenta 4 de 25 casos completos y 21
+parciales en sus entornos, con recorrido físico y aprobación
+integral pendientes. [Evidencias de C](design/d441-usability/c-evidence/README.md).
 [Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
 [Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
 Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado
