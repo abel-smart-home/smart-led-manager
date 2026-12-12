@@ -359,12 +359,14 @@ B.5. B.4 quedó cerrada sobre `cd11efd`, con 12 de 12 casos en HAOS VirtualBox,
 Core 2026.12.2, y validación visual. El propietario cerró B.5 y
 OBS-NAV-01 sobre `dab1c5e` con 12 de 12 casos, validación visual,
 Chrome móvil y Companion App. B queda consolidada con 56 de 56
-casos en sus cinco candidatos. La intervención independiente de CI
-queda autorizada con el componente congelado en el árbol de B.5.
+casos en sus cinco candidatos. El 12 de diciembre de 2026 el
+propietario cerró la intervención independiente de CI y aceptó
+sus riesgos residuales. Autorizó C con el componente congelado
+en el árbol de B.5. [Aprobación de CI](design/d441-usability/ci-evidence/owner-approval.md).
 [Validación de B.3](design/d441-usability/b3-evidence/owner-results.md) ·
 [Validación de B.4](design/d441-usability/b4-evidence/owner-results.md) ·
 [Consolidación de B](design/d441-usability/b-closure.md).
-C mantiene 0 de 25 casos integrales ejecutados.
+C parte de 0 de 25 casos integrales con el mismo instalador de B.5.
 [Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
 [Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
 Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado

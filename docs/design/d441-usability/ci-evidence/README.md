@@ -13,6 +13,11 @@ frontend. Chromium incluyó los Core instalados 2026.11.3 y
 2026.12.2. Se conservaron Ruff, Hassfest y HACS/Marketplace.
 [Línea base B.5](../b5-evidence/owner-results.md).
 
+El propietario aprobó y cerró la campaña el 12 de diciembre de 2026.
+Aceptó CI-01 y CI-02 como no reproducidas y CI-03 como mitigada en el
+instrumento. Las causas históricas conservan su clasificación.
+[Aprobación y riesgos residuales](owner-approval.md).
+
 - [Comparación de ejecuciones históricas](historical-comparison.md)
 - [Campaña, cambios y dictamen por incidencia](campaign.md)
 - [Huellas de la evidencia conservada](SHA256SUMS.txt)

@@ -1671,3 +1671,12 @@ Las comprobaciones integrales de C permanecen en 0 de 25 y se
 conservan los pendientes físicos históricos.
 [Validación B.5](design/d441-usability/b5-evidence/owner-results.md) ·
 [Consolidación de B](design/d441-usability/b-closure.md).
+
+### Inicio autorizado de D.4.4.1-C
+
+El 12 de diciembre de 2026 Abel cerró la intervención independiente
+de CI, aceptó sus riesgos residuales y autorizó la validación integral
+sobre `dab1c5e`. C parte de 0 de 25 casos. Los resultados de B y
+las comprobaciones físicas anteriores conservan su alcance y su SHA.
+[Aprobación de CI](design/d441-usability/ci-evidence/owner-approval.md) ·
+[Plan original](design/d441-usability/acceptance-criteria.md).

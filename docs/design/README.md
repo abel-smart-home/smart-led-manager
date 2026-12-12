@@ -78,7 +78,8 @@ para selectores, consolidación visual, OBS-NAV-01 y protección de borradores.
 El propietario cerró **B.5** sobre `dab1c5e` y **OBS-NAV-01** con
 12 de 12 casos, validación visual, Chrome móvil y Companion App
 en Core 2026.12.2. B queda consolidada con 56 de 56 casos en sus
-cinco candidatos. La intervención independiente de CI está autorizada.
+cinco candidatos. El propietario cerró la intervención independiente
+de CI, aceptó sus riesgos residuales y autorizó C sobre `dab1c5e`.
 [Cierre de B.5](d441-usability/b5-evidence/owner-results.md) ·
 [Consolidación de B](d441-usability/b-closure.md) ·
-[Intervención independiente de CI](d441-usability/ci-evidence/README.md).
+[Cierre de CI](d441-usability/ci-evidence/owner-approval.md).
