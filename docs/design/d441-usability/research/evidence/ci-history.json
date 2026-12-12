@@ -1,0 +1,221 @@
+[
+  {
+    "id": 147058458435,
+    "run": 47942239565,
+    "name": "browser_update",
+    "result": "failure",
+    "start": "2026-12-07T23:13:43Z",
+    "end": "2026-12-07T23:16:27Z",
+    "phase": [
+      "Reproduce, update, reload, and roll back in one browser profile"
+    ],
+    "lines": [
+      "2026-12-07T23:13:44.9645858Z Current runner version: '2.338.2'",
+      "2026-12-07T23:13:44.9664394Z ##[group]Runner Image Provisioner",
+      "2026-12-07T23:13:44.9665462Z Version: 20261111.635",
+      "2026-12-07T23:13:44.9671315Z ##[group]Runner Image",
+      "2026-12-07T23:13:44.9671954Z Image: ubuntu-26.04",
+      "2026-12-07T23:13:44.9672375Z Version: 20261129.15.1",
+      "2026-12-07T23:13:44.9674553Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-07T23:16:22.4573471Z +   'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/96500.2b35c585f257f035.js'",
+      "2026-12-07T23:16:22.4574747Z     at graph (tests/frontend/ha-upgrade.mjs:165:12)",
+      "2026-12-07T23:16:22.4575504Z     at async tests/frontend/ha-upgrade.mjs:306:20",
+      "2026-12-07T23:16:22.4576338Z     at async withPanelBrowser (tests/frontend/ha-browser-session.mjs:145:5)",
+      "2026-12-07T23:16:22.4577159Z     at async tests/frontend/ha-upgrade.mjs:62:1 {",
+      "2026-12-07T23:16:22.4578424Z     'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/96500.2b35c585f257f035.js'",
+      "2026-12-07T23:16:22.4579708Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147061271065,
+    "run": 47942239565,
+    "name": "browser_update",
+    "result": "failure",
+    "start": "2026-12-07T23:18:31Z",
+    "end": "2026-12-07T23:23:05Z",
+    "phase": [
+      "Reproduce, update, reload, and roll back in one browser profile"
+    ],
+    "lines": [
+      "2026-12-07T23:18:32.9108026Z Current runner version: '2.338.2'",
+      "2026-12-07T23:18:32.9137138Z ##[group]Runner Image Provisioner",
+      "2026-12-07T23:18:32.9138831Z Version: 20261111.635",
+      "2026-12-07T23:18:32.9148031Z ##[group]Runner Image",
+      "2026-12-07T23:18:32.9148631Z Image: ubuntu-26.04",
+      "2026-12-07T23:18:32.9149260Z Version: 20261129.15.1",
+      "2026-12-07T23:18:32.9152157Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-07T23:23:00.0805777Z +   'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/61761.2bfd12ea7919a1b2.js'",
+      "2026-12-07T23:23:00.0808349Z     at graph (tests/frontend/ha-upgrade.mjs:165:12)",
+      "2026-12-07T23:23:00.0809939Z     at async tests/frontend/ha-upgrade.mjs:360:20",
+      "2026-12-07T23:23:00.0811721Z     at async withPanelBrowser (tests/frontend/ha-browser-session.mjs:145:5)",
+      "2026-12-07T23:23:00.0813389Z     at async tests/frontend/ha-upgrade.mjs:62:1 {",
+      "2026-12-07T23:23:00.0817175Z     'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/61761.2bfd12ea7919a1b2.js'",
+      "2026-12-07T23:23:00.0820349Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147162580569,
+    "run": 47972735246,
+    "name": "browser_update",
+    "result": "failure",
+    "start": "2026-12-08T02:40:33Z",
+    "end": "2026-12-08T02:43:10Z",
+    "phase": [
+      "Reproduce, update, reload, and roll back in one browser profile"
+    ],
+    "lines": [
+      "2026-12-08T02:40:33.7151877Z Current runner version: '2.338.2'",
+      "2026-12-08T02:40:33.7176942Z ##[group]Runner Image Provisioner",
+      "2026-12-08T02:40:33.7178177Z Version: 20261111.635",
+      "2026-12-08T02:40:33.7185587Z ##[group]Runner Image",
+      "2026-12-08T02:40:33.7186115Z Image: ubuntu-26.04",
+      "2026-12-08T02:40:33.7186600Z Version: 20261129.15.1",
+      "2026-12-08T02:40:33.7189373Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-08T02:43:07.7985420Z +   'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/74629.9e8b5b8144abd62d.js'",
+      "2026-12-08T02:43:07.7986827Z     at graph (tests/frontend/ha-upgrade.mjs:165:12)",
+      "2026-12-08T02:43:07.7987697Z     at async tests/frontend/ha-upgrade.mjs:306:20",
+      "2026-12-08T02:43:07.7988624Z     at async withPanelBrowser (tests/frontend/ha-browser-session.mjs:145:5)",
+      "2026-12-08T02:43:07.7989804Z     at async tests/frontend/ha-upgrade.mjs:62:1 {",
+      "2026-12-08T02:43:07.7991332Z     'TypeError: Failed to fetch dynamically imported module: http://localhost:8123/frontend_latest/74629.9e8b5b8144abd62d.js'",
+      "2026-12-08T02:43:07.7993034Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147094755458,
+    "run": 47952727662,
+    "name": "browser_update",
+    "result": "failure",
+    "start": "2026-12-08T00:19:53Z",
+    "end": "2026-12-08T00:21:05Z",
+    "phase": [
+      "Reproduce, update, reload, and roll back in one browser profile"
+    ],
+    "lines": [
+      "2026-12-08T00:19:54.5067631Z Current runner version: '2.338.2'",
+      "2026-12-08T00:19:54.5085923Z ##[group]Runner Image Provisioner",
+      "2026-12-08T00:19:54.5087086Z Version: 20261111.635",
+      "2026-12-08T00:19:54.5093048Z ##[group]Runner Image",
+      "2026-12-08T00:19:54.5093498Z Image: ubuntu-26.04",
+      "2026-12-08T00:19:54.5093926Z Version: 20261129.15.1",
+      "2026-12-08T00:19:54.5095926Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-08T00:21:02.1710050Z Error: Timed out waiting for Chromium",
+      "2026-12-08T00:21:02.1710650Z     at waitFor (tests/frontend/ha-browser-session.mjs:18:9)",
+      "2026-12-08T00:21:02.1712738Z     at async withPanelBrowser (tests/frontend/ha-browser-session.mjs:69:18)",
+      "2026-12-08T00:21:02.1713567Z     at async tests/frontend/ha-upgrade.mjs:62:1",
+      "2026-12-08T00:21:02.1714059Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147251720907,
+    "run": 47999751203,
+    "name": "browser",
+    "result": "failure",
+    "start": "2026-12-08T06:08:29Z",
+    "end": "2026-12-08T06:09:40Z",
+    "phase": [
+      "Capture the installed panel"
+    ],
+    "lines": [
+      "2026-12-08T06:08:30.0369342Z Current runner version: '2.338.2'",
+      "2026-12-08T06:08:30.0394853Z ##[group]Runner Image Provisioner",
+      "2026-12-08T06:08:30.0396902Z Version: 20261111.635",
+      "2026-12-08T06:08:30.0405744Z ##[group]Runner Image",
+      "2026-12-08T06:08:30.0406770Z Image: ubuntu-26.04",
+      "2026-12-08T06:08:30.0407330Z Version: 20261129.15.1",
+      "2026-12-08T06:08:30.0410151Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-08T06:09:38.9731472Z Error: Runtime.evaluate: Inspected target navigated or closed",
+      "2026-12-08T06:09:38.9732710Z     at WebSocket.receive (tests/frontend/ha-browser-session.mjs:87:35)",
+      "2026-12-08T06:09:38.9739926Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147254971606,
+    "run": 47999751203,
+    "name": "browser",
+    "result": "failure",
+    "start": "2026-12-08T06:15:40Z",
+    "end": "2026-12-08T06:16:57Z",
+    "phase": [
+      "Capture the installed panel"
+    ],
+    "lines": [
+      "2026-12-08T06:15:41.7457045Z Current runner version: '2.338.2'",
+      "2026-12-08T06:15:41.7478601Z ##[group]Runner Image Provisioner",
+      "2026-12-08T06:15:41.7479920Z Version: 20261111.635",
+      "2026-12-08T06:15:41.7487204Z ##[group]Runner Image",
+      "2026-12-08T06:15:41.7487720Z Image: ubuntu-26.04",
+      "2026-12-08T06:15:41.7488542Z Version: 20261129.15.1",
+      "2026-12-08T06:15:41.7490890Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15",
+      "2026-12-08T06:16:54.3362924Z Error: Runtime.evaluate: Inspected target navigated or closed",
+      "2026-12-08T06:16:54.3363861Z     at WebSocket.receive (tests/frontend/ha-browser-session.mjs:87:35)",
+      "2026-12-08T06:16:54.3370497Z Node.js v24.22.3"
+    ]
+  },
+  {
+    "id": 147251743817,
+    "run": 47999757448,
+    "name": "browser",
+    "result": "success",
+    "start": "2026-12-08T06:08:33Z",
+    "end": "2026-12-08T06:10:57Z",
+    "phase": [],
+    "lines": [
+      "2026-12-08T06:08:34.3477023Z Current runner version: '2.338.2'",
+      "2026-12-08T06:08:34.3501146Z ##[group]Runner Image Provisioner",
+      "2026-12-08T06:08:34.3502384Z Version: 20261111.635",
+      "2026-12-08T06:08:34.3509526Z ##[group]Runner Image",
+      "2026-12-08T06:08:34.3510013Z Image: ubuntu-26.04",
+      "2026-12-08T06:08:34.3510488Z Version: 20261129.15.1",
+      "2026-12-08T06:08:34.3512955Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+    ]
+  },
+  {
+    "id": 147251743809,
+    "run": 47999757448,
+    "name": "browser_update",
+    "result": "success",
+    "start": "2026-12-08T06:08:32Z",
+    "end": "2026-12-08T06:13:00Z",
+    "phase": [],
+    "lines": [
+      "2026-12-08T06:08:33.3898558Z Current runner version: '2.338.2'",
+      "2026-12-08T06:08:33.4012643Z ##[group]Runner Image Provisioner",
+      "2026-12-08T06:08:33.4013891Z Version: 20261111.635",
+      "2026-12-08T06:08:33.4021010Z ##[group]Runner Image",
+      "2026-12-08T06:08:33.4021520Z Image: ubuntu-26.04",
+      "2026-12-08T06:08:33.4021956Z Version: 20261129.15.1",
+      "2026-12-08T06:08:33.4024341Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+    ]
+  },
+  {
+    "id": 147162552602,
+    "run": 47972726728,
+    "name": "browser_update",
+    "result": "success",
+    "start": "2026-12-08T02:40:29Z",
+    "end": "2026-12-08T02:45:49Z",
+    "phase": [],
+    "lines": [
+      "2026-12-08T02:40:29.9181490Z Current runner version: '2.338.2'",
+      "2026-12-08T02:40:29.9208114Z ##[group]Runner Image Provisioner",
+      "2026-12-08T02:40:29.9209639Z Version: 20261111.635",
+      "2026-12-08T02:40:29.9218710Z ##[group]Runner Image",
+      "2026-12-08T02:40:29.9219306Z Image: ubuntu-26.04",
+      "2026-12-08T02:40:29.9219922Z Version: 20261129.15.1",
+      "2026-12-08T02:40:29.9222776Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+    ]
+  },
+  {
+    "id": 147164362189,
+    "run": 47972735246,
+    "name": "browser_update",
+    "result": "success",
+    "start": "2026-12-08T02:44:38Z",
+    "end": "2026-12-08T02:50:04Z",
+    "lines": [
+      "2026-12-08T02:44:39.0778592Z Version: 20261111.635",
+      "2026-12-08T02:44:39.0785486Z Version: 20261129.15.1",
+      "2026-12-08T02:44:39.0787777Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+    ]
+  }
+]

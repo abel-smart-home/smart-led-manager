@@ -1,0 +1,43 @@
+{
+  "stage": "D.4.4.1-B.4",
+  "date": "2026-12-11",
+  "reported_by": "propietario",
+  "environment": "HAOS VirtualBox",
+  "core": "2026.12.2",
+  "sha": "cd11efd739afd33a8e523aa8f5c74d147042f1a1",
+  "component_tree": "71fdbe7968c2499ac09b045eaddc2a74412d5161",
+  "installer": {
+    "name": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.4_cd11efd.zip",
+    "files": 48,
+    "bytes": 546417,
+    "sha256": "1372a04c4b947b2d59f0b75db637ba774a9c50898875e31ff4f3410065d82b83"
+  },
+  "cases": {
+    "B4-01": "approved",
+    "B4-02": "approved",
+    "B4-03": "approved",
+    "B4-04": "approved",
+    "B4-05": "approved",
+    "B4-06": "approved",
+    "B4-07": "approved",
+    "B4-08": "approved",
+    "B4-09": "approved",
+    "B4-10": "approved",
+    "B4-11": "approved",
+    "B4-12": "approved"
+  },
+  "totals": {
+    "approved": 12,
+    "failed": 0,
+    "pending": 0
+  },
+  "visual": "approved",
+  "observation": {
+    "case": "B4-07",
+    "verbatim": "B4-07 como se quedo rojo al terminar el tiempo del aviso, active otro modo de prioridad 20 y cambio sin problemas, solo como dato",
+    "classification": "expected_if_no_other_applicable_intent",
+    "internal_state_verified": false
+  },
+  "physical": "pending_integral_validation",
+  "stage_status": "closed"
+}

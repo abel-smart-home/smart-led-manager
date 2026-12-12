@@ -1,0 +1,79 @@
+{
+  "core": "2026.11.0",
+  "lab": "Core container in isolated VirtualBox",
+  "functionalSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "masked": {
+    "winners": {
+      "light.living_room_rgbww_lights": "manual:light.living_room_rgbww_lights",
+      "light.office_rgbw_lights": "d441_native_mask"
+    },
+    "manual": [
+      {
+        "request_id": "manual:detected:light.office_rgbw_lights",
+        "source": "physical_state_change",
+        "persistent": true,
+        "raw": 37
+      },
+      {
+        "request_id": "manual:light.living_room_rgbww_lights",
+        "source": "manual_action",
+        "persistent": true,
+        "raw": 176
+      },
+      {
+        "request_id": "manual:light.office_rgbw_lights",
+        "source": "manual_action",
+        "persistent": true,
+        "raw": 175
+      }
+    ],
+    "policy": "respect"
+  },
+  "released": {
+    "winners": {
+      "light.living_room_rgbww_lights": "manual:light.living_room_rgbww_lights",
+      "light.office_rgbw_lights": "d441_native_mask"
+    },
+    "manual": [
+      {
+        "request_id": "manual:light.living_room_rgbww_lights",
+        "source": "manual_action",
+        "persistent": true,
+        "raw": 176
+      }
+    ],
+    "policy": "respect"
+  },
+  "unmanagedTarget": "service_validation_error",
+  "afterNotice": {
+    "winners": {
+      "light.living_room_rgbww_lights": "manual:light.living_room_rgbww_lights",
+      "light.office_rgbw_lights": "smart_led_manager:mode:4613e9e7258e45539d83d7e81b1dde27"
+    },
+    "manual": [
+      {
+        "request_id": "manual:light.living_room_rgbww_lights",
+        "source": "manual_action",
+        "persistent": true,
+        "raw": 176
+      }
+    ],
+    "policy": "respect"
+  },
+  "afterReload": {
+    "winners": {
+      "light.living_room_rgbww_lights": "manual:light.living_room_rgbww_lights",
+      "light.office_rgbw_lights": "smart_led_manager:mode:4613e9e7258e45539d83d7e81b1dde27"
+    },
+    "manual": [
+      {
+        "request_id": "manual:light.living_room_rgbww_lights",
+        "source": "manual_action",
+        "persistent": true,
+        "raw": 176
+      }
+    ],
+    "policy": "respect"
+  },
+  "pass": true
+}

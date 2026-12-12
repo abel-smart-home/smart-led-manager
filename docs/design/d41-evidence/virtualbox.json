@@ -1,0 +1,177 @@
+{
+  "platform": "VirtualBox independiente, HAOS 18.4, Core 2026.11.3",
+  "component": "f49def6ca81fae05d1a665a49a5f3fc57580bb96",
+  "configBeganEmpty": true,
+  "sections": {
+    "cleanInstall": {
+      "fiveTiles": true,
+      "keyboardFocus": true,
+      "authorized": [
+        "light.office_rgbw_lights",
+        "light.living_room_rgbww_lights"
+      ],
+      "unmanaged": "light.ceiling_lights",
+      "emptyCatalog": true,
+      "profileNew": true
+    },
+    "m10": {
+      "original": {
+        "mode_id": "ac29cd1857dd4d82a4cbbc18e531eb39",
+        "unique_id": "01M9161PTVRY1EFCXXARS38MYE_mode_ac29cd1857dd4d82a4cbbc18e531eb39",
+        "entity_id": "switch.sala_d41_cine_prueba_d41_b",
+        "name": "Mi Cine D41",
+        "aliases": [
+          "Alias privado D41"
+        ]
+      },
+      "retainedThroughDisableAndEnable": true,
+      "removedAfterRestart": true,
+      "sameName": {
+        "mode_id": "84cbe53048e94256b783ef22d6cd001e",
+        "unique_id": "01M9161PTVRY1EFCXXARS38MYE_mode_84cbe53048e94256b783ef22d6cd001e",
+        "entity_id": "switch.sala_d41_cine_prueba_d41_b"
+      },
+      "savedScriptKeepsOriginalAndFailsControlled": true,
+      "modeWithoutSwitchDeleted": true
+    },
+    "m15": {
+      "rejections": [
+        "missing",
+        "outside",
+        "otherDomain",
+        "cycle",
+        "crossZone",
+        "nonexistentMode",
+        "serviceOutside",
+        "serviceOtherDomain",
+        "websocketMissingAuthorization"
+      ],
+      "nestedDeduplicated": true,
+      "changedMembershipRejected": true,
+      "unmanaged": "light.ceiling_lights"
+    },
+    "stability": {
+      "modeSelections": 24,
+      "reloadsDuringAnimation": 3,
+      "orders": 9,
+      "minimumObservedMs": 751,
+      "configuredMs": 750,
+      "endedOff": true,
+      "retainedPausedSeconds": 2.987,
+      "otherZoneUnchanged": true
+    },
+    "reinstallation": {
+      "persistedThroughCoreRestart": true,
+      "entryRemoved": true,
+      "entryRecreatedWithNewID": true,
+      "catalogEmpty": true,
+      "browserExceptions": [
+        {
+          "text": "Uncaught (in promise)",
+          "reason": "TypeError: Cannot read properties of null (reading '_panel_custom')",
+          "url": "http://localhost:18135/frontend_latest/31484.2259aeb9b62bfefd.js"
+        }
+      ]
+    },
+    "d31Update": {
+      "from": "f49def6ca81fae05d1a665a49a5f3fc57580bb96",
+      "to": "51256f5d3ad8d696c85be5972f0da5e6f8863486",
+      "sameBrowserProfile": true,
+      "subjects": [
+        "luces",
+        "zonas",
+        "reglas",
+        "modos seleccionados",
+        "IDs",
+        "interruptores",
+        "personalizaciones",
+        "scripts",
+        "recuperación",
+        "avisos",
+        "preferencias del panel"
+      ],
+      "switches": {
+        "before": "switch.persistencia_d41_apagado_d41",
+        "after": "switch.persistencia_d41_apagado_d41"
+      },
+      "entryId": "01M916792CV5HAQECX9CHBF0XJ",
+      "offModeId": "7e4648961e6948f9a5f3b9c1e14def29"
+    },
+    "m15Native": {
+      "validation": "light_not_available",
+      "authorizedUnchanged": true
+    },
+    "recoveryVariants": {
+      "disabledNoReassert": true,
+      "enabledAppliesOff": true,
+      "verificationEnabled": true,
+      "peerUnaffected": true
+    },
+    "absoluteExpiry": {
+      "pauseBalance": 2.988,
+      "absoluteDeadlineObserved": true,
+      "noticeDidNotResume": true,
+      "errors": []
+    },
+    "storageVm": [
+      {
+        "phase": "missing",
+        "entryState": "loaded",
+        "requests": [],
+        "diagnostic": null
+      },
+      {
+        "phase": "empty",
+        "entryState": "loaded",
+        "requests": [],
+        "diagnostic": null
+      },
+      {
+        "phase": "invalid",
+        "entryState": "loaded",
+        "requests": [],
+        "diagnostic": null
+      },
+      {
+        "phase": "truncated",
+        "entryState": "loaded",
+        "requests": [],
+        "diagnostic": null
+      },
+      {
+        "phase": "shape",
+        "entryState": "setup_error",
+        "setupErrorTranslationKey": "invalid_storage_format",
+        "actionRejected": true
+      },
+      {
+        "phase": "mixed",
+        "entryState": "loaded",
+        "requests": [
+          "d41_store_safe"
+        ],
+        "diagnostic": {
+          "kind": "invalid_storage"
+        }
+      },
+      {
+        "phase": "restore",
+        "entryState": "loaded",
+        "requests": [
+          "smart_led_manager:mode:7e4648961e6948f9a5f3b9c1e14def29",
+          "smart_led_manager:mode:b77064e686fa4bf69bbf3377a92aaae6"
+        ],
+        "diagnostic": null
+      }
+    ],
+    "quarantine": {
+      "filesObserved": 3,
+      "phaseNames": [
+        "empty",
+        "invalid",
+        "truncated"
+      ],
+      "containsOnlyStoreForTestEntry": true
+    }
+  }
+}

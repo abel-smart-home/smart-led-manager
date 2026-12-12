@@ -1,0 +1,33 @@
+# UX-04 · Eliminar modos desde el listado
+
+## Ruta y garantías actuales
+
+- `modeGroups` muestra Activar/Desactivar y Editar. Los botones `data-admin-delete` existen en el editor de modos/zonas. Su manejador lee `this._adminDraft`, llama a `window.confirm` y utiliza el ID de botón. Desde listado `_adminDraft` puede estar vacío, así que copiar el atributo podría enviar el borrado a la ruta incorrecta.
+- `_mutate` elige WebSocket por tipo, incluye `entry_id`, revisión, `mutation_id`, operación e `item_id`. La ruta `smart_led_manager/admin/mutate` es administrativa. `_async_send_editor_mutation` valida recibo/fingerprint, entrada lista y revisión bajo lock; valida de nuevo tras preparar. `_async_prepare_admin_edit` solo borra por `mode_id`, con `mode_not_found` si falta. Aceptar opciones con `async_update_entry` entrega un recibo, no demuestra que el runtime aplicó la revisión ni la durabilidad tras caída abrupta.
+- El panel consulta estado, recibo y catálogo para reconciliar una respuesta perdida. `_canWrite` y la revisión son complementarios. No emitir una segunda mutación automática con otro identificador. Ante error rechazar el borrado visual optimista; si es incierto releer recibo/configuración y solo confirmar si coincide la revisión aplicada y desapareció el ID. Si el usuario perdió la respuesta y otro cliente lo borró, decir «el modo ya no está disponible» y actualizar.
+- Options Flow `async_step_delete_mode` hace el mismo filtro por ID sobre las definiciones y sigue su protección de revisión. En recarga, `ModeManager.reconcile_requests` descarta la solicitud interna huérfana y conserva selecciones válidas y otras solicitudes duraderas. `async_reconcile_registries` limpia solo filas propias cuyo modo desapareció, incluso si tuvo interruptor opcional. El script, la automatización y la rutina externa no se modifican. El puente puede conservar temporalmente referencias desactualizadas y no hay detección completa de dependencias Matter/Alexa.
+
+[Tarjetas y editor](../../../../custom_components/smart_led_manager/frontend/admin-views.mjs#L359) · [Manejador del panel](../../../../custom_components/smart_led_manager/frontend/visual-editor-panel.mjs#L1843) · [Recibos](../../../../custom_components/smart_led_manager/visual_editor.py#L1018) · [Reconciliación](../../../../custom_components/smart_led_manager/modules/modes.py#L364) · [Registro de entidades](../../../../custom_components/smart_led_manager/registry.py#L65).
+
+## Evidencias y límite del traspaso
+
+| Escenario | Hallazgo |
+|---|---|
+| Modo Apagada, seleccionado y desplazado | La sonda ejecutó la preparación actual del borrado y reinició el coordinador con la revisión resultante y el mismo Store. Desaparecieron solo el modo A de Store y RAM y su selección. Modo B y su manual siguieron vigentes. Invocar el ID A devolvió `mode_not_found`. |
+| Aviso guardado compatible | Conservó el identificador, la hora de activación y el vencimiento mediante el traspaso autorizado de configuración. |
+| Aviso ad hoc `smart_led_manager.notify` no persistente, de prioridad más alta | **El aviso vigente desapareció en la recarga.** La sonda reprodujo el cambio de ganador. `_transient_definition` excluye acciones ad hoc sin definición de catálogo, y `initialize` solo restaura duraderas. Es un límite existente de D.2, relevante si «un aviso prioritario vigente» incluye este tipo durante el borrado. |
+| Inactivo o interruptor opcional | Filtrado por ID y política de registro corroborados en código y pruebas existentes; queda por repetir el recorrido completo, con una entidad opcional propia y otra de control. |
+| Modo referenciado, renombre/baja y otros clientes | Scripts/automatizaciones por ID no se reasignan ni modifican. Para dependencias de interruptor puede advertirse sobre `entity_id` y alias sin prometer identificación exhaustiva. Conflicto, fallo al escribir opciones y recarga a mitad necesitan sesión real y evidencia de recibo. |
+
+No suponer que todo aviso temporal se conserva. Debe acordarse si UX-04 exige continuidad también con `notify` ad hoc y otras solicitudes no transferibles. Opciones a estudiar: delimitar y explicar lo que D.2 garantiza, o diseñar un cambio acotado de aplicación en caliente/traspaso aprobado, con pruebas de entidades, plazos y permisos. Evitar confirmación o afirmación de cumplimiento general antes de esa decisión. Un bloqueo solo mientras haya una solicitud no transferible requeriría aprobación UX y guardia backend, porque una lectura UI puede quedar antigua. [Sonda y traspaso](evidence/core-2026.11.2.json) · [Límite en coordinador](../../../../custom_components/smart_led_manager/coordinator.py#L653).
+
+## Estrategia de foco propuesta
+
+La maqueta intacta abrió con foco en `cancelDialog` y lo dejó en `BODY` tras confirmar el borrado de «Cine». La sonda Chrome repitió el resultado. El contrato prevalece y D441-21 sigue pendiente. [Captura de la maqueta](evidence/prototype-focus-dialog.png) · [Traza local](evidence/cdp-local.json).
+
+1. Usar un diálogo real compartido por listado/editor, con título, nombre y zona, advertencia de dependencias, indicación específica si seleccionado y botones Cancelar y Eliminar. Guardar origen por ID y acción; foco visible inicial en Cancelar, Escape cancela mientras no exista una mutación confirmada.
+2. Al cancelar, localizar nuevamente el origen por rol/ID, porque un render del shadow root puede reemplazar el nodo. Si desapareció por concurrencia, aplicar la política de destino lógico sin intentar enfocarlo.
+3. Al completar el backend y renderizar el listado, enfocar el control equivalente de la siguiente tarjeta visible en la zona, la anterior si no hay siguiente, o Nuevo modo si ya no hay tarjetas pertinentes. Desde editor usar el modo en el orden previo al borrado para calcular el destino. Si ningún botón está disponible durante recarga, conservar contexto y adoptar un encabezado enfocable o esperar al estado listo con un orden determinista.
+4. En conflicto o error mantener contexto con texto anunciado y una acción de actualización; no perder el foco en `body` ni permitir que Escape o doble clic dispare otro envío. Confirmar explícitamente otra vez con nombre, zona, estado y revisión leídos de nuevo.
+
+El mínimo para **D441-17–21** depende de DEC-D441-09 y 10. Compartir diálogo y confirmación, pasar `kind: mode` de forma explícita y usar mutación vigente donde preserve el contrato. Probar modo inactivo, activo, bajo ambos tipos de avisos, Apagada, dos zonas, interruptor opcional, conflictos de dos clientes, repetición consciente, Escape, teclado y capturas realistas. Mantener dependencias externas intactas.
