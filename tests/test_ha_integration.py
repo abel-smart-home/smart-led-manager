@@ -1252,6 +1252,83 @@ async def test_b4_handoff_survives_an_intermediate_revision_and_does_not_expand_
     assert not await runtime.storage.async_load()
 
 
+@pytest.mark.parametrize("scenario", ["masked", "expired", "collision", "failed"])
+async def test_b4_handoff_does_not_revive_or_overwrite_ad_hoc_notices(hass, scenario) -> None:
+    target = "light.strip"
+    hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    colors = []
+
+    async def record(call):
+        colors.append(tuple(call.data["rgb_color"]))
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [target]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    old = entry.runtime_data
+    await hass.services.async_call(DOMAIN, SERVICE_NOTIFY, {
+        "request_id": "notice", "targets": [target], "duration": 60,
+        "rgb_color": [200, 40, 30], "priority": 80,
+    }, blocking=True)
+    notice = await old.engine.async_winner(target)
+    newer = Request(
+        request_id="notice" if scenario == "collision" else "mask",
+        source="test",
+        module="scene",
+        name="Current winner",
+        targets=frozenset({target}),
+        priority=90,
+        command=LightCommand(color=(20, 40, 200)),
+        persistent=True,
+    )
+    if scenario == "masked":
+        await old.async_submit(newer)
+        assert await old.engine.async_winner(target) == newer
+    initialize = SmartLEDCoordinator.async_initialize
+    restore_run = SmartLEDCoordinator._async_restore_transient_run
+
+    async def initialize_successor(runtime, *, defer_dispatch=False):
+        if scenario == "failed":
+            raise RuntimeError("B.4 fixture cannot initialize")
+        await initialize(runtime, defer_dispatch=defer_dispatch)
+        if scenario == "collision":
+            await runtime.async_submit(newer)
+
+    async def restore_successor(runtime, item):
+        if scenario == "expired":
+            with patch("custom_components.smart_led_manager.coordinator.utc_now",
+                       return_value=notice.expires_at + timedelta(seconds=1)):
+                await restore_run(runtime, item)
+        else:
+            await restore_run(runtime, item)
+
+    before = len(colors)
+    with (
+        patch.object(SmartLEDCoordinator, "async_initialize", initialize_successor),
+        patch.object(
+            SmartLEDCoordinator, "_async_restore_transient_run",
+            autospec=True, side_effect=restore_successor,
+        ) as restore,
+    ):
+        hass.config_entries.async_update_entry(entry, options={CONF_SHOW_SIDEBAR: False})
+        await hass.async_block_till_done()
+        assert restore.await_count == (0 if scenario == "failed" else 1)
+    if scenario == "failed":
+        assert entry.entry_id not in hass.data[DOMAIN]["entries"]
+        assert await hass.config_entries.async_reload(entry.entry_id)
+    new = entry.runtime_data
+    assert old is not new
+    assert (200, 40, 30) not in colors[before:]
+    if scenario in {"collision", "masked"}:
+        assert await new.engine.async_winner(target) == newer
+        if scenario == "masked":
+            await new.async_cancel(newer.request_id)
+            assert await new.engine.async_winner(target) == notice
+    else:
+        assert await new.engine.async_winner(target) is None
+    assert notice.to_dict() not in await new.storage.async_load()
+
+
 async def test_native_event_options_write_the_shared_temporal_policy(hass) -> None:
     target = "light.strip"
     entry = MockConfigEntry(
@@ -1672,7 +1749,7 @@ async def test_admin_center_reuses_config_entry_and_exclusive_mode_engine(
     )
     assert cleared["result"]["status"][zone_id]["selected_mode_id"] is None
     for mode in (first, second):
-        await mutate("mode", "delete", item_id=mode["mode_id"])
+        await mutate("mode", "delete", item_id=mode["mode_id"], selected=False)
     await mutate("zone", "delete", item_id=zone_id)
     assert (await cmd("get"))["result"]["admin"]["zones"] == []
     await client.close()

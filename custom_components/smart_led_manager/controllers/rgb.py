@@ -244,7 +244,10 @@ class RGBLightController:
         if state is None or state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
             return True  # Ordinary recovery revalidates when the device reports back.
         try:
-            self._build_service_call(target, state, _Desired(command, True, None))
+            self._build_service_call(
+                target, state,
+                _Desired(command, allow_turn_on=True, expires_at=None, animated=False),
+            )
         except UnsupportedLightCommandError:
             return False
         return True

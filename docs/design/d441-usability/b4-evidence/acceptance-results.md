@@ -21,3 +21,9 @@ Los resultados instalados de Chromium, sus capturas y las trazas de
 ambos avisos se adjuntan al trabajo del PR. La validación física,
 OBS-NAV-01 y los 25 casos integrales conservan su alcance.
 [PR #3](https://github.com/abel-smart-home/smart-led-manager/pull/3).
+
+La primera matriz Linux (`3a240a7`, trabajo `Test`) detectó una
+proyección incompleta del comando al restaurar los avisos y una llamada
+histórica de prueba sin la precondición de selección. Se completó la
+proyección y se actualizó esa llamada conservando sus aserciones.
+[Primera ejecución](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48919984726).
