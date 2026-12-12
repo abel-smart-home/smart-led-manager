@@ -938,6 +938,6 @@ await withPanelBrowser({
   await checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
   await checkModeDeletion({ api, run, send, ws, mutate, saveAdmin, openPanel, a: office, zone: nightZone, output });
   await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone: nightZone, light: office, output });
-  await checkSelectorRefresh({ api, run, send, entryId, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
+  await checkSelectorRefresh({ api, run, send, entryId, profile, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
 });
 await checkB5Core(chrome, output);

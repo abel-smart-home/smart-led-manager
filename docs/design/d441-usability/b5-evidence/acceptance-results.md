@@ -43,3 +43,10 @@ el recorrido de Diagnóstico detectó desbordamiento horizontal. Su
 aserción se conserva con el ancho y los elementos de diagnóstico.
 [Salida confirmada en el navegador](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932279998/job/150497197161) ·
 [Desbordamiento observado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932285017/job/150497214642).
+
+En `e33eaf8`, Chromium verificó el cajón lateral, el teclado, el foco,
+el conflicto, el descarte y la salida tras guardar en Core 2026.11.3.
+El instrumento de selectores perdió el acceso por nombre a la segunda
+pestaña. El recorrido siguiente la controla por su identificador de
+DevTools y conserva la autenticación en el mismo perfil.
+[Recorrido instalado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932762669/job/150498798414).

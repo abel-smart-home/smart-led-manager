@@ -32,7 +32,7 @@ export async function checkB5Core(chrome, output) {
       assert.equal((await api("/api/config")).version, version);
       await waitFor(async () => (await api("/api/states")).some((state) => state.entity_id === light), "official Demo light", 90);
       return [light];
-    }}, async ({ api, run, send, entryId, panelUrl }) => {
+    }}, async ({ api, run, send, entryId, panelUrl, profile }) => {
       const ws = (type, fields = {}) => run(`document.querySelector('home-assistant').hass.callWS(${JSON.stringify({
         type: `smart_led_manager/${type}`, entry_id: entryId, ...fields,
       })})`);
@@ -58,7 +58,7 @@ export async function checkB5Core(chrome, output) {
       const zone = await saveAdmin("zone", {name: "Oficina Demo B.5", targets: [light]});
       const evidence = join(output, `core-${version}`);
       await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone, light, output: evidence });
-      await checkSelectorRefresh({ api, run, send, entryId, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone, light, output: evidence });
+      await checkSelectorRefresh({ api, run, send, entryId, profile, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone, light, output: evidence });
     });
   } finally {
     if (container) docker("rm", "--force", container);
