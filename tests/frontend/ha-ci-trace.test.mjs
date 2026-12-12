@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { reportFailure } from "./ha-browser-session.mjs";
 import { createCiTrace, diagnosticPath, withCiTrace } from "./ha-ci-trace.mjs";
 
 test("CI traces correlate safe native requests, failures and cache origin without storing credentials", async (t) => {
@@ -47,4 +48,33 @@ test("failed trace publication preserves the original failure", async (t) => {
   t.after(() => rm(dir, { recursive: true, force: true }));
   const error = new Error("scenario's original failure");
   await assert.rejects(withCiTrace(dir, async () => { throw error; }), (thrown) => thrown === error);
+});
+
+test("a diagnostic read in a lost context cannot replace the original failure", async () => {
+  const original = new Error("expected route never rendered");
+  await assert.rejects(reportFailure(original, "route diagnostics", async () => {
+    throw new Error("Inspected target navigated or closed");
+  }), (thrown) => thrown === original);
+});
+
+test("polling preserves startup milestones, health transitions and their timing", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "slm-ci-trace-test-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "trace.json");
+  const trace = createCiTrace(file);
+  trace.note("chromium.launch", {}, true);
+  trace.phase("before restart");
+  for (let i = 0; i < 600; i++) trace.coreHttp("/api/config", undefined, i);
+  trace.coreHttp("/api/config", 503, 15);
+  trace.coreHttp("/api/config", 503, 16);
+  trace.coreHttp("/api/config", 200, 21);
+  trace.phase("after restart");
+  trace.coreHttp("/api/config", 200, 23);
+  await trace.flush();
+  const { milestones, dropped } = JSON.parse(await readFile(file, "utf8"));
+  assert.equal(dropped, 0);
+  assert.equal(milestones[0].event, "chromium.launch");
+  assert.deepEqual(milestones.filter((x) => x.path === "/api/config").map((x) => [x.phase, x.status, x.duration]), [
+    ["before restart", undefined, 0], ["before restart", 503, 15], ["before restart", 200, 21], ["after restart", 200, 23],
+  ]);
 });

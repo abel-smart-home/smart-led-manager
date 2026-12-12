@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { waitFor } from "./ha-browser-session.mjs";
+import { reportFailure, waitFor } from "./ha-browser-session.mjs";
 
 export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone, light, output }) {
   const folder = join(output, "d441-b5");
@@ -91,10 +91,9 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
       return button.matches(':focus');
     })()`), "keyboard focus on the Home Assistant menu control");
   } catch (error) {
-    console.error("B.5 initial focus diagnostics", await run(`({active: document.activeElement?.tagName,
+    await reportFailure(error, "B.5 initial focus diagnostics", () => run(`({active: document.activeElement?.tagName,
       underFocus: panel()?.shadowRoot.activeElement?.tagName, bodyFocus: document.hasFocus(),
       drawerOpen: ${nativeDrawer}?.open, appModal: Boolean(deepFind('dialog:modal'))})`));
-    throw error;
   }
   const space = { key: " ", code: "Space", windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 };
   await send("Input.dispatchKeyEvent", { type: "keyDown", ...space, text: " ", unmodifiedText: " " });
@@ -102,12 +101,11 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   try {
     await waitFor(drawer, "the real Home Assistant drawer opens by keyboard");
   } catch (error) {
-    console.error("B.5 keyboard diagnostics", await run(`(() => {
+    await reportFailure(error, "B.5 keyboard diagnostics", () => run(`(() => {
       const main = deepFind('home-assistant-main');
       return {events: window.b5MenuEvents, focus: pick('${menu}')?.matches(':focus'), narrow: main?.narrow,
         drawer: main?.shadowRoot.querySelector('ha-drawer')?.open, active: document.activeElement?.tagName};
     })()`));
-    throw error;
   }
   assert.equal(await run("window.b5MenuEvents"), 1);
   await shot("mobile-dark-native-drawer");
@@ -154,10 +152,9 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   try {
     await waitFor(onMap, "discarded draft allows departure");
   } catch (error) {
-    console.error("B.5 discard diagnostics", await run(`({ path: location.pathname, view: panel()?._view,
+    await reportFailure(error, "B.5 discard diagnostics", () => run(`({ path: location.pathname, view: panel()?._view,
       hasDraft: Boolean(panel()?._draft), dirty: panel()?._dirty(), dialog: panel()?._exitView,
       destination: panel()?._externalExit?.path, native: typeof panel()?.closest('ha-panel-custom')?.navigate })`));
-    throw error;
   }
   await returnToHome();
 

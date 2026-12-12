@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { waitFor } from "./ha-browser-session.mjs";
+import { reportFailure, waitFor } from "./ha-browser-session.mjs";
 
 // Uses the same installed Core and native frontend as the other browser checks.
 export async function checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a, b, c, mode, output }) {
@@ -70,11 +70,13 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       await waitFor(() => run(`!pick(${JSON.stringify(release)}) &&
         pick(${JSON.stringify(card)})?.closest('article').textContent.includes('liberado correctamente')`), "confirmed manual release");
     } catch (error) {
-      const current = await state();
-      const visible = await run(`({ busy: panel()._diagBusy, feedback: panel()._manualFeedback.get(${JSON.stringify(a)}),
-        activeElement: panel().shadowRoot.activeElement?.tagName,
-        button: pick(${JSON.stringify(release)})?.textContent.trim() })`);
-      throw Error(`Manual release check failed: ${JSON.stringify({ winner: current.winners[a], visible })}`, { cause: error });
+      await reportFailure(error, "Manual release diagnostics", async () => {
+        const current = await state();
+        const visible = await run(`({ busy: panel()._diagBusy, feedback: panel()._manualFeedback.get(${JSON.stringify(a)}),
+          activeElement: panel().shadowRoot.activeElement?.tagName,
+          button: pick(${JSON.stringify(release)})?.textContent.trim() })`);
+        return { winner: current.winners[a], visible };
+      });
     }
   }
   async function advanceKeyboard() {

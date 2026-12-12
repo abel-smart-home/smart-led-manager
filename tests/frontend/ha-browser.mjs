@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
+import { reportFailure, waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
 import { checkPanelBrightness } from "./ha-panel-brightness.mjs";
 import { checkNativeBrightness } from "./ha-native-brightness.mjs";
 import { checkManualRelease } from "./ha-manual-release.mjs";
@@ -118,10 +118,9 @@ async function runBrowser(trace) {
       try {
         await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the installed panel", 40);
       } catch (error) {
-        console.log(await run(`({path: location.pathname, ready: document.readyState,
+        await reportFailure(error, "Installed panel diagnostics", () => run(`({path: location.pathname, ready: document.readyState,
           tags: Array.from(document.body.children, (element) => element.tagName),
           panelRegistered: !!customElements.get('smart-led-manager-visual-editor')})`));
-        throw error;
       }
       if (view !== "home") await run("click('[data-rules]')");
       if (view === "smartRules" || view === "notifications") {

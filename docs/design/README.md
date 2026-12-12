@@ -80,4 +80,5 @@ El propietario cerró **B.5** sobre `dab1c5e` y **OBS-NAV-01** con
 en Core 2026.12.2. B queda consolidada con 56 de 56 casos en sus
 cinco candidatos. La intervención independiente de CI está autorizada.
 [Cierre de B.5](d441-usability/b5-evidence/owner-results.md) ·
-[Consolidación de B](d441-usability/b-closure.md).
+[Consolidación de B](d441-usability/b-closure.md) ·
+[Intervención independiente de CI](d441-usability/ci-evidence/README.md).

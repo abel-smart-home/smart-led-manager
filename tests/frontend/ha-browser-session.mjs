@@ -15,6 +15,12 @@ export async function waitFor(check, label, seconds = 20) {
   throw Error("Timed out waiting for " + label);
 }
 
+export async function reportFailure(error, label, inspect) {
+  try { console.error(label, await inspect()); }
+  catch { console.error(label + " unavailable in the current browser context"); }
+  throw error;
+}
+
 export async function withPanelBrowser({ chrome, origin, prepare, onEvent, trace }, exercise) {
   const client = origin + "/";
   const username = "visual-test";
@@ -27,12 +33,10 @@ export async function withPanelBrowser({ chrome, origin, prepare, onEvent, trace
     const start = performance.now();
     try {
       const response = await fetch(origin + path, options);
-      if (health) trace.note("core.http", { path: safePath, status: response.status,
-        duration: Math.round(performance.now() - start) }, true);
+      if (health) trace.coreHttp(safePath, response.status, Math.round(performance.now() - start));
       return response;
     } catch (error) {
-      if (health) trace.note("core.http-unavailable", { path: safePath,
-        duration: Math.round(performance.now() - start) }, true);
+      if (health) trace.coreHttp(safePath, undefined, Math.round(performance.now() - start));
       throw error;
     }
   }

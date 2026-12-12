@@ -36,6 +36,7 @@ const env = (name) => /^[\w.-]{1,96}$/.test(process.env[name] ?? "") ? process.e
 
 export function createCiTrace(file) {
   const started = performance.now(), milestones = [], recent = [], firstFailures = new Map(), requests = new Map();
+  const health = new Map();
   let phase = "initial", dropped = 0;
   function note(event, fields = {}, important = false) {
     const destination = important ? milestones : recent;
@@ -104,8 +105,17 @@ export function createCiTrace(file) {
     }
   }
   return {
-    phase(name) { phase = name; note("phase", {}, true); },
+    phase(name) {
+      phase = name;
+      health.clear();
+      note("phase", {}, true);
+    },
     note, failure, event,
+    coreHttp(path, status, duration) {
+      if (health.has(path) && health.get(path) === status) return;
+      health.set(path, status);
+      note(status === undefined ? "core.http-unavailable" : "core.http", { path, status, duration }, true);
+    },
     executable(chrome) {
       // Preserve system paths used on hosted runners, omit private profile paths.
       return /^(?:\/(?:usr\/bin|opt\/google\/chrome)\/|[A-Z]:[\\/]Program Files(?: \(x86\))?[\\/])[\w .\\/()-]+$/i.test(chrome)
