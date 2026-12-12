@@ -125,8 +125,17 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   await waitFor(drawer, "drawer before deliberate discard");
   await sidebar("map");
   await ready(exit);
+  const destination = await run("panel()._externalExit?.path");
+  assert.equal(destination, "/map");
   await click("[data-exit-discard]");
-  await waitFor(() => run("location.pathname === '/map'"), "discarded draft allows departure");
+  try {
+    await waitFor(() => run("location.pathname === '/map'"), "discarded draft allows departure");
+  } catch (error) {
+    console.error("B.5 discard diagnostics", await run(`({ path: location.pathname, view: panel()?._view,
+      hasDraft: Boolean(panel()?._draft), dirty: panel()?._dirty(), dialog: panel()?._exitView,
+      destination: panel()?._externalExit?.path, native: typeof panel()?.closest('ha-panel-custom')?.navigate })`));
+    throw error;
+  }
   await returnToHome();
 
   await editMode();

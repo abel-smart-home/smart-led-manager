@@ -907,6 +907,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _goHome(button) { this._requestExit("home", button); }
 
+  _toggleHaMenu(open) {
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu", { detail: { open }, bubbles: true, composed: true }));
+  }
+
   _protectNavigation(event) {
     if (!this._atPanel() || !event.cancelable || !event.destination?.sameDocument ||
         !this._dirty() || this._saving || this._pendingMutation || this._modeDelete) return;
@@ -914,6 +918,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (target.origin !== window.location.origin || target.pathname === PANEL_PATH) return;
     event.preventDefault();
     if (this._exitView) return;
+    if (this._showHaMenu()) this._toggleHaMenu(false);
     this._externalExit = {
       path: target.pathname + target.search + target.hash,
       key: event.navigationType === "traverse" ? event.destination.key : undefined,
@@ -931,8 +936,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (!this._atPanel()) return;
     if (key) {
       const destination = window.navigation.entries().find((entry) => entry.key === key);
-      if (destination) {
-        window.history.go(destination.index - window.navigation.currentEntry.index);
+      const step = destination?.index - window.navigation.currentEntry.index;
+      if (Number.isInteger(step) && step !== 0) {
+        window.history.go(step);
         return;
       }
     }
@@ -980,7 +986,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._resetControls();
     this._invalidatePreviews();
     if (!this._pendingMutation) this._error = undefined;
-    if (external) this._resumeExternalNavigation(external);
+    if (external) {
+      this.shadowRoot.querySelector("[data-exit-dialog][open]")?.close();
+      this._resumeExternalNavigation(external);
+    }
   }
 
   _closeExit(save = false) {
@@ -1595,9 +1604,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     *{box-sizing:border-box}main{max-width:1120px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
     h1{margin:0 0 6px;font-size:28px}h2{margin:0;font-size:20px}h3{margin:0 0 14px;font-size:16px}.muted{color:var(--secondary-text-color)}
     .identity,.toolbar,.actions,.row,.rule-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.identity{gap:16px;margin-bottom:22px}.icon{font-size:30px;background:var(--primary-color);color:var(--text-primary-color);padding:12px;border-radius:14px}.version,.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--secondary-background-color);font-size:12px}.badge.on{color:var(--success-color)}
-    .slm-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}.slm-nav-start{display:flex;gap:8px;align-items:start}.slm-nav-home{grid-column:3;display:inline-flex;align-items:center;gap:6px}.slm-nav-home svg{width:17px;height:17px}.slm-nav-actions{display:flex;gap:8px;flex-wrap:wrap}.slm-nav-actions [data-create]{margin-inline-start:auto}.slm-navigation>button,.slm-nav-start>button{min-height:44px}
+    .slm-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}.slm-nav-start{display:flex;gap:8px;align-items:start;min-inline-size:0;flex-wrap:wrap}.slm-nav-home{grid-column:3;display:inline-flex;align-items:center;gap:6px}.slm-nav-home svg{width:17px;height:17px}.slm-nav-actions{display:flex;gap:8px;flex-wrap:wrap}.slm-nav-actions [data-create]{margin-inline-start:auto}.slm-navigation>button,.slm-nav-start>button{min-height:44px}
     .slm-ha-menu{inline-size:44px;min-inline-size:44px;min-block-size:44px;display:inline-grid;place-items:center;padding:0;color:var(--primary-text-color);border-radius:9px}.slm-ha-menu svg{inline-size:22px;block-size:22px}.slm-ha-menu:focus-visible{outline:3px solid var(--primary-color);outline-offset:2px}
-    @media(max-width:520px){.slm-navigation{grid-template-columns:1fr auto}.slm-nav-start{justify-self:start}.slm-nav-home{grid-column:2;grid-row:1}.slm-nav-actions{grid-column:1/-1;grid-row:2}}
+    @media(max-width:520px){.slm-navigation{grid-template-columns:minmax(0,1fr) auto}.slm-navigation>[data-back],.slm-nav-start{justify-self:start}.slm-nav-home{grid-column:2;grid-row:1}.slm-nav-actions{grid-column:1/-1;grid-row:2}}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.card{padding:18px;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color);box-shadow:var(--ha-card-box-shadow,none);margin:16px 0}.home-card{display:flex;min-height:190px;flex-direction:column}.spacer{flex:1}
     button,.button,select,input,textarea{font:inherit}button,.button{border:1px solid var(--divider-color);border-radius:8px;padding:9px 13px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;text-decoration:none}.primary{background:var(--primary-color);color:var(--text-primary-color);border-color:var(--primary-color)}.danger{color:var(--error-color)}button:disabled{opacity:.55;cursor:not-allowed}
     .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--divider-color)}.rule:last-child{border:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--secondary-text-color);font-size:13px}
@@ -2138,9 +2147,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       root.querySelectorAll(selector).forEach((element) =>
         element.addEventListener(event, (e) => handler(element, e)));
     const click = (selector, handler) => on(selector, "click", handler);
-    click("[data-ha-menu]", () => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {
-      detail: { open: true }, bubbles: true, composed: true,
-    })));
+    click("[data-ha-menu]", () => this._toggleHaMenu(true));
     click("[data-rules]", () => this._openRules());
     click("[data-smart-category]", (el) => this._openSmartCategory(el.dataset.smartCategory));
     click("[data-admin-view]", (el) => this._openView(el.dataset.adminView));
