@@ -21,9 +21,12 @@ export async function checkB5Core(chrome, output) {
       writeFile(join(fixture, ".storage/onboarding"), JSON.stringify({version: 4, minor_version: 1, key: "onboarding",
         data: {done: ["core_config", "integration", "analytics"]}})),
     ]);
-    container = docker("run", "--detach", "--label", "slm-b5-test=true", "--publish", "127.0.0.1::8123",
-      "--volume", `${fixture}:/config`, "--volume", `${resolve("custom_components")}:/config/custom_components:ro`,
+    container = docker("create", "--label", "slm-b5-test=true", "--publish", "127.0.0.1::8123",
+      "--volume", "/config", "--volume", `${resolve("custom_components")}:/config/custom_components:ro`,
       `ghcr.io/home-assistant/home-assistant:${version}`);
+    // Keep files written by the container in its disposable configuration volume.
+    docker("cp", `${fixture}/.`, `${container}:/config`);
+    docker("start", container);
     const address = docker("port", container, "8123/tcp");
     assert.match(address, /^127\.0\.0\.1:\d+$/);
     const origin = "http://" + address;
@@ -60,8 +63,11 @@ export async function checkB5Core(chrome, output) {
       await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone, light, output: evidence });
       await checkSelectorRefresh({ api, run, send, entryId, profile, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone, light, output: evidence });
     });
+  } catch (error) {
+    console.error(`B.5 isolated Core ${version}:`, error);
+    throw error;
   } finally {
-    if (container) docker("rm", "--force", container);
+    if (container) docker("rm", "--force", "--volumes", container);
     await rm(fixture, {recursive: true, force: true});
   }
   console.log("B.5: installed Core 2026.12.2 and removed its isolated lab");

@@ -105,5 +105,6 @@ export async function checkSelectorRefresh({ api, run, send, ws, entryId, profil
     await send("Target.closeTarget", {targetId});
   }
   await openPanel();
-  console.log("B.5: native selector normal refresh, stable ID, historic script and deleted reference");
+  console.log("B.5: native selector normal refresh, stable ID, historic script and deleted reference",
+    core, traces.map(({name, level}) => `${name}=${level}`).join(", "));
 }

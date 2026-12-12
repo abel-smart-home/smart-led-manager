@@ -59,3 +59,10 @@ desbordamiento intacta. La prueba B.5 espera también el cierre del cajón
 antes de volver a abrirlo.
 [Anchos observados](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933292545/job/150500521106) ·
 [Apertura durante cierre](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933296138/job/150500532318).
+
+En `acc6a29`, push y PR completaron el recorrido B.5 de navegación y
+selectores sobre Core 2026.11.3. En el laboratorio adicional de Core
+2026.12.2, los archivos generados por el contenedor en la carpeta ligada
+impidieron su limpieza. El aislamiento utiliza ahora un volumen anónimo
+de Docker que se retira junto con el contenedor.
+[Core 2026.11.3 y fallo de limpieza](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933755924/job/150502046791).
