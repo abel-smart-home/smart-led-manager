@@ -13,6 +13,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   const ready = (selector) => waitFor(() => exists(selector), selector);
   const click = (selector) => run(`click(${JSON.stringify(selector)})`);
   const drawer = () => run("deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer')?.open === true");
+  const onMap = () => run("location.pathname === '/map' || location.pathname.startsWith('/map/')");
   const setSize = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   const setTheme = (theme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   async function shot(name) {
@@ -86,7 +87,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   assert.equal(await run("window.b5MenuEvents"), 1);
   await shot("mobile-dark-native-drawer");
   await sidebar("map");
-  await waitFor(() => run("location.pathname === '/map' && !pick('[data-exit-dialog]')"), "clean native departure");
+  await waitFor(async () => await onMap() && !await exists("[data-exit-dialog]"), "clean native departure");
   await returnToHome();
   await editMode();
   await run("pick('[data-admin-expanded=haGuide]').open = true; pick('[data-ha-selector-refresh]').scrollIntoView({block:'center'})");
@@ -129,7 +130,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   assert.equal(destination, "/map");
   await click("[data-exit-discard]");
   try {
-    await waitFor(() => run("location.pathname === '/map'"), "discarded draft allows departure");
+    await waitFor(onMap, "discarded draft allows departure");
   } catch (error) {
     console.error("B.5 discard diagnostics", await run(`({ path: location.pathname, view: panel()?._view,
       hasDraft: Boolean(panel()?._draft), dirty: panel()?._dirty(), dialog: panel()?._exitView,
@@ -146,7 +147,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   await ready(exit);
   await ready("[data-exit-save]:enabled");
   await click("[data-exit-save]:enabled");
-  await waitFor(() => run("location.pathname === '/map'"), "confirmed save completes requested departure");
+  await waitFor(onMap, "confirmed save completes requested departure");
   await applied();
   const persisted = (await ws("admin/get")).admin.modes.find((item) => item.mode_id === mode.mode_id);
   assert.equal(persisted.name, "Modo guardado B.5");

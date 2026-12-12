@@ -34,3 +34,12 @@ posterior comprueba el foco, la llegada del evento a la carcasa de HA y
 la apertura del cajón real. Se añadió un contenedor oficial y desechable
 para verificar Core 2026.12.2 con el mismo candidato.
 [Primera matriz](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48931138164).
+
+El recorrido de navegador alcanzó la salida por descarte y observó la
+subruta nativa `/map/0`. La prueba inicial esperaba `/map` exactamente.
+Se conservó la comprobación de que el destino solicitado era `/map` y
+se permitió que su enrutador complete la subruta. En otra ejecución,
+el recorrido de Diagnóstico detectó desbordamiento horizontal. Su
+aserción se conserva con el ancho y los elementos de diagnóstico.
+[Salida confirmada en el navegador](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932279998/job/150497197161) ·
+[Desbordamiento observado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932285017/job/150497214642).

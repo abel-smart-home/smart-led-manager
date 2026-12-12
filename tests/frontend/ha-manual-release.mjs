@@ -53,7 +53,15 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
       if (!visible()) element.scrollIntoView({block:'center'});
       return visible();
     })()`), `Expected control or result visible in ${name}`);
-    assert.ok(await run("pick('main').scrollWidth <= pick('main').clientWidth + 1"));
+    const layout = await run(`(() => {
+      const main = pick('main');
+      const right = main.getBoundingClientRect().right;
+      const overflow = main.scrollWidth > main.clientWidth + 1;
+      return {overflow, viewport: innerWidth, panel: main.clientWidth, scroll: main.scrollWidth,
+        elements: overflow ? [...main.querySelectorAll('*')].filter((element) => element.getBoundingClientRect().right > right + 1)
+          .slice(0, 12).map((element) => element.tagName + '.' + element.getAttribute('class')) : []};
+    })()`);
+    assert.ok(!layout.overflow, `${name} horizontal layout: ${JSON.stringify(layout)}`);
     const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
     await writeFile(join(evidence, name + ".png"), Buffer.from(screenshot.data, "base64"));
   }
