@@ -67,5 +67,9 @@ complementarias y validación visual en HAOS VirtualBox, Core
 El propietario cerró **B.3** con diez pruebas funcionales aprobadas
 en HAOS VirtualBox, Core 2026.12.2, y validación visual en PC.
 Aceptó temporalmente OBS-NAV-01 en móvil y la asignó a B.5.
-La autorización siguiente cubre exclusivamente **B.4**.
 [Cierre de B.3](d441-usability/b3-evidence/owner-results.md).
+
+El propietario cerró **B.4** sobre `cd11efd` con 12 de 12 casos y
+validación visual en HAOS VirtualBox, Core 2026.12.2. Autorizó **B.5**
+para selectores, consolidación visual, OBS-NAV-01 y protección de borradores.
+[Cierre de B.4](d441-usability/b4-evidence/owner-results.md).

@@ -18,8 +18,9 @@ esos IDs. Se aplican los dos requisitos conforme al contrato aprobado.
 
 - [Contrato de eliminación y traspaso](implementation.md)
 - [Matriz y comparación visual](acceptance-results.md)
+- [Cierre y resultados del propietario](owner-results.md)
 - [Instalación, respaldo y reversión](install.md)
 
-B.1 conserva su aprobación física y B.2 y B.3 sus aprobaciones de
+B.1 conserva su aprobación física. B.2, B.3 y B.4 conservan sus aprobaciones de
 laboratorio. OBS-NAV-01 queda asignada a B.5. Los 25 casos integrales
 de C y las incidencias CI-01, CI-02 y CI-03 conservan su seguimiento.

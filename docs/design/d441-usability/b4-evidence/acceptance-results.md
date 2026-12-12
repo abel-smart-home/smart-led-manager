@@ -1,5 +1,9 @@
 # Comprobaciones parciales de B.4
 
+B.4 cerrada sobre `cd11efd` con B4-01 a B4-12 y revisión visual aprobadas
+por el propietario en HAOS VirtualBox, Core 2026.12.2. C conserva su matriz
+integral pendiente. [Registro del propietario](owner-results.md).
+
 | Caso | Comprobación técnica |
 | --- | --- |
 | D441-17 | Tres acciones por tarjeta. Identidad exacta y borrado inactivo. |

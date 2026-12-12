@@ -1647,3 +1647,12 @@ sobre `482bd52`. Aprobó la revisión visual en PC y aceptó
 temporalmente OBS-NAV-01 en móvil. C conserva 0 de 25 casos
 integrales y se mantienen los pendientes físicos históricos.
 [Validación del propietario](design/d441-usability/b3-evidence/owner-results.md).
+
+### Comprobaciones parciales de D.4.4.1-B.4
+
+El 11 de diciembre de 2026 Abel aprobó B4-01 a B4-12 y la revisión visual
+en HAOS VirtualBox, Core 2026.12.2, sobre `cd11efd`. B4-07 se clasificó
+como comportamiento esperado cuando al vencer el aviso queda la luz sin
+otra intención ganadora. Una selección posterior de prioridad 20 cambió
+la luz según el propietario. C conserva sus 25 casos integrales pendientes,+y D.4.5 y D.4.6 mantienen su autorización independiente.
+[Validación del propietario](design/d441-usability/b4-evidence/owner-results.md).

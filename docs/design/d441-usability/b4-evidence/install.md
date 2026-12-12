@@ -1,5 +1,8 @@
 # B.4 en laboratorio
 
+`cd11efd` es el candidato intermedio aprobado en laboratorio. El tamaño,
+el SHA-256 y el alcance validado constan en el [registro del propietario](owner-results.md).
+
 Usa una instancia aislada con luces Demo. Antes de actualizar, crea y
 verifica un respaldo de Home Assistant que incluya la configuración.
 Guarda también la carpeta del componente y el [ZIP aprobado de B.3](../b3-evidence/owner-results.md).

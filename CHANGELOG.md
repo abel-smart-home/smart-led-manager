@@ -14,6 +14,10 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 - Los avisos guardados compatibles y los avisos ad hoc conservan su
   identidad y su vencimiento durante la recarga de configuración.
   [Alcance y pruebas](docs/design/d441-usability/b4-evidence/README.md).
+- Abel cerró B.4 sobre `cd11efd` con 12 de 12 casos en HAOS VirtualBox,
+  Core 2026.12.2, y validación visual aprobada. B4-07 se clasificó como
+  comportamiento esperado si no queda otra intención ganadora.
+  [Resultados](docs/design/d441-usability/b4-evidence/owner-results.md).
 
 ### Liberación manual y Diagnóstico — D.4.4.1-B.3
 

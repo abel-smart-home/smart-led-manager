@@ -355,7 +355,10 @@ comprobaciones complementarias y validación visual. `ea39287`
 conserva su instalador como respaldo aprobado. B.3 queda cerrada sobre
 `482bd52` con 10 de 10 casos en HAOS VirtualBox, Core 2026.12.2 y
 validación visual en PC. OBS-NAV-01 se aceptó temporalmente y queda en
-B.5. B.4 está autorizada. [Validación de B.3](design/d441-usability/b3-evidence/owner-results.md).
+B.5. B.4 quedó cerrada sobre `cd11efd`, con 12 de 12 casos en HAOS VirtualBox,
+Core 2026.12.2, y validación visual. B.5 queda autorizada en su alcance propio.
+[Validación de B.3](design/d441-usability/b3-evidence/owner-results.md) ·
+[Validación de B.4](design/d441-usability/b4-evidence/owner-results.md).
 C mantiene 0 de 25 casos integrales ejecutados.
 [Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
 [Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
