@@ -9,6 +9,13 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ### Selectores y navegación móvil — D.4.4.1-B.5
 
+- Abel aprobó los 12 casos, la validación visual, Chrome móvil,
+  Companion App y la recarga normal de selectores en Core 2026.12.2
+  sobre `dab1c5e`. OBS-NAV-01 queda cerrada y los cinco candidatos
+  de B suman 56 casos aprobados.
+  [Resultado B.5](docs/design/d441-usability/b5-evidence/owner-results.md) ·
+  [Consolidación de B](docs/design/d441-usability/b-closure.md).
+
 - La guía del modo explica cuándo guardar y recargar el editor nativo de
   scripts o automatizaciones. La guía de soporte incluye el uso de otra pestaña.
 - Las vistas de Smart LED Manager ofrecen acceso al menú lateral nativo

@@ -23,8 +23,10 @@ El artefacto del trabajo Chromium registra las capturas y la traza de
 selectores del SHA probado. Las referencias REF-D441-01 a 14 y el
 catálogo de evidencias de B.1 a B.4 se conservan.
 [Referencias aprobadas](../reference/README.md).
-El recorrido integral C conserva 0 de 25 casos ejecutados. La Companion App
-y el hardware requieren su propia evidencia.
+El recorrido integral C conserva 0 de 25 casos ejecutados. Abel aprobó
+los 12 casos de B.5, incluida Companion App, en el recorrido posterior
+de HAOS VirtualBox y celular. El último candidato con aprobación física
+sigue siendo `a19c02e`. [Validación del propietario](owner-results.md).
 
 La primera matriz (`e3421a2`) ejercitó la restricción de zonas sin luces
 compartidas. El dato de pruebas asignaba una luz a dos zonas. Se corrigió

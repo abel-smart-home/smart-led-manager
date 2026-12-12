@@ -1654,5 +1654,20 @@ El 11 de diciembre de 2026 Abel aprobó B4-01 a B4-12 y la revisión visual
 en HAOS VirtualBox, Core 2026.12.2, sobre `cd11efd`. B4-07 se clasificó
 como comportamiento esperado cuando al vencer el aviso queda la luz sin
 otra intención ganadora. Una selección posterior de prioridad 20 cambió
-la luz según el propietario. C conserva sus 25 casos integrales pendientes,+y D.4.5 y D.4.6 mantienen su autorización independiente.
+la luz según el propietario. C conserva sus 25 casos integrales pendientes.
+D.4.5 y D.4.6 mantienen su autorización independiente.
 [Validación del propietario](design/d441-usability/b4-evidence/owner-results.md).
+
+### Comprobaciones parciales de D.4.4.1-B.5
+
+El 11 de diciembre de 2026 Abel aprobó B5-01 a B5-12, la validación
+visual, Chrome móvil, Companion App y los selectores con recarga
+normal F5 en Core 2026.12.2 sobre `dab1c5e`. B5-07 confirmó que el
+borrador en memoria seguía intacto al regresar tras una salida que
+el navegador no pudo cancelar. OBS-NAV-01 queda cerrada.
+
+B acumula 56 de 56 resultados aprobados en sus cinco candidatos.
+Las comprobaciones integrales de C permanecen en 0 de 25 y se
+conservan los pendientes físicos históricos.
+[Validación B.5](design/d441-usability/b5-evidence/owner-results.md) ·
+[Consolidación de B](design/d441-usability/b-closure.md).

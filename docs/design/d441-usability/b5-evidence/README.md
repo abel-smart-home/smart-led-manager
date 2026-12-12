@@ -9,3 +9,5 @@ B.4 conservan su alcance. [Contrato aprobado](../research/approved-technical-con
 - [Menú nativo, navegación y borradores](mobile-navigation.md)
 - [Alcance de validación](acceptance-results.md)
 - [Instalación y reversión](install.md)
+- [Validación definitiva de B.5 y cierre de OBS-NAV-01](owner-results.md)
+- [Consolidación de B.1 a B.5](../b-closure.md)

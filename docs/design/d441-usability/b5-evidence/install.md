@@ -1,5 +1,9 @@
 # Instalar B.5 en un laboratorio aislado
 
+El propietario aprobó `dab1c5e` en HAOS VirtualBox y celular. Es el
+candidato intermedio de laboratorio, versión `0.1.0-alpha.3`.
+[Identidad del ZIP y resultados](owner-results.md).
+
 1. Haz un respaldo verificable de Home Assistant con su configuración y
    persistencia. Conserva el ZIP anterior `cd11efd`.
 2. Coteja el SHA exacto y el SHA-256 del ZIP B.5 con el informe. Detén Core,
