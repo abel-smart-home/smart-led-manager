@@ -25,3 +25,12 @@ catálogo de evidencias de B.1 a B.4 se conservan.
 [Referencias aprobadas](../reference/README.md).
 El recorrido integral C conserva 0 de 25 casos ejecutados. La Companion App
 y el hardware requieren su propia evidencia.
+
+La primera matriz (`e3421a2`) ejercitó la restricción de zonas sin luces
+compartidas. El dato de pruebas asignaba una luz a dos zonas. Se corrigió
+el laboratorio con una tercera luz autorizada. Chromium completó B.1 a
+B.4 y se detuvo al comprobar la apertura por teclado. El recorrido
+posterior comprueba el foco, la llegada del evento a la carcasa de HA y
+la apertura del cajón real. Se añadió un contenedor oficial y desechable
+para verificar Core 2026.12.2 con el mismo candidato.
+[Primera matriz](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48931138164).

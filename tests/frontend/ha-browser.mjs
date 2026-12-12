@@ -10,6 +10,7 @@ import { checkManualRelease } from "./ha-manual-release.mjs";
 import { checkModeDeletion } from "./ha-mode-deletion.mjs";
 import { checkPanelNavigation } from "./ha-panel-navigation.mjs";
 import { checkSelectorRefresh } from "./ha-selector-refresh.mjs";
+import { checkB5Core } from "./ha-b5-core.mjs";
 
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
@@ -939,3 +940,4 @@ await withPanelBrowser({
   await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone: nightZone, light: office, output });
   await checkSelectorRefresh({ api, run, send, entryId, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
 });
+await checkB5Core(chrome, output);

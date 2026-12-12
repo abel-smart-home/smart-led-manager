@@ -12,7 +12,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   const exists = (selector) => run(`!!pick(${JSON.stringify(selector)})`);
   const ready = (selector) => waitFor(() => exists(selector), selector);
   const click = (selector) => run(`click(${JSON.stringify(selector)})`);
-  const drawer = () => run("deepFind('ha-drawer')?.open === true");
+  const drawer = () => run("deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer')?.open === true");
   const setSize = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   const setTheme = (theme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   async function shot(name) {
@@ -24,10 +24,6 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
     if (!item) throw Error('Native sidebar link did not render');
     (item.shadowRoot?.querySelector('a') ?? item).click();
   })()`);
-  const key = async (name, code) => {
-    await send("Input.dispatchKeyEvent", {type: "rawKeyDown", key: name, code: name, windowsVirtualKeyCode: code});
-    await send("Input.dispatchKeyEvent", {type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code});
-  };
   const mode = await saveAdmin("mode", {
     name: "Modo de navegación B.5", zone_id: zone.zone_id, targets: [light],
     brightness: 127, rgb_color: [60, 20, 140], priority: 60,
@@ -66,9 +62,28 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
     await shot("mobile-" + theme + "-home");
   }
   assert.equal(await run(`pick('${menu}').getAttribute('aria-label')`), "Abrir menú de Home Assistant");
-  await run(`pick('${menu}').focus()`);
-  await key("Enter", 13);
-  await waitFor(drawer, "the real Home Assistant drawer opens by keyboard");
+  assert.equal(await run(`(() => {
+    const main = deepFind('home-assistant-main');
+    window.b5MenuEvents = 0;
+    main.addEventListener('hass-toggle-menu', () => { window.b5MenuEvents++; });
+    const button = pick('${menu}');
+    button.focus();
+    return button.matches(':focus');
+  })()`), true);
+  const space = { key: " ", code: "Space", windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 };
+  await send("Input.dispatchKeyEvent", { type: "keyDown", ...space, text: " ", unmodifiedText: " " });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...space });
+  try {
+    await waitFor(drawer, "the real Home Assistant drawer opens by keyboard");
+  } catch (error) {
+    console.error("B.5 keyboard diagnostics", await run(`(() => {
+      const main = deepFind('home-assistant-main');
+      return {events: window.b5MenuEvents, focus: pick('${menu}')?.matches(':focus'), narrow: main?.narrow,
+        drawer: main?.shadowRoot.querySelector('ha-drawer')?.open, active: document.activeElement?.tagName};
+    })()`));
+    throw error;
+  }
+  assert.equal(await run("window.b5MenuEvents"), 1);
   await shot("mobile-dark-native-drawer");
   await sidebar("map");
   await waitFor(() => run("location.pathname === '/map' && !pick('[data-exit-dialog]')"), "clean native departure");

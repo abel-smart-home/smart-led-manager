@@ -27,7 +27,11 @@ export async function checkSelectorRefresh({ api, run, send, ws, entryId, applie
   await waitFor(async () => await live(mode.mode_id) === `Selector B.5 — ${zone.name}`, "initial native selector label");
 
   const tab = "slm-b5-catalog";
-  assert.ok(await run(`!!(window.slmB5Catalog = window.open('/smart-led-manager-editor', '${tab}'))`));
+  const popup = await send("Runtime.evaluate", {
+    expression: `!!(window.slmB5Catalog = window.open('/smart-led-manager-editor', '${tab}'))`,
+    userGesture: true, returnByValue: true,
+  });
+  assert.equal(popup.result?.value, true, "a second same-session tab opened");
   await waitFor(() => run("!!window.slmB5Catalog?.document.querySelector('home-assistant')?.hass?.user"), "second tab in the same Home Assistant session");
   assert.equal(await run(`window.slmB5Catalog.document.querySelector('home-assistant').hass.user.id === ${metadata}.user.id`), true);
 
@@ -46,9 +50,10 @@ export async function checkSelectorRefresh({ api, run, send, ws, entryId, applie
     assert.deepEqual(published, [wanted, wanted, wanted]);
     const open = await live(mode.mode_id);
     await run(`(() => {
-      const toggle = deepFind('ha-automation-action-row').shadowRoot.querySelector('ha-automation-row');
-      toggle.click();
-      toggle.click();
+      const row = deepFind('ha-automation-action-row');
+      const toggle = row.shadowRoot.querySelector('ha-automation-row');
+      if (toggle) { toggle.click(); toggle.click(); }
+      else row.expand();
     })()`);
     await waitFor(() => run(`!!${selector}?.selector`), "reopened native action");
     const reopened = await live(mode.mode_id);

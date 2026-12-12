@@ -2138,7 +2138,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       root.querySelectorAll(selector).forEach((element) =>
         element.addEventListener(event, (e) => handler(element, e)));
     const click = (selector, handler) => on(selector, "click", handler);
-    click("[data-ha-menu]", (el) => el.dispatchEvent(new CustomEvent("hass-toggle-menu", {
+    click("[data-ha-menu]", () => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {
       detail: { open: true }, bubbles: true, composed: true,
     })));
     click("[data-rules]", () => this._openRules());

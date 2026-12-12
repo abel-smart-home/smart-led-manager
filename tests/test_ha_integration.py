@@ -1756,10 +1756,10 @@ async def test_admin_center_reuses_config_entry_and_exclusive_mode_engine(
 
 
 async def test_b5_publishes_selector_metadata_for_all_catalog_mutations(hass, hass_ws_client) -> None:
-    a, b = "light.strip", "light.side"
-    for light in (a, b):
+    a, b, empty_target = "light.strip", "light.side", "light.extra"
+    for light in (a, b, empty_target):
         hass.states.async_set(light, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
-    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [a, b]})
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [a, b, empty_target]})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     client = await hass_ws_client()
@@ -1784,7 +1784,7 @@ async def test_b5_publishes_selector_metadata_for_all_catalog_mutations(hass, ha
 
     zone_a = (await mutate("admin", "create", kind="zone", item={"name": "Sala", "targets": [a]}))["item"]
     zone_b = (await mutate("admin", "create", kind="zone", item={"name": "Cocina", "targets": [b]}))["item"]
-    zone_empty = (await mutate("admin", "create", kind="zone", item={"name": "Libre", "targets": [b]}))["item"]
+    zone_empty = (await mutate("admin", "create", kind="zone", item={"name": "Libre", "targets": [empty_target]}))["item"]
     assert await choices("set_zone_mode", "zone_id") == {
         zone_a["zone_id"]: "Sala", zone_b["zone_id"]: "Cocina", zone_empty["zone_id"]: "Libre",
     }
