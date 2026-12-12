@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { waitFor } from "./ha-browser-session.mjs";
+import { connectDevTools } from "./ha-chromium.mjs";
 
-export async function checkSelectorRefresh({ api, run, send, ws, entryId, profile, applied, saveAdmin, openPanel, openNativeModeAction, zone, light, output }) {
+export async function checkSelectorRefresh({ api, run, send, ws, entryId, devtoolsOrigin, trace, applied, saveAdmin, openPanel, openNativeModeAction, zone, light, output }) {
   const directory = join(output, "d441-b5");
   await mkdir(directory, { recursive: true });
   const core = (await api("/api/config")).version;
@@ -29,31 +29,15 @@ export async function checkSelectorRefresh({ api, run, send, ws, entryId, profil
 
   const catalogUrl = new URL("/smart-led-manager-editor", path).href;
   const {targetId} = await send("Target.createTarget", {url: catalogUrl, background: true});
-  const [port] = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split(/\r?\n/);
   const target = await waitFor(async () => {
-    const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const pages = await (await fetch(devtoolsOrigin + "/json/list")).json();
     return pages.find((page) => page.id === targetId && page.webSocketDebuggerUrl);
   }, "second tab target");
-  const socket = new WebSocket(target.webSocketDebuggerUrl);
-  let request = 0;
-  async function inCatalog(expression) {
-    const id = ++request;
-    const reply = new Promise((resolve, reject) => {
-      function receive({data}) {
-        const response = JSON.parse(data);
-        if (response.id !== id) return;
-        socket.removeEventListener("message", receive);
-        const error = response.error?.message ?? response.result?.exceptionDetails?.exception?.description;
-        if (error) reject(Error(error));
-        else resolve(response.result.result.value);
-      }
-      socket.addEventListener("message", receive);
-    });
-    socket.send(JSON.stringify({id, method: "Runtime.evaluate", params: {expression, awaitPromise: true, returnByValue: true}}));
-    return reply;
-  }
+  const catalog = await connectDevTools(target, trace);
   try {
-    await once(socket, "open");
+    await catalog.send("Page.enable");
+    await catalog.send("Runtime.enable");
+    const inCatalog = catalog.run;
     const user = await waitFor(() => inCatalog("document.querySelector('home-assistant')?.hass?.user?.id"), "second tab in the same Home Assistant session");
     assert.equal(user, await run(`${metadata}.user.id`));
 
@@ -101,7 +85,7 @@ export async function checkSelectorRefresh({ api, run, send, ws, entryId, profil
     const browser = (await send("Browser.getVersion")).product;
     await writeFile(join(directory, "selector-refresh.json"), JSON.stringify({ core, browser, traces, rejection }, null, 2) + "\n");
   } finally {
-    socket.close();
+    catalog.close();
     await send("Target.closeTarget", {targetId});
   }
   await openPanel();

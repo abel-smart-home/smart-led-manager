@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
 import { checkHistoricalBrightness } from "./ha-brightness-upgrade.mjs";
+import { withCiTrace } from "./ha-ci-trace.mjs";
 
 const docker = promisify(execFile);
 const [chrome, workspace, fixture, output] = process.argv.slice(2);
@@ -39,30 +40,43 @@ async function record(phase, details) {
 }
 
 let container;
-async function boot(name, root, {config = liveConfig, backup} = {}) {
-  if (container) await docker("docker", ["stop", "--time", "20", container]);
+async function boot(trace, name, root, {config = liveConfig, backup} = {}) {
+  trace.phase(name);
+  if (container) {
+    trace.note("core.stop-request", { container }, true);
+    await docker("docker", ["stop", "--time", "20", container]);
+    trace.note("core.stopped", { container }, true);
+  }
   if (backup) {
     await mkdir(backup, {recursive: true});
     await docker("sudo", ["cp", "-a", config + "/.", backup]);
   }
   const next = "slm-upgrade-" + name;
+  const image = "ghcr.io/home-assistant/home-assistant:2026.11.3";
+  trace.note("core.start-request", { container: next, image }, true);
   await docker("docker", [
     "run", "--detach", "--name", next, "--label", "slm-upgrade-test=true",
     "--publish", "127.0.0.1:8123:8123",
     "--volume", config + ":/config",
     "--volume", root + ":/config/custom_components:ro",
-    "ghcr.io/home-assistant/home-assistant:2026.11.3",
+    image,
   ]);
   container = next;
+  const { stdout } = await docker("docker", ["inspect", "--format", "{{.Image}}", container]);
+  trace.note("core.started", { container, image, digest: stdout.trim() }, true);
 }
 
 const responses = new Map();
 const finished = new Set();
 const errors = [];
-await boot("previous", previous);
-await withPanelBrowser({
+await withCiTrace(join(output, "ci-browser-update.json"), runUpgrade);
+
+async function runUpgrade(trace) {
+  await boot(trace, "previous", previous);
+  return withPanelBrowser({
   chrome,
   origin,
+  trace,
   async prepare(api) {
     await api("/api/states/" + light, {
       state: "off", attributes: { friendly_name: "Luz Oficina", supported_color_modes: ["rgb"] },
@@ -103,13 +117,14 @@ await withPanelBrowser({
     // Park the same tab while Core is down to avoid reconnect requests from the old page.
     await send("Page.navigate", { url: "about:blank" });
     await waitFor(() => run("location.href === 'about:blank'"), "the parked tab");
-    await boot(name, root, configuration);
+    await boot(trace, name, root, configuration);
     await waitFor(async () => {
       try {
         const entries = await api("/api/config/config_entries/entry?domain=smart_led_manager");
         return entries.some((item) => item.entry_id === entryId && item.state === "loaded");
       } catch { return false; }
     }, "the same ConfigEntry after Core restart", 150);
+    trace.note("core.config-entry-loaded", {}, true);
     responses.clear();
     finished.clear();
     errors.length = 0;
@@ -138,6 +153,7 @@ await withPanelBrowser({
     })()`), "the five cards", 60);
     assert.deepEqual(page, { cards: 5, url: panelUrl, entryId });
     await ready();
+    trace.note("core.frontend-ready", { cards: page.cards }, true);
   }
   async function fetchedAsset(path) {
     const collected = await waitFor(() => {
@@ -168,6 +184,7 @@ await withPanelBrowser({
   }
   async function nativeCache() {
     await waitFor(() => run("!!navigator.serviceWorker?.controller"), "the native Home Assistant service worker", 90);
+    trace.note("core.native-worker-controls-document", {}, true);
     const digest = await waitFor(() => run(`(async () => {
       const cache = await caches.open("file-cache");
       const response = await cache.match(${JSON.stringify(legacy + controls)});
@@ -414,3 +431,4 @@ await withPanelBrowser({
   });
   await record("B.1 to B.2 with unchanged native scripts and automations", brightness);
 });
+}

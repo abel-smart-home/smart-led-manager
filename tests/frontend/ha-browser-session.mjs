@@ -1,12 +1,9 @@
 // Shared authentication and DevTools session for the disposable HA browser tests.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { mkdtemp, readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { withChromium } from "./ha-chromium.mjs";
+import { diagnosticPath } from "./ha-ci-trace.mjs";
 
 export async function waitFor(check, label, seconds = 20) {
   const end = Date.now() + seconds * 1000;
@@ -18,14 +15,30 @@ export async function waitFor(check, label, seconds = 20) {
   throw Error("Timed out waiting for " + label);
 }
 
-export async function withPanelBrowser({ chrome, origin, prepare, onEvent }, exercise) {
+export async function withPanelBrowser({ chrome, origin, prepare, onEvent, trace }, exercise) {
   const client = origin + "/";
   const username = "visual-test";
   const password = randomUUID();
   let access;
+
+  async function request(path, options) {
+    const safePath = diagnosticPath(path);
+    const health = ["/api/onboarding", "/api/config", "/api/config/config_entries/entry"].includes(safePath);
+    const start = performance.now();
+    try {
+      const response = await fetch(origin + path, options);
+      if (health) trace.note("core.http", { path: safePath, status: response.status,
+        duration: Math.round(performance.now() - start) }, true);
+      return response;
+    } catch (error) {
+      if (health) trace.note("core.http-unavailable", { path: safePath,
+        duration: Math.round(performance.now() - start) }, true);
+      throw error;
+    }
+  }
   async function api(path, data) {
     const form = data instanceof URLSearchParams;
-    const response = await fetch(origin + path, {
+    const response = await request(path, {
       method: data ? "POST" : "GET",
       headers: {
         ...(data && !form && { "Content-Type": "application/json" }),
@@ -39,7 +52,7 @@ export async function withPanelBrowser({ chrome, origin, prepare, onEvent }, exe
   }
 
   await waitFor(async () => {
-    try { return (await fetch(origin + "/api/onboarding")).ok; }
+    try { return (await request("/api/onboarding")).ok; }
     catch { return false; }
   }, "Home Assistant", 180);
   const { auth_code } = await api("/api/onboarding/users", {
@@ -49,56 +62,20 @@ export async function withPanelBrowser({ chrome, origin, prepare, onEvent }, exe
     grant_type: "authorization_code", client_id: client, code: auth_code,
   }));
   access = auth.access_token;
+  const { version } = await api("/api/config");
+  trace.note("core.version", { version }, true);
   const lights = await prepare(api);
   const flow = await api("/api/config/config_entries/flow", { handler: "smart_led_manager" });
   const entry = await api("/api/config/config_entries/flow/" + flow.flow_id, { lights });
   assert.equal(entry.type, "create_entry");
 
-  const profile = await mkdtemp(join(tmpdir(), "slm-ha-browser-"));
-  const browser = spawn(chrome, [
-    "--headless=new", "--disable-gpu", "--disable-extensions", "--disable-dev-shm-usage", "--no-first-run",
-    "--lang=es", "--no-sandbox", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
-  let startupLog = "";
-  browser.stderr.setEncoding("utf8").on("data", (line) => {
-    startupLog = (startupLog + line).slice(-2000);
-  });
-  const exited = once(browser, "close");
-  let socket;
-  try {
-    const port = await waitFor(async () => {
-      if (browser.exitCode !== null || browser.signalCode !== null) {
-        throw Error(`Chromium exited before opening DevTools (${browser.exitCode ?? browser.signalCode})\n${startupLog}`);
-      }
-      try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split(/\r?\n/)[0]; }
-      catch (error) { if (error.code !== "ENOENT") throw error; }
-    }, "Chromium");
-    const pages = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
-    socket = new WebSocket(pages.find((item) => item.type === "page").webSocketDebuggerUrl);
-    await once(socket, "open");
-    let id = 0;
-    function send(method, params = {}) {
-      const request = ++id;
-      return new Promise((resolve, reject) => {
-        const receive = ({ data }) => {
-          const reply = JSON.parse(data);
-          if (reply.id !== request) return;
-          socket.removeEventListener("message", receive);
-          if (reply.error) reject(Error(method + ": " + reply.error.message));
-          else resolve(reply.result);
-        };
-        socket.addEventListener("message", receive);
-        socket.send(JSON.stringify({ id: request, method, params }));
-      });
-    }
-    async function run(expression) {
-      const response = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-      assert.ok(!response.exceptionDetails, response.exceptionDetails?.exception?.description ?? "Chromium could not operate the panel");
-      return response.result.value;
-    }
-    if (onEvent) socket.addEventListener("message", ({ data }) => onEvent(JSON.parse(data)));
+  trace.note("core.config-entry-created", {}, true);
+
+  await withChromium(chrome, trace, async ({ run, send, profile, devtoolsOrigin }) => {
     await send("Runtime.enable");
     await send("Page.enable");
+    await send("Page.setLifecycleEventsEnabled", { enabled: true });
+    await send("Target.setDiscoverTargets", { discover: true });
     await send("Network.enable", { maxTotalBufferSize: 32_000_000 });
     await send("Network.setExtraHTTPHeaders", { headers: { "Accept-Language": "es-ES,es;q=0.9" } });
     await send("Page.addScriptToEvaluateOnNewDocument", { source: `
@@ -142,11 +119,7 @@ export async function withPanelBrowser({ chrome, origin, prepare, onEvent }, exe
     await send("Page.navigate", { url: redirect.href });
     await waitFor(() => run("typeof pick === 'function' && !!pick('.slm-tile')"), "the initial authenticated panel", 50);
     const entryId = await run("panel()._entryId");
-    await exercise({ api, run, send, entryId, panelUrl, profile });
-  } finally {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ id: 999999, method: "Browser.close" }));
-    socket?.close();
-    browser.kill();
-    await exited;
-  }
+    trace.note("core.frontend-ready", {}, true);
+    await exercise({ api, run, send, entryId, panelUrl, profile, devtoolsOrigin, trace });
+  }, onEvent);
 }

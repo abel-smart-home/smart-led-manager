@@ -1,5 +1,6 @@
 // Capture the installed panel, including the native Home Assistant shell.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -11,6 +12,7 @@ import { checkModeDeletion } from "./ha-mode-deletion.mjs";
 import { checkPanelNavigation } from "./ha-panel-navigation.mjs";
 import { checkSelectorRefresh } from "./ha-selector-refresh.mjs";
 import { checkB5Core } from "./ha-b5-core.mjs";
+import { diagnosticPath, withCiTrace } from "./ha-ci-trace.mjs";
 
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
@@ -29,10 +31,17 @@ const sources = {
   presence: ["binary_sensor.living_motion", "Movimiento Sala", "motion", null, "on"],
 };
 
-const sentCommands = new Map();
-await withPanelBrowser({
+await withCiTrace(join(output, "ci-browser.json"), runBrowser);
+
+async function runBrowser(trace) {
+  const sentCommands = new Map();
+  trace.phase("installed Core 2026.11.3");
+  const image = execFileSync("docker", ["inspect", "--format", "{{.Image}}", "slm-ha"], { encoding: "utf8" }).trim();
+  trace.note("core.image", { image: "ghcr.io/home-assistant/home-assistant:2026.11.3", digest: image }, true);
+  return withPanelBrowser({
   chrome,
   origin,
+  trace,
   async prepare(api) {
     await waitFor(async () => {
       try {
@@ -72,10 +81,10 @@ await withPanelBrowser({
       console.log("Browser", event.params.exceptionDetails.text, event.params.exceptionDetails.exception?.className);
     }
     if (event.method === "Network.responseReceived" && event.params.response.status >= 400) {
-      console.log("HTTP", event.params.response.status, new URL(event.params.response.url).pathname);
+      console.log("HTTP", event.params.response.status, diagnosticPath(event.params.response.url));
     }
   },
-}, async ({ api, run, send, entryId, panelUrl, profile }) => {
+}, async ({ api, run, send, entryId, panelUrl, profile, devtoolsOrigin }) => {
   const referenceRule = await mutate("create", {rule:{
     type:"numeric", name:"Temperatura de Oficina", source:sources.temperature[0],
     targets:[light], mode:"interpolate", points:[{value:16,rgb:[0,0,255]},{value:36,rgb:[255,0,0]}],
@@ -934,10 +943,16 @@ await withPanelBrowser({
   await captureSetting("mobile", "d3-native-release");
   console.log("D3-02: native mode clear omitted the mode ID and released only its zone");
 
+  trace.phase("B.1 and B.2 brightness and native actions");
   await checkPanelBrightness({ api, run, send, ws, mutate, saveAdmin, openPanel, zone: nightZone, light: office, sources, output });
   await checkNativeBrightness({ api, run, send, ws, applied, saveAdmin, openNativeModeAction, origin, entryId, zone: nightZone, light: office, output });
+  trace.phase("B.3 manual release");
   await checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
+  trace.phase("B.4 mode deletion");
   await checkModeDeletion({ api, run, send, ws, mutate, saveAdmin, openPanel, a: office, zone: nightZone, output });
+  trace.phase("B.5 panel navigation");
   await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone: nightZone, light: office, output });
-  await checkSelectorRefresh({ api, run, send, entryId, profile, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
+  trace.phase("B.5 selector refresh");
+  await checkSelectorRefresh({ api, run, send, entryId, devtoolsOrigin, trace, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
 });
+}

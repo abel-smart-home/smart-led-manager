@@ -77,6 +77,13 @@ jobs:
           name: ha-core-panel-c26
           path: ${{ runner.temp }}/slm-captures
           if-no-files-found: error
+      - name: Upload Chromium diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ha-browser-diagnostics
+          path: ${{ runner.temp }}/slm-captures/**/ci-browser.json
+          if-no-files-found: warn
       - name: Inspect Home Assistant on failure
         if: failure()
         run: docker logs --tail 80 slm-ha
