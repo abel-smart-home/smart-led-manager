@@ -15,10 +15,10 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class TransientRun:
-    """The original request, definition and any remaining per-target budgets."""
+    """A catalog execution or an ad hoc notice with its original timing."""
 
     request: Request
-    definition: dict[str, Any]
+    definition: dict[str, Any] | None
     timing: tuple[ResumePolicy, dict[str, float], frozenset[str]] | None
 
 

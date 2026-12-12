@@ -238,6 +238,17 @@ class RGBLightController:
         """Change the interval for future commands."""
         self._minimum_interval = max(0.1, float(value))
 
+    def can_project_command(self, target: str, command: LightCommand) -> bool:
+        """Check online capabilities without issuing an order during handoff."""
+        state = self._hass.states.get(target)
+        if state is None or state.state in {STATE_UNAVAILABLE, STATE_UNKNOWN}:
+            return True  # Ordinary recovery revalidates when the device reports back.
+        try:
+            self._build_service_call(target, state, _Desired(command, True, None))
+        except UnsupportedLightCommandError:
+            return False
+        return True
+
     def dispatch_history(self) -> DispatchHistory:
         """Copy the transport state that a reloaded controller can safely reuse."""
         return DispatchHistory(

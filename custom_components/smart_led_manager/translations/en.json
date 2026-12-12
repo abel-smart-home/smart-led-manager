@@ -658,7 +658,9 @@
       "invalid_template_state": "Choose a valid activation state in the administration panel.",
       "configuration_changed": "Configuration changed while this form was open. Reopen Options and try again.",
       "no_zones": "Create a zone first",
-      "no_modes": "There are no configured modes"
+      "no_modes": "There are no configured modes",
+      "mode_not_found": "This lighting mode is no longer available.",
+      "storage_write_failed": "Confirm the pending request storage write before deleting a mode."
     }
   },
   "selector": {

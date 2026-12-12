@@ -231,6 +231,72 @@ for (const [language, requested, detected, expired] of [
   });
 }
 
+test("mode deletion uses saved identity, preserves drafts and verifies a recovered receipt", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  const original = {
+    mode_id: "off", zone_id: "room", name: "Apagada guardada", targets: [manualLight],
+    expose_switch: true, turn_on: false, priority: 60, switch_aliases: [],
+  };
+  const other = { ...original, mode_id: "neighbor", name: "Vecino" };
+  const admin = {
+    managed: [manualLight], available: [manualLight], lights: [], switch_names: {},
+    zones: [{ zone_id: "room", name: "Sala & pasillo", targets: [manualLight] }],
+    modes: [original, other], status: { room: { selected_mode_id: original.mode_id } },
+  };
+  let deleted = false;
+  let mutation;
+  const calls = [];
+  editor.panel = { config: { entry_id: "fixture" } };
+  editor.hass = { locale: { language: "es" }, user: { is_admin: true }, callWS: async (message) => {
+    calls.push(message);
+    if (message.type.endsWith("admin/mutate")) {
+      mutation = message;
+      assert.equal(message.revision, "old");
+      assert.equal(message.kind, "mode");
+      assert.equal(message.operation, "delete");
+      assert.equal(message.item_id, "off");
+      assert.equal(message.selected, true);
+      assert.equal(editor._admin.modes.length, 2);
+      deleted = true;
+      throw Error("response lost");
+    }
+    if (message.type.endsWith("editor/status")) {
+      assert.equal(message.mutation_id, mutation.mutation_id);
+      return { status: "ready", applied_revision: "new",
+        mutation: { revision: "new", deleted_mode_id: "off", item: null } };
+    }
+    assert.ok(deleted);
+    return { revision: "new", admin: { ...admin, modes: [other] } };
+  } };
+  editor._view = "modes";
+  editor._runtimeStatus = "ready";
+  editor._applyCatalog({ revision: "old", admin });
+  editor._render();
+  assert.match(editor.shadowRoot.innerHTML, /data-mode-active="off"[\s\S]*data-admin-edit="off"[\s\S]*data-mode-delete="off"/);
+  editor._openModeDelete("off");
+  assert.equal(editor._modeDelete.editor, false);
+  editor._closeModeDelete();
+  assert.equal(calls.length, 0);
+  editor._editAdmin("off");
+  editor._draft.name = "Nombre en borrador";
+  editor._openModeDelete("off");
+  const dialog = editor.shadowRoot.innerHTML.match(/<dialog data-mode-delete-dialog[\s\S]*?<\/dialog>/)[0];
+  assert.match(dialog, /Apagada guardada[\s\S]*Sala &amp; pasillo[\s\S]*está seleccionado[\s\S]*interruptor/);
+  assert.doesNotMatch(dialog, /Nombre en borrador/);
+  editor._closeModeDelete();
+  assert.equal(editor._draft.name, "Nombre en borrador");
+  assert.equal(calls.length, 0);
+  editor._openModeDelete("off");
+  const deletion = editor._modeDelete;
+  await editor._mutate("delete", { item_id: deletion.id, selected: deletion.selected }, "modes", "mode", deletion);
+  assert.equal(calls.filter((message) => message.type.endsWith("admin/mutate")).length, 1);
+  assert.equal(editor._modeDelete, undefined);
+  assert.equal(editor._draft, undefined);
+  assert.deepEqual(editor._modeDeleteFocus.deletion.neighbors, ["neighbor"]);
+  assert.match(editor.shadowRoot.innerHTML, /Modo eliminado correctamente/);
+});
+
 test("manual release waits for confirmation and reads the new manual without sending twice", async () => {
   const calls = [];
   let respond;

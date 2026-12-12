@@ -658,7 +658,9 @@
       "invalid_template_state": "Elige un estado de activación válido en el panel de administración.",
       "configuration_changed": "La configuración cambió mientras este formulario estaba abierto. Vuelve a abrir Opciones e inténtalo de nuevo.",
       "no_zones": "Primero crea una zona",
-      "no_modes": "No hay modos configurados"
+      "no_modes": "No hay modos configurados",
+      "mode_not_found": "Este modo de iluminación ya no está disponible.",
+      "storage_write_failed": "Confirma el guardado pendiente de las solicitudes antes de eliminar un modo."
     }
   },
   "selector": {

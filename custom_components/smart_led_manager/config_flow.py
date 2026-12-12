@@ -765,6 +765,13 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
             return self.async_abort(reason="no_modes")
         if user_input is not None:
             mode_id = str(user_input["mode_id"])
+            if self._revision_changed():
+                return self.async_abort(reason="configuration_changed")
+            if not any(mode["mode_id"] == mode_id for mode in modes):
+                return self.async_abort(reason="mode_not_found")
+            runtime = getattr(self.config_entry, "runtime_data", None)
+            if getattr(runtime, "persistence_pending", False):
+                return self.async_abort(reason="storage_write_failed")
             return self._create_options_entry(
                 {CONF_MODES: [mode for mode in modes if mode["mode_id"] != mode_id]}
             )

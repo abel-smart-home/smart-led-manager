@@ -7,6 +7,7 @@ import { waitFor, withPanelBrowser } from "./ha-browser-session.mjs";
 import { checkPanelBrightness } from "./ha-panel-brightness.mjs";
 import { checkNativeBrightness } from "./ha-native-brightness.mjs";
 import { checkManualRelease } from "./ha-manual-release.mjs";
+import { checkModeDeletion } from "./ha-mode-deletion.mjs";
 
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
@@ -932,4 +933,5 @@ await withPanelBrowser({
   await checkPanelBrightness({ api, run, send, ws, mutate, saveAdmin, openPanel, zone: nightZone, light: office, sources, output });
   await checkNativeBrightness({ api, run, send, ws, applied, saveAdmin, openNativeModeAction, origin, entryId, zone: nightZone, light: office, output });
   await checkManualRelease({ api, run, send, ws, applied, mutate, openSettings, a: office, b: living, c: conventional, mode: offMode, output });
+  await checkModeDeletion({ api, run, send, ws, mutate, saveAdmin, openPanel, a: office, zone: nightZone, output });
 });

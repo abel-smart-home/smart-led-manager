@@ -70,7 +70,15 @@ export const ADMIN_TEXT = {
     switchAliasHelp: "Los aliases son para Home Assistant. Su reconocimiento en Alexa depende del puente. Se conservan los nombres y aliases personalizados en Home Assistant.",
     switchBridge: "Si ya expones un script con este nombre, no expongas también este interruptor en Matter Hub.",
     modeAdvanced: "Opciones avanzadas", turnOn: "Permitir encender luces",
-    deleteMode: "Eliminar modo", confirmMode: "¿Eliminar este modo?",
+    deleteMode: "Eliminar modo", deleteModeAction: "Eliminar", deleteModeTitle: "¿Eliminar modo de iluminación?",
+    deleteModeDependents: "Los scripts, automatizaciones y rutinas externas que lo utilicen podrían dejar de funcionar.",
+    deleteModeSelected: "Este modo está seleccionado. Se retirará su intención de iluminación y el sistema reevaluará los controles vigentes.",
+    deleteModeInactive: "Modo inactivo", deleteModeSwitch: "Se retirará el interruptor de este modo de Home Assistant.",
+    deletingMode: "Eliminando modo…", modeDeleted: "Modo eliminado correctamente.",
+    modeUnavailable: "El modo ya no está disponible.",
+    deleteModeChanged: "La configuración o la selección cambió. Consulta el estado vigente y confirma de nuevo.",
+    deleteModeUncertain: "No se pudo confirmar la eliminación. Actualiza el estado antes de volver a intentarlo.",
+    deleteModeStorePending: "Confirma el guardado pendiente de Diagnóstico antes de eliminar un modo.",
     modeError: {
       mode_entry_not_ready: "Espera a que la integración termine de aplicar la configuración.",
       rules_use_removed_lights: "Modifica primero las reglas que dependen de las luces retiradas.",
@@ -162,7 +170,15 @@ export const ADMIN_TEXT = {
     switchAliasHelp: "Aliases are for Home Assistant. Alexa recognition depends on your bridge. Custom names and aliases in Home Assistant are preserved.",
     switchBridge: "If you already expose a script with this name, do not expose this switch in Matter Hub as well.",
     modeAdvanced: "Advanced options", turnOn: "Allow lights to turn on",
-    deleteMode: "Delete mode", confirmMode: "Delete this mode?",
+    deleteMode: "Delete mode", deleteModeAction: "Delete", deleteModeTitle: "Delete lighting mode?",
+    deleteModeDependents: "Scripts, automations, and external routines that use this mode may stop working.",
+    deleteModeSelected: "This mode is selected. Its lighting intent will be removed and the system will reevaluate current controls.",
+    deleteModeInactive: "Inactive mode", deleteModeSwitch: "This mode's switch will be removed from Home Assistant.",
+    deletingMode: "Deleting mode…", modeDeleted: "Mode deleted.",
+    modeUnavailable: "This mode is no longer available.",
+    deleteModeChanged: "The configuration or selection changed. Review the current status and confirm again.",
+    deleteModeUncertain: "The deletion could not be confirmed. Refresh the status before trying again.",
+    deleteModeStorePending: "Confirm the pending storage write in Diagnostics before deleting a mode.",
     modeError: {
       mode_entry_not_ready: "Wait for the integration to finish applying its settings.",
       rules_use_removed_lights: "First update the rules that depend on the removed lights.",
@@ -356,7 +372,7 @@ function adminEditor(model) {
         ${targetPicker(t, t.modeLights, managed.filter((light) => zone?.targets.includes(light.entity_id)), draft.targets)}
       </details>
     </fieldset>${formActions(t, canSave, saving,
-      draft.mode_id ? `<button data-admin-delete="${esc(draft.mode_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteMode}</button>` : "")}</div>`, t, status);
+      draft.mode_id ? `<button data-mode-delete="${esc(draft.mode_id)}" class="danger" ${ready ? "" : "disabled"}>${t.deleteMode}</button>` : "")}</div>`, t, status);
 }
 
 function modeGroups(data, t, ready) {
@@ -383,10 +399,28 @@ function modeGroups(data, t, ready) {
             ${on ? ` · ${esc(state)}${online > 0 && online < mode.targets.length ? " · " + t.partialAvailability : ""}` : ""}</small></div>
           <div class="slm-row-actions"><button class="${on ? "" : "primary"}" data-mode-active="${esc(mode.mode_id)}"
             data-on="${on}" ${ready ? "" : "disabled"}>${on ? t.deactivate : t.activate}</button>
-          <button data-admin-edit="${esc(mode.mode_id)}" ${ready ? "" : "disabled"}>${t.edit}</button></div>
+          <button data-admin-edit="${esc(mode.mode_id)}" ${ready ? "" : "disabled"}>${t.edit}</button>
+          <button class="danger slm-delete-outline" data-mode-delete="${esc(mode.mode_id)}" ${ready ? "" : "disabled"}>${t.deleteModeAction}</button></div>
         </article>`;
       }).join("")}</section>`;
   }).join("");
+}
+
+export function renderModeDeletion(t, deletion, { ready, pending, sending, feedback }) {
+  if (!deletion) return "";
+  return `<dialog data-mode-delete-dialog aria-labelledby="mode-delete-title" aria-describedby="mode-delete-description">
+    <h2 id="mode-delete-title">${t.deleteModeTitle}</h2>
+    <p><strong>${esc(deletion.name)}</strong> · ${esc(deletion.zone)}
+      ${deletion.off ? ` · ${t.lightingOff}` : ""}</p>
+    <p id="mode-delete-description">${deletion.selected ? t.deleteModeSelected : t.deleteModeInactive}</p>
+    <p>${t.deleteModeDependents}</p>
+    ${deletion.switchExposed ? `<p>${t.deleteModeSwitch}</p>` : ""}
+    ${feedback ? `<p data-mode-delete-status tabindex="-1" role="status">${esc(feedback)}</p>` : ""}
+    <div class="actions">
+      <button data-mode-delete-cancel autofocus ${pending ? "disabled" : ""}>${t.cancel}</button>
+      ${pending && !sending ? `<button data-mode-delete-refresh>${t.checkStatus}</button>` : ""}
+      <button class="slm-delete-solid" data-mode-delete-confirm ${pending || !ready ? "disabled" : ""}>${t.deleteMode}</button>
+    </div></dialog>`;
 }
 
 export function renderAdministration(model) {
@@ -447,6 +481,10 @@ export const ADMIN_STYLES = `
   .slm-zone-group{margin:24px 0}.slm-mode-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}.slm-mode-row.slm-active{border-color:var(--primary-color)}
   .slm-mode-swatch{width:44px;height:44px;border-radius:10px;background:var(--swatch);border:1px solid var(--divider-color)}
   .slm-row-actions,.slm-palette,.slm-preview-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .slm-row-actions button{min-height:44px}
+  .slm-row-actions .slm-delete-outline{border-color:var(--error-color);color:var(--primary-text-color)}
+  dialog[data-mode-delete-dialog]{box-sizing:border-box;max-width:min(520px,calc(100vw - 32px));overflow-wrap:anywhere}
+  dialog[data-mode-delete-dialog] .slm-delete-solid{background:color-mix(in srgb,var(--error-color) 68%,#000);border-color:var(--error-color);color:#fff}
   .slm-active-label{margin-inline-start:8px;color:var(--primary-color);font-weight:600}
   .slm-mode-section{display:grid;gap:13px;padding:15px}.slm-mode-section:not([open])>summary{list-style-position:inside}
   .slm-mode-section:not([open])>summary~*{display:none}.slm-mode-section h2{font-size:18px;margin:0}
@@ -475,7 +513,7 @@ export const ADMIN_STYLES = `
   @keyframes slm-fade{0%,100%{opacity:var(--intensity)}50%{opacity:.07}}
   @media(prefers-reduced-motion:reduce){.slm-strip.slm-blink,.slm-strip.slm-pulse{animation:none}}
   @media(max-width:800px){main.slm-admin{padding:16px}.slm-shell{padding:16px;border-radius:20px}.slm-shell h1{font-size:28px;margin-bottom:15px}.slm-sub{font-size:18px}.slm-tile{min-height:155px;padding:17px;gap:12px;border-radius:16px}.slm-tile strong{font-size:20px}.slm-tile span{font-size:16px}.slm-tile svg{width:32px;height:32px}}
-  @media(max-width:520px){.slm-grid{grid-template-columns:1fr;gap:16px}.slm-tile{min-height:130px}.slm-form{padding:16px}.slm-mode-section{padding:10px}.slm-row-actions{grid-column:2}.slm-actions button{flex:1}.slm-mode-editor .slm-actions .danger{flex-basis:100%;margin:0}}
+  @media(max-width:520px){.slm-grid{grid-template-columns:1fr;gap:16px}.slm-tile{min-height:130px}.slm-form{padding:16px}.slm-mode-section{padding:10px}.slm-mode-row{grid-template-columns:auto minmax(0,1fr)}.slm-row-actions{grid-column:1/-1}.slm-actions button{flex:1}.slm-mode-editor .slm-actions .danger{flex-basis:100%;margin:0}}
   main.slm-home{max-width:1000px;margin-inline:auto;padding:20px}
   .slm-home .slm-shell{padding:18px;border-radius:20px}
   .slm-home h1{font-size:30px;margin:4px 0 10px}

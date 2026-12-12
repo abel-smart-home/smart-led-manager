@@ -16,7 +16,6 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_AREA_ID, CONF_ZONES, DOMAIN, PLATFORMS
 from .coordinator import SmartLEDCoordinator, SmartLEDManagerConfigEntry
 from .handoff import configuration_reload
-from .modules.configuration import options_revision
 from .registry import async_reconcile_registries
 from .services import (
     async_setup_services,
@@ -63,13 +62,13 @@ async def async_setup_entry(
             history, coordinator.targets.authorized
         )
     reload = configuration_reload.get()
-    snapshot = (
-        reload.take(entry.entry_id, options_revision(entry.options)) if reload else ()
+    defer_dispatch = bool(
+        reload and reload.active and reload.entry_id == entry.entry_id and reload.snapshot
     )
     entries = domain_data.setdefault("entries", {})
     forwarding = False
     try:
-        if snapshot:
+        if defer_dispatch:
             await coordinator.async_initialize(defer_dispatch=True)
         else:
             await coordinator.async_initialize()
@@ -77,13 +76,13 @@ async def async_setup_entry(
             hass, entry, coordinator.modes, cleanup=coordinator.catalog_valid
         )
         entry.runtime_data = coordinator
-        entries[entry.entry_id] = coordinator
         entry.async_on_unload(entry.add_update_listener(_async_update_listener))
         forwarding = True
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         await async_register_visual_editor_panel(hass, entry)
-        if snapshot:
-            await coordinator.async_finish_configuration_reload(snapshot)
+        if defer_dispatch and not await coordinator.async_finish_configuration_reload(reload):
+            return True
+        entries[entry.entry_id] = coordinator
         async_update_notice_schema(hass, coordinator.notice_choices())
         async_update_mode_schemas(hass, coordinator.modes)
     except StorageFormatError as err:
@@ -124,7 +123,6 @@ async def async_unload_entry(
         and reload.active
         and reload.entry_id == entry.entry_id
         and reload.previous is entry.runtime_data
-        and reload.revision == options_revision(entry.options)
     ):
         await entry.runtime_data.async_shutdown(reload)
     else:

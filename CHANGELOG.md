@@ -7,6 +7,14 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Eliminación segura de modos y continuidad de avisos — D.4.4.1-B.4
+
+- El listado y el editor comparten un diálogo de eliminación por ID con
+  revisión, advertencia de dependencias y recuperación de foco.
+- Los avisos guardados compatibles y los avisos ad hoc conservan su
+  identidad y su vencimiento durante la recarga de configuración.
+  [Alcance y pruebas](docs/design/d441-usability/b4-evidence/README.md).
+
 ### Liberación manual y Diagnóstico — D.4.4.1-B.3
 
 - Diagnóstico ofrece al administrador la liberación individual del

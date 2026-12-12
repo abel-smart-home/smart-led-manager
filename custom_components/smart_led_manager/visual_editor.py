@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -261,12 +262,17 @@ async def async_reload_visual_editor_entry(
     _async_editor_status(hass, entry.entry_id, "reloading")
     loaded = False
     revision = options_revision(entry.options)
+    waiting_runs = ()
     try:
         # Options Flow can save a newer revision while a runtime is starting.
         for _ in range(3):
             prior = domain_data.get("entries", {}).get(entry.entry_id)
+            if waiting_runs and prior is None:
+                # The intermediate coordinator initialized its platforms
+                # without publishing a runtime for user actions.
+                prior = entry.runtime_data
             transfer = (
-                ConfigurationReload(entry.entry_id, revision, prior)
+                ConfigurationReload(entry.entry_id, revision, prior, snapshot=waiting_runs)
                 if isinstance(entry, ConfigEntry)
                 and prior is not None
                 and getattr(prior, "options_revision", revision) != revision
@@ -275,6 +281,8 @@ async def async_reload_visual_editor_entry(
             token = configuration_reload.set(transfer)
             try:
                 loaded = await hass.config_entries.async_reload(entry.entry_id)
+                if loaded and transfer is not None:
+                    waiting_runs = transfer.snapshot
             finally:
                 if transfer is not None:
                     transfer.active = False
@@ -1051,11 +1059,21 @@ async def _async_send_editor_mutation(
                     connection.send_result(msg["id"], previous[1])
                     return
             entry = _entry(hass, entry_id, revision=msg["revision"])
-            updates, result, additional = await prepare(hass, entry, msg)
-            entry = _entry(hass, entry_id, revision=msg["revision"])
-            options = _mutable_json(entry.options)
-            options.update(updates)
-            changed = hass.config_entries.async_update_entry(entry, options=options)
+            deleting_mode = msg.get("kind") == "mode" and msg["operation"] == "delete"
+            runtime = hass.data[DOMAIN]["entries"][entry_id] if deleting_mode else None
+            # Selection can change through native actions without a catalog
+            # revision. Serialize its precondition with the options update.
+            async with runtime._mutation_lock if runtime else nullcontext():
+                entry = _entry(hass, entry_id, revision=msg["revision"])
+                if runtime is not None and hass.data[DOMAIN]["entries"][entry_id] is not runtime:
+                    raise VisualEditorError(
+                        "conflict", "Reload the mode catalog before deleting the mode"
+                    )
+                updates, result, additional = await prepare(hass, entry, msg)
+                entry = _entry(hass, entry_id, revision=msg["revision"])
+                options = _mutable_json(entry.options)
+                options.update(updates)
+                changed = hass.config_entries.async_update_entry(entry, options=options)
             revision = _options_revision(options)
             receipt = {
                 "revision": revision,
@@ -1252,6 +1270,7 @@ async def websocket_admin_release_manual(hass, connection, msg) -> None:
         probatio.Optional("mutation_id"): str,
         probatio.Optional("item_id"): str,
         probatio.Optional("item"): dict,
+        probatio.Optional("selected"): bool,
     }
 )
 @websocket_api.require_admin
@@ -1301,7 +1320,13 @@ async def _async_prepare_admin_edit(hass, entry, msg):
     if operation == "delete":
         if kind == "zone":
             validate_zone_removal(item_id, modes, _configured_rules(entry))
-        return {key: remaining}, {"item": None}, {}
+            return {key: remaining}, {"item": None}, {}
+        runtime = hass.data[DOMAIN]["entries"][entry.entry_id]
+        if runtime.persistence_pending:
+            raise VisualEditorError("storage_write_failed", "Confirm the pending Store write before deleting")
+        if msg.get("selected") is not runtime.modes.is_selected(item_id):
+            raise VisualEditorError("mode_selection_changed", "Confirm the current mode selection before deleting")
+        return {key: remaining}, {"item": None, "deleted_mode_id": item_id}, {}
 
     data = {**(existing or {}), **item, id_key: item_id}
     if kind == "zone":

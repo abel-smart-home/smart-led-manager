@@ -500,6 +500,11 @@ class SmartLEDCoordinator:
     def _manual_revision(self, target: str) -> str:
         return self._manual_revisions.get(target, f"{self._manual_runtime}:{target}")
 
+    @property
+    def persistence_pending(self) -> bool:
+        """Whether Store still needs to confirm a runtime change."""
+        return self._persistence_pending
+
     async def async_release_manual(
         self,
         target: str,
@@ -766,7 +771,13 @@ class SmartLEDCoordinator:
             await self._async_cancel_recoveries()
             await self.animations.async_shutdown()
             if reload is not None and reload.active:
-                reload.snapshot = await self._async_snapshot_transient_runs()
+                # An intermediate setup may be superseded before it consumes
+                # the snapshot. Only live requests can supersede one of its IDs.
+                live_ids = {item.request_id for item in await self.engine.async_requests()}
+                reload.snapshot = (
+                    *(item for item in reload.snapshot if item.request.request_id not in live_ids),
+                    *await self._async_snapshot_transient_runs(),
+                )
             if save and not self._persistence_pending:
                 try:
                     await self._async_save()
@@ -790,57 +801,82 @@ class SmartLEDCoordinator:
             return self._events.get(request.request_id.removeprefix("rule:"))
         return None
 
+    @staticmethod
+    def _is_ad_hoc_notice(request: Request) -> bool:
+        return (
+            request.source == "action:notify"
+            and request.module == MODULE_NOTIFICATION
+            and not request.persistent
+            and request.expires_at is not None
+            and request.temporary_policy is TemporaryPolicy.REAL_TIME
+        )
+
     async def _async_snapshot_transient_runs(self) -> tuple[TransientRun, ...]:
         timing = await self.engine.async_timing_snapshot()
         result = []
         for request in await self.engine.async_requests():
             definition = self._transient_definition(request)
-            if definition and request.is_valid(utc_now()):
+            if (definition or self._is_ad_hoc_notice(request)) and request.is_valid(utc_now()):
                 result.append(
                     TransientRun(request, definition, timing.get(request.request_id))
                 )
         return tuple(result)
 
     async def async_finish_configuration_reload(
-        self, snapshot: tuple[TransientRun, ...]
-    ) -> None:
+        self, reload: ConfigurationReload
+    ) -> bool:
         """Validate and apply the final winners after platforms have loaded."""
         async with self._mutation_lock:
-            if self.options_revision == options_revision(self.entry.options):
-                for item in snapshot:
-                    try:
-                        await self._async_restore_transient_run(item)
-                    except (RuleValidationError, AdvancedTargetError, ValueError):
-                        _LOGGER.warning(
-                            "Discarding incompatible temporary execution during reload"
-                        )
+            if self.options_revision != options_revision(self.entry.options):
+                return False
+            # Bind to the actual configuration being applied, including options
+            # accepted during setup before a coordinator consumed the snapshot.
+            reload.revision = self.options_revision
+            for item in reload.take(self.entry.entry_id, self.options_revision):
+                try:
+                    await self._async_restore_transient_run(item)
+                except (RuleValidationError, AdvancedTargetError, ValueError):
+                    _LOGGER.warning(
+                        "Discarding incompatible temporary execution during reload"
+                    )
             await self._async_apply_changes(await self.engine.async_expire())
             deferred, self._deferred_changes = self._deferred_changes, None
             if deferred:
                 await self._async_apply_changes(tuple(deferred.values()))
             await self._async_after_mutation(save=False)
+            return True
 
     async def _async_restore_transient_run(self, item: TransientRun) -> None:
         request = item.request
         if not request.is_valid(utc_now()):
             return
-        current = self._transient_definition(request)
-        if not current or current.get("enabled", True) is False:
-            return
-        old = normalize_rule(item.definition)
-        new = normalize_rule(current)
-        selection = {"targets", "target_selection", "name"}
-        if {key: value for key, value in old.items() if key not in selection} != {
-            key: value for key, value in new.items() if key not in selection
-        }:
-            return
-        targets = request.targets & self._notice_targets.resolve_rule(new).targets
+        new = None
+        if item.definition is None:
+            if not self._is_ad_hoc_notice(request) or item.timing is not None:
+                return
+            eligible = self.targets.authorized
+        else:
+            current = self._transient_definition(request)
+            if not current or current.get("enabled", True) is False:
+                return
+            old = normalize_rule(item.definition)
+            new = normalize_rule(current)
+            selection = {"targets", "target_selection", "name"}
+            if {key: value for key, value in old.items() if key not in selection} != {
+                key: value for key, value in new.items() if key not in selection
+            }:
+                return
+            eligible = self._notice_targets.resolve_rule(new).targets
+        targets = frozenset(
+            target for target in request.targets & eligible
+            if self.controller.can_project_command(target, request.command)
+        )
         if not targets or any(
             active.request_id == request.request_id
             for active in await self.engine.async_requests()
         ):
             return
-        restored = replace(request, targets=targets, name=new["name"])
+        restored = replace(request, targets=targets, name=new["name"] if new else request.name)
         if item.timing is not None:
             self._watch_temporal = True
             for target in targets:
@@ -848,7 +884,7 @@ class SmartLEDCoordinator:
                     target, self._is_available(target)
                 )
         changes = await self.engine.async_restore_run(restored, item.timing)
-        if new["type"] == RULE_TYPE_EVENT:
+        if new is not None and new["type"] == RULE_TYPE_EVENT:
             self.rules.remember_event(new["id"], restored)
         await self._async_apply_changes(changes)
 

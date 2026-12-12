@@ -1086,6 +1086,172 @@ async def test_failed_configuration_reload_cannot_resume_later(hass) -> None:
     assert sent == [target]
 
 
+@pytest.mark.parametrize("surface", ["panel", "options"])
+@pytest.mark.parametrize("origin", ["saved", "ad_hoc", "both"])
+async def test_b4_deletes_off_mode_without_restarting_the_notice(
+    hass, hass_ws_client, hass_read_only_access_token, surface, origin
+) -> None:
+    a, b, c = "light.strip", "light.other", "light.external"
+    attributes = {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]}
+    for target in (a, b, c):
+        hass.states.async_set(target, STATE_OFF, attributes)
+    commands = []
+
+    async def record(call):
+        target = call.data["entity_id"]
+        color = call.data.get("rgb_color")
+        commands.append((target, call.service, color))
+        hass.states.async_set(
+            target, "on" if call.service == SERVICE_TURN_ON else STATE_OFF,
+            {**attributes, "rgb_color": color, "brightness": call.data.get("brightness")},
+            context=call.context,
+        )
+
+    for action in (SERVICE_TURN_ON, SERVICE_TURN_OFF):
+        hass.services.async_register("light", action, record)
+    off = {"mode_id": "off", "zone_id": "room", "name": "Off", "targets": [a],
+           "priority": 60, "turn_on": False, "expose_switch": True}
+    retained = {"mode_id": "retained", "zone_id": "other", "name": "Other", "targets": [b],
+                "rgb_color": [40, 20, 60], "expose_switch": True}
+    saved = {"id": "saved", "type": "notice", "name": "Saved", "targets": [a],
+             "rgb_color": [210, 40, 20], "duration": 45, "priority": 85,
+             "temporary_policy": "resume", "max_wait": 60}
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [a, b]}, options={
+        CONF_ZONES: [{"zone_id": "room", "name": "Room", "targets": [a]},
+                     {"zone_id": "other", "name": "Other room", "targets": [b]}],
+        CONF_MODES: [off, retained], CONF_RULES: [saved], CONF_MIN_COMMAND_INTERVAL: 0.1,
+    })
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    runtime = entry.runtime_data
+    await runtime.async_activate_mode("retained")
+    await runtime.async_activate_mode("off")
+    if origin in {"saved", "both"}:
+        await runtime.async_run_notice("saved")
+    if origin in {"ad_hoc", "both"}:
+        await hass.services.async_call(DOMAIN, SERVICE_NOTIFY, {
+            "targets": [a], "request_id": "ad-hoc", "rgb_color": [20, 40, 210],
+            "brightness": 127, "duration": 45, "priority": 95, "transition": 1,
+        }, blocking=True)
+    originals = {request.request_id: request for request in await runtime.engine.async_requests()
+                 if request.module == "notification"}
+    selected = (await runtime.engine.async_winner(a)).request_id
+    timing = await runtime.engine.async_timing_snapshot()
+    registry = er.async_get(hass)
+    deleted_switch = mode_switch_unique_id(entry.entry_id, "off")
+    retained_switch = mode_switch_unique_id(entry.entry_id, "retained")
+    assert registry.async_get_entity_id("switch", DOMAIN, deleted_switch)
+    before = len(commands)
+    if surface == "panel":
+        admin = await hass_ws_client()
+        reader = await hass_ws_client(access_token=hass_read_only_access_token)
+        message = {"type": f"{DOMAIN}/admin/mutate", "entry_id": entry.entry_id,
+                   "kind": "mode", "operation": "delete", "item_id": "off",
+                   "revision": options_revision(entry.options), "mutation_id": "b4-delete",
+                   "selected": True}
+
+        async def send(client, msg_id, fields=None):
+            await client.send_json({"id": msg_id, **message, **(fields or {})})
+            return await client.receive_json()
+
+        assert (await send(reader, 1))["error"]["code"] == "unauthorized"
+        assert (await send(admin, 1, {"selected": False}))["error"]["code"] == "mode_selection_changed"
+        assert (await send(admin, 2, {"revision": "obsolete"}))["error"]["code"] == "conflict"
+        assert (await send(admin, 3, {"item_id": "absent"}))["error"]["code"] == "mode_not_found"
+        assert await runtime.engine.async_winner(a) == originals[selected]
+        receipt = (await send(admin, 4))["result"]
+        assert receipt["deleted_mode_id"] == "off"
+        assert (await send(admin, 5))["result"] == receipt
+        assert (await send(admin, 6, {"selected": False}))["error"]["code"] == "conflict"
+    else:
+        flow = hass.config_entries.options
+        step = await flow.async_init(entry.entry_id)
+        flow_id = step["flow_id"]
+        await flow.async_configure(flow_id, {"next_step_id": "modes"})
+        await flow.async_configure(flow_id, {"next_step_id": "delete_mode"})
+        assert (await flow.async_configure(flow_id, {"mode_id": "off"}))["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    new = entry.runtime_data
+    assert new is not runtime
+    assert new.options_revision == options_revision(entry.options)
+    restored = {request.request_id: request for request in await new.engine.async_requests()
+                if request.module == "notification"}
+    assert restored == originals
+    assert (await new.engine.async_winner(a)).request_id == selected
+    assert new.mode_snapshot()["selected"] == {"other": "retained"}
+    assert not registry.async_get_entity_id("switch", DOMAIN, deleted_switch)
+    assert registry.async_get_entity_id("switch", DOMAIN, retained_switch)
+    assert not any(target == c or (target == a and service == SERVICE_TURN_OFF)
+                   for target, service, color in commands[before:])
+    assert not any(row["request_id"] in {*originals, "smart_led_manager:mode:off"}
+                   for row in await new.storage.async_load())
+    if timing:
+        for run, (policy, balances, finished) in (await new.engine.async_timing_snapshot()).items():
+            assert policy == timing[run][0] and finished == timing[run][2]
+            assert 0 < balances[a] <= timing[run][1][a]
+    with pytest.raises(ServiceValidationError) as rejected:
+        await hass.services.async_call(DOMAIN, "activate_mode", {"mode_id": "off"}, blocking=True)
+    assert rejected.value.translation_key == "mode_not_found"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await entry.runtime_data.engine.async_winner(a) is None
+    assert entry.runtime_data.modes.is_selected("retained")
+
+
+async def test_b4_handoff_survives_an_intermediate_revision_and_does_not_expand_targets(
+    hass,
+) -> None:
+    a, b, c = "light.strip", "light.other", "light.external"
+    for target in (a, b, c):
+        hass.states.async_set(target, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    calls = []
+
+    async def record(call):
+        calls.append(call.data["entity_id"])
+
+    hass.services.async_register("light", SERVICE_TURN_ON, record)
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [a, b]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.services.async_call(DOMAIN, "activate", {
+        "request_id": "out-of-scope", "targets": [a], "duration": 90,
+        "rgb_color": [20, 40, 60], "priority": 10,
+    }, blocking=True)
+    await hass.services.async_call(DOMAIN, SERVICE_NOTIFY, {
+        "request_id": "cancelled", "targets": [a], "duration": 90,
+        "rgb_color": [20, 40, 60], "priority": 20,
+    }, blocking=True)
+    await entry.runtime_data.async_cancel("cancelled")
+    await hass.services.async_call(DOMAIN, SERVICE_NOTIFY, {
+        "request_id": "still-running", "targets": [a, b], "duration": 90,
+        "rgb_color": [180, 5, 60], "brightness": 127, "priority": 90,
+    }, blocking=True)
+    old = (await entry.runtime_data.engine.async_winner(a)).to_dict()
+    old_calls = len(calls)
+    forward = type(hass.config_entries).async_forward_entry_setups
+    latest = {CONF_LIGHTS: [a, c], CONF_MIN_COMMAND_INTERVAL: 0.2}
+    advanced = False
+
+    async def change_while_starting(manager, current, platforms):
+        nonlocal advanced
+        if current is entry and not advanced:
+            advanced = True
+            hass.config_entries.async_update_entry(entry, options=latest)
+        await forward(manager, current, platforms)
+
+    with patch.object(type(hass.config_entries), "async_forward_entry_setups",
+                      autospec=True, side_effect=change_while_starting):
+        hass.config_entries.async_update_entry(entry, options={CONF_LIGHTS: [a, b],
+                                                               CONF_MIN_COMMAND_INTERVAL: 0.1})
+        await hass.async_block_till_done()
+    assert advanced and entry.runtime_data.options_revision == options_revision(latest)
+    runtime = entry.runtime_data
+    assert runtime.targets.authorized == {a, c}
+    runs = await runtime.engine.async_requests()
+    assert [item.to_dict() for item in runs] == [{**old, "targets": [a]}]
+    assert all(target == a for target in calls[old_calls:])
+    assert not await runtime.storage.async_load()
+
+
 async def test_native_event_options_write_the_shared_temporal_policy(hass) -> None:
     target = "light.strip"
     entry = MockConfigEntry(

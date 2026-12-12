@@ -1,5 +1,5 @@
 import {
-  ADMIN_STYLES, ADMIN_TEXT, modeSwitchSuggestion, renderAdminHome, renderAdministration,
+  ADMIN_STYLES, ADMIN_TEXT, modeSwitchSuggestion, renderAdminHome, renderAdministration, renderModeDeletion,
 } from "./admin-views.mjs";
 import { NUMERIC_CATEGORIES, SMART_STYLES, SMART_TEXT, renderSmartMenu } from "./smart-views.mjs";
 import { PLAN_TEXT, planTitle, renderPlan } from "./plan-views.mjs";
@@ -298,6 +298,7 @@ const EDITOR_SESSION_FIELDS = [
   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
   "_recoveryState", "_diagnostics", "_diagError", "_manualFeedback",
+  "_modeDelete", "_modeDeleteFocus",
 ];
 
 class SmartLEDManagerVisualEditor extends HTMLElement {
@@ -369,6 +370,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       this._revision = undefined;
       this._catalogRevision = undefined;
       this._pendingMutation = undefined;
+      this._modeDelete = this._modeDeleteFocus = undefined;
       this._rules = [];
       this._selections = {};
       this._admin = undefined;
@@ -581,6 +583,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _confirmMutation(pending, revision) {
     if (!pending) return;
     this._pendingMutation = undefined;
+    if (pending.deletion) {
+      this._confirmModeDeletion(pending, revision);
+      return;
+    }
     if (!pending.receipt) {
       this._error = pending.revision === revision ? this._t.uncertainSave : this._t.conflict;
       return;
@@ -618,6 +624,72 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _draftStamp() {
     return JSON.stringify([this._draft, [...this._pointInput], this._eventPairs]);
+  }
+
+  _openModeDelete(id) {
+    if (!this._canWrite() || !this._catalogRevision) return;
+    const mode = this._admin?.modes.find((item) => item.mode_id === id);
+    const zone = this._admin?.zones.find((item) => item.zone_id === mode?.zone_id);
+    if (!mode || !zone) {
+      this._error = this._t.modeUnavailable;
+      this._render();
+      return;
+    }
+    const group = this._admin.modes.filter((item) => item.zone_id === zone.zone_id);
+    const index = group.indexOf(mode);
+    this._modeDelete = {
+      id, revision: this._catalogRevision, name: mode.name, zone: zone.name,
+      selected: this._admin.status[zone.zone_id]?.selected_mode_id === id,
+      off: mode.turn_on === false, switchExposed: mode.expose_switch,
+      editor: this._adminDraft === "mode",
+      neighbors: [...group.slice(index + 1), ...group.slice(0, index).reverse()].map((item) => item.mode_id),
+    };
+    this._error = this._notice = undefined;
+    this._render();
+  }
+
+  _closeModeDelete(deletion = this._modeDelete, removed = false) {
+    if (!deletion) return;
+    this._modeDelete = undefined;
+    this._modeDeleteFocus = { deletion, removed };
+  }
+
+  _confirmModeDeletion(pending, revision) {
+    const { deletion, receipt } = pending;
+    const exists = this._admin?.modes.some((mode) => mode.mode_id === deletion.id);
+    const confirmed = receipt?.deleted_mode_id === deletion.id &&
+      receipt.revision === revision && exists === false;
+    if (!confirmed) {
+      this._closeModeDelete(deletion);
+      this._error = exists === false ? this._t.modeUnavailable :
+        receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
+      return;
+    }
+    if (pending.draft && this._draft === pending.draft && this._draft.mode_id === deletion.id) {
+      this._exitEditor("modes");
+    }
+    this._closeModeDelete(deletion, true);
+    this._error = undefined;
+    this._notice = this._t.modeDeleted;
+  }
+
+  _restoreModeDeleteFocus() {
+    if (!this._modeDeleteFocus) return;
+    const { deletion, removed } = this._modeDeleteFocus;
+    const root = this.shadowRoot;
+    const byId = (attribute, id) => [...root.querySelectorAll(`[${attribute}]`)]
+      .find((node) => node.getAttribute(attribute) === id);
+    const origin = !removed && deletion.editor === (this._adminDraft === "mode")
+      ? byId("data-mode-delete", deletion.id) : undefined;
+    const neighbor = !this._adminDraft && deletion.neighbors
+      .map((id) => byId("data-admin-edit", id)).find(Boolean);
+    const target = origin || neighbor || root.querySelector("[data-admin-create]") || root.querySelector('[data-back="top"]');
+    if (target && !target.disabled) {
+      target.focus();
+      this._modeDeleteFocus = undefined;
+    } else {
+      root.querySelector('[data-back="top"]')?.focus();
+    }
   }
 
   _canWrite() {
@@ -933,13 +1005,13 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._creating = true; this._error = this._notice = undefined; this._render();
   }
 
-  async _mutate(operation, extra = {}, destination = "rules", admin) {
+  async _mutate(operation, extra = {}, destination = "rules", admin, deletion) {
     if (!this._canWrite()) return;
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
     const pending = {
-      id, revision: this._revision, destination,
-      draft: this._draft, stamp: this._draftStamp(), admin,
+      id, revision: deletion?.revision ?? this._revision, destination,
+      draft: this._draft, stamp: this._draftStamp(), admin, deletion,
     };
     this._pendingMutation = pending;
     this._invalidatePreviews();
@@ -958,10 +1030,18 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     } catch (error) {
       if (typeof error?.code === "string" && error.code !== "internal_error") {
         this._pendingMutation = undefined;
-        this._error = error.code === "conflict" ? this._t.conflict
-          : (this._t.modeError[error.code] ?? this._t[error.code] ?? error.message ?? error.code);
+        if (deletion) {
+          this._closeModeDelete(deletion);
+          this._error = {
+            conflict: this._t.deleteModeChanged, mode_selection_changed: this._t.deleteModeChanged,
+            mode_not_found: this._t.modeUnavailable, storage_write_failed: this._t.deleteModeStorePending,
+          }[error.code] ?? this._t[error.code] ?? error.message;
+        } else {
+          this._error = error.code === "conflict" ? this._t.conflict
+            : (this._t.modeError[error.code] ?? this._t[error.code] ?? error.message ?? error.code);
+        }
       } else {
-        this._error = this._t.uncertainSave;
+        this._error = deletion ? this._t.deleteModeUncertain : this._t.uncertainSave;
       }
     } finally {
       this._sending = false;
@@ -1921,10 +2001,22 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       : this._draft ? (this._planEditor ? this._renderPlan() : this._templateEditor ? this._renderTemplate() : this._renderEditor())
         : ["rules", "notifications"].includes(this._view) ? this._renderList()
           : this._view === "home" ? this._renderHome() : renderSmartMenu(this._t, this._view);
-    this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}`; this._bind();
-    const dialog = this.shadowRoot.querySelector("[data-exit-dialog]");
+    const deletion = this._pendingMutation?.deletion;
+    const deleteDialog = renderModeDeletion(this._t, this._modeDelete, {
+      ready: this._canWrite(), pending: Boolean(deletion), sending: this._sending,
+      feedback: deletion && (this._error || this._runtimeMessage() || this._t.deletingMode),
+    });
+    this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}${deleteDialog}`; this._bind();
+    const dialog = this.shadowRoot.querySelector("[data-exit-dialog], [data-mode-delete-dialog]");
     if (dialog?.isConnected) dialog.showModal();
-    if (focus) {
+    if (this._modeDelete) {
+      const modalControl = focus?.name.startsWith("data-mode-delete-") &&
+        this.shadowRoot.querySelector(`[${focus.name}]:not(:disabled)`);
+      (modalControl || this.shadowRoot.querySelector(deletion ? "[data-mode-delete-status]" : "[data-mode-delete-cancel]"))
+        ?.focus({ preventScroll: true });
+    } else if (this._modeDeleteFocus) {
+      this._restoreModeDeleteFocus();
+    } else if (focus) {
       const element = [...this.shadowRoot.querySelectorAll(`[${focus.name}]`)]
         .find((candidate) => candidate.getAttribute(focus.name) === focus.value);
       const lightHeading = focus.name === "data-release-manual" && (!element || element.disabled)
@@ -1968,11 +2060,26 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     click("[data-admin-edit]", (el) => this._editAdmin(el.dataset.adminEdit));
     click("[data-admin-delete]", (el) => {
       if (!this._canWrite()) return;
-      const kind = this._adminDraft;
-      if (window.confirm(kind === "zone" ? this._t.confirmZone : this._t.confirmMode)) {
-        this._mutate("delete", { item_id: el.dataset.adminDelete }, this._view, kind);
+      if (this._adminDraft === "zone" && window.confirm(this._t.confirmZone)) {
+        this._mutate("delete", { item_id: el.dataset.adminDelete }, this._view, "zone");
       }
     });
+    click("[data-mode-delete]", (el) => this._openModeDelete(el.dataset.modeDelete));
+    const cancelModeDelete = () => {
+      if (this._pendingMutation?.deletion) return;
+      this._closeModeDelete();
+      this._render();
+    };
+    click("[data-mode-delete-cancel]", cancelModeDelete);
+    on("[data-mode-delete-dialog]", "cancel", (_dialog, event) => {
+      event.preventDefault();
+      cancelModeDelete();
+    });
+    click("[data-mode-delete-confirm]", () => {
+      const deletion = this._modeDelete;
+      if (deletion) this._mutate("delete", { item_id: deletion.id, selected: deletion.selected }, "modes", "mode", deletion);
+    });
+    click("[data-mode-delete-refresh]", () => this._load());
     click("[data-mode-active]", (el) => this._selectAdminMode(el.dataset.modeActive, el.dataset.on !== "true"));
     click("[data-home]", (el) => this._goHome(el));
     click("[data-reload]", () => {
