@@ -251,6 +251,12 @@ export async function checkManualRelease({ api, run, send, ws, applied, mutate, 
   for (const [device, theme, width, height] of [["escritorio", "light", 1280, 900], ["movil", "dark", 390, 844]]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    await waitFor(() => run(`(() => {
+      const drawer = deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer');
+      if (!drawer) return false;
+      return ${device === "movil"} ? drawer.type === 'modal' && pick('main').clientWidth >= innerWidth - 32
+        : drawer.type !== 'modal';
+    })()`), "native sidebar completes its responsive layout");
     await capture(`actividad-reciente-${device}`, activity + " > h2:last-of-type");
   }
   for (const [request_id] of customNotices) await act("cancel", { request_id });

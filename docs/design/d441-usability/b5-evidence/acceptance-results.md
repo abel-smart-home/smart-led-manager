@@ -50,3 +50,12 @@ El instrumento de selectores perdió el acceso por nombre a la segunda
 pestaña. El recorrido siguiente la controla por su identificador de
 DevTools y conserva la autenticación en el mismo perfil.
 [Recorrido instalado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48932762669/job/150498798414).
+
+En `418ee8c`, Diagnóstico medía el panel durante la transición de la
+barra lateral de escritorio. El viewport ya era de 390 px y quedaban
+124 px para el panel mientras Home Assistant desmontaba la barra fija.
+Se espera al layout móvil nativo antes de medir, con la aserción de
+desbordamiento intacta. La prueba B.5 espera también el cierre del cajón
+antes de volver a abrirlo.
+[Anchos observados](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933292545/job/150500521106) ·
+[Apertura durante cierre](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933296138/job/150500532318).

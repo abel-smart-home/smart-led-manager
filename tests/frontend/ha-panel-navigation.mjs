@@ -16,6 +16,17 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   const onMap = () => run("location.pathname === '/map' || location.pathname.startsWith('/map/')");
   const setSize = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   const setTheme = (theme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+  async function openDrawer(label) {
+    await waitFor(() => run(`(() => {
+      const drawer = deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer');
+      const modal = drawer?.shadowRoot.querySelector('wa-drawer');
+      const dialog = modal?.shadowRoot?.querySelector('[part=dialog]');
+      return drawer?.type === 'modal' && drawer.open === false && modal?.open === false &&
+        !dialog?.getAnimations({subtree:true}).some((animation) => animation.playState === 'running');
+    })()`), "the native drawer finishes closing");
+    await click(menu);
+    await waitFor(drawer, label);
+  }
   async function shot(name) {
     const screenshot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
     await writeFile(join(folder, name + ".png"), Buffer.from(screenshot.data, "base64"));
@@ -97,8 +108,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   const draft = await run("panel()._draftStamp()");
   assert.equal(await run("panel()._dirty()"), true);
   await shot("mobile-dark-editor");
-  await click(menu);
-  await waitFor(drawer, "drawer with a draft");
+  await openDrawer("drawer with a draft");
   assert.equal(await run("panel()._draftStamp()"), draft);
   await sidebar("map");
   await ready(exit);
@@ -111,8 +121,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   // Change configuration independently; the protected save must report conflict
   // without following the abandoned destination or replacing the draft.
   await saveAdmin("mode", { name: "Modo concurrente B.5", zone_id: zone.zone_id, targets: [light] });
-  if (!await drawer()) await click(menu);
-  await waitFor(drawer, "drawer after external revision");
+  await openDrawer("drawer after external revision");
   await sidebar("map");
   await ready(exit);
   await ready("[data-exit-save]:enabled");
@@ -122,8 +131,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   assert.equal(await run("panel()._draftStamp()"), draft);
   assert.equal((await ws("admin/get")).admin.modes.find((item) => item.mode_id === mode.mode_id).brightness, 127);
   await shot("mobile-dark-save-conflict");
-  if (!await drawer()) await click(menu);
-  await waitFor(drawer, "drawer before deliberate discard");
+  await openDrawer("drawer before deliberate discard");
   await sidebar("map");
   await ready(exit);
   const destination = await run("panel()._externalExit?.path");
@@ -141,8 +149,7 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
 
   await editMode();
   await run("change('[data-path=name]', 'Modo guardado B.5', 'input')");
-  await click(menu);
-  await waitFor(drawer, "drawer before a confirmed save");
+  await openDrawer("drawer before a confirmed save");
   await sidebar("map");
   await ready(exit);
   await ready("[data-exit-save]:enabled");
