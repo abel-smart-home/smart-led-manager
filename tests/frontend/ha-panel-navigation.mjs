@@ -9,10 +9,11 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   const menu = "[data-ha-menu]";
   const exit = "[data-exit-dialog][open]";
   const route = "/smart-led-manager-editor";
+  const nativeDrawer = "deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer')";
   const exists = (selector) => run(`!!pick(${JSON.stringify(selector)})`);
   const ready = (selector) => waitFor(() => exists(selector), selector);
   const click = (selector) => run(`click(${JSON.stringify(selector)})`);
-  const drawer = () => run("deepFind('home-assistant-main')?.shadowRoot.querySelector('ha-drawer')?.open === true");
+  const drawer = () => run(`${nativeDrawer}?.open === true`);
   const onMap = () => run("location.pathname === '/map' || location.pathname.startsWith('/map/')");
   const setSize = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   const setTheme = (theme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
@@ -63,25 +64,38 @@ export async function checkPanelNavigation({ run, send, openPanel, saveAdmin, ap
   for (const [width, height] of [[320, 740], [360, 780], [390, 844], [430, 900], [844, 390]]) {
     await setSize(width, height);
     await ready(menu);
+    await waitFor(() => run(`${nativeDrawer}?.type === 'modal' && pick('main').clientWidth >= ${width} - 32`),
+      `narrow Home Assistant layout at ${width} × ${height}`);
     assert.ok(await run(`(() => {
       const { width, height } = pick('${menu}').getBoundingClientRect();
       return width >= 44 && height >= 44 && pick('main').scrollWidth <= pick('main').clientWidth + 1;
     })()`), `menu must fit at ${width} × ${height}`);
   }
   await setSize(390, 844);
+  await send("Page.bringToFront");
+  await waitFor(() => run(`${nativeDrawer}?.type === 'modal' && pick('main').clientWidth >= 358`), "stable mobile layout before testing focus");
   for (const theme of ["light", "dark"]) {
     await setTheme(theme);
     await shot("mobile-" + theme + "-home");
   }
   assert.equal(await run(`pick('${menu}').getAttribute('aria-label')`), "Abrir menú de Home Assistant");
-  assert.equal(await run(`(() => {
+  await run(`(() => {
     const main = deepFind('home-assistant-main');
     window.b5MenuEvents = 0;
     main.addEventListener('hass-toggle-menu', () => { window.b5MenuEvents++; });
-    const button = pick('${menu}');
-    button.focus();
-    return button.matches(':focus');
-  })()`), true);
+  })()`);
+  try {
+    await waitFor(() => run(`(() => {
+      const button = pick('${menu}');
+      button.focus();
+      return button.matches(':focus');
+    })()`), "keyboard focus on the Home Assistant menu control");
+  } catch (error) {
+    console.error("B.5 initial focus diagnostics", await run(`({active: document.activeElement?.tagName,
+      underFocus: panel()?.shadowRoot.activeElement?.tagName, bodyFocus: document.hasFocus(),
+      drawerOpen: ${nativeDrawer}?.open, appModal: Boolean(deepFind('dialog:modal'))})`));
+    throw error;
+  }
   const space = { key: " ", code: "Space", windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 };
   await send("Input.dispatchKeyEvent", { type: "keyDown", ...space, text: " ", unmodifiedText: " " });
   await send("Input.dispatchKeyEvent", { type: "keyUp", ...space });

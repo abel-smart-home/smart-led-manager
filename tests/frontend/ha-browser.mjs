@@ -15,6 +15,7 @@ import { checkB5Core } from "./ha-b5-core.mjs";
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
 assert.ok(chrome && output, "Pass the browser executable and an output directory");
+await checkB5Core(chrome, output);
 const light = "light.office";
 const kitchenWindow = "cover.kitchen_window";
 const backyard = "binary_sensor.movement_backyard";
@@ -940,4 +941,3 @@ await withPanelBrowser({
   await checkPanelNavigation({ run, send, openPanel, saveAdmin, applied, ws, zone: nightZone, light: office, output });
   await checkSelectorRefresh({ api, run, send, entryId, profile, ws, applied, saveAdmin, openPanel, openNativeModeAction, zone: nightZone, light: office, output });
 });
-await checkB5Core(chrome, output);

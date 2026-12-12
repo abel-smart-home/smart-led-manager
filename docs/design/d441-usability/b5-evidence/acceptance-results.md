@@ -66,3 +66,9 @@ selectores sobre Core 2026.11.3. En el laboratorio adicional de Core
 impidieron su limpieza. El aislamiento utiliza ahora un volumen anónimo
 de Docker que se retira junto con el contenedor.
 [Core 2026.11.3 y fallo de limpieza](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48933755924/job/150502046791).
+
+En `995f6fb`, Core 2026.11.3 confirmó nivel C en renombre y baja del
+modo. Core 2026.12.2 cargó el panel, pero la primera comprobación inmediata
+de foco no pasó. El instrumento comprueba el foco efectivo antes de enviar
+la tecla y registra si queda un diálogo nativo abierto.
+[Recorrido y foco inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48934387073/job/150504060024).
