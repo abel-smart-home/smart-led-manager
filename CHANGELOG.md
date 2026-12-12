@@ -7,6 +7,15 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Selectores y navegación móvil — D.4.4.1-B.5
+
+- La guía del modo explica cuándo guardar y recargar el editor nativo de
+  scripts o automatizaciones. La guía de soporte incluye el uso de otra pestaña.
+- Las vistas de Smart LED Manager ofrecen acceso al menú lateral nativo
+  cuando Home Assistant lo oculta. El diálogo de borrador acompaña la
+  navegación compatible entre paneles y espera la confirmación del guardado.
+  [Alcance y pruebas](docs/design/d441-usability/b5-evidence/README.md).
+
 ### Eliminación segura de modos y continuidad de avisos — D.4.4.1-B.4
 
 - El listado y el editor comparten un diálogo de eliminación por ID con

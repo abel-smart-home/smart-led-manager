@@ -73,3 +73,4 @@ El propietario cerró **B.4** sobre `cd11efd` con 12 de 12 casos y
 validación visual en HAOS VirtualBox, Core 2026.12.2. Autorizó **B.5**
 para selectores, consolidación visual, OBS-NAV-01 y protección de borradores.
 [Cierre de B.4](d441-usability/b4-evidence/owner-results.md).
+[Selectores, navegación y borradores de B.5](d441-usability/b5-evidence/README.md).

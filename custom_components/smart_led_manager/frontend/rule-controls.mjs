@@ -15,9 +15,15 @@ export function brightnessControl(t, percent, { mode = false, keep = false } = {
     </label>`;
 }
 
+export function haMenuButton(t) {
+  return t.showHaMenu ? `<button type="button" class="slm-ha-menu" data-ha-menu aria-label="${escapeHtml(t.haMenu)}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : "";
+}
+
 export function panelNavigation(t, className, actions = "") {
   return `<div class="${className} slm-navigation">
-    <button data-back="top">← ${t.back}</button>
+    <div class="slm-nav-start">${haMenuButton(t)}<button data-back="top">← ${t.back}</button></div>
     ${actions ? `<div class="slm-nav-actions">${actions}</div>` : ""}
     <button data-home="top" class="slm-nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

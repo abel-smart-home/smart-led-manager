@@ -1755,6 +1755,69 @@ async def test_admin_center_reuses_config_entry_and_exclusive_mode_engine(
     await client.close()
 
 
+async def test_b5_publishes_selector_metadata_for_all_catalog_mutations(hass, hass_ws_client) -> None:
+    a, b = "light.strip", "light.side"
+    for light in (a, b):
+        hass.states.async_set(light, STATE_OFF, {ATTR_SUPPORTED_COLOR_MODES: ["rgb"]})
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=2, data={CONF_LIGHTS: [a, b]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    client = await hass_ws_client()
+
+    async def choices(service, field):
+        await client.send_json_auto_id({"type": "get_services"})
+        response = await client.receive_json()
+        assert response["success"]
+        field = response["result"][DOMAIN][service]["fields"][field]
+        return {item["value"]: item["label"] for item in field["selector"]["select"]["options"]}
+
+    async def mutate(route, operation, **fields):
+        await client.send_json_auto_id({
+            "type": f"{DOMAIN}/{route}/mutate", "entry_id": entry.entry_id,
+            "revision": options_revision(entry.options), "operation": operation, **fields,
+        })
+        response = await client.receive_json()
+        assert response["success"], response
+        await hass.async_block_till_done()
+        assert entry.runtime_data.options_revision == response["result"]["revision"]
+        return response["result"]
+
+    zone_a = (await mutate("admin", "create", kind="zone", item={"name": "Sala", "targets": [a]}))["item"]
+    zone_b = (await mutate("admin", "create", kind="zone", item={"name": "Cocina", "targets": [b]}))["item"]
+    zone_empty = (await mutate("admin", "create", kind="zone", item={"name": "Libre", "targets": [b]}))["item"]
+    assert await choices("set_zone_mode", "zone_id") == {
+        zone_a["zone_id"]: "Sala", zone_b["zone_id"]: "Cocina", zone_empty["zone_id"]: "Libre",
+    }
+    modes = []
+    for zone in (zone_a, zone_b):
+        result = await mutate("admin", "create", kind="mode", item={
+            "name": "Cine", "zone_id": zone["zone_id"], "targets": zone["targets"],
+        })
+        modes.append(result["item"]["mode_id"])
+
+    async def check_modes(labels):
+        for action in ("activate_mode", "deactivate_mode", "set_zone_mode"):
+            assert await choices(action, "mode_id") == labels
+
+    await check_modes({modes[0]: "Cine — Sala", modes[1]: "Cine — Cocina"})
+    await mutate("admin", "update", kind="mode", item_id=modes[0], item={"name": "Lectura"})
+    await mutate("admin", "update", kind="zone", item_id=zone_a["zone_id"], item={"name": "Estudio"})
+    await check_modes({modes[0]: "Lectura — Estudio", modes[1]: "Cine — Cocina"})
+    await mutate("admin", "delete", kind="mode", item_id=modes[0], selected=False)
+    await mutate("admin", "delete", kind="zone", item_id=zone_empty["zone_id"])
+    await check_modes({modes[1]: "Cine — Cocina"})
+    assert await choices("set_zone_mode", "zone_id") == {zone_a["zone_id"]: "Estudio", zone_b["zone_id"]: "Cocina"}
+    rule = (await mutate("smart_rules", "create", rule={
+        "type": "notice", "name": "Aviso B.5", "targets": [a], "rgb_color": [5, 25, 90], "duration": 5,
+    }))["rule"]
+    assert await choices("run_notice", "notice_id") == {rule["id"]: rule["name"]}
+    await mutate("smart_rules", "update", rule_id=rule["id"], rule={**rule, "name": "Aviso editado"})
+    assert await choices("run_notice", "notice_id") == {rule["id"]: "Aviso editado"}
+    await mutate("smart_rules", "delete", rule_id=rule["id"])
+    assert await choices("run_notice", "notice_id") == {}
+    await client.close()
+
+
 async def test_native_mode_actions_and_script_keep_stable_ids(hass) -> None:
     """Native scripts can select independent modes without creating switches."""
     studio = {"zone_id": "studio", "name": "Estudio", "targets": ["light.strip"]}

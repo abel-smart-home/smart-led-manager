@@ -1,4 +1,4 @@
-import { brightnessControl, escapeHtml as esc, inputField, panelNavigation, selectField } from "./rule-controls.mjs";
+import { brightnessControl, escapeHtml as esc, haMenuButton, inputField, panelNavigation, selectField } from "./rule-controls.mjs";
 import { renderSettings, settingsMenu, SETTINGS_VIEWS } from "./settings-views.mjs";
 import { brightnessPercent, rgbToHex } from "./visual-editor-model.mjs";
 
@@ -55,7 +55,8 @@ export const ADMIN_TEXT = {
     haSelect: "Selecciona el modo y guarda el script o la automatización.",
     haSavedLabel: "Así aparece el modo guardado en el selector",
     haDraftLabel: "El selector seguirá mostrando la última versión guardada hasta que guardes los cambios.",
-    haFinish: "Para liberar la selección, usa «Desactivar modo de iluminación» y elige el mismo modo. Liberar la selección no garantiza que las luces se apaguen. Para solicitar apagado, activa un modo con iluminación Apagada. Si no aparece un modo recién guardado, recarga la página del editor de Home Assistant.",
+    haFinish: "Para liberar la selección, usa «Desactivar modo de iluminación» y elige el mismo modo. Liberar la selección no garantiza que las luces se apaguen. Para solicitar apagado, activa un modo con iluminación Apagada.",
+    haSelectorRefresh: "Si acabas de crear, modificar o eliminar un modo y no ves el cambio en el selector de Home Assistant, guarda primero tus cambios y recarga la página del editor.",
     haExample: "Ver ejemplo de script",
     haExampleLights: "Luz: Apagar · Luz principal (opcional)",
     haExampleMode: "Smart LED Manager: Activar modo de iluminación",
@@ -155,7 +156,8 @@ export const ADMIN_TEXT = {
     haSelect: "Select the mode and save the script or automation.",
     haSavedLabel: "How the saved mode appears in the selector",
     haDraftLabel: "The selector shows the last saved version until you save your changes.",
-    haFinish: "To release the selection, use “Deactivate lighting mode” and choose the same mode. Releasing the selection does not guarantee that the lights turn off. To request lights off, activate a mode with lighting set to Off. If a newly saved mode is missing, reload the Home Assistant editor page.",
+    haFinish: "To release the selection, use “Deactivate lighting mode” and choose the same mode. Releasing the selection does not guarantee that the lights turn off. To request lights off, activate a mode with lighting set to Off.",
+    haSelectorRefresh: "If you have just created, edited, or deleted a mode and do not see the change in Home Assistant's selector, save your changes first and reload the editor page.",
     haExample: "View a script example",
     haExampleLights: "Light: Turn off · Main light (optional)",
     haExampleMode: "Smart LED Manager: Activate lighting mode",
@@ -218,7 +220,7 @@ const PALETTE = ["#6633ff", "#0000ff", "#00ffff", "#00cc66", "#ffcc80", "#ff8800
 
 function frame(title, content, t, status, home = false) {
   return `<main class="slm-admin${home ? " slm-home" : ""}"><section class="slm-shell">
-    ${home ? "" : panelNavigation(t, "slm-bar")}
+    ${home ? haMenuButton(t) : panelNavigation(t, "slm-bar")}
     <h1>${esc(title)}</h1>${status}${content}
   </section></main>`;
 }
@@ -275,6 +277,7 @@ function modeControl({draft, original, dirty, aliasInput, data, t}, zone) {
       ${label ? `<div class="slm-ha-label"><small class="muted">${t.haSavedLabel}</small><strong>${label}</strong></div>
         <p class="muted" data-ha-guide-draft ${dirty ? "" : "hidden"}>${t.haDraftLabel}</p>` : ""}
       <p><small class="muted">${t.haFinish}</small></p>
+      <p><small class="muted" data-ha-selector-refresh>${t.haSelectorRefresh}</small></p>
       <details class="slm-ha-example" data-admin-expanded="haExample">
         <summary>${t.haExample}</summary>
         ${label ? `<ol><li>${t.haExampleLights}</li><li>${t.haExampleMode} · <strong>${label}</strong></li></ol>
@@ -482,7 +485,7 @@ export const ADMIN_STYLES = `
   .slm-mode-swatch{width:44px;height:44px;border-radius:10px;background:var(--swatch);border:1px solid var(--divider-color)}
   .slm-row-actions,.slm-palette,.slm-preview-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .slm-row-actions button{min-height:44px}
-  .slm-row-actions .slm-delete-outline{border-color:var(--error-color);color:var(--primary-text-color)}
+  .slm-row-actions .slm-delete-outline{border-color:var(--error-color);color:color-mix(in srgb,var(--error-color) 45%,var(--primary-text-color))}
   dialog[data-mode-delete-dialog]{box-sizing:border-box;max-width:min(520px,calc(100vw - 32px));overflow-wrap:anywhere}
   dialog[data-mode-delete-dialog] .slm-delete-solid{background:color-mix(in srgb,var(--error-color) 68%,#000);border-color:var(--error-color);color:#fff}
   .slm-active-label{margin-inline-start:8px;color:var(--primary-color);font-weight:600}

@@ -108,6 +108,7 @@ async function panelComponent() {
     get: (name) => registry.get(name),
   };
   globalThis.window = {
+    location: { origin: "http://localhost:8123", pathname: "/smart-led-manager-editor" },
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
     confirm: () => true,
@@ -116,6 +117,89 @@ async function panelComponent() {
   await import("../../custom_components/smart_led_manager/frontend/visual-editor-panel.mjs");
   return registry.get("smart-led-manager-visual-editor");
 }
+
+test("the common native menu follows Home Assistant narrow and sidebar preferences", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  editor.hass = { locale: { language: "es-MX" }, dockedSidebar: "docked" };
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-ha-menu/);
+  editor.narrow = true;
+  assert.match(editor.shadowRoot.innerHTML, /data-ha-menu aria-label="Abrir menú de Home Assistant"/);
+  editor.narrow = false;
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-ha-menu/);
+  editor.hass = { locale: { language: "en" }, dockedSidebar: "always_hidden" };
+  assert.match(editor.shadowRoot.innerHTML, /data-ha-menu aria-label="Open Home Assistant menu"/);
+  editor.hass = { dockedSidebar: "always_hidden", auth: { external: { config: { hasSidebar: true } } } };
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-ha-menu/);
+});
+
+test("a cancelled or failed departure leaves the draft and a verified save follows the requested route", async () => {
+  const Panel = await panelComponent();
+  const editor = new Panel();
+  const requested = [];
+  editor.closest = () => ({ navigate: (path) => requested.push(path) });
+  editor.hass = { locale: { language: "en" } };
+  editor._view = "rules";
+  editor._draft = { name: "Changed", trigger: { type: "event_bus" } };
+  editor._original = { name: "Saved", trigger: { type: "event_bus" } };
+  editor._pointInput.set(0, "1.25");
+  editor._eventPairs = [["value", "draft"]];
+  editor._revision = "r1";
+  let vetoes = 0;
+  const attempt = { cancelable: true, navigationType: "push", destination: {
+    url: "http://localhost:8123/config", sameDocument: true,
+  }, preventDefault: () => { vetoes++; } };
+  const stamp = editor._draftStamp();
+  editor._protectNavigation({ ...attempt, destination: { ...attempt.destination, sameDocument: false } });
+  assert.equal(vetoes, 0);
+  editor._protectNavigation(attempt);
+  assert.match(editor.shadowRoot.innerHTML, /before going to another Home Assistant page/);
+  editor._closeExit();
+  assert.equal(editor._draftStamp(), stamp);
+  assert.deepEqual(requested, []);
+  editor._protectNavigation(attempt);
+  editor._confirmMutation({ destination: "external", revision: "r1" }, "r1");
+  assert.equal(editor._draftStamp(), stamp);
+  assert.deepEqual(requested, []);
+  editor._closeExit();
+  editor._protectNavigation(attempt);
+  editor._confirmMutation({ destination: "external", draft: editor._draft, stamp,
+    receipt: { revision: "r2" } }, "r2");
+  assert.equal(vetoes, 3);
+  assert.equal(editor._draft, undefined);
+  assert.deepEqual(requested, ["/config"]);
+});
+
+test("an editor remount keeps an authorized pending receipt and isolates user and entry changes", async () => {
+  const Panel = await panelComponent();
+  const connection = {};
+  const make = (id, entry) => {
+    const editor = new Panel();
+    editor._load = () => {};
+    editor.panel = { config: { entry_id: entry } };
+    editor.hass = { connection, user: { id, is_admin: true } };
+    return editor;
+  };
+  const first = make("owner", "entry-one");
+  first._draft = { name: "Draft A", brightness: 127 };
+  first._original = { name: "Saved", brightness: 127 };
+  first._pendingMutation = { id: "mutation", revision: "old" };
+  first._revision = "old";
+  first.disconnectedCallback();
+  const resumed = make("owner", "entry-one");
+  assert.equal(resumed._draft.name, "Draft A");
+  assert.equal(resumed._revision, "old");
+  assert.equal(resumed._pendingMutation, first._pendingMutation);
+  resumed.disconnectedCallback();
+  const different = make("different-user", "entry-one");
+  assert.equal(different._draft, undefined);
+  assert.equal(different._pendingMutation, undefined);
+  different._draft = { name: "Other user's draft" };
+  different.disconnectedCallback();
+  assert.equal(make("different-user", "entry-two")._draft, undefined);
+  different.hass = { connection: {}, user: { id: "different-user", is_admin: true } };
+  assert.equal(different._draft, undefined);
+});
 
 const manualLight = "light.strip";
 function diagnosticSnapshot(revision, { explicit = false, detected = false, warning = false } = {}) {

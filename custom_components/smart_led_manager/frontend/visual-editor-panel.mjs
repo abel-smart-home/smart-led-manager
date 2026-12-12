@@ -140,6 +140,8 @@ const TEXT = {
     saved: "Configuración guardada.",
     unsaved: "Cambios sin guardar",
     unsavedPrompt: "Has modificado la configuración. ¿Qué deseas hacer?",
+    unsavedNavigation: "Tienes cambios sin guardar antes de ir a otra página de Home Assistant.",
+    haMenu: "Abrir menú de Home Assistant",
     keepEditing: "Continuar editando",
     discardExit: "Descartar cambios y salir",
     saveExit: "Guardar y salir",
@@ -252,6 +254,8 @@ const TEXT = {
     saved: "Configuration saved.",
     unsaved: "Unsaved changes",
     unsavedPrompt: "You changed the configuration. What would you like to do?",
+    unsavedNavigation: "You have unsaved changes before going to another Home Assistant page.",
+    haMenu: "Open Home Assistant menu",
     keepEditing: "Continue editing",
     discardExit: "Discard changes and exit",
     saveExit: "Save and exit",
@@ -288,8 +292,8 @@ const selectionFor = (rule) => rule.target_selection
 const draftValue = (rule, key, fallback) => Object.hasOwn(rule, key) ? rule[key] : fallback;
 
 const RUNTIME_READ_DELAYS = [0, 150, 450, 1000, 2000];
-// Home Assistant rebuilds a custom panel when its sidebar metadata changes.
-// Keep the editor session in this document while the replacement is mounted.
+const PANEL_PATH = "/smart-led-manager-editor";
+// Keep an editor in the same authenticated document across panel remounts.
 const detachedEditors = new WeakMap();
 const EDITOR_SESSION_FIELDS = [
   "_view", "_rules", "_selections", "_selected", "_draft", "_original", "_admin", "_adminDraft", "_adminExpanded",
@@ -298,7 +302,7 @@ const EDITOR_SESSION_FIELDS = [
   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
   "_recoveryState", "_diagnostics", "_diagError", "_manualFeedback",
-  "_modeDelete", "_modeDeleteFocus",
+  "_modeDelete", "_modeDeleteFocus", "_externalExit",
 ];
 
 class SmartLEDManagerVisualEditor extends HTMLElement {
@@ -338,17 +342,38 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._eventPairs = [];
     this._deviceRequest = 0;
     this._language = undefined;
+    this._sessionEpoch = 0;
     this._beforeUnload = (event) => {
-      if (this._dirty()) { event.preventDefault(); event.returnValue = ""; }
+      if (this._atPanel() && (this._dirty() || this._pendingMutation)) {
+        event.preventDefault(); event.returnValue = "";
+      }
+    };
+    this._beforeNavigate = (event) => this._protectNavigation(event);
+    this._locationChanged = () => {
+      const atPanel = this._atPanel();
+      if (atPanel === this._routeVisible) return;
+      this._routeVisible = atPanel;
+      if (atPanel) this._render();
+      else {
+        if (this._exitView === "external") this._exitView = undefined;
+        this._externalExit = undefined;
+        this.shadowRoot.querySelector("dialog[open]")?.close();
+      }
     };
   }
 
   set hass(value) {
     const previous = this._language;
+    const previousMenu = this._showHaMenu();
+    const current = this._hass;
+    const changedSession = current?.connection && (current.connection !== value?.connection ||
+      current.user?.id !== value?.user?.id || current.user?.is_admin !== value?.user?.is_admin);
     this._hass = value;
     this._language = value?.locale?.language ?? value?.language ?? "en";
+    if (changedSession) this._resetEditorSession(current.connection);
     if (this.isConnected) this._subscribeStatus();
-    if (this.isConnected && (!previous || previous !== this._language || this._updateModeAvailability(value))) this._render();
+    if (this.isConnected && (changedSession || !previous || previous !== this._language ||
+        previousMenu !== this._showHaMenu() || this._updateModeAvailability(value))) this._render();
   }
 
   _updateModeAvailability(hass) {
@@ -365,44 +390,66 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (this._panel === value) return;
     const previousEntry = this._entryId;
     this._panel = value;
-    if (previousEntry && previousEntry !== this._entryId) {
-      this._detachStatus();
-      this._revision = undefined;
-      this._catalogRevision = undefined;
-      this._pendingMutation = undefined;
-      this._modeDelete = this._modeDeleteFocus = undefined;
-      this._rules = [];
-      this._selections = {};
-      this._admin = undefined;
-      this._diagnostics = undefined;
-      this._diagBusy = false;
-      this._manualFeedback.clear();
-      this._runtimeStatus = "checking";
-      this._error = this._draft ? this._t.missingEntry : undefined;
-      this._notice = undefined;
-    }
+    if (previousEntry && previousEntry !== this._entryId) this._resetEditorSession(this._hass?.connection);
     if (this.isConnected) { this._subscribeStatus(); this._render(); }
   }
   set route(value) { this._route = value; }
-  set narrow(value) { this._narrow = value; }
+  set narrow(value) {
+    const previous = this._showHaMenu();
+    this._narrow = value;
+    if (this.isConnected && previous !== this._showHaMenu()) this._render();
+  }
+  _showHaMenu() {
+    return this._hass?.auth?.external?.config?.hasSidebar !== true && !this._hass?.kioskMode &&
+      Boolean(this._narrow || this._hass?.dockedSidebar === "always_hidden");
+  }
+  _atPanel() { return window.location?.pathname === PANEL_PATH; }
+
   connectedCallback() {
     this._detached = false;
+    this._routeVisible = this._atPanel();
     window.addEventListener("beforeunload", this._beforeUnload);
+    window.navigation?.addEventListener("navigate", this._beforeNavigate);
+    window.addEventListener("location-changed", this._locationChanged);
+    window.addEventListener("popstate", this._locationChanged);
     this._subscribeStatus();
     this._render();
   }
   disconnectedCallback() {
     this._detached = true;
-    const connection = this._hass?.connection;
-    if (connection && this._entryId && window.location.pathname === "/smart-led-manager-editor") {
-      detachedEditors.set(connection, this);
-      setTimeout(() => {
-        if (detachedEditors.get(connection) === this) detachedEditors.delete(connection);
+    const { connection, user } = this._hass ?? {};
+    const keepDraft = this._dirty() || Boolean(this._pendingMutation);
+    if (connection && user?.id && user.is_admin && this._entryId && (keepDraft || this._atPanel())) {
+      const session = { owner: this, user: user.id, entry: this._entryId, origin: window.location.origin };
+      detachedEditors.set(connection, session);
+      if (!keepDraft) setTimeout(() => {
+        if (detachedEditors.get(connection) === session) detachedEditors.delete(connection);
       }, 5000);
     }
     window.removeEventListener("beforeunload", this._beforeUnload);
+    window.navigation?.removeEventListener("navigate", this._beforeNavigate);
+    window.removeEventListener("location-changed", this._locationChanged);
+    window.removeEventListener("popstate", this._locationChanged);
     this._detachStatus();
     this._invalidatePreviews();
+  }
+  _resetEditorSession(connection) {
+    if (connection) detachedEditors.delete(connection);
+    this._sessionEpoch++;
+    this._detachStatus();
+    this._pendingMutation = undefined;
+    this._modeDelete = this._modeDeleteFocus = undefined;
+    this._externalExit = undefined;
+    this._exitEditor("home");
+    this._catalogRevision = this._revision = undefined;
+    this._sending = this._saving = false;
+    this._rules = [];
+    this._selections = {};
+    this._admin = this._diagnostics = this._diagError = undefined;
+    this._diagBusy = false;
+    this._manualFeedback.clear();
+    this._runtimeStatus = "checking";
+    this._notice = undefined;
   }
   _detachStatus() {
     this._statusSubscription?.then((unsubscribe) => unsubscribe()).catch(() => {});
@@ -421,10 +468,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const connection = this._hass?.connection;
     if (!this._entryId || !connection || connection === this._statusConnection) return;
     const previous = detachedEditors.get(connection);
-    if (previous?._entryId === this._entryId) {
+    if (previous && this._hass?.user) {
       detachedEditors.delete(connection);
-      if (previous !== this) {
-        for (const field of EDITOR_SESSION_FIELDS) this[field] = previous[field];
+      if (previous.owner !== this && previous.entry === this._entryId &&
+          previous.origin === window.location.origin && this._hass.user.is_admin &&
+          previous.user === this._hass.user.id) {
+        for (const field of EDITOR_SESSION_FIELDS) this[field] = previous.owner[field];
       }
     }
     this._detachStatus();
@@ -475,6 +524,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const locale = String(language).toLowerCase().startsWith("es") ? "es" : "en";
     return {
       ...TEXT[locale], ...CONTROL_TEXT[locale], ...ADMIN_TEXT[locale], ...SMART_TEXT[locale], ...PLAN_TEXT[locale], ...SETTINGS_TEXT[locale], ...TIMING_TEXT[locale],
+      showHaMenu: this._showHaMenu(),
       formatState: (entity, value) => {
         const state = this._hass?.states?.[entity?.entity_id];
         return state && this._hass?.formatEntityState?.(state, value);
@@ -485,7 +535,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _readsCatalog() { return ["rules", "notifications", "lights", "zones", "modes", ...PREFERENCE_VIEWS].includes(this._view); }
 
   _dirty() {
-    return this._pointInput.size > 0 ||
+    return this._pointInput.size > 0 || Boolean(this._searches.get("switchAlias")?.trim()) ||
       JSON.stringify(this._draft) !== JSON.stringify(this._original) ||
       (triggerKind(this._draft?.trigger) === "event_bus" && Boolean(this._draft?.trigger) &&
         JSON.stringify(this._eventPairs) !== JSON.stringify(Object.entries(this._original?.trigger?.event_data ?? {})));
@@ -588,10 +638,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       return;
     }
     if (!pending.receipt) {
+      if (pending.destination === "external") this._clearExternalExit();
       this._error = pending.revision === revision ? this._t.uncertainSave : this._t.conflict;
       return;
     }
     if (pending.receipt.revision !== revision) {
+      if (pending.destination === "external") this._clearExternalExit();
       this._error = this._t.conflict;
       return;
     }
@@ -601,6 +653,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       if (pending.stamp === this._draftStamp()) {
         this._exitEditor(pending.destination);
       } else {
+        if (pending.destination === "external") this._clearExternalExit();
         if (pending.admin) {
           if (!pending.receipt.item) {
             this._notice = undefined;
@@ -623,7 +676,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   }
 
   _draftStamp() {
-    return JSON.stringify([this._draft, [...this._pointInput], this._eventPairs]);
+    return JSON.stringify([this._draft, [...this._pointInput], this._eventPairs, this._searches.get("switchAlias")]);
   }
 
   _openModeDelete(id) {
@@ -854,15 +907,51 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   _goHome(button) { this._requestExit("home", button); }
 
+  _protectNavigation(event) {
+    if (!this._atPanel() || !event.cancelable || !event.destination?.sameDocument ||
+        !this._dirty() || this._saving || this._pendingMutation || this._modeDelete) return;
+    const target = new URL(event.destination.url);
+    if (target.origin !== window.location.origin || target.pathname === PANEL_PATH) return;
+    event.preventDefault();
+    if (this._exitView) return;
+    this._externalExit = {
+      path: target.pathname + target.search + target.hash,
+      key: event.navigationType === "traverse" ? event.destination.key : undefined,
+      replace: event.navigationType === "replace",
+    };
+    this._requestExit("external", this.shadowRoot.querySelector("[data-ha-menu]"));
+  }
+
+  _clearExternalExit() {
+    this._externalExit = undefined;
+    if (this._saveDestination === "external") this._saveDestination = undefined;
+  }
+
+  _resumeExternalNavigation({ path, key, replace }) {
+    if (!this._atPanel()) return;
+    if (key) {
+      const destination = window.navigation.entries().find((entry) => entry.key === key);
+      if (destination) {
+        window.history.go(destination.index - window.navigation.currentEntry.index);
+        return;
+      }
+    }
+    const panel = this.closest?.("ha-panel-custom");
+    if (typeof panel?.navigate === "function") panel.navigate(path, { replace });
+    else window.location.assign(path);
+  }
+
   _requestExit(destination, button) {
-    if (this._saving) return;
+    if (this._saving || this._pendingMutation) return;
     this._saveDestination = undefined;
+    if (destination !== "external") this._clearExternalExit();
     if (this._dirty()) {
       this._exitView = destination;
       const invoker = button ?? this.shadowRoot.activeElement;
       this._exitFocus = invoker?.hasAttribute("data-home") ? `[data-home="${invoker.dataset.home}"]`
         : invoker?.hasAttribute("data-back") ? `[data-back="${invoker.dataset.back}"]`
-          : invoker?.hasAttribute("data-discard") ? "[data-discard]" : '[data-back="top"]';
+          : invoker?.hasAttribute("data-ha-menu") ? "[data-ha-menu]"
+            : invoker?.hasAttribute("data-discard") ? "[data-discard]" : '[data-back="top"]';
       this._render();
     } else {
       this._exitEditor(destination);
@@ -871,6 +960,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   }
 
   _exitEditor(destination) {
+    const external = destination === "external" ? this._externalExit : undefined;
+    const view = destination === "external" ? this._editorList() : destination;
+    this._clearExternalExit();
     this._exitView = undefined;
     this._saveDestination = undefined;
     this._selected = undefined;
@@ -884,14 +976,16 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     this._effectPreview = false;
     this._creating = false;
     this._revision = this._catalogRevision;
-    this._view = destination;
+    this._view = view;
     this._resetControls();
     this._invalidatePreviews();
     if (!this._pendingMutation) this._error = undefined;
+    if (external) this._resumeExternalNavigation(external);
   }
 
-  _closeExit() {
+  _closeExit(save = false) {
     this._exitView = undefined;
+    if (!save) this._clearExternalExit();
     this._render();
     this.shadowRoot.querySelector(this._exitFocus ?? '[data-back="top"]')?.focus();
   }
@@ -1007,6 +1101,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
 
   async _mutate(operation, extra = {}, destination = "rules", admin, deletion) {
     if (!this._canWrite()) return;
+    const epoch = this._sessionEpoch;
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
     const pending = {
@@ -1028,8 +1123,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         ...(admin && { kind: admin }),
       });
     } catch (error) {
+      if (epoch !== this._sessionEpoch) return;
       if (typeof error?.code === "string" && error.code !== "internal_error") {
         this._pendingMutation = undefined;
+        if (destination === "external") this._clearExternalExit();
         if (deletion) {
           this._closeModeDelete(deletion);
           this._error = {
@@ -1044,10 +1141,14 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         this._error = deletion ? this._t.deleteModeUncertain : this._t.uncertainSave;
       }
     } finally {
-      this._sending = false;
-      try { await this._load(); } finally {
-        this._saving = false;
-        this._render();
+      if (epoch === this._sessionEpoch) {
+        this._sending = false;
+        try { await this._load(); } finally {
+          if (epoch === this._sessionEpoch) {
+            this._saving = false;
+            this._render();
+          }
+        }
       }
     }
   }
@@ -1494,8 +1595,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     *{box-sizing:border-box}main{max-width:1120px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
     h1{margin:0 0 6px;font-size:28px}h2{margin:0;font-size:20px}h3{margin:0 0 14px;font-size:16px}.muted{color:var(--secondary-text-color)}
     .identity,.toolbar,.actions,.row,.rule-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.identity{gap:16px;margin-bottom:22px}.icon{font-size:30px;background:var(--primary-color);color:var(--text-primary-color);padding:12px;border-radius:14px}.version,.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--secondary-background-color);font-size:12px}.badge.on{color:var(--success-color)}
-    .slm-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}.slm-nav-home{grid-column:3;display:inline-flex;align-items:center;gap:6px}.slm-nav-home svg{width:17px;height:17px}.slm-nav-actions{display:flex;gap:8px;flex-wrap:wrap}.slm-nav-actions [data-create]{margin-inline-start:auto}.slm-navigation>button{min-height:44px}
-    @media(max-width:520px){.slm-navigation{grid-template-columns:1fr auto}.slm-navigation>[data-back]{justify-self:start}.slm-nav-home{grid-column:2;grid-row:1}.slm-nav-actions{grid-column:1/-1;grid-row:2}}
+    .slm-navigation{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px}.slm-nav-start{display:flex;gap:8px;align-items:start}.slm-nav-home{grid-column:3;display:inline-flex;align-items:center;gap:6px}.slm-nav-home svg{width:17px;height:17px}.slm-nav-actions{display:flex;gap:8px;flex-wrap:wrap}.slm-nav-actions [data-create]{margin-inline-start:auto}.slm-navigation>button,.slm-nav-start>button{min-height:44px}
+    .slm-ha-menu{inline-size:44px;min-inline-size:44px;min-block-size:44px;display:inline-grid;place-items:center;padding:0;color:var(--primary-text-color);border-radius:9px}.slm-ha-menu svg{inline-size:22px;block-size:22px}.slm-ha-menu:focus-visible{outline:3px solid var(--primary-color);outline-offset:2px}
+    @media(max-width:520px){.slm-navigation{grid-template-columns:1fr auto}.slm-nav-start{justify-self:start}.slm-nav-home{grid-column:2;grid-row:1}.slm-nav-actions{grid-column:1/-1;grid-row:2}}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.card{padding:18px;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color);box-shadow:var(--ha-card-box-shadow,none);margin:16px 0}.home-card{display:flex;min-height:190px;flex-direction:column}.spacer{flex:1}
     button,.button,select,input,textarea{font:inherit}button,.button{border:1px solid var(--divider-color);border-radius:8px;padding:9px 13px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer;text-decoration:none}.primary{background:var(--primary-color);color:var(--text-primary-color);border-color:var(--primary-color)}.danger{color:var(--error-color)}button:disabled{opacity:.55;cursor:not-allowed}
     .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--divider-color)}.rule:last-child{border:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--secondary-text-color);font-size:13px}
@@ -1562,9 +1664,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
   _renderExitDialog() {
     if (!this._exitView) return "";
     const t = this._t;
-    const canSave = this._canWrite() && this._validDraft();
+    const canSave = this._canWrite() && this._validDraft() && !this._searches.get("switchAlias")?.trim();
     return `<dialog data-exit-dialog aria-labelledby="exit-title"><h2 id="exit-title">${t.unsaved}</h2>
-      <p>${t.unsavedPrompt}</p><div class="actions">
+      <p>${this._exitView === "external" ? t.unsavedNavigation : t.unsavedPrompt}</p><div class="actions">
       <button data-exit-continue autofocus>${t.keepEditing}</button>
       <button data-exit-discard>${t.discardExit}</button>
       <button class="primary" data-exit-save ${canSave ? "" : "disabled"}>${t.saveExit}</button>
@@ -2008,7 +2110,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     });
     this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}${deleteDialog}`; this._bind();
     const dialog = this.shadowRoot.querySelector("[data-exit-dialog], [data-mode-delete-dialog]");
-    if (dialog?.isConnected) dialog.showModal();
+    if (dialog?.isConnected && this._atPanel()) dialog.showModal();
     if (this._modeDelete) {
       const modalControl = focus?.name.startsWith("data-mode-delete-") &&
         this.shadowRoot.querySelector(`[${focus.name}]:not(:disabled)`);
@@ -2036,6 +2138,9 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       root.querySelectorAll(selector).forEach((element) =>
         element.addEventListener(event, (e) => handler(element, e)));
     const click = (selector, handler) => on(selector, "click", handler);
+    click("[data-ha-menu]", (el) => el.dispatchEvent(new CustomEvent("hass-toggle-menu", {
+      detail: { open: true }, bubbles: true, composed: true,
+    })));
     click("[data-rules]", () => this._openRules());
     click("[data-smart-category]", (el) => this._openSmartCategory(el.dataset.smartCategory));
     click("[data-admin-view]", (el) => this._openView(el.dataset.adminView));
@@ -2150,7 +2255,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     });
     click("[data-exit-save]", () => {
       this._saveDestination = this._exitView;
-      this._closeExit();
+      this._closeExit(true);
       this._save();
     });
     for (const details of root.querySelectorAll("[data-admin-expanded]")) {
