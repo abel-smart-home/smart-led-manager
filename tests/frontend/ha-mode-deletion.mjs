@@ -42,11 +42,13 @@ export async function checkModeDeletion({ api, run, send, ws, mutate, saveAdmin,
     await writeFile(join(folder, name + ".png"), Buffer.from(screen.data, "base64"));
   }
   async function showDelete(id) {
+    await visible(deleteButton(id) + ":enabled");
     await click(deleteButton(id));
     await visible(dialog + "[open]");
     assert.ok(await run(`pick(${JSON.stringify(cancel)}).matches(':focus')`));
   }
   async function confirmDeleted(id) {
+    await visible(confirm + ":enabled");
     await click(confirm);
     await waitFor(() => run(`!pick(${JSON.stringify(dialog)}) &&
       pick('.notice')?.textContent.includes('Modo eliminado correctamente')`), `confirmed deletion ${id}`);
@@ -86,8 +88,13 @@ export async function checkModeDeletion({ api, run, send, ws, mutate, saveAdmin,
   assert.equal(await run("panel().shadowRoot.activeElement?.dataset.adminEdit"), apagada.mode_id);
   await capture("focus-after-inactive-deletion", `[data-admin-edit="${apagada.mode_id}"]`);
 
+  await act("activate_mode", { mode_id: cine.mode_id });
+  await waitFor(() => run(`pick('[data-mode-active="${cine.mode_id}"]')?.dataset.on === 'true'`), "selected mode before conflict");
   await showDelete(cine.mode_id);
+  assert.match(await run(`pick(${JSON.stringify(dialog)}).textContent`), /está seleccionado/);
   await act("activate_mode", { mode_id: apagada.mode_id });
+  await waitFor(() => run(`pick('[data-mode-active="${apagada.mode_id}"]')?.dataset.on === 'true'`), "selection changed behind the dialog");
+  await visible(confirm + ":enabled");
   await click(confirm);
   await waitFor(() => run("pick('.message.error')?.textContent.includes('selección cambió')"), "concurrent selection rejected");
   assert.ok((await ws("admin/get")).admin.modes.some((mode) => mode.mode_id === cine.mode_id));

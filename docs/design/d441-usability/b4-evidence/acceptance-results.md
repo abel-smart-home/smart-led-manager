@@ -27,3 +27,9 @@ proyección incompleta del comando al restaurar los avisos y una llamada
 histórica de prueba sin la precondición de selección. Se completó la
 proyección y se actualizó esa llamada conservando sus aserciones.
 [Primera ejecución](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48919984726).
+
+El primer recorrido Chromium llegó al conflicto de selección. El
+instrumento de B.4 hacía clic durante una actualización del catálogo.
+El recorrido ahora verifica la selección anterior y la nueva en el
+panel, y espera a que la confirmación vuelva a estar habilitada.
+[Primera traza](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48919984726/job/150456490695).

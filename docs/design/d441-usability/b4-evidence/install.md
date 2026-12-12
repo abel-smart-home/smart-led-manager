@@ -13,10 +13,9 @@ Guarda también la carpeta del componente y el [ZIP aprobado de B.3](../b3-evide
    prioritarios. Si aparece un error, consulta **Ajustes → Sistema →
    Registros** y descarga el diagnóstico desde el panel.
 3. Para volver a B.3, detén Core y sustituye la carpeta por el contenido
-   del ZIP `482bd52`. Reinstalar B.3 conserva el estado de configuración
-   posterior, incluidos los modos eliminados. Para recuperar definiciones,
-   selecciones o entidades anteriores, usa la copia de Home Assistant
-   anterior a las pruebas.
+   del ZIP `482bd52`. Los modos borrados siguen ausentes al reinstalar B.3.
+   Para recuperar sus definiciones, selecciones o entidades, restaura la
+   copia de Home Assistant anterior a las pruebas.
 4. Si vuelves a B.1 o `ea39287`, revisa también los scripts y
    automatizaciones que utilicen `brightness_pct`. Restaura sus
    versiones compatibles desde la copia cuando corresponda.
