@@ -5,7 +5,7 @@ una tercera fuera de la lista de Smart LED Manager. Conserva una
 copia completa de Home Assistant y el [ZIP de B.2 aprobado](../b2-evidence/owner-results.md).
 
 1. Verifica que el SHA completo y SHA-256 del ZIP de B.3 coincidan
-   con la entrega. Detén Core y guarda la carpeta
+   con el [candidato aprobado](owner-results.md). Detén Core y guarda la carpeta
    `/config/custom_components/smart_led_manager`.
 2. Extrae el ZIP. Sustituye esa carpeta completa con la versión
    del ZIP. Conserva las configuraciones, la ConfigEntry y

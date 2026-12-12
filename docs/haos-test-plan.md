@@ -1640,3 +1640,10 @@ Las pruebas de liberación manual y Diagnóstico sobre Core y Demo se
 documentan con su alcance técnico. Los resultados de laboratorio se
 mantienen separados de D.4.4.1-C y de los pendientes físicos históricos.
 [Registro parcial](design/d441-usability/b3-evidence/acceptance-results.md).
+
+El 11 de diciembre de 2026 Abel aprobó los diez casos funcionales,
+incluido el reinicio completo, en HAOS VirtualBox Core 2026.12.2
+sobre `482bd52`. Aprobó la revisión visual en PC y aceptó
+temporalmente OBS-NAV-01 en móvil. C conserva 0 de 25 casos
+integrales y se mantienen los pendientes físicos históricos.
+[Validación del propietario](design/d441-usability/b3-evidence/owner-results.md).

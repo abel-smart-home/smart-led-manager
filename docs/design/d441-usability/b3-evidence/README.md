@@ -12,11 +12,12 @@ vigente. Un aviso superior conserva su vencimiento y su prioridad.
 - [Operación, errores y concurrencia](manual-release-contract.md)
 - [Recuperar un guardado pendiente de liberación](administrative-recovery.md)
 - [Comprobaciones y comparación visual](acceptance-results.md)
+- [Cierre y resultados del propietario](owner-results.md)
 - [Instalación y reversión de laboratorio](install.md)
 - [Diseño y referencias originales](../README.md)
 
-B.2 conserva la aprobación en HAOS VirtualBox sobre `a9d9b3e`. Las
-variantes físicas y los 25 casos integrales de C siguen pendientes. El
-alcance de B.3 termina en la revisión técnica de liberación y
-Diagnóstico. B.4, B.5 y la intervención independiente de CI necesitan
-sus propias autorizaciones.
+B.3 está cerrada con 10 de 10 casos funcionales en HAOS VirtualBox y
+revisión visual en PC. La observación móvil OBS-NAV-01 fue aceptada
+temporalmente y queda asignada a B.5. El propietario autorizó B.4 de
+forma separada. Las variantes físicas, los 25 casos integrales de C y
+la intervención independiente de CI siguen pendientes.

@@ -1,0 +1,26 @@
+{
+  "stage": "D.4.4.1-B.3",
+  "date": "2026-12-11",
+  "reported_by": "propietario",
+  "environment": "HAOS VirtualBox",
+  "core": "2026.12.2",
+  "sha": "482bd52fdbc30d9795854213fd4bb2f84cb67057",
+  "component_tree": "36e5dcfa81241be48b5416cfec46332a06ac0129",
+  "installer": {
+    "name": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.3_482bd52.zip",
+    "files": 48,
+    "bytes": 543212,
+    "sha256": "95f4a14d6685bd6dd9b66e32887748efdf2406a97dabd415e0e94992942a4a73"
+  },
+  "cases": {
+    "B3-01": "approved", "B3-02": "approved", "B3-03": "approved",
+    "B3-04": "approved", "B3-05": "approved", "B3-06": "approved",
+    "B3-07": "approved", "B3-08": "approved", "B3-09": "approved",
+    "B3-10": "approved"
+  },
+  "totals": {"approved": 10, "failed": 0, "pending": 0},
+  "desktop_visual": "approved",
+  "mobile_visual": {"observation": "OBS-NAV-01", "status": "accepted_temporarily", "scheduled_stage": "D.4.4.1-B.5"},
+  "physical": "pending_integral_validation",
+  "stage_status": "closed"
+}

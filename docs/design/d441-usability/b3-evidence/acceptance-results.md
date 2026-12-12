@@ -82,6 +82,26 @@ el color de texto principal del tema y conserva el color semántico en
 el borde y fondo. La prueba instalada verifica el color de texto del
 mensaje en ambos temas.
 
+### Candidato aprobado por el propietario
+
+En `482bd52` pasaron las cuatro ejecuciones finales, con 379 pruebas
+Python por Core 2026.11.0, 2026.11.2 y 2026.11.3, 87,53 % de cobertura
+total con ramas habilitadas y 36 pruebas frontend. El artefacto de Core
+2026.11.3 incluye 19 capturas instaladas. Se conservan las comprobaciones
+de aislamiento, revisión, entrega, OBS-B3-01 y OBS-B3-02. Las inyecciones
+de fallos y reaperturas de Store son pruebas controladas.
+[CI push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48886156689) ·
+[CI PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48886166304) ·
+[Validadores push](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48886156708) ·
+[Validadores PR](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48886166335) ·
+[Artefacto visual](https://github.com/abel-smart-home/smart-led-manager/actions/runs/48886156689/artifacts/16573189091).
+
+El propietario confirmó el reinicio completo en HAOS VirtualBox,
+Core 2026.12.2, dentro de sus diez casos. Aprobó la experiencia visual
+en PC y aceptó temporalmente OBS-NAV-01 en móvil. La validación física
+y CI-01, CI-02 y CI-03 conservan su seguimiento.
+[Resultados definitivos](owner-results.md).
+
 ### Corrección de auditoría de Actividad reciente
 
 Las pruebas de frontend comprueban ambos orígenes manuales en español
