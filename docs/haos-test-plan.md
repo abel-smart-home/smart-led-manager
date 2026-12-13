@@ -1701,3 +1701,8 @@ físicas agrupadas en el alcance aceptado. D42-11 y el aplazamiento de
 D.4.3 conservan su clasificación.
 [Resultados y conciliaciones](design/d441-usability/c-evidence/owner-physical-results.md) ·
 [Matriz A/L/F](design/d441-usability/c-evidence/acceptance-matrix.md).
+
+### Laboratorio C.2 y decisión pendiente para C.3
+
+Se confirmó D441-21/L03 en HAOS VirtualBox. El panel mostró una baja confirmada mientras Core registraba un fallo al escribir la ConfigEntry. C.3 permanece detenido; C mantiene 15/25 casos completos, nueve parciales y uno fallido. Los resultados físicos de C.1 siguen atribuidos a `dab1c5e`.
+[Informe independiente de laboratorio](design/d441-usability/c-evidence/laboratory-c2.md).

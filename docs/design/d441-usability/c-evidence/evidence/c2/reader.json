@@ -1,0 +1,8 @@
+{
+  "reader": "NVDA portátil 2026.3.2",
+  "core": "2026.12.0",
+  "candidate": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "scenario": "Chrome desechable, apertura de Modos desde el centro de administración",
+  "utterance": "Speaking [LangChangeCommand ('es_MX'), 'Modos de iluminación']",
+  "scope": "Fragmento exacto de habla de la aplicación de prueba. Falta el recorrido completo de navegación, borrador y aviso de error."
+}

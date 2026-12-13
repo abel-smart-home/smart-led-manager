@@ -14,6 +14,7 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 - [Registro estructurado](acceptance-results.json)
 - [Suite ordinaria de C](automated-results.md)
 - [Laboratorio y ciclo de vida](laboratory-results.md)
+- [Resultados de C.2 y defecto que bloquea C.3](laboratory-c2.md)
 - [Compatibilidad de selectores](selector-compatibility.md)
 - [Comparación visual](visual-comparison.md)
 - [Guía física F1 a F4](owner-physical-checks.md)
@@ -24,5 +25,5 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 A corresponde a automatización, L a laboratorio instalado y F al
 hardware de Abel. En cada resultado se identifica el árbol, la
 procedencia de la evidencia y el entorno. La aprobación integral
-requiere la revisión expresa del propietario. F1–F4 se consolidaron en C.1 y quedan diez variantes de laboratorio en C.2. D.4.3 permanece aplazada. D.4.5,
+requiere la revisión expresa del propietario. F1–F4 se consolidaron en C.1. C.2 detectó un defecto bloqueante de persistencia en D441-21/L03. C.3 permanece detenido. D.4.3 permanece aplazada. D.4.5,
 D.4.6 y la publicación conservan su autorización independiente.
