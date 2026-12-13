@@ -1688,3 +1688,16 @@ físicas quedan pendientes de Abel. Los resultados físicos previos,
 D42-11 y el aplazamiento de D.4.3 mantienen su alcance.
 [Matriz A/L/F](design/d441-usability/c-evidence/acceptance-matrix.md) ·
 [Recorrido físico F1–F4](design/d441-usability/c-evidence/owner-physical-checks.md).
+
+### Consolidación física F1–F4 de D.4.4.1-C
+
+Abel confirmó sobre `dab1c5e` las 32/32 comprobaciones obligatorias,
+31 distintas y F4-01 reutilizada, además de 36/36 comprobaciones de
+restauración y 12 órdenes de voz. La condición natural F4-06 no se
+reprodujo. No hubo medición de paquetes Zigbee. Se registra OBS-D441-C-01
+con la conservación física del brillo aprobada. Tras C.1 constan
+15/25 casos integrales completos, diez parciales y 12/12 variantes
+físicas agrupadas en el alcance aceptado. D42-11 y el aplazamiento de
+D.4.3 conservan su clasificación.
+[Resultados y conciliaciones](design/d441-usability/c-evidence/owner-physical-results.md) ·
+[Matriz A/L/F](design/d441-usability/c-evidence/acceptance-matrix.md).

@@ -17,12 +17,12 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 - [Compatibilidad de selectores](selector-compatibility.md)
 - [Comparación visual](visual-comparison.md)
 - [Guía física F1 a F4](owner-physical-checks.md)
+- [Resultados físicos y conciliaciones F1–F4](owner-physical-results.md)
 - [Formulario y restauración del propietario](owner-report-template.json)
 - [Huellas de la evidencia](SHA256SUMS.txt)
 
 A corresponde a automatización, L a laboratorio instalado y F al
 hardware de Abel. En cada resultado se identifica el árbol, la
 procedencia de la evidencia y el entorno. La aprobación integral
-requiere que el propietario complete el recorrido físico y revise
-los pendientes de laboratorio. D.4.3 permanece aplazada. D.4.5,
+requiere la revisión expresa del propietario. F1–F4 se consolidaron en C.1 y quedan diez variantes de laboratorio en C.2. D.4.3 permanece aplazada. D.4.5,
 D.4.6 y la publicación conservan su autorización independiente.

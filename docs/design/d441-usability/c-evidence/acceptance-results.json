@@ -7,18 +7,18 @@
   "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
   "denominador_integral": 25,
   "totales": {
-    "Aprobada": 4,
-    "Parcial": 21,
+    "Aprobada": 15,
+    "Parcial": 10,
     "Fallida": 0,
     "No ejecutada": 0
   },
   "aprobacion_integral": "pendiente del propietario",
-  "variantes_F_ejecutadas": 0,
+  "variantes_F_ejecutadas": 12,
   "casos": [
     {
       "caso": "D441-01",
       "titulo": "Manual solicitado",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -93,18 +93,20 @@
           "id": "F04",
           "nivel": "F",
           "variante": "Manual explícito P60 y recuperación observada",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F1-01",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -114,7 +116,7 @@
     {
       "caso": "D441-02",
       "titulo": "Manual detectado",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -167,18 +169,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Detección externa y dos manuales",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F1-02-A y F1-02-B",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Condicionada a reproducción natural. Registrar por separado cuando no aparezca.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": true
@@ -188,7 +192,7 @@
     {
       "caso": "D441-03",
       "titulo": "Manual desplazado por aviso",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -263,18 +267,20 @@
           "id": "F04",
           "nivel": "F",
           "variante": "Aviso P90 con manual desplazado",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F1-03",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -434,7 +440,7 @@
     {
       "caso": "D441-06",
       "titulo": "Modos porcentuales",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -487,18 +493,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Respuesta cualitativa con 1 %, 50 %, 75 % y 100 %",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F1-04-A a F1-04-D",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -615,18 +623,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Aviso fijo, animado, pausa y reanudación",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F2-01-A y F2-01-B",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -789,7 +799,7 @@
     {
       "caso": "D441-11",
       "titulo": "Extremos, null y Apagada",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -842,18 +852,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Conservar brillo, 1 %, Apagada y aviso sobre Apagada",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F1-05-A y F1-05-B",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": "Conservación física aprobada. OBS-D441-C-01 afecta a la representación visual del brillo.",
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -1258,7 +1270,7 @@
     {
       "caso": "D441-17",
       "titulo": "Eliminar modo inactivo",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1311,18 +1323,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Base seleccionado y eliminación de una copia inactiva",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F2-02",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -1332,7 +1346,7 @@
     {
       "caso": "D441-18",
       "titulo": "Eliminar modo activo y Apagada",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1385,18 +1399,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Activo o Apagada con y sin ganador alternativo",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F2-03-A y F2-03-B",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -1406,7 +1422,7 @@
     {
       "caso": "D441-19",
       "titulo": "Eliminar modo enmascarado",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1459,18 +1475,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Avisos guardado y ad hoc, retirar modo y probar P20 al final",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F2-04-A y F2-04-B",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": "F2-04-A figuraba inicialmente como no ejecutada. El propietario confirmó después su aprobación.",
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -1480,7 +1498,7 @@
     {
       "caso": "D441-20",
       "titulo": "Eliminar con dependencias",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1533,18 +1551,20 @@
           "id": "F03",
           "nivel": "F",
           "variante": "Interruptor opcional y dependencias creadas exclusivamente para la prueba",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F2-05",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": null,
           "responsable": "Abel",
           "reutilizada": false,
           "condicionada": false
@@ -1776,7 +1796,7 @@
     {
       "caso": "D441-24",
       "titulo": "Actualización, recarga, reinicio y reversión",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1851,20 +1871,22 @@
           "id": "F04",
           "nivel": "F",
           "variante": "Origen real, catálogo, recarga y reinicio con configuración restaurada",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "Preparación F1, F4-01 a F4-03 y F4-07",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "Pendiente del recorrido de Abel en la instalación y única tira confirmadas.",
+          "limitacion": "F4-01 reutiliza la actualización de F1. Los diagnósticos originales de recarga, reinicio y restauración no se confirmaron como conservados.",
           "responsable": "Abel",
-          "reutilizada": false,
+          "reutilizada": true,
           "condicionada": false
         }
       ]
@@ -1872,7 +1894,7 @@
     {
       "caso": "D441-25",
       "titulo": "Regresión, restauración y voz",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1925,21 +1947,23 @@
           "id": "F03",
           "nivel": "F",
           "variante": "ZHA, Matter Hub y Alexa, una orden por ejecución, recuperación y restauración",
-          "resultado": "No ejecutada",
-          "modalidad": "Pendiente de ejecución",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
           "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": null,
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
           "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Raspberry Pi con una sola tira autorizada; inventario por confirmar",
-          "core": null,
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
           "fecha_local": null,
-          "procedimiento": null,
-          "evidencia": null,
+          "procedimiento": "F3-01 a F3-05, F4-04, F4-05-A a F4-05-D y F4-07",
+          "evidencia": "owner-physical-results.md",
           "sonda": null,
-          "limitacion": "D.4.3 está fuera del alcance y D42-11 conserva su variante natural no reproducida históricamente.",
+          "limitacion": "F4-06 no reproducida. La luz no pasó naturalmente a unavailable. La protección de red se observó sin contar paquetes Zigbee. Los contadores de voz se conciliaron con el propietario, sin sustituir trazas originales.",
           "responsable": "Abel",
           "reutilizada": false,
-          "condicionada": false
+          "condicionada": true
         }
       ]
     }

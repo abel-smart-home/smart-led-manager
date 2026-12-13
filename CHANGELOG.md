@@ -7,6 +7,14 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Consolidación física de D.4.4.1-C
+
+- Abel confirmó 32/32 comprobaciones físicas obligatorias en `dab1c5e`
+  con una reutilizada, una condición natural no reproducida y OBS-D441-C-01
+  en la presentación del brillo. El seguimiento integral conserva diez
+  variantes de laboratorio pendientes.
+  [Resultados físicos](docs/design/d441-usability/c-evidence/owner-physical-results.md).
+
 ### Selectores y navegación móvil — D.4.4.1-B.5
 
 - Abel aprobó los 12 casos, la validación visual, Chrome móvil,
