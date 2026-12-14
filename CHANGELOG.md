@@ -7,6 +7,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Confirmación de cambios del editor — C.2-R.2
+
+- Al eliminar un modo, el panel informa que se retiró de la configuración
+  actual solo después de comprobar el recibo, la revisión aplicada y la
+  ausencia del modo. El aviso indica que Home Assistant no confirma el
+  guardado permanente. Las confirmaciones genéricas del editor también
+  distinguen cambios aplicados de guardado permanente sin confirmar.
+- Si el resultado de una eliminación es incierto, se conserva el borrador y
+  se puede consultar el estado disponible sin reenviar la eliminación.
+
 ### Consolidación física de D.4.4.1-C
 
 - Abel confirmó 32/32 comprobaciones físicas obligatorias en `dab1c5e`

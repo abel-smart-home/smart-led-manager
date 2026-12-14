@@ -137,7 +137,8 @@ const TEXT = {
     restore: "Restaurar borrador",
     save: "Guardar",
     saving: "Guardando…",
-    saved: "Configuración guardada.",
+    changesApplied: "Cambios aplicados.",
+    persistenceUnconfirmed: "Guardado permanente sin confirmar por Home Assistant.",
     unsaved: "Cambios sin guardar",
     unsavedPrompt: "Has modificado la configuración. ¿Qué deseas hacer?",
     unsavedNavigation: "Tienes cambios sin guardar antes de ir a otra página de Home Assistant.",
@@ -251,7 +252,8 @@ const TEXT = {
     restore: "Restore draft",
     save: "Save",
     saving: "Saving…",
-    saved: "Configuration saved.",
+    changesApplied: "Changes applied.",
+    persistenceUnconfirmed: "Permanent save not confirmed by Home Assistant.",
     unsaved: "Unsaved changes",
     unsavedPrompt: "You changed the configuration. What would you like to do?",
     unsavedNavigation: "You have unsaved changes before going to another Home Assistant page.",
@@ -648,7 +650,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       return;
     }
     this._error = undefined;
-    this._notice = this._t.saved;
+    this._notice = this._appliedNotice(this._t.changesApplied);
     if (pending.draft && this._draft === pending.draft) {
       if (pending.stamp === this._draftStamp()) {
         this._exitEditor(pending.destination);
@@ -670,13 +672,17 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         }
         this._creating = false;
         this._revision = revision;
-        this._notice = this._t.changedAfterSave;
+        this._notice = this._appliedNotice(this._t.changedAfterSave);
       }
     }
   }
 
   _draftStamp() {
     return JSON.stringify([this._draft, [...this._pointInput], this._eventPairs, this._searches.get("switchAlias")]);
+  }
+
+  _appliedNotice(message) {
+    return [message, this._t.persistenceUnconfirmed].join("\n");
   }
 
   _openModeDelete(id) {
@@ -714,8 +720,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
       receipt.revision === revision && exists === false;
     if (!confirmed) {
       this._closeModeDelete(deletion);
-      this._error = exists === false ? this._t.modeUnavailable :
-        receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
+      this._error = receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
       return;
     }
     if (pending.draft && this._draft === pending.draft && this._draft.mode_id === deletion.id) {
@@ -723,7 +728,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     }
     this._closeModeDelete(deletion, true);
     this._error = undefined;
-    this._notice = this._t.modeDeleted;
+    this._notice = this._appliedNotice(this._t.modeRemoved);
   }
 
   _restoreModeDeleteFocus() {
@@ -1612,6 +1617,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--divider-color)}.rule:last-child{border:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--secondary-text-color);font-size:13px}
     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}label{display:flex;flex-direction:column;gap:6px;font-weight:600}input,select,textarea{width:100%;padding:9px;border:1px solid var(--divider-color);border-radius:7px;background:var(--input-fill-color,var(--card-background-color));color:var(--primary-text-color)}textarea{min-height:105px;font-family:monospace}.check{flex-direction:row;align-items:center}.check input{width:auto}.multi{min-height:105px}
     .message{padding:11px;border-radius:8px;margin:12px 0}.error{background:color-mix(in srgb,var(--error-color) 12%,transparent);color:var(--error-color)}.notice{background:color-mix(in srgb,var(--success-color) 12%,transparent);color:var(--success-color)}
+    .message[role="status"]{white-space:pre-line}
     .picker{display:grid;gap:6px;min-width:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border-radius:999px;text-align:left}.chips label{font-weight:400}.condition{min-width:0;border:1px solid var(--divider-color);border-radius:8px;margin:10px 0;padding:12px}.condition .condition{border-left:3px solid var(--primary-color)}.rule-color{margin-top:9px;height:8px;max-width:220px;border-radius:5px;border:1px solid var(--divider-color)}.editor-fields{padding:0;margin:0;border:0;min-width:0}
     .visual{position:relative;margin:20px 0 8px;padding-top:18px}.colorbar{height:34px;border-radius:8px;border:1px solid var(--divider-color)}.marker{position:absolute;top:0;width:30px;height:30px;padding:0;border-radius:50%;border:3px solid var(--card-background-color);box-shadow:0 0 0 1px var(--primary-text-color);transform:translateX(-50%)}
     .axis{width:100%;min-height:120px;overflow:visible}.axis text{fill:var(--primary-text-color);font-size:12px}.axis .baseline{stroke:var(--secondary-text-color);stroke-width:2}.axis .curve{stroke-width:14;stroke-linecap:round}.axis .graph-point{cursor:pointer}.axis .graph-point:focus{outline:none}.axis .graph-point:focus circle{stroke:var(--primary-color);stroke-width:5}.axis circle{stroke:var(--card-background-color);stroke-width:3}
@@ -2113,9 +2119,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         : ["rules", "notifications"].includes(this._view) ? this._renderList()
           : this._view === "home" ? this._renderHome() : renderSmartMenu(this._t, this._view);
     const deletion = this._pendingMutation?.deletion;
+    const waitingForDeletion = this._sending || this._loading;
     const deleteDialog = renderModeDeletion(this._t, this._modeDelete, {
       ready: this._canWrite(), pending: Boolean(deletion), sending: this._sending,
-      feedback: deletion && (this._error || this._runtimeMessage() || this._t.deletingMode),
+      canCheck: !this._loading && this._runtimeStatus !== "offline",
+      feedback: deletion && (waitingForDeletion
+        ? this._error || this._runtimeMessage() || this._t.deletingMode : this._t.deleteModeUncertain),
     });
     this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}${deleteDialog}`; this._bind();
     const dialog = this.shadowRoot.querySelector("[data-exit-dialog], [data-mode-delete-dialog]");

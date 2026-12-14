@@ -51,7 +51,10 @@ export async function checkModeDeletion({ api, run, send, ws, mutate, saveAdmin,
     await visible(confirm + ":enabled");
     await click(confirm);
     await waitFor(() => run(`!pick(${JSON.stringify(dialog)}) &&
-      pick('.notice')?.textContent.includes('Modo eliminado correctamente')`), `confirmed deletion ${id}`);
+      pick('.notice')?.textContent.includes('Modo retirado de la configuración actual.')`), `applied deletion ${id}`);
+    const status = await run("pick('.notice')?.textContent");
+    assert.match(status, /Guardado permanente sin confirmar por Home Assistant\./);
+    assert.doesNotMatch(status, /Modo eliminado correctamente/);
     assert.ok(!(await ws("admin/get")).admin.modes.some((mode) => mode.mode_id === id));
   }
 

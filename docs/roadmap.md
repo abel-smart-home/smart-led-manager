@@ -197,6 +197,13 @@ adaptativa permanecen en beta.1.
 | D.4.5 | Estabilidad prolongada durante 72 horas. Pendiente de un candidato actualizado aprobado y de autorización expresa para iniciar. |
 | D.4.6 | Consolidación final de evidencias, incidencias y estados. Pendiente de autorización. |
 
+C.2-R.2 corrige el mensaje de eliminación y las confirmaciones genéricas del
+editor. La aplicación de la revisión se acredita con el mecanismo existente.
+La persistencia de la ConfigEntry sigue bajo responsabilidad de Home Assistant.
+El candidato queda sujeto a auditoría independiente. El fallo de D441-21/L03
+sigue registrado sobre `dab1c5e`, las nueve variantes parciales siguen abiertas
+y C.3 permanece detenido. [Investigación de C.2-R.1](design/d441-usability/c-evidence/r1/README.md).
+
 [Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
 
 ## `0.1.0-beta.1` — módulos funcionales

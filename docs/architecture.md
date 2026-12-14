@@ -295,10 +295,13 @@ recarga ya probada por el Bloque B.
 
 Desde C.2.1 el coordinador registra la revisión de las opciones con las que se
 construyó. El WebSocket de administrador `smart_led_manager/editor/status`
-informa la revisión guardada, la cargada y el estado de la ConfigEntry. Los
+informa la revisión actual de las opciones, la cargada y el estado de la ConfigEntry. Los
 eventos y la reconexión del cliente motivan lecturas de estado. El frontend
-confirma el guardado al leer el catálogo de la misma revisión que el runtime
-aplicó. Las lecturas durante una recarga tienen un número acotado de intentos.
+confirma la aplicación al cotejar el recibo con el catálogo de la misma
+revisión que el coordinador aplicó. Cuando se elimina un modo, también comprueba
+que el modo ya no esté en ese catálogo. Desde C.2-R.2 el panel indica que
+Home Assistant no confirma el guardado permanente. Las lecturas durante
+una recarga tienen un número acotado de intentos.
 La entrada en transición rechaza escrituras y previsualizaciones con
 `entry_not_loaded`. Para estos comandos, un ID inexistente devuelve
 `entry_not_found`.

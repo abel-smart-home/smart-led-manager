@@ -75,7 +75,7 @@ export const ADMIN_TEXT = {
     deleteModeDependents: "Los scripts, automatizaciones y rutinas externas que lo utilicen podrían dejar de funcionar.",
     deleteModeSelected: "Este modo está seleccionado. Se retirará su intención de iluminación y el sistema reevaluará los controles vigentes.",
     deleteModeInactive: "Modo inactivo", deleteModeSwitch: "Se retirará el interruptor de este modo de Home Assistant.",
-    deletingMode: "Eliminando modo…", modeDeleted: "Modo eliminado correctamente.",
+    deletingMode: "Eliminando modo…", modeRemoved: "Modo retirado de la configuración actual.",
     modeUnavailable: "El modo ya no está disponible.",
     deleteModeChanged: "La configuración o la selección cambió. Consulta el estado vigente y confirma de nuevo.",
     deleteModeUncertain: "No se pudo confirmar la eliminación. Actualiza el estado antes de volver a intentarlo.",
@@ -176,7 +176,7 @@ export const ADMIN_TEXT = {
     deleteModeDependents: "Scripts, automations, and external routines that use this mode may stop working.",
     deleteModeSelected: "This mode is selected. Its lighting intent will be removed and the system will reevaluate current controls.",
     deleteModeInactive: "Inactive mode", deleteModeSwitch: "This mode's switch will be removed from Home Assistant.",
-    deletingMode: "Deleting mode…", modeDeleted: "Mode deleted.",
+    deletingMode: "Deleting mode…", modeRemoved: "Mode removed from the current configuration.",
     modeUnavailable: "This mode is no longer available.",
     deleteModeChanged: "The configuration or selection changed. Review the current status and confirm again.",
     deleteModeUncertain: "The deletion could not be confirmed. Refresh the status before trying again.",
@@ -409,7 +409,7 @@ function modeGroups(data, t, ready) {
   }).join("");
 }
 
-export function renderModeDeletion(t, deletion, { ready, pending, sending, feedback }) {
+export function renderModeDeletion(t, deletion, { ready, pending, sending, canCheck, feedback }) {
   if (!deletion) return "";
   return `<dialog data-mode-delete-dialog aria-labelledby="mode-delete-title" aria-describedby="mode-delete-description">
     <h2 id="mode-delete-title">${t.deleteModeTitle}</h2>
@@ -421,7 +421,7 @@ export function renderModeDeletion(t, deletion, { ready, pending, sending, feedb
     ${feedback ? `<p data-mode-delete-status tabindex="-1" role="status">${esc(feedback)}</p>` : ""}
     <div class="actions">
       <button data-mode-delete-cancel autofocus ${pending ? "disabled" : ""}>${t.cancel}</button>
-      ${pending && !sending ? `<button data-mode-delete-refresh>${t.checkStatus}</button>` : ""}
+      ${pending && !sending ? `<button data-mode-delete-refresh ${canCheck ? "" : "disabled"}>${t.checkStatus}</button>` : ""}
       <button class="slm-delete-solid" data-mode-delete-confirm ${pending || !ready ? "disabled" : ""}>${t.deleteMode}</button>
     </div></dialog>`;
 }

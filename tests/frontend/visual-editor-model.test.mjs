@@ -378,8 +378,66 @@ test("mode deletion uses saved identity, preserves drafts and verifies a recover
   assert.equal(editor._modeDelete, undefined);
   assert.equal(editor._draft, undefined);
   assert.deepEqual(editor._modeDeleteFocus.deletion.neighbors, ["neighbor"]);
-  assert.match(editor.shadowRoot.innerHTML, /Modo eliminado correctamente/);
+  assert.match(editor.shadowRoot.innerHTML, /Modo retirado de la configuración actual\.\s+Guardado permanente sin confirmar por Home Assistant\./);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Modo eliminado correctamente/);
 });
+
+for (const modePresent of [true, false]) {
+  test(`a deletion without a receipt preserves the draft even when the mode is ${modePresent ? "present" : "absent"}`, async () => {
+    const Panel = await panelComponent();
+    const editor = new Panel();
+    const mode = {
+      mode_id: "cine", zone_id: "room", name: "Cine", targets: [manualLight], priority: 60, switch_aliases: [],
+    };
+    const admin = {
+      managed: [manualLight], available: [manualLight], lights: [], switch_names: {},
+      zones: [{ zone_id: "room", name: "Sala", targets: [manualLight] }],
+      modes: [mode], status: {},
+    };
+    const calls = [];
+    let reachable = false;
+    let mutationId;
+    const revision = modePresent ? "before" : "other-session";
+    editor.panel = { config: { entry_id: "fixture" } };
+    editor.hass = { locale: { language: "es" }, user: { is_admin: true }, callWS: async (message) => {
+      calls.push(message);
+      if (message.type.endsWith("admin/mutate")) {
+        mutationId = message.mutation_id;
+        throw 3; // Home Assistant WebSocket client connection-lost error.
+      }
+      if (message.type.endsWith("editor/status")) {
+        assert.ok(mutationId);
+        assert.equal(message.mutation_id, mutationId);
+        return reachable ? { status: "ready", applied_revision: revision, mutation: null } : { status: "failed" };
+      }
+      assert.equal(message.type, "smart_led_manager/admin/get");
+      return { revision, admin: { ...admin, modes: modePresent ? [mode] : [] } };
+    } };
+    editor._view = "modes";
+    editor._runtimeStatus = "ready";
+    editor._applyCatalog({ revision: "before", admin });
+    editor._editAdmin(mode.mode_id);
+    editor._draft.name = "Borrador sin confirmar";
+    editor._openModeDelete(mode.mode_id);
+    const deletion = editor._modeDelete;
+    const submit = () => editor._mutate("delete", { item_id: deletion.id, selected: deletion.selected }, "modes", "mode", deletion);
+    await submit();
+    assert.equal(editor._pendingMutation.id, mutationId);
+    assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la eliminación/);
+    assert.match(editor.shadowRoot.innerHTML, /data-mode-delete-refresh[^>]*>Comprobar estado/);
+    await submit();
+    reachable = true;
+    await editor._load();
+    assert.deepEqual(calls.map(({ type }) => type.split("/").slice(1).join("/")), [
+      "admin/mutate", "editor/status", "editor/status", "admin/get",
+    ]);
+    assert.equal(editor._pendingMutation, undefined);
+    assert.equal(editor._draft.name, "Borrador sin confirmar");
+    assert.equal(editor._admin.modes.some(({ mode_id }) => mode_id === mode.mode_id), modePresent);
+    assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la eliminación/);
+    assert.doesNotMatch(editor.shadowRoot.innerHTML, /Modo retirado|Guardado permanente|eliminado correctamente/);
+  });
+}
 
 test("manual release waits for confirmation and reads the new manual without sending twice", async () => {
   const calls = [];
@@ -577,7 +635,7 @@ test("panel renders unified rules and uses preview/CRUD contracts", async () => 
   assert.equal(editor._draft, undefined);
   assert.equal(editor._view, "rules");
   assert.equal(editor._dirty(), false);
-  assert.match(editor.shadowRoot.innerHTML, /Configuración guardada/);
+  assert.match(editor.shadowRoot.innerHTML, /Cambios aplicados\.\s+Guardado permanente sin confirmar por Home Assistant\./);
 
   const callsBeforeEmptyPreview = calls.length;
   editor._selected = { rule: { id: "temperature" } };
@@ -728,7 +786,7 @@ test("an accepted save stays a draft until a status read confirms the applied re
   assert.equal(editor._draft.name, "Puerta");
   assert.equal(editor._revision, "before");
   assert.match(editor.shadowRoot.innerHTML, /todavía no las aplica/);
-  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Configuración guardada/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Cambios aplicados|Guardado permanente|Configuración guardada/);
   await editor._save();
   assert.equal(writes, 1);
 
@@ -737,7 +795,7 @@ test("an accepted save stays a draft until a status read confirms the applied re
   await editor._load();
   assert.equal(editor._draft, undefined);
   assert.equal(editor._rules[0].rule.id, rule.id);
-  assert.match(editor.shadowRoot.innerHTML, /Configuración guardada/);
+  assert.match(editor.shadowRoot.innerHTML, /Cambios aplicados\.\s+Guardado permanente sin confirmar por Home Assistant\./);
 });
 
 test("an interrupted save is recovered by its receipt without resending a mutation", async () => {
@@ -775,7 +833,7 @@ test("an interrupted save is recovered by its receipt without resending a mutati
   assert.equal(statusReads, 2);
   assert.equal(editor._draft, undefined);
   assert.equal(editor._rules[0].rule.id, rule.id);
-  assert.match(editor.shadowRoot.innerHTML, /Configuration saved/);
+  assert.match(editor.shadowRoot.innerHTML, /Changes applied\.\s+Permanent save not confirmed by Home Assistant\./);
 });
 
 test("a reload between the status read and catalog read keeps the draft revision", async () => {
