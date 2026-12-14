@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Propuesta de confirmación de eliminación · Smart LED Manager</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;--base:#f4f5f6;--card:#fff;--text:#1d2226;--muted:#49545d;--edge:#cbd0d3;--primary:#007c96;--tint:#e6f3f8;--issue:#942f28;--issue-bg:#fff0ee}
+@media(prefers-color-scheme:dark){:root{--base:#151719;--card:#232628;--text:#eee;--muted:#c0c5c8;--edge:#535c62;--primary:#008ba7;--tint:#173740;--issue:#ffa89c;--issue-bg:#462422}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text)}
+header{border-block-end:1px solid var(--edge);padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card)}
+header p{margin:0}.muted{color:var(--muted)}
+main{max-width:760px;margin:clamp(18px,5vw,48px) auto;padding-inline:16px}
+h1{margin:14px 0 20px;font-size:clamp(26px,4vw,34px);line-height:1.2}
+h2{margin:0 0 12px;font-size:21px}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;min-height:42px}
+button:focus-visible,select:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+button:disabled{opacity:.55}
+nav{display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:clamp(16px,3vw,26px)}
+p{margin:10px 0}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.feedback{margin:16px 0;padding:12px 14px;border-inline-start:4px solid var(--primary);border-radius:6px;background:var(--tint)}
+.feedback[role=alert]{background:var(--issue-bg);border-color:var(--issue)}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.danger{color:white;background:#952b25;border-color:#952b25}
+@media(max-width:520px){.actions button{flex:1 1 max-content}}
+</style>
+</head>
+<body>
+<header>
+  <p><strong data-label="meta"></strong><br><span class="muted" data-label="local"></span></p>
+  <div class="controls">
+    <label for="scenario" data-label="scenario"></label>
+    <select id="scenario">
+      <option value="initial"></option>
+      <option value="pending"></option>
+      <option value="applied"></option>
+      <option value="uncertain"></option>
+      <option value="present"></option>
+      <option value="absent"></option>
+      <option value="rejected"></option>
+      <option value="conflict"></option>
+    </select>
+    <label for="language" data-label="language"></label>
+    <select id="language"><option value="es">ES</option><option value="en">EN</option></select>
+    <label><input type="checkbox" id="draft"> <span data-label="draft"></span></label>
+  </div>
+</header>
+<main>
+  <nav><button type="button" disabled data-label="back"></button><button type="button" disabled data-label="home"></button></nav>
+  <h1 data-label="modes"></h1>
+  <button id="example" type="button" data-label="open" hidden></button>
+  <button id="continue-status" type="button" data-label="check" hidden></button>
+  <section class="card" aria-labelledby="title" aria-describedby="description">
+    <h2 id="title" data-label="title"></h2>
+    <p id="description"><strong data-label="name"></strong> · <span data-label="zone"></span></p>
+    <p data-label="inactive"></p>
+    <p data-label="warning"></p>
+    <div id="feedback" class="feedback" role="status" tabindex="-1" hidden></div>
+    <div class="actions" id="actions"></div>
+  </section>
+</main>
+<script>
+const scenarios = {
+  initial: null,
+  pending: "pending",
+  applied: "applied",
+  uncertain: "uncertain",
+  present: "present",
+  absent: "absent",
+  rejected: "rejected",
+  conflict: "conflict",
+};
+const messages = {
+  es: {
+    meta:"Propuesta de confirmación", local:"Maqueta local con datos de ejemplo",
+    scenario:"Estado", language:"Idioma", draft:"Borrador modificado", nav:"Navegación del panel",
+    back:"← Volver", home:"Inicio", modes:"Modos de iluminación", title:"Eliminar modo",
+    name:"Cine", zone:"Sala", inactive:"Modo inactivo.",
+    warning:"Los scripts y las automatizaciones que utilizan este modo no se eliminarán, pero podrían dejar de funcionar.",
+    cancel:"Cancelar", remove:"Eliminar", close:"Cerrar", keep:"Cerrar y conservar borrador",
+    discard:"Cerrar y descartar borrador", check:"Comprobar estado", open:"Abrir ejemplo",
+    checked:"La consulta de solo lectura mantiene este estado.",
+    initial:"Antes de confirmar", pending:["Comprobando la revisión…"],
+    applied:["Guardado sin confirmar","El modo se eliminó de la configuración actual. Si Home Assistant no logra guardar el cambio, podría reaparecer al reiniciar."],
+    uncertain:["Resultado incierto","No se pudo confirmar si el modo se eliminó. Puedes comprobar el estado."],
+    present:["Resultado incierto · Modo presente","El modo está en el catálogo actual. Esta lectura no confirma qué ocurrió con el intento."],
+    absent:["Resultado incierto · Modo ausente","El modo no está en el catálogo actual. Esta lectura no confirma qué ocurrió con el intento."],
+    rejected:["No se pudo aplicar el cambio","Hay un guardado pendiente en el registro de solicitudes. Revisa el diagnóstico antes de volver a intentarlo."],
+    conflict:["Conflicto de configuración","La configuración o la selección cambió. Revisa el estado actual antes de confirmar otra eliminación."],
+  },
+  en: {
+    meta:"Confirmation proposal", local:"Local mockup with sample data",
+    scenario:"Status", language:"Language", draft:"Modified draft", nav:"Panel navigation",
+    back:"← Back", home:"Home", modes:"Lighting modes", title:"Delete mode",
+    name:"Cinema", zone:"Living room", inactive:"Inactive mode.",
+    warning:"Scripts and automations that use this mode will not be deleted, but they may stop working.",
+    cancel:"Cancel", remove:"Delete", close:"Close", keep:"Close and keep draft",
+    discard:"Close and discard draft", check:"Check status", open:"Open example",
+    checked:"The read-only check returned the same status.",
+    initial:"Before confirmation", pending:["Checking the revision…"],
+    applied:["Save not confirmed","The mode was removed from the current configuration. If Home Assistant cannot save the change, it may reappear after a restart."],
+    uncertain:["Uncertain result","It is unclear whether the mode was removed. You can check its status."],
+    present:["Uncertain result · Mode present","The mode is in the current catalog. This reading cannot establish the outcome of the attempt."],
+    absent:["Uncertain result · Mode absent","The mode is absent from the current catalog. This reading cannot establish the outcome of the attempt."],
+    rejected:["The change could not be applied","The request store has a pending save. Check diagnostics before trying again."],
+    conflict:["Configuration conflict","The configuration or selection changed. Review the current status before confirming another deletion."],
+  },
+};
+const scenario = document.querySelector("#scenario");
+const language = document.querySelector("#language");
+const draft = document.querySelector("#draft");
+const dialog = document.querySelector(".card");
+const example = document.querySelector("#example");
+const continueStatus = document.querySelector("#continue-status");
+const feedback = document.querySelector("#feedback");
+const actions = document.querySelector("#actions");
+let state = "applied";
+let closed = false;
+
+function button(label, action, style) {
+  const control = document.createElement("button");
+  control.type = "button";
+  control.textContent = label;
+  if (style) control.className = style;
+  control.addEventListener("click", action);
+  return control;
+}
+
+function close(discard = false) {
+  if (discard) draft.checked = false;
+  closed = true;
+  render();
+  (state === "initial" ? example : continueStatus).focus();
+}
+
+function render(focus = false, checked = false) {
+  const copy = messages[language.value];
+  document.documentElement.lang = language.value;
+  document.querySelectorAll("[data-label]").forEach((node) => {
+    node.textContent = copy[node.dataset.label];
+  });
+  document.querySelector("nav").setAttribute("aria-label", copy.nav);
+  for (const option of scenario.options) {
+    const label = copy[option.value];
+    option.textContent = Array.isArray(label) ? label[0] : label;
+  }
+  scenario.value = state;
+  dialog.hidden = closed;
+  example.hidden = !closed || state !== "initial";
+  continueStatus.hidden = !closed || state === "initial";
+  const message = copy[scenarios[state]];
+  feedback.replaceChildren();
+  feedback.hidden = !message;
+  feedback.setAttribute("role", ["rejected","conflict"].includes(state) ? "alert" : "status");
+  if (message) {
+    const heading = document.createElement("strong");
+    heading.textContent = message[0];
+    feedback.append(heading);
+    if (message[1]) feedback.append(document.createElement("br"), message[1]);
+    if (checked) feedback.append(document.createElement("br"), copy.checked);
+  }
+  if (state === "initial") {
+    actions.replaceChildren(button(copy.cancel, () => close()), button(copy.remove, () => {
+      state = "pending";
+      render(true);
+    }, "danger"));
+  } else {
+    const controls = [button(draft.checked ? copy.keep : copy.close, () => close())];
+    if (state === "applied" && draft.checked) controls.push(button(copy.discard, () => close(true)));
+    if (state !== "rejected") controls.push(button(copy.check, () => render(true, true), "primary"));
+    actions.replaceChildren(...controls);
+  }
+  if (focus) (message ? feedback : actions.firstElementChild).focus();
+}
+for (const control of [example,continueStatus]) control.addEventListener("click", () => {
+  closed = false;
+  render(true, control === continueStatus);
+});
+scenario.addEventListener("change", () => {
+  closed = false;
+  state = scenario.value;
+  render();
+});
+language.addEventListener("change", () => render());
+draft.addEventListener("change", () => render());
+dialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    close();
+  }
+});
+function renderLocation() {
+  const [selected, options] = location.hash.slice(1).split("?");
+  const settings = new URLSearchParams(options);
+  state = Object.hasOwn(scenarios, selected) ? selected : "applied";
+  language.value = settings.get("lang") === "en" ? "en" : "es";
+  draft.checked = settings.has("draft");
+  closed = false;
+  render();
+}
+window.addEventListener("hashchange", renderLocation);
+renderLocation();
+</script>
+</body>
+</html>

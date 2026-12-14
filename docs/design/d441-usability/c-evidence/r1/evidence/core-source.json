@@ -1,0 +1,743 @@
+{
+  "versions": {
+    "2026.11.0": {
+      "tag_git_sha": "74cf5a49c63ed8d4d87717844bf14f79c28c9cea",
+      "files": {
+        "config_entries.py": {
+          "sha256": "9ab88f7496b2b25f36956887ddb2ef83b54602068e50469c96d538af75f042aa",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/config_entries.py",
+          "symbols": {
+            "ConfigEntries.async_update_entry": [
+              2734,
+              2769
+            ],
+            "ConfigEntries._async_update_entry": [
+              2773,
+              2873
+            ],
+            "ConfigEntries._async_save_and_notify": [
+              2876,
+              2887
+            ],
+            "ConfigEntries._async_schedule_save": [
+              3110,
+              3112
+            ],
+            "ConfigEntries.async_initialize": [
+              2449,
+              2522
+            ],
+            "ConfigEntries.async_schedule_reload": [
+              2650,
+              2657
+            ],
+            "ConfigEntries.async_get_entry": [
+              2304,
+              2306
+            ],
+            "ConfigEntryStore.__init__": [
+              2209,
+              2216
+            ],
+            "OptionsFlowManager.async_finish_flow": [
+              4159,
+              4197
+            ]
+          }
+        },
+        "helpers/storage.py": {
+          "sha256": "f004ea812a9840a7aae8a1269e482be9361e303424a4a47d2b6bab5c40201064",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/helpers/storage.py",
+          "symbols": {
+            "Store.__init__": [
+              295,
+              347
+            ],
+            "Store.async_save": [
+              517,
+              530
+            ],
+            "Store.async_delay_save": [
+              533,
+              564
+            ],
+            "Store._async_load_data": [
+              406,
+              515
+            ],
+            "Store._async_ensure_final_write_listener": [
+              587,
+              593
+            ],
+            "Store._async_callback_final_write": [
+              617,
+              620
+            ],
+            "Store._async_handle_write_data": [
+              622,
+              642
+            ],
+            "Store._async_write_data": [
+              644,
+              652
+            ]
+          },
+          "markers": {
+            "class Store": 292,
+            "def _write(": 272,
+            "write_method = (": 275,
+            "atomic_writes: bool =": 302,
+            "Error writing config for": 642,
+            "Another write already consumed": 630
+          }
+        },
+        "util/file.py": {
+          "sha256": "a712b90357c897ee72e454eb89a6e1f10e94e09eecf03f908838203f933b41dd",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/util/file.py",
+          "symbols": {
+            "write_utf8_file": [
+              46,
+              80
+            ],
+            "write_utf8_file_atomic": [
+              18,
+              43
+            ]
+          }
+        },
+        "core.py": {
+          "sha256": "5671149ec3405c4ec81eed05f58e3c392dafe0af141ec6ac7ea1a2b4b658d038",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/core.py",
+          "symbols": {
+            "HomeAssistant.async_stop": [
+              1187,
+              1325
+            ]
+          }
+        },
+        "helpers/data_entry_flow.py": {
+          "sha256": "e1a362094732e4b8dafc358d86a91f3fbcb395a84185c2c053cab5c51ccd275b",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/helpers/data_entry_flow.py",
+          "symbols": {
+            "FlowManagerResourceView.post": [
+              121,
+              134
+            ]
+          }
+        },
+        "data_entry_flow.py": {
+          "sha256": "123295caa363130a7b6a557b4340349e55b4e60a170f7e454fefba1455095cff",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/data_entry_flow.py",
+          "symbols": {
+            "FlowManager._async_configure": [
+              385,
+              474
+            ]
+          }
+        },
+        "components/config/config_entries.py": {
+          "sha256": "04eff5f23070ee727843aea3c93a176fdcbba54c54680be06a64523aae70d276",
+          "url": "https://github.com/home-assistant/core/blob/74cf5a49c63ed8d4d87717844bf14f79c28c9cea/homeassistant/components/config/config_entries.py",
+          "symbols": {}
+        }
+      },
+      "save_delay_seconds": 1
+    },
+    "2026.11.2": {
+      "tag_git_sha": "ff5d56b825a0fb66b03d01bc297d49e206cdaba3",
+      "files": {
+        "config_entries.py": {
+          "sha256": "9ab88f7496b2b25f36956887ddb2ef83b54602068e50469c96d538af75f042aa",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/config_entries.py",
+          "symbols": {
+            "ConfigEntries.async_update_entry": [
+              2734,
+              2769
+            ],
+            "ConfigEntries._async_update_entry": [
+              2773,
+              2873
+            ],
+            "ConfigEntries._async_save_and_notify": [
+              2876,
+              2887
+            ],
+            "ConfigEntries._async_schedule_save": [
+              3110,
+              3112
+            ],
+            "ConfigEntries.async_initialize": [
+              2449,
+              2522
+            ],
+            "ConfigEntries.async_schedule_reload": [
+              2650,
+              2657
+            ],
+            "ConfigEntries.async_get_entry": [
+              2304,
+              2306
+            ],
+            "ConfigEntryStore.__init__": [
+              2209,
+              2216
+            ],
+            "OptionsFlowManager.async_finish_flow": [
+              4159,
+              4197
+            ]
+          }
+        },
+        "helpers/storage.py": {
+          "sha256": "f004ea812a9840a7aae8a1269e482be9361e303424a4a47d2b6bab5c40201064",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/helpers/storage.py",
+          "symbols": {
+            "Store.__init__": [
+              295,
+              347
+            ],
+            "Store.async_save": [
+              517,
+              530
+            ],
+            "Store.async_delay_save": [
+              533,
+              564
+            ],
+            "Store._async_load_data": [
+              406,
+              515
+            ],
+            "Store._async_ensure_final_write_listener": [
+              587,
+              593
+            ],
+            "Store._async_callback_final_write": [
+              617,
+              620
+            ],
+            "Store._async_handle_write_data": [
+              622,
+              642
+            ],
+            "Store._async_write_data": [
+              644,
+              652
+            ]
+          },
+          "markers": {
+            "class Store": 292,
+            "def _write(": 272,
+            "write_method = (": 275,
+            "atomic_writes: bool =": 302,
+            "Error writing config for": 642,
+            "Another write already consumed": 630
+          }
+        },
+        "util/file.py": {
+          "sha256": "a712b90357c897ee72e454eb89a6e1f10e94e09eecf03f908838203f933b41dd",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/util/file.py",
+          "symbols": {
+            "write_utf8_file": [
+              46,
+              80
+            ],
+            "write_utf8_file_atomic": [
+              18,
+              43
+            ]
+          }
+        },
+        "core.py": {
+          "sha256": "5671149ec3405c4ec81eed05f58e3c392dafe0af141ec6ac7ea1a2b4b658d038",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/core.py",
+          "symbols": {
+            "HomeAssistant.async_stop": [
+              1187,
+              1325
+            ]
+          }
+        },
+        "helpers/data_entry_flow.py": {
+          "sha256": "e1a362094732e4b8dafc358d86a91f3fbcb395a84185c2c053cab5c51ccd275b",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/helpers/data_entry_flow.py",
+          "symbols": {
+            "FlowManagerResourceView.post": [
+              121,
+              134
+            ]
+          }
+        },
+        "data_entry_flow.py": {
+          "sha256": "123295caa363130a7b6a557b4340349e55b4e60a170f7e454fefba1455095cff",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/data_entry_flow.py",
+          "symbols": {
+            "FlowManager._async_configure": [
+              385,
+              474
+            ]
+          }
+        },
+        "components/config/config_entries.py": {
+          "sha256": "04eff5f23070ee727843aea3c93a176fdcbba54c54680be06a64523aae70d276",
+          "url": "https://github.com/home-assistant/core/blob/ff5d56b825a0fb66b03d01bc297d49e206cdaba3/homeassistant/components/config/config_entries.py",
+          "symbols": {}
+        }
+      },
+      "save_delay_seconds": 1
+    },
+    "2026.11.3": {
+      "tag_git_sha": "92da9f154079459b9e547126f9bd9fce726de16a",
+      "files": {
+        "config_entries.py": {
+          "sha256": "9ab88f7496b2b25f36956887ddb2ef83b54602068e50469c96d538af75f042aa",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/config_entries.py",
+          "symbols": {
+            "ConfigEntries.async_update_entry": [
+              2734,
+              2769
+            ],
+            "ConfigEntries._async_update_entry": [
+              2773,
+              2873
+            ],
+            "ConfigEntries._async_save_and_notify": [
+              2876,
+              2887
+            ],
+            "ConfigEntries._async_schedule_save": [
+              3110,
+              3112
+            ],
+            "ConfigEntries.async_initialize": [
+              2449,
+              2522
+            ],
+            "ConfigEntries.async_schedule_reload": [
+              2650,
+              2657
+            ],
+            "ConfigEntries.async_get_entry": [
+              2304,
+              2306
+            ],
+            "ConfigEntryStore.__init__": [
+              2209,
+              2216
+            ],
+            "OptionsFlowManager.async_finish_flow": [
+              4159,
+              4197
+            ]
+          }
+        },
+        "helpers/storage.py": {
+          "sha256": "f004ea812a9840a7aae8a1269e482be9361e303424a4a47d2b6bab5c40201064",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/helpers/storage.py",
+          "symbols": {
+            "Store.__init__": [
+              295,
+              347
+            ],
+            "Store.async_save": [
+              517,
+              530
+            ],
+            "Store.async_delay_save": [
+              533,
+              564
+            ],
+            "Store._async_load_data": [
+              406,
+              515
+            ],
+            "Store._async_ensure_final_write_listener": [
+              587,
+              593
+            ],
+            "Store._async_callback_final_write": [
+              617,
+              620
+            ],
+            "Store._async_handle_write_data": [
+              622,
+              642
+            ],
+            "Store._async_write_data": [
+              644,
+              652
+            ]
+          },
+          "markers": {
+            "class Store": 292,
+            "def _write(": 272,
+            "write_method = (": 275,
+            "atomic_writes: bool =": 302,
+            "Error writing config for": 642,
+            "Another write already consumed": 630
+          }
+        },
+        "util/file.py": {
+          "sha256": "a712b90357c897ee72e454eb89a6e1f10e94e09eecf03f908838203f933b41dd",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/util/file.py",
+          "symbols": {
+            "write_utf8_file": [
+              46,
+              80
+            ],
+            "write_utf8_file_atomic": [
+              18,
+              43
+            ]
+          }
+        },
+        "core.py": {
+          "sha256": "5671149ec3405c4ec81eed05f58e3c392dafe0af141ec6ac7ea1a2b4b658d038",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/core.py",
+          "symbols": {
+            "HomeAssistant.async_stop": [
+              1187,
+              1325
+            ]
+          }
+        },
+        "helpers/data_entry_flow.py": {
+          "sha256": "e1a362094732e4b8dafc358d86a91f3fbcb395a84185c2c053cab5c51ccd275b",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/helpers/data_entry_flow.py",
+          "symbols": {
+            "FlowManagerResourceView.post": [
+              121,
+              134
+            ]
+          }
+        },
+        "data_entry_flow.py": {
+          "sha256": "123295caa363130a7b6a557b4340349e55b4e60a170f7e454fefba1455095cff",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/data_entry_flow.py",
+          "symbols": {
+            "FlowManager._async_configure": [
+              385,
+              474
+            ]
+          }
+        },
+        "components/config/config_entries.py": {
+          "sha256": "04eff5f23070ee727843aea3c93a176fdcbba54c54680be06a64523aae70d276",
+          "url": "https://github.com/home-assistant/core/blob/92da9f154079459b9e547126f9bd9fce726de16a/homeassistant/components/config/config_entries.py",
+          "symbols": {}
+        }
+      },
+      "save_delay_seconds": 1
+    },
+    "2026.12.0": {
+      "tag_git_sha": "7574142344f54a1d052918c7ecb7c5172f2a7dcb",
+      "files": {
+        "config_entries.py": {
+          "sha256": "7b8886fb2d1f6b18040f24a249cb24a7a97a73d1962055b8f07501d7011e412e",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/config_entries.py",
+          "symbols": {
+            "ConfigEntries.async_update_entry": [
+              2753,
+              2788
+            ],
+            "ConfigEntries._async_update_entry": [
+              2792,
+              2894
+            ],
+            "ConfigEntries._async_save_and_notify": [
+              2897,
+              2908
+            ],
+            "ConfigEntries._async_schedule_save": [
+              3131,
+              3133
+            ],
+            "ConfigEntries.async_initialize": [
+              2464,
+              2537
+            ],
+            "ConfigEntries.async_schedule_reload": [
+              2665,
+              2672
+            ],
+            "ConfigEntries.async_get_entry": [
+              2318,
+              2320
+            ],
+            "ConfigEntryStore.__init__": [
+              2223,
+              2230
+            ],
+            "OptionsFlowManager.async_finish_flow": [
+              4180,
+              4218
+            ]
+          }
+        },
+        "helpers/storage.py": {
+          "sha256": "6033697f1e4b650a2f99597b3a2a31d002a2b02fa761149c142a88b4f1070e2e",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/helpers/storage.py",
+          "symbols": {
+            "Store.__init__": [
+              295,
+              347
+            ],
+            "Store.async_save": [
+              517,
+              530
+            ],
+            "Store.async_delay_save": [
+              533,
+              564
+            ],
+            "Store._async_load_data": [
+              406,
+              515
+            ],
+            "Store._async_ensure_final_write_listener": [
+              587,
+              593
+            ],
+            "Store._async_callback_final_write": [
+              619,
+              622
+            ],
+            "Store._async_handle_write_data": [
+              624,
+              644
+            ],
+            "Store._async_write_data": [
+              646,
+              654
+            ]
+          },
+          "markers": {
+            "class Store": 292,
+            "def _write(": 272,
+            "write_method = (": 275,
+            "atomic_writes: bool =": 302,
+            "Error writing config for": 644,
+            "Another write already consumed": 632
+          }
+        },
+        "util/file.py": {
+          "sha256": "a712b90357c897ee72e454eb89a6e1f10e94e09eecf03f908838203f933b41dd",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/util/file.py",
+          "symbols": {
+            "write_utf8_file": [
+              46,
+              80
+            ],
+            "write_utf8_file_atomic": [
+              18,
+              43
+            ]
+          }
+        },
+        "core.py": {
+          "sha256": "cf2ec4cc9c72ec948b16f3aed56eb0d4525a5bebfb6765a3ab37f5d24d2f4ed9",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/core.py",
+          "symbols": {
+            "HomeAssistant.async_stop": [
+              1191,
+              1329
+            ]
+          }
+        },
+        "helpers/data_entry_flow.py": {
+          "sha256": "e1a362094732e4b8dafc358d86a91f3fbcb395a84185c2c053cab5c51ccd275b",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/helpers/data_entry_flow.py",
+          "symbols": {
+            "FlowManagerResourceView.post": [
+              121,
+              134
+            ]
+          }
+        },
+        "data_entry_flow.py": {
+          "sha256": "f0fd6178a79b01e9db9a1932b66a01dabe69d76ccce8162899f1fbcebb50e629",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/data_entry_flow.py",
+          "symbols": {
+            "FlowManager._async_configure": [
+              389,
+              478
+            ]
+          }
+        },
+        "components/config/config_entries.py": {
+          "sha256": "b0bc751b377af6a5e1bfee6622ddc86b4e5cf98068b7c33c6c54a31d59c4f40f",
+          "url": "https://github.com/home-assistant/core/blob/7574142344f54a1d052918c7ecb7c5172f2a7dcb/homeassistant/components/config/config_entries.py",
+          "symbols": {}
+        }
+      },
+      "save_delay_seconds": 1
+    },
+    "2026.12.2": {
+      "tag_git_sha": "9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd",
+      "files": {
+        "config_entries.py": {
+          "sha256": "7b8886fb2d1f6b18040f24a249cb24a7a97a73d1962055b8f07501d7011e412e",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/config_entries.py",
+          "symbols": {
+            "ConfigEntries.async_update_entry": [
+              2753,
+              2788
+            ],
+            "ConfigEntries._async_update_entry": [
+              2792,
+              2894
+            ],
+            "ConfigEntries._async_save_and_notify": [
+              2897,
+              2908
+            ],
+            "ConfigEntries._async_schedule_save": [
+              3131,
+              3133
+            ],
+            "ConfigEntries.async_initialize": [
+              2464,
+              2537
+            ],
+            "ConfigEntries.async_schedule_reload": [
+              2665,
+              2672
+            ],
+            "ConfigEntries.async_get_entry": [
+              2318,
+              2320
+            ],
+            "ConfigEntryStore.__init__": [
+              2223,
+              2230
+            ],
+            "OptionsFlowManager.async_finish_flow": [
+              4180,
+              4218
+            ]
+          }
+        },
+        "helpers/storage.py": {
+          "sha256": "6033697f1e4b650a2f99597b3a2a31d002a2b02fa761149c142a88b4f1070e2e",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/helpers/storage.py",
+          "symbols": {
+            "Store.__init__": [
+              295,
+              347
+            ],
+            "Store.async_save": [
+              517,
+              530
+            ],
+            "Store.async_delay_save": [
+              533,
+              564
+            ],
+            "Store._async_load_data": [
+              406,
+              515
+            ],
+            "Store._async_ensure_final_write_listener": [
+              587,
+              593
+            ],
+            "Store._async_callback_final_write": [
+              619,
+              622
+            ],
+            "Store._async_handle_write_data": [
+              624,
+              644
+            ],
+            "Store._async_write_data": [
+              646,
+              654
+            ]
+          },
+          "markers": {
+            "class Store": 292,
+            "def _write(": 272,
+            "write_method = (": 275,
+            "atomic_writes: bool =": 302,
+            "Error writing config for": 644,
+            "Another write already consumed": 632
+          }
+        },
+        "util/file.py": {
+          "sha256": "a712b90357c897ee72e454eb89a6e1f10e94e09eecf03f908838203f933b41dd",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/util/file.py",
+          "symbols": {
+            "write_utf8_file": [
+              46,
+              80
+            ],
+            "write_utf8_file_atomic": [
+              18,
+              43
+            ]
+          }
+        },
+        "core.py": {
+          "sha256": "cf2ec4cc9c72ec948b16f3aed56eb0d4525a5bebfb6765a3ab37f5d24d2f4ed9",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/core.py",
+          "symbols": {
+            "HomeAssistant.async_stop": [
+              1191,
+              1329
+            ]
+          }
+        },
+        "helpers/data_entry_flow.py": {
+          "sha256": "e1a362094732e4b8dafc358d86a91f3fbcb395a84185c2c053cab5c51ccd275b",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/helpers/data_entry_flow.py",
+          "symbols": {
+            "FlowManagerResourceView.post": [
+              121,
+              134
+            ]
+          }
+        },
+        "data_entry_flow.py": {
+          "sha256": "f0fd6178a79b01e9db9a1932b66a01dabe69d76ccce8162899f1fbcebb50e629",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/data_entry_flow.py",
+          "symbols": {
+            "FlowManager._async_configure": [
+              389,
+              478
+            ]
+          }
+        },
+        "components/config/config_entries.py": {
+          "sha256": "b0bc751b377af6a5e1bfee6622ddc86b4e5cf98068b7c33c6c54a31d59c4f40f",
+          "url": "https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/config/config_entries.py",
+          "symbols": {}
+        }
+      },
+      "save_delay_seconds": 1
+    }
+  },
+  "matching_ast": {
+    "ConfigEntries.async_update_entry": false,
+    "ConfigEntries._async_update_entry": false,
+    "ConfigEntries._async_save_and_notify": true,
+    "ConfigEntries._async_schedule_save": true,
+    "ConfigEntries.async_initialize": true,
+    "ConfigEntries.async_schedule_reload": true,
+    "ConfigEntries.async_get_entry": true,
+    "ConfigEntryStore.__init__": true,
+    "OptionsFlowManager.async_finish_flow": true,
+    "Store.__init__": true,
+    "Store.async_save": true,
+    "Store.async_delay_save": true,
+    "Store._async_load_data": true,
+    "Store._async_ensure_final_write_listener": true,
+    "Store._async_callback_final_write": true,
+    "Store._async_handle_write_data": true,
+    "Store._async_write_data": true,
+    "write_utf8_file": true,
+    "write_utf8_file_atomic": true,
+    "HomeAssistant.async_stop": true,
+    "FlowManagerResourceView.post": true,
+    "FlowManager._async_configure": true
+  }
+}

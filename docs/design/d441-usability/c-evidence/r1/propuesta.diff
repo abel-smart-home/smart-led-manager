@@ -1,0 +1,435 @@
+Propuesta R.2 para revisión. Base: árbol 1de2fd0726d74941ebbccd0af535c0ba4128f2ef.
+Estado: diff documental sin aplicar. Solo eliminar modos; otras confirmaciones quedan fuera.
+Pruebas futuras: tests/test_visual_editor.py y tests/frontend/ha-mode-deletion.mjs,
+más pruebas Node del flujo. Cubrir recibo original, consulta sin escrituras, pérdida de
+respuesta, conflicto/rechazo, fallo ConfigEntry, salida con o sin borrador y foco.
+DEC-D441-09 mantiene traspaso de avisos y temporizadores. DEC-D441-10 mantiene el
+foco inicial en Cancelar y el siguiente control lógico tras borrar. D441-21 intacta.
+Véanse contrato-propuesto.md, matriz-operaciones.md y alcance-pruebas.md.
+
+diff --git a/custom_components/smart_led_manager/visual_editor.py b/custom_components/smart_led_manager/visual_editor.py
+--- a/custom_components/smart_led_manager/visual_editor.py
++++ b/custom_components/smart_led_manager/visual_editor.py
+@@ -1080,6 +1080,9 @@
+                 **result,
+                 "reloading": changed is True,
+             }
++            if deleting_mode:
++                # ConfigEntry exposes acceptance, with no durable write result.
++                receipt["config_persistence"] = "unverified"
+             if mutation_id is not None:
+                 receipts = (
+                     hass.data[DOMAIN]
+diff --git a/custom_components/smart_led_manager/frontend/admin-views.mjs b/custom_components/smart_led_manager/frontend/admin-views.mjs
+--- a/custom_components/smart_led_manager/frontend/admin-views.mjs
++++ b/custom_components/smart_led_manager/frontend/admin-views.mjs
+@@ -72,13 +72,24 @@
+     switchBridge: "Si ya expones un script con este nombre, no expongas también este interruptor en Matter Hub.",
+     modeAdvanced: "Opciones avanzadas", turnOn: "Permitir encender luces",
+     deleteMode: "Eliminar modo", deleteModeAction: "Eliminar", deleteModeTitle: "¿Eliminar modo de iluminación?",
+-    deleteModeDependents: "Los scripts, automatizaciones y rutinas externas que lo utilicen podrían dejar de funcionar.",
++    deleteModeDependents: "Los scripts y las automatizaciones que utilizan este modo no se eliminarán, pero podrían dejar de funcionar.",
++    deleteModeExternal: "Revisa también las rutinas externas que utilicen este modo.",
+     deleteModeSelected: "Este modo está seleccionado. Se retirará su intención de iluminación y el sistema reevaluará los controles vigentes.",
+     deleteModeInactive: "Modo inactivo", deleteModeSwitch: "Se retirará el interruptor de este modo de Home Assistant.",
+-    deletingMode: "Eliminando modo…", modeDeleted: "Modo eliminado correctamente.",
++    deletingMode: "Comprobando la revisión…",
++    deleteModeUnverified: "Guardado sin confirmar",
++    deleteModeApplied: "El modo se eliminó de la configuración actual. Si Home Assistant no logra guardar el cambio, podría reaparecer al reiniciar.",
++    deleteModePresent: "El modo está en el catálogo actual.",
++    deleteModeAbsent: "El modo no está en el catálogo actual.",
++    deleteModeRejected: "No se pudo aplicar el cambio.",
++    deleteModeEntryNotReady: "La entrada de configuración no está disponible.",
++    deleteModeDenied: "Se requieren permisos de administrador.",
++    deleteModeInvalidId: "El identificador de la operación no es válido.",
++    deleteModeClose: "Cerrar", deleteModeKeep: "Cerrar y conservar borrador",
++    deleteModeDiscard: "Cerrar y descartar borrador",
+     modeUnavailable: "El modo ya no está disponible.",
+     deleteModeChanged: "La configuración o la selección cambió. Consulta el estado vigente y confirma de nuevo.",
+-    deleteModeUncertain: "No se pudo confirmar la eliminación. Actualiza el estado antes de volver a intentarlo.",
++    deleteModeUncertain: "No se pudo confirmar si el modo se eliminó. Puedes comprobar el estado.",
+     deleteModeStorePending: "Confirma el guardado pendiente de Diagnóstico antes de eliminar un modo.",
+     modeError: {
+       mode_entry_not_ready: "Espera a que la integración termine de aplicar la configuración.",
+@@ -173,13 +184,24 @@
+     switchBridge: "If you already expose a script with this name, do not expose this switch in Matter Hub as well.",
+     modeAdvanced: "Advanced options", turnOn: "Allow lights to turn on",
+     deleteMode: "Delete mode", deleteModeAction: "Delete", deleteModeTitle: "Delete lighting mode?",
+-    deleteModeDependents: "Scripts, automations, and external routines that use this mode may stop working.",
++    deleteModeDependents: "Scripts and automations that use this mode will not be deleted, but they may stop working.",
++    deleteModeExternal: "Review external routines that use this mode as well.",
+     deleteModeSelected: "This mode is selected. Its lighting intent will be removed and the system will reevaluate current controls.",
+     deleteModeInactive: "Inactive mode", deleteModeSwitch: "This mode's switch will be removed from Home Assistant.",
+-    deletingMode: "Deleting mode…", modeDeleted: "Mode deleted.",
++    deletingMode: "Checking the revision…",
++    deleteModeUnverified: "Save not confirmed",
++    deleteModeApplied: "The mode was removed from the current configuration. If Home Assistant cannot save the change, it may reappear after a restart.",
++    deleteModePresent: "The mode is in the current catalog.",
++    deleteModeAbsent: "The mode is absent from the current catalog.",
++    deleteModeRejected: "The change could not be applied.",
++    deleteModeEntryNotReady: "The configuration entry is unavailable.",
++    deleteModeDenied: "Administrator permissions are required.",
++    deleteModeInvalidId: "The operation identifier is invalid.",
++    deleteModeClose: "Close", deleteModeKeep: "Close and keep draft",
++    deleteModeDiscard: "Close and discard draft",
+     modeUnavailable: "This mode is no longer available.",
+     deleteModeChanged: "The configuration or selection changed. Review the current status and confirm again.",
+-    deleteModeUncertain: "The deletion could not be confirmed. Refresh the status before trying again.",
++    deleteModeUncertain: "It is unclear whether the mode was removed. You can check its status.",
+     deleteModeStorePending: "Confirm the pending storage write in Diagnostics before deleting a mode.",
+     modeError: {
+       mode_entry_not_ready: "Wait for the integration to finish applying its settings.",
+@@ -409,20 +431,33 @@
+   }).join("");
+ }
+ 
+-export function renderModeDeletion(t, deletion, { ready, pending, sending, feedback }) {
++export function renderModeDeletion(t, deletion, { ready, review, dirty, canCheck }) {
++  const applied = review?.state === "applied";
++  const alert = ["conflict", "rejected"].includes(review?.state);
++  const headline = review && t[{
++    pending: "deletingMode", applied: "deleteModeUnverified", conflict: "deleteModeChanged",
++    rejected: "deleteModeRejected", uncertain: "deleteModeUncertain",
++  }[review.state]];
++  const detail = applied ? t.deleteModeApplied : review?.reason
++    ? t[review.reason] : review?.present === true
++      ? t.deleteModePresent : review?.present === false ? t.deleteModeAbsent : "";
+   if (!deletion) return "";
+   return `<dialog data-mode-delete-dialog aria-labelledby="mode-delete-title" aria-describedby="mode-delete-description">
+     <h2 id="mode-delete-title">${t.deleteModeTitle}</h2>
+     <p><strong>${esc(deletion.name)}</strong> · ${esc(deletion.zone)}
+       ${deletion.off ? ` · ${t.lightingOff}` : ""}</p>
+     <p id="mode-delete-description">${deletion.selected ? t.deleteModeSelected : t.deleteModeInactive}</p>
+-    <p>${t.deleteModeDependents}</p>
++    <p>${t.deleteModeDependents} ${t.deleteModeExternal}</p>
+     ${deletion.switchExposed ? `<p>${t.deleteModeSwitch}</p>` : ""}
+-    ${feedback ? `<p data-mode-delete-status tabindex="-1" role="status">${esc(feedback)}</p>` : ""}
++    ${headline ? `<div data-mode-delete-status tabindex="-1" role="${alert ? "alert" : "status"}">
++      <strong>${esc(headline)}</strong>${detail ? `<p>${esc(detail)}</p>` : ""}
++    </div>` : ""}
+     <div class="actions">
+-      <button data-mode-delete-cancel autofocus ${pending ? "disabled" : ""}>${t.cancel}</button>
+-      ${pending && !sending ? `<button data-mode-delete-refresh>${t.checkStatus}</button>` : ""}
+-      <button class="slm-delete-solid" data-mode-delete-confirm ${pending || !ready ? "disabled" : ""}>${t.deleteMode}</button>
++      ${review ? `<button data-mode-delete-cancel>${dirty ? t.deleteModeKeep : t.deleteModeClose}</button>
++        ${applied && dirty ? `<button data-mode-delete-discard>${t.deleteModeDiscard}</button>` : ""}
++        ${review.state !== "rejected" ? `<button data-mode-delete-refresh ${canCheck ? "" : "disabled"}>${t.checkStatus}</button>` : ""}` :
++      `<button data-mode-delete-cancel autofocus>${t.cancel}</button>
++       <button class="slm-delete-solid" data-mode-delete-confirm ${ready ? "" : "disabled"}>${t.deleteMode}</button>`}
+     </div></dialog>`;
+ }
+ 
+diff --git a/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs b/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
+--- a/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
++++ b/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
+@@ -302,7 +302,7 @@
+   "_templateEditor", "_planEditor", "_fromSmartMenu", "_searches", "_pointInput", "_eventPairs", "_triggerKind",
+   "_deviceId", "_deviceChoice", "_deviceTriggers", "_simulatedState", "_simulateValue", "_planAt", "_planValues",
+   "_recoveryState", "_diagnostics", "_diagError", "_manualFeedback",
+-  "_modeDelete", "_modeDeleteFocus", "_externalExit",
++  "_modeDelete", "_modeDeleteFocus", "_lastModeDeletion", "_externalExit",
+ ];
+ 
+ class SmartLEDManagerVisualEditor extends HTMLElement {
+@@ -418,7 +418,7 @@
+   disconnectedCallback() {
+     this._detached = true;
+     const { connection, user } = this._hass ?? {};
+-    const keepDraft = this._dirty() || Boolean(this._pendingMutation);
++    const keepDraft = this._dirty() || Boolean(this._pendingMutation || this._lastModeDeletion);
+     if (connection && user?.id && user.is_admin && this._entryId && (keepDraft || this._atPanel())) {
+       const session = { owner: this, user: user.id, entry: this._entryId, origin: window.location.origin };
+       detachedEditors.set(connection, session);
+@@ -438,7 +438,7 @@
+     this._sessionEpoch++;
+     this._detachStatus();
+     this._pendingMutation = undefined;
+-    this._modeDelete = this._modeDeleteFocus = undefined;
++    this._modeDelete = this._modeDeleteFocus = this._lastModeDeletion = undefined;
+     this._externalExit = undefined;
+     this._exitEditor("home");
+     this._catalogRevision = this._revision = undefined;
+@@ -474,6 +474,13 @@
+           previous.origin === window.location.origin && this._hass.user.is_admin &&
+           previous.user === this._hass.user.id) {
+         for (const field of EDITOR_SESSION_FIELDS) this[field] = previous.owner[field];
++        const review = this._lastModeDeletion;
++        if (review) {
++          review.owner = this;
++          review.epoch = this._sessionEpoch;
++          review.sending = review.checking = false;
++          if (review.state === "pending") review.state = "uncertain";
++        }
+       }
+     }
+     this._detachStatus();
+@@ -633,10 +640,6 @@
+   _confirmMutation(pending, revision) {
+     if (!pending) return;
+     this._pendingMutation = undefined;
+-    if (pending.deletion) {
+-      this._confirmModeDeletion(pending, revision);
+-      return;
+-    }
+     if (!pending.receipt) {
+       if (pending.destination === "external") this._clearExternalExit();
+       this._error = pending.revision === revision ? this._t.uncertainSave : this._t.conflict;
+@@ -707,23 +710,120 @@
+     this._modeDeleteFocus = { deletion, removed };
+   }
+ 
+-  _confirmModeDeletion(pending, revision) {
+-    const { deletion, receipt } = pending;
+-    const exists = this._admin?.modes.some((mode) => mode.mode_id === deletion.id);
+-    const confirmed = receipt?.deleted_mode_id === deletion.id &&
+-      receipt.revision === revision && exists === false;
+-    if (!confirmed) {
+-      this._closeModeDelete(deletion);
+-      this._error = exists === false ? this._t.modeUnavailable :
+-        receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
+-      return;
+-    }
+-    if (pending.draft && this._draft === pending.draft && this._draft.mode_id === deletion.id) {
+-      this._exitEditor("modes");
+-    }
+-    this._closeModeDelete(deletion, true);
+-    this._error = undefined;
+-    this._notice = this._t.modeDeleted;
++  _isCurrentDeletion(review) {
++    return review.owner === this && this._lastModeDeletion === review && this._entryId === review.entry &&
++      this._hass?.connection === review.connection && this._hass?.user?.is_admin &&
++      this._hass.user.id === review.user && this._sessionEpoch === review.epoch;
++  }
++
++  async _modeDeleteWS(message) {
++    let timer;
++    try {
++      return await Promise.race([
++        this._hass.callWS(message),
++        new Promise((_, reject) => { timer = setTimeout(() => reject(Error("Timeout")), 5000); }),
++      ]);
++    } finally {
++      clearTimeout(timer);
++    }
++  }
++
++  async _sendModeDeletion() {
++    const deletion = this._modeDelete;
++    if (!deletion || this._lastModeDeletion?.deletion === deletion || !this._canWrite()) return;
++    const review = {
++      deletion, owner: this, state: "pending", sending: true, epoch: this._sessionEpoch,
++      entry: this._entryId, connection: this._hass.connection, user: this._hass.user.id,
++      id: Array.from(crypto.getRandomValues(new Uint8Array(16)),
++        (byte) => byte.toString(16).padStart(2, "0")).join(""),
++    };
++    this._lastModeDeletion = review;
++    this._invalidatePreviews();
++    this._render();
++    try {
++      await this._modeDeleteWS({
++        type: "smart_led_manager/admin/mutate", kind: "mode", operation: "delete",
++        entry_id: review.entry, revision: deletion.revision, mutation_id: review.id,
++        item_id: deletion.id, selected: deletion.selected,
++      });
++    } catch (error) {
++      if (!this._isCurrentDeletion(review)) return;
++      if (["conflict", "mode_selection_changed"].includes(error?.code)) {
++        review.state = "conflict";
++        review.rejection = true;
++      } else {
++        review.reason = {
++          mode_not_found: "modeUnavailable", storage_write_failed: "deleteModeStorePending",
++          entry_not_loaded: "deleteModeEntryNotReady", entry_not_found: "deleteModeEntryNotReady",
++          unauthorized: "deleteModeDenied", invalid_mutation_id: "deleteModeInvalidId",
++        }[error?.code];
++        if (review.reason) review.state = "rejected";
++      }
++    } finally {
++      if (this._isCurrentDeletion(review)) {
++        review.sending = false;
++        if (review.state === "pending" && this._runtimeStatus !== "offline") {
++          await this._checkModeDeletion(review, true);
++        } else {
++          if (review.state === "pending") review.state = "uncertain";
++          this._render();
++        }
++      }
++    }
++  }
++
++  async _checkModeDeletion(review = this._lastModeDeletion, waitForApplication = false) {
++    if (!review || !this._isCurrentDeletion(review) || review.checking || review.sending ||
++        review.state === "rejected" || this._runtimeStatus === "offline") return;
++    review.checking = true;
++    if (!review.rejection) review.state = "pending";
++    review.present = undefined;
++    this._render();
++    try {
++      for (const delay of waitForApplication ? RUNTIME_READ_DELAYS : [0]) {
++        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
++        if (!this._isCurrentDeletion(review)) return;
++        const status = await this._modeDeleteWS({
++          type: "smart_led_manager/editor/status", entry_id: review.entry, mutation_id: review.id,
++        });
++        if (!this._isCurrentDeletion(review)) return;
++        if (status.status !== "ready" || !status.revision || status.revision !== status.applied_revision) continue;
++        const catalog = await this._modeDeleteWS({ type: "smart_led_manager/admin/get", entry_id: review.entry });
++        if (!this._isCurrentDeletion(review)) return;
++        if (catalog.revision !== status.applied_revision) continue;
++        review.present = catalog.admin.modes.some((mode) => mode.mode_id === review.deletion.id);
++        const receipt = status.mutation;
++        if (review.rejection) return;
++        if (receipt?.deleted_mode_id === review.deletion.id && receipt.config_persistence === "unverified") {
++          if (receipt.revision !== catalog.revision) review.state = "conflict";
++          else review.state = review.present ? "uncertain" : "applied";
++          return;
++        }
++        review.state = "uncertain";
++        return;
++      }
++    } catch {
++      if (this._isCurrentDeletion(review)) review.present = undefined;
++    } finally {
++      if (this._isCurrentDeletion(review)) {
++        if (review.state === "pending") review.state = "uncertain";
++        review.checking = false;
++        this._render();
++      }
++    }
++  }
++
++  _closeModeDeletionReview(discard = false) {
++    const deletion = this._modeDelete;
++    const review = this._lastModeDeletion?.deletion === deletion ? this._lastModeDeletion : undefined;
++    if (!deletion) return;
++    const removed = review?.state === "applied" || review?.present === false;
++    const editing = this._draft?.mode_id === deletion.id;
++    const canDiscard = review?.state === "applied" && editing && this._dirty();
++    if (discard && !canDiscard) return;
++    if (editing && (discard || (removed && !this._dirty()))) this._exitEditor("modes");
++    this._closeModeDelete(deletion, removed);
++    this._render();
+   }
+ 
+   _restoreModeDeleteFocus() {
+@@ -1108,14 +1208,14 @@
+     this._creating = true; this._error = this._notice = undefined; this._render();
+   }
+ 
+-  async _mutate(operation, extra = {}, destination = "rules", admin, deletion) {
++  async _mutate(operation, extra = {}, destination = "rules", admin) {
+     if (!this._canWrite()) return;
+     const epoch = this._sessionEpoch;
+     const bytes = crypto.getRandomValues(new Uint8Array(16));
+     const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+     const pending = {
+-      id, revision: deletion?.revision ?? this._revision, destination,
+-      draft: this._draft, stamp: this._draftStamp(), admin, deletion,
++      id, revision: this._revision, destination,
++      draft: this._draft, stamp: this._draftStamp(), admin,
+     };
+     this._pendingMutation = pending;
+     this._invalidatePreviews();
+@@ -1136,18 +1236,10 @@
+       if (typeof error?.code === "string" && error.code !== "internal_error") {
+         this._pendingMutation = undefined;
+         if (destination === "external") this._clearExternalExit();
+-        if (deletion) {
+-          this._closeModeDelete(deletion);
+-          this._error = {
+-            conflict: this._t.deleteModeChanged, mode_selection_changed: this._t.deleteModeChanged,
+-            mode_not_found: this._t.modeUnavailable, storage_write_failed: this._t.deleteModeStorePending,
+-          }[error.code] ?? this._t[error.code] ?? error.message;
+-        } else {
+-          this._error = error.code === "conflict" ? this._t.conflict
+-            : (this._t.modeError[error.code] ?? this._t[error.code] ?? error.message ?? error.code);
+-        }
++        this._error = error.code === "conflict" ? this._t.conflict
++          : (this._t.modeError[error.code] ?? this._t[error.code] ?? error.message ?? error.code);
+       } else {
+-        this._error = deletion ? this._t.deleteModeUncertain : this._t.uncertainSave;
++        this._error = this._t.uncertainSave;
+       }
+     } finally {
+       if (epoch === this._sessionEpoch) {
+@@ -1196,7 +1288,9 @@
+     if (this._adminDraft === "recovery") return this._dirty() && validRecovery(draft);
+     if (this._adminDraft === "lights") return draft.targets.length > 0;
+     if (this._adminDraft === "zone") return Boolean(draft.name.trim() && draft.targets.length);
+-    if (this._adminDraft === "mode") return Boolean(draft.name.trim() && draft.zone_id &&
++    if (this._adminDraft === "mode") return Boolean(
++      (!draft.mode_id || this._admin?.modes.some((mode) => mode.mode_id === draft.mode_id)) &&
++      draft.name.trim() && draft.zone_id &&
+       draft.targets.length && Number.isInteger(draft.priority) && draft.priority >= 0 &&
+       draft.priority <= 100 && (draft.transition == null || (draft.transition >= 0 && draft.transition <= 300)) &&
+       Number.isFinite(draft.period) && draft.period >= 0.5 && draft.period <= 60);
+@@ -1651,7 +1745,8 @@
+       manualFeedback: this._manualFeedback,
+       locale: this._language, timeZone: this._hass?.config?.time_zone,
+       friendly: (id) => this._hass?.states?.[id]?.attributes?.friendly_name ?? id,
+-      status: this._adminStatus(this._readsCatalog()),
++      status: this._adminStatus(this._readsCatalog()) + (this._view === "modes" && this._lastModeDeletion
++        ? `<button data-last-mode-delete-status>${this._t.checkStatus}</button>` : ""),
+     });
+   }
+ 
+@@ -2112,10 +2207,12 @@
+       : this._draft ? (this._planEditor ? this._renderPlan() : this._templateEditor ? this._renderTemplate() : this._renderEditor())
+         : ["rules", "notifications"].includes(this._view) ? this._renderList()
+           : this._view === "home" ? this._renderHome() : renderSmartMenu(this._t, this._view);
+-    const deletion = this._pendingMutation?.deletion;
++    const review = this._modeDelete && this._lastModeDeletion?.deletion === this._modeDelete
++      ? this._lastModeDeletion : undefined;
+     const deleteDialog = renderModeDeletion(this._t, this._modeDelete, {
+-      ready: this._canWrite(), pending: Boolean(deletion), sending: this._sending,
+-      feedback: deletion && (this._error || this._runtimeMessage() || this._t.deletingMode),
++      ready: this._canWrite(), review,
++      dirty: this._draft?.mode_id === this._modeDelete?.id && Boolean(this._modeDelete) && this._dirty(),
++      canCheck: !review?.sending && !review?.checking && this._runtimeStatus !== "offline",
+     });
+     this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}${deleteDialog}`; this._bind();
+     const dialog = this.shadowRoot.querySelector("[data-exit-dialog], [data-mode-delete-dialog]");
+@@ -2123,7 +2220,7 @@
+     if (this._modeDelete) {
+       const modalControl = focus?.name.startsWith("data-mode-delete-") &&
+         this.shadowRoot.querySelector(`[${focus.name}]:not(:disabled)`);
+-      (modalControl || this.shadowRoot.querySelector(deletion ? "[data-mode-delete-status]" : "[data-mode-delete-cancel]"))
++      (modalControl || this.shadowRoot.querySelector(review ? "[data-mode-delete-status]" : "[data-mode-delete-cancel]"))
+         ?.focus({ preventScroll: true });
+     } else if (this._modeDeleteFocus) {
+       this._restoreModeDeleteFocus();
+@@ -2177,21 +2274,21 @@
+       }
+     });
+     click("[data-mode-delete]", (el) => this._openModeDelete(el.dataset.modeDelete));
+-    const cancelModeDelete = () => {
+-      if (this._pendingMutation?.deletion) return;
+-      this._closeModeDelete();
+-      this._render();
+-    };
+-    click("[data-mode-delete-cancel]", cancelModeDelete);
++    click("[data-mode-delete-cancel]", () => this._closeModeDeletionReview());
+     on("[data-mode-delete-dialog]", "cancel", (_dialog, event) => {
+       event.preventDefault();
+-      cancelModeDelete();
+-    });
+-    click("[data-mode-delete-confirm]", () => {
+-      const deletion = this._modeDelete;
+-      if (deletion) this._mutate("delete", { item_id: deletion.id, selected: deletion.selected }, "modes", "mode", deletion);
+-    });
+-    click("[data-mode-delete-refresh]", () => this._load());
++      this._closeModeDeletionReview();
++    });
++    click("[data-mode-delete-confirm]", () => this._sendModeDeletion());
++    click("[data-mode-delete-discard]", () => this._closeModeDeletionReview(true));
++    click("[data-mode-delete-refresh]", () => this._checkModeDeletion());
++    click("[data-last-mode-delete-status]", () => {
++      const review = this._lastModeDeletion;
++      if (!review) return;
++      this._modeDelete = review.deletion;
++      this._render();
++      this._checkModeDeletion(review);
++    });
+     click("[data-mode-active]", (el) => this._selectAdminMode(el.dataset.modeActive, el.dataset.on !== "true"));
+     click("[data-home]", (el) => this._goHome(el));
+     click("[data-reload]", () => {
