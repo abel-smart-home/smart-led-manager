@@ -61,7 +61,7 @@ export function observer(trace) {
       });
     }
     if (control === "cpu") await send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    if (control === "bypass") await send("Network.setBypassServiceWorker", { bypass: true });
+    if (control === "bypass" || control === "beta-bypass") await send("Network.setBypassServiceWorker", { bypass: true });
     trace.note("ci-r1.profile", { control, stage }, true);
     await checkpoint(run, stage);
   }
