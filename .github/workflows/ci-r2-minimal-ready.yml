@@ -1,0 +1,51 @@
+name: CI-R2 minimal panel readiness
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r2-minimal-ready.yml, tests/frontend/ci-r2-minimal-ready.py]
+
+permissions:
+  contents: read
+
+jobs:
+  minimal:
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Run the same minimal panel with the component readiness condition
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-minimal-ready"
+          mkdir -p "$lab"/{private,evidence,fixture/config/.storage}
+          chmod 700 "$lab/private"
+          printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$lab/fixture/config/.storage/onboarding"
+          python tests/frontend/ci-r2/generate.py
+          python tests/frontend/ci-r2-minimal-ready.py
+          curl -fsS https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip -o "$lab/chrome.zip"
+          unzip -q "$lab/chrome.zip" -d "$lab"
+          "$lab/chrome-linux64/chrome" --version | tee "$lab/evidence/chromium.txt"
+          CI_R2_NETLOG="$lab/private/raw.json" node tests/frontend/ci-r2/minimal-ready.generated.mjs "$lab/chrome-linux64/chrome" "$GITHUB_WORKSPACE" "$lab/fixture" "$lab/evidence"
+      - name: Sanitize before uploading
+        if: always()
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-minimal-ready"
+          trap 'rm -f -- "$lab/private/raw.json"' EXIT
+          node tests/frontend/ci-r2/netlog.mjs "$lab/private/raw.json" "$lab/evidence/netlog.json"
+      - name: Publish only scoped evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r2-minimal-ready-${{ matrix.attempt }}
+          path: |
+            ${{ runner.temp }}/ci-r2-minimal-ready/evidence/cdp.json
+            ${{ runner.temp }}/ci-r2-minimal-ready/evidence/netlog.json
+            ${{ runner.temp }}/ci-r2-minimal-ready/evidence/ha-trace.json
+            ${{ runner.temp }}/ci-r2-minimal-ready/evidence/minimal.json
+            ${{ runner.temp }}/ci-r2-minimal-ready/evidence/chromium.txt
