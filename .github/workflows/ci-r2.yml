@@ -1,0 +1,86 @@
+name: CI-R2 Chromium causality
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r2.yml, 'tests/frontend/ci-r2/**']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: CI-R2 / ${{ matrix.scenario }} / ${{ matrix.attempt }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {scenario: real, attempt: 1}
+          - {scenario: real, attempt: 2}
+          - {scenario: minimal, attempt: 1}
+          - {scenario: minimal, attempt: 2}
+          - {scenario: bypass, attempt: 1}
+          - {scenario: settle, attempt: 1}
+          - {scenario: controls, attempt: 1}
+          - {scenario: idle, attempt: 1}
+          - {scenario: pressure, attempt: 1}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI_R2_CASE: ${{ matrix.scenario }}
+      CI_R1_CORE: "2026.12.2"
+      CI_R1_CONTROL: ${{ matrix.scenario == 'bypass' && 'bypass' || 'reference' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare only the selected disposable fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP"/ci-r2/{private,evidence,fixture/config/.storage,fixture/validated,fixture/d1}
+          chmod 700 "$RUNNER_TEMP/ci-r2/private"
+          node --test tests/frontend/ci-r2/netlog.test.mjs
+          python tests/frontend/ci-r2/generate.py
+          git diff --exit-code -- tests/frontend/ha-chromium.mjs tests/frontend/ha-browser-session.mjs tests/frontend/ha-upgrade.mjs
+          if [[ "$CI_R2_CASE" =~ ^(real|minimal|bypass|settle)$ ]]; then
+            git archive fa0c947fa2cdc7a03214d325edef6c0348f775cf custom_components/smart_led_manager | tar -x -C "$RUNNER_TEMP/ci-r2/fixture/validated"
+            git archive 2735c9765c7c2629b8fcabb5f201b087b52b25d8 custom_components/smart_led_manager | tar -x -C "$RUNNER_TEMP/ci-r2/fixture/d1"
+            printf 'default_config:\n' > "$RUNNER_TEMP/ci-r2/fixture/config/configuration.yaml"
+            printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$RUNNER_TEMP/ci-r2/fixture/config/.storage/onboarding"
+          fi
+          curl -fsS https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip -o "$RUNNER_TEMP/ci-r2/chrome.zip"
+          unzip -q "$RUNNER_TEMP/ci-r2/chrome.zip" -d "$RUNNER_TEMP/ci-r2"
+          "$RUNNER_TEMP/ci-r2/chrome-linux64/chrome" --version | tee "$RUNNER_TEMP/ci-r2/evidence/chromium.txt"
+      - name: Run the chosen experiment exactly once
+        run: |
+          lab="$RUNNER_TEMP/ci-r2"
+          export CI_R2_NETLOG="$lab/private/raw.json"
+          browser="$lab/chrome-linux64/chrome"
+          case "$CI_R2_CASE" in
+            real|bypass|settle) node tests/frontend/ci-r2-real.generated.mjs "$browser" "$GITHUB_WORKSPACE" "$lab/fixture" "$lab/evidence" ;;
+            minimal) node tests/frontend/ci-r2/minimal.mjs "$browser" "$GITHUB_WORKSPACE" "$lab/fixture" "$lab/evidence" ;;
+            controls|idle|pressure) node tests/frontend/ci-r2/controls.mjs "$browser" "$lab/evidence" "$CI_R2_CASE" ;;
+          esac
+      - name: Materialize only sanitized network evidence
+        if: always()
+        run: |
+          lab="$RUNNER_TEMP/ci-r2"
+          trap 'rm -f -- "$lab/private/raw.json"' EXIT
+          node tests/frontend/ci-r2/netlog.mjs "$lab/private/raw.json" "$lab/evidence/netlog.json"
+      - name: Publish scoped evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r2-${{ matrix.scenario }}-${{ matrix.attempt }}
+          path: |
+            ${{ runner.temp }}/ci-r2/evidence/cdp.json
+            ${{ runner.temp }}/ci-r2/evidence/netlog.json
+            ${{ runner.temp }}/ci-r2/evidence/ha-trace.json
+            ${{ runner.temp }}/ci-r2/evidence/control-trace.json
+            ${{ runner.temp }}/ci-r2/evidence/controls.json
+            ${{ runner.temp }}/ci-r2/evidence/minimal.json
+            ${{ runner.temp }}/ci-r2/evidence/summary.json
+            ${{ runner.temp }}/ci-r2/evidence/upgrade.json
+            ${{ runner.temp }}/ci-r2/evidence/chromium.txt
