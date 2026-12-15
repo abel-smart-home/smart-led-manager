@@ -4,7 +4,7 @@ Abel confirmó el 15 de diciembre de 2026 la validación física de R.2/C.3 sobr
 
 - **VF-01 a VF-10** aprobadas, 10/10, con cero fallos y cero observaciones nuevas.
 - **VF-05** confirmó el cambio de color con brillo raw 77 antes y después. Abel percibió una intensidad similar y verificó la conservación exacta del valor.
-- **Restauración** confirmada. Se conservó la configuración habitual y se restableció el modo Base. Se retiraron los modos y la zona temporales. El diagnóstico quedó sin avisos ni solicitudes temporales. La política manual y las preferencias se conservaron. Matter Hub y Alexa siguieron funcionando con la misma configuración. Abel confirmó el funcionamiento de la tira, el panel y Diagnóstico. La restauración se completó con el candidato instalado.
+- **Restauración** confirmada. Se conservó la configuración habitual y se restableció el modo Base. Se retiraron los modos y la zona temporales. El diagnóstico quedó sin avisos ni solicitudes temporales. La política manual, las preferencias y la configuración de Matter Hub y Alexa se conservaron. Abel confirmó el funcionamiento de la tira, el panel y Diagnóstico. La restauración se completó con el candidato instalado.
 
 Abel cerró **OBS-D441-C-01**, **D.4.4.1-C** y **D.4.4.1**. El acumulado técnico aprobado comprende 25/25 casos y 78/78 variantes con su SHA y entorno respectivos. F1–F4 mantienen su aprobación original sobre `dab1c5e`, incluidas las limitaciones de F4-06 y de la observación de red Zigbee. VF-01 a VF-10 complementan esa evidencia en C.3. [Historial físico F1–F4](../owner-physical-results.md) · [Matriz integral](../acceptance-matrix.md) · [Corrección visual](comparacion-visual.md).
 
