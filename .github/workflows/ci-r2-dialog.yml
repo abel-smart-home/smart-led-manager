@@ -1,0 +1,59 @@
+name: CI-R2 native dialog checks
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r2-dialog.yml, tests/frontend/ci-r2-dialog.py]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        condition: [abort-once, persistent-404]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI_R1_CORE: "2026.12.2"
+      CI_R2_DIALOG: ${{ matrix.condition }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check the real HA dialog with a selected failure mode
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-dialog"
+          mkdir -p "$lab"/{private,evidence,fixture/config/.storage,fixture/validated,fixture/d1}
+          chmod 700 "$lab/private"
+          git archive fa0c947fa2cdc7a03214d325edef6c0348f775cf custom_components/smart_led_manager | tar -x -C "$lab/fixture/validated"
+          git archive 2735c9765c7c2629b8fcabb5f201b087b52b25d8 custom_components/smart_led_manager | tar -x -C "$lab/fixture/d1"
+          printf 'default_config:\n' > "$lab/fixture/config/configuration.yaml"
+          printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$lab/fixture/config/.storage/onboarding"
+          python tests/frontend/ci-r2/generate.py
+          python tests/frontend/ci-r2-dialog.py
+          curl -fsS https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip -o "$lab/chrome.zip"
+          unzip -q "$lab/chrome.zip" -d "$lab"
+          "$lab/chrome-linux64/chrome" --version | tee "$lab/evidence/chromium.txt"
+          CI_R2_NETLOG="$lab/private/raw.json" node tests/frontend/ci-r2-dialog.generated.mjs "$lab/chrome-linux64/chrome" "$GITHUB_WORKSPACE" "$lab/fixture" "$lab/evidence"
+      - name: Sanitize before uploading
+        if: always()
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-dialog"
+          trap 'rm -f -- "$lab/private/raw.json"' EXIT
+          node tests/frontend/ci-r2/netlog.mjs "$lab/private/raw.json" "$lab/evidence/netlog.json"
+      - name: Publish only scoped evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r2-dialog-${{ matrix.condition }}
+          path: |
+            ${{ runner.temp }}/ci-r2-dialog/evidence/cdp.json
+            ${{ runner.temp }}/ci-r2-dialog/evidence/netlog.json
+            ${{ runner.temp }}/ci-r2-dialog/evidence/ha-trace.json
+            ${{ runner.temp }}/ci-r2-dialog/evidence/dialog.json
+            ${{ runner.temp }}/ci-r2-dialog/evidence/chromium.txt
