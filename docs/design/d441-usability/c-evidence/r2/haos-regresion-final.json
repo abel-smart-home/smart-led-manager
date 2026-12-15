@@ -1,0 +1,7 @@
+{
+  "core": "2026.12.2",
+  "fixture": "HAOS 18.4, VirtualBox, luz Demo",
+  "tests": {
+    "priorModeRegression": true
+  }
+}

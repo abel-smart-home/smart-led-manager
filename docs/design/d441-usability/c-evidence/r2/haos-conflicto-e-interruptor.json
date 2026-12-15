@@ -1,0 +1,13 @@
+{
+  "core": "2026.12.2",
+  "fixture": "HAOS 18.4, VirtualBox, luz Demo",
+  "tests": {
+    "revisionConflict": {
+      "explicitRetry": true,
+      "switchId": "switch.zona_r2_control_interruptor_r_2",
+      "noLongerRegistered": true
+    },
+    "genericConfirmation": true
+  },
+  "error": "{\"focused\":false,\"tag\":\"BUTTON\",\"active\":[\"data-mode-delete-cancel\",\"autofocus\"],\"hasFocus\":false,\"modal\":true}"
+}

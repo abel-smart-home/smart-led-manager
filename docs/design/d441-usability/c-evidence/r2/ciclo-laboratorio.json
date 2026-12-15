@@ -1,0 +1,13 @@
+{
+  "fixture": "SLM-C2-R2-Disposable",
+  "haos": "18.4",
+  "core": "2026.12.2",
+  "vm_apagada": true,
+  "vm_desregistrada": true,
+  "directorio_retirado": true,
+  "puertos_loopback_cerrados": [
+    18129,
+    18130
+  ],
+  "vms_previas_intactas": 5
+}
