@@ -193,16 +193,17 @@ adaptativa permanecen en beta.1.
 | D.4.2 | Cerrada y aprobada definitivamente por el propietario. Doce casos sobre `ea39287`, once aprobados físicamente y D42-11 parcial. D1-05 acreditado y `unavailable` natural no reproducido. Cero fallos y cero defectos nuevos confirmados. El propietario confirmó las siete comprobaciones de restauración. [Resultados](haos-d42-owner-results.md) · [Variantes pendientes](haos-test-plan.md#propuesta-para-variantes-físicas-pendientes). |
 | D.4.3 | **Aplazada por disponibilidad de hardware. No iniciada.** M-06 e independencia, arbitraje, destinos superpuestos, grupos, cambios de membresía, avisos simultáneos, recuperación, animaciones y limitación por luz con dos controladores Zigbee. [Plan de reanudación](haos-test-plan.md#reanudación-de-d43). |
 | D.4.4 | **Cerrada y aprobada definitivamente por Abel.** Diez casos físicos, 69 de 69 comprobaciones y 10 de 10 confirmaciones de restauración con Matter Hub 2.1.0 y Alexa sobre `ea39287`. [Resultados](haos-d44-owner-results.md). |
-| D.4.4.1 | **A y B cerradas** con 56 de 56 casos del propietario en los cinco candidatos de B. **B.5 y OBS-NAV-01** constan aprobadas sobre `dab1c5e` con 12 de 12 casos, validación visual, Chrome móvil y Companion App. `a19c02e` conserva la última aprobación física. El propietario cerró la intervención independiente de CI con sus riesgos residuales aceptados. **C parcialmente ejecutada** sobre `dab1c5e`, con 15 de 25 casos completos, nueve parciales y un fallo de persistencia confirmado en D441-21/L03. C.3 permanece detenido. Abel confirmó F1–F4 sobre `dab1c5e` con sus limitaciones y OBS-D441-C-01. La aprobación integral sigue pendiente. [Matriz de C](design/d441-usability/c-evidence/acceptance-matrix.md). [Cierre de A](design/d441-usability/research/closure.md) · [Consolidación de B](design/d441-usability/b-closure.md) · [Cierre de CI](design/d441-usability/ci-evidence/owner-approval.md). |
+| D.4.4.1 | **A y B cerradas** con 56 de 56 casos del propietario en los cinco candidatos de B. **B.5 y OBS-NAV-01** constan aprobadas sobre `dab1c5e` con 12 de 12 casos, validación visual, Chrome móvil y Companion App. El propietario cerró la intervención independiente de CI con sus riesgos residuales aceptados. **R.2 y R.3 aprobadas técnicamente** con 25 de 25 casos y 78 de 78 variantes en sus respectivos SHA. F1–F4 conservan la aprobación física sobre `dab1c5e` y sus limitaciones. C.3 corrige la presentación de OBS-D441-C-01. Quedan pendientes la campaña focalizada R.2/C.3 y la aprobación integral de Abel. [Matriz de C](design/d441-usability/c-evidence/acceptance-matrix.md) · [Cierre de A](design/d441-usability/research/closure.md) · [Consolidación de B](design/d441-usability/b-closure.md) · [Cierre de CI](design/d441-usability/ci-evidence/owner-approval.md) · [C.3](design/d441-usability/c-evidence/c3/README.md). |
 | D.4.5 | Estabilidad prolongada durante 72 horas. Pendiente de un candidato actualizado aprobado y de autorización expresa para iniciar. |
 | D.4.6 | Consolidación final de evidencias, incidencias y estados. Pendiente de autorización. |
 
-C.2-R.2 corrige el mensaje de eliminación y las confirmaciones genéricas del
-editor. La aplicación de la revisión se acredita con el mecanismo existente.
-La persistencia de la ConfigEntry sigue bajo responsabilidad de Home Assistant.
-El candidato queda sujeto a auditoría independiente. El fallo de D441-21/L03
-sigue registrado sobre `dab1c5e`, las nueve variantes parciales siguen abiertas
-y C.3 permanece detenido. [Investigación de C.2-R.1](design/d441-usability/c-evidence/r1/README.md).
+C.2-R.2 corrige las confirmaciones del editor. D441-21/L03 conserva el fallo
+histórico sobre `dab1c5e` y el resultado acreditado en `e18bdc1`. R.3 completó
+las nueve variantes de laboratorio restantes. C.3 se limita al editor de modos
+y mantiene `brightness: null`, la precisión raw y las confirmaciones de R.2.
+[R.2](design/d441-usability/c-evidence/r2/Informe-auditoria.md) ·
+[R.3](design/d441-usability/c-evidence/r3/README.md) ·
+[Validación del propietario](design/d441-usability/c-evidence/c3/instalacion-y-validacion.md).
 
 [Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
 

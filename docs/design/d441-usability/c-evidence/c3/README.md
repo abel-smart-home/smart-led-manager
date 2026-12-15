@@ -1,0 +1,19 @@
+# C.3 · Corrección visual de «Conservar brillo»
+
+OBS-D441-C-01 quedó registrada en F1-05-A sobre `dab1c5e`. La tira conservó el brillo al cambiar de color. El editor mostraba un deslizador deshabilitado con un valor derivado del borrador o del valor alternativo de 100 %, cuando el modo carecía de brillo configurado. [Resultado del propietario](../owner-physical-results.md) · [Hallazgo de C.2](../laboratory-c2.md#obs-d441-c-01-y-alcance-de-c3).
+
+Con **Conservar brillo de la luz** marcado, la sección muestra **Brillo**, **Sin modificar** y la ayuda «Cada luz mantiene su brillo al activar este modo». El deslizador y la escala salen del formulario y del recorrido de teclado. La vista previa se identifica como ilustrativa y sin brillo configurado. Con la casilla desmarcada reaparecen el porcentaje y el deslizador de 1 a 100 %, con una ayuda que explica qué valor aplicará el modo.
+
+El editor reutiliza la reserva exacta del mismo borrador y recupera el foco en la casilla al alternarla. Si se reabre un modo guardado con brillo nulo, al desmarcar se ofrece 100 % (raw 255), como antes. El modo conserva `brightness: null` mientras la casilla siga marcada. La vista ilustrativa se genera a partir del borrador y su intensidad no depende del estado de una luz.
+
+## Impacto
+
+| Evidencia | Vigencia |
+| --- | --- |
+| R.2 | La consulta del recibo, la revisión aplicada y los avisos de persistencia conservan su código. La regresión instalada usa la prueba de eliminación existente. |
+| R.3 | El cambio se limita a la presentación de brillo en el editor de modos. Las nueve variantes de laboratorio conservan su evidencia y sus SHA. La prueba focalizada vuelve a recorrer las superficies afectadas. |
+| F1–F4 | Conservan su resultado y alcance sobre `dab1c5e`. La nueva campaña de Abel comprobará la presentación y el efecto físico de un cambio de color, junto con las confirmaciones ordinarias de R.2. |
+
+La conversión de porcentajes, el formato de almacenamiento, ConfigEntry, el motor, los formularios nativos, los servicios y la exposición a voz conservan sus contratos. La superficie compartida de reglas y avisos conserva el mismo control porcentual.
+
+[Matriz histórica de aceptación](../acceptance-matrix.md) · [Instalación, reversión y recorrido del propietario](instalacion-y-validacion.md).

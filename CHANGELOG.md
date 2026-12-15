@@ -7,6 +7,14 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Claridad de «Conservar brillo» — D.4.4.1-C.3
+
+- El editor de modos muestra «Sin modificar» y oculta el deslizador y la escala
+  cuando cada luz debe conservar su brillo. La vista previa indica que es
+  ilustrativa. Al desmarcar la opción se recupera el brillo del mismo borrador,
+  o se ofrece 100 % al reabrir un modo guardado sin brillo configurado.
+  [C.3 y validación focalizada](docs/design/d441-usability/c-evidence/c3/README.md).
+
 ### Confirmación de cambios del editor — C.2-R.2
 
 - Al eliminar un modo, el panel informa que se retiró de la configuración

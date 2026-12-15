@@ -1648,7 +1648,6 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     return renderAdministration({
       view: this._view, t: this._t, kind: this._adminDraft, draft: this._draft,
       original: this._original, dirty: this._dirty(), aliasInput: this._searches.get("switchAlias"),
-      configuredModeBrightness: this._configuredModeBrightness,
       data: this._admin, ready: this._canWrite(), canSave: this._canWrite() && this._validDraft(),
       saving: this._saving, effect: this._effectPreview,
       version: this._version, recoveryState: this._recoveryState,

@@ -39,7 +39,9 @@ export const ADMIN_TEXT = {
     stopPreview: "Detener simulación", previewHint: "Simulación en pantalla. No controla luces reales.",
     colorUnset: "Conservar color de la luz", brightnessUnset: "Conservar brillo de la luz",
     brightnessUnchanged: "Sin modificar",
-    brightnessIllustrative: "Brillo actual de la luz · ilustrativo",
+    brightnessKeepHelp: "Cada luz mantiene su brillo al activar este modo.",
+    brightnessSetHelp: "Intensidad que aplicará este modo al activarse.",
+    brightnessIllustrative: "Vista previa ilustrativa · sin brillo configurado",
     external: "Interruptor del modo", haControl: "Control desde Home Assistant",
     haAvailability: "Este modo está disponible en las acciones de scripts y automatizaciones, aunque no crees un interruptor.",
     haAmbience: "Para un ambiente completo",
@@ -140,7 +142,9 @@ export const ADMIN_TEXT = {
     stopPreview: "Stop simulation", previewHint: "On-screen simulation. It does not control real lights.",
     colorUnset: "Keep the light's color", brightnessUnset: "Keep the light's brightness",
     brightnessUnchanged: "Unchanged",
-    brightnessIllustrative: "Current light brightness · illustrative",
+    brightnessKeepHelp: "Each light keeps its brightness when you activate this mode.",
+    brightnessSetHelp: "Brightness this mode applies when activated.",
+    brightnessIllustrative: "Illustrative preview · no brightness configured",
     external: "Mode switch", haControl: "Control from Home Assistant",
     haAvailability: "This mode is available in script and automation actions even if you do not create a switch.",
     haAmbience: "For a complete room setup",
@@ -333,7 +337,7 @@ function adminEditor(model) {
   const color = draft.rgb_color ? rgbToHex(draft.rgb_color) : "#ffffff";
   const animation = draft.animation ?? "fixed";
   const keep = draft.brightness == null;
-  const percent = brightnessPercent(draft.brightness ?? model.configuredModeBrightness ?? 255);
+  const percent = keep ? null : brightnessPercent(draft.brightness);
   const seconds = Math.min(60, Math.max(0.5, Number(draft.period) || 1));
   const zone = data.zones.find((item) => item.zone_id === draft.zone_id);
   const zones = data.zones.map((item) => [item.zone_id, item.name]);

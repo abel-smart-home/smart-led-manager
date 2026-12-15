@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ADMIN_TEXT, renderAdministration } from "../../custom_components/smart_led_manager/frontend/admin-views.mjs";
 import { brightnessControl } from "../../custom_components/smart_led_manager/frontend/rule-controls.mjs";
 import {
   brightnessPercent, brightnessRaw, editedBrightness,
@@ -50,15 +51,46 @@ test("null and omitted brightness are separate from invalid numeric inputs", () 
   assert.equal(editedBrightness(null, 100), 255);
 });
 
-test("the shared slider exposes percentage units and can disable editing while preserving brightness", () => {
-  const t = { brightness: "Brillo", brightnessUnset: "Conservar brillo de la luz", brightnessUnchanged: "Sin modificar" };
-  const normal = brightnessControl(t, 50);
+test("the shared slider exposes percentage units for rules and notices", () => {
+  const normal = brightnessControl({ brightness: "Brillo" }, 50);
   assert.match(normal, /type="range" min="1" max="100" step="1" value="50"/);
   assert.match(normal, /aria-label="Brillo" aria-valuetext="50 %"/);
   assert.match(normal, /aria-hidden="true".*1 %.*50 %.*100 %/);
   assert.doesNotMatch(normal, /disabled/);
-  const preserved = brightnessControl(t, 50, { mode: true, keep: true });
-  assert.match(preserved, /aria-valuetext="Conservar brillo de la luz"/);
-  assert.match(preserved, /data-brightness-value>Sin modificar/);
-  assert.match(preserved, /disabled/);
+  assert.match(normal, /data-template-brightness/);
+  assert.doesNotMatch(normal, /slm-mode-brightness-help/);
+});
+
+test("the mode editor presents fixed, unchanged and off separately in Spanish and English", () => {
+  const languages = [
+    ["es", "Brillo", "Sin modificar", "Cada luz mantiene su brillo al activar este modo.",
+      "Intensidad que aplicará este modo al activarse.", "Vista previa ilustrativa · sin brillo configurado"],
+    ["en", "Brightness", "Unchanged", "Each light keeps its brightness when you activate this mode.",
+      "Brightness this mode applies when activated.", "Illustrative preview · no brightness configured"],
+  ];
+  for (const [locale, label, unchanged, keepHelp, setHelp, preview] of languages) {
+    const t = { ...ADMIN_TEXT[locale], brightness: label };
+    const render = (brightness, turn_on = true) => renderAdministration({
+      t, view: "modes", kind: "mode", status: "",
+      draft: { name: "Demo", zone_id: "test", targets: [], brightness, turn_on },
+      data: { zones: [{ zone_id: "test", name: "Demo", targets: [] }], managed: [], lights: [] },
+    });
+    const preserved = render(null);
+    assert.ok(preserved.includes(`<span>${label}`));
+    assert.ok(preserved.includes(`data-brightness-value>${unchanged}`));
+    assert.ok(preserved.includes(keepHelp));
+    assert.ok(preserved.includes(preview));
+    assert.match(preserved, /data-admin-boolean="keep_brightness" checked/);
+    assert.doesNotMatch(preserved, /type="range"|slm-brightness-scale|[0-9] %/);
+    for (const [raw, percent] of [[1, 1], [2, 1], [127, 50], [128, 50], [191, 75], [254, 100], [255, 100]]) {
+      const fixed = render(raw);
+      assert.ok(fixed.includes(`aria-label="${label}" aria-valuetext="${percent} %"`));
+      assert.match(fixed, /aria-describedby="slm-mode-brightness-help"/);
+      assert.ok(fixed.includes(setHelp));
+      assert.doesNotMatch(fixed, /keep_brightness" checked/);
+    }
+    const off = render(1, false);
+    assert.match(off, /slm-strip-off/);
+    assert.doesNotMatch(off, /type="range"|keep_brightness/);
+  }
 });

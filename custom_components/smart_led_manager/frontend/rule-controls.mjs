@@ -4,14 +4,17 @@ export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g,
   (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 export function brightnessControl(t, percent, { mode = false, keep = false } = {}) {
+  if (keep) return `<div class="slm-brightness"><span>${t.brightness}
+    <strong data-brightness-value>${t.brightnessUnchanged}</strong></span>
+    <small class="muted">${t.brightnessKeepHelp}</small></div>`;
   const value = percent + " %";
   return `<label class="slm-brightness"><span>${t.brightness}
-    <strong data-brightness-value>${keep ? t.brightnessUnchanged : value}</strong></span>
+    <strong data-brightness-value>${value}</strong></span>
     <input type="range" min="1" max="100" step="1" value="${percent}"
-      aria-label="${t.brightness}" aria-valuetext="${keep ? t.brightnessUnset : value}"
-      data-brightness-input ${mode ? "data-admin-brightness-input" : "data-template-brightness"}
-      ${keep ? "disabled" : ""}>
+      aria-label="${t.brightness}" aria-valuetext="${value}"
+      data-brightness-input ${mode ? 'data-admin-brightness-input aria-describedby="slm-mode-brightness-help"' : "data-template-brightness"}>
     <span class="slm-brightness-scale" aria-hidden="true"><span>1 %</span><span>50 %</span><span>100 %</span></span>
+    ${mode ? `<small class="muted" id="slm-mode-brightness-help">${t.brightnessSetHelp}</small>` : ""}
     </label>`;
 }
 
