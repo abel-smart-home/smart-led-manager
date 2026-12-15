@@ -1,0 +1,45 @@
+{
+  "environment": "HAOS 18.4 isolated VirtualBox VM with Home Assistant Demo lights",
+  "core": "2026.11.3",
+  "sameBrowserProfile": true,
+  "cacheCleared": false,
+  "uncaughtJavaScriptErrors": 0,
+  "testedCommits": {
+    "d3": "657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44",
+    "d31": "17e73308eb29b61f9bef5d37e55218c78e9ff976"
+  },
+  "initialUpdate": "D.3 Demo on to D.3.1 Demo off in the same profile, before restarting the test driver",
+  "phases": [
+    {
+      "name": "D.3.1 before rollback",
+      "entry": "01M8Z019ZVHB9WD63R1ATC7HYC",
+      "selectedMode": "bf7d3544f61144d39255fc65d9a943b4",
+      "modeName": "Apagado de laboratorio",
+      "light": "off",
+      "offDefinitionPresent": true,
+      "module": "/api/smart_led_manager/frontend/c9d04d95a42b5b627339a9146edb9106036a0fae7646c60febf364dc867a975a/visual-editor-panel.mjs",
+      "cards": 5
+    },
+    {
+      "name": "Complete D.3 snapshot restored",
+      "entry": "01M8Z019ZVHB9WD63R1ATC7HYC",
+      "selectedMode": "e02da3dc55694c70b1f9971b37af9d37",
+      "modeName": "Cine",
+      "light": "on",
+      "offDefinitionPresent": false,
+      "module": "/api/smart_led_manager/frontend/fe65a67c890cca32f99be471f4cab36ce5c10b658fa2e54a605f025362f84434/visual-editor-panel.mjs",
+      "cards": 5
+    },
+    {
+      "name": "Complete D.3.1 snapshot restored",
+      "entry": "01M8Z019ZVHB9WD63R1ATC7HYC",
+      "selectedMode": "bf7d3544f61144d39255fc65d9a943b4",
+      "modeName": "Apagado de laboratorio",
+      "light": "off",
+      "offDefinitionPresent": true,
+      "module": "/api/smart_led_manager/frontend/c9d04d95a42b5b627339a9146edb9106036a0fae7646c60febf364dc867a975a/visual-editor-panel.mjs",
+      "cards": 5
+    }
+  ],
+  "vmFinalState": "poweroff"
+}

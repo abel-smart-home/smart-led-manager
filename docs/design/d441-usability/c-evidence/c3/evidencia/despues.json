@@ -1,0 +1,41 @@
+{
+  "core": "2026.11.3",
+  "sha_checkout": "2a530a0814b6e6efb33f54078d75a0d322bd133c",
+  "arbol_componente": "74b60b7a69a178c9c33e124276467a7ad965206f",
+  "fixture": "Disposable Linux Core, Demo lighting",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "pantallas": [
+    {
+      "archivo": "despues-desktop-light.png",
+      "ancho": 1280,
+      "alto": 900,
+      "tema": "light",
+      "fondo_css": "#fafafa",
+      "sha256": "186d4a34174179bd3d5575fb94c6762d16882953061ad5d63cb598a9e389fd38"
+    },
+    {
+      "archivo": "despues-desktop-dark.png",
+      "ancho": 1280,
+      "alto": 900,
+      "tema": "dark",
+      "fondo_css": "#111",
+      "sha256": "69c111ab43e493065705ba02673728766319695d176d7a58e76be1a7ef019442"
+    },
+    {
+      "archivo": "despues-mobile-light.png",
+      "ancho": 390,
+      "alto": 844,
+      "tema": "light",
+      "fondo_css": "#fafafa",
+      "sha256": "be14375d669266775ed9476bbf070ae4fdf2122b27e2af6f0212e6c1249284e9"
+    },
+    {
+      "archivo": "despues-mobile-dark.png",
+      "ancho": 390,
+      "alto": 844,
+      "tema": "dark",
+      "fondo_css": "#111",
+      "sha256": "05178c8a6f10aec929545ff6e60ec27fff64f05625859dc4e7ce16a04a55b00a"
+    }
+  ]
+}

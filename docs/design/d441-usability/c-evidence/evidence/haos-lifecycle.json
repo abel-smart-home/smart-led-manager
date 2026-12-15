@@ -1,0 +1,133 @@
+{
+  "environment": "clean HAOS VirtualBox, official Demo",
+  "core": "2026.12.2",
+  "oldSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "candidate": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "component": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+  "oldAsset": "9f35722b000383235b1959ae63a0c791eae90ae6d8eab9cbb622daa5e30aa41d",
+  "newAsset": "bae274cad625e6a25d650f6b0628fbcc8c553d5ad3c2047fb2f6d11895c2bb17",
+  "checks": [
+    {
+      "id": "D441-24/historical-fixture",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:07:46.220Z",
+      "detail": {
+        "frontend": {
+          "digest": "9f35722b000383235b1959ae63a0c791eae90ae6d8eab9cbb622daa5e30aa41d",
+          "path": "/api/smart_led_manager/frontend/720313dcc697cfd474d3382c71cf84d122fdbac21c287294a229eded13c44f40/visual-editor-panel.mjs"
+        },
+        "snapshot": "c53d7f10f1942280fa4ba81f57001148f9d6531c555e8cab6d9523bf1a074050",
+        "raw": [
+          1,
+          2,
+          127,
+          128,
+          254,
+          255
+        ],
+        "selection": [
+          "76d2d0f77cc44b82a9a7b5e20db2df1f",
+          "5d5de6a04f6b4de180eb60498b6972c7"
+        ]
+      }
+    },
+    {
+      "id": "D441-24/upgrade",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:07:59.744Z",
+      "detail": {
+        "frontend": {
+          "digest": "bae274cad625e6a25d650f6b0628fbcc8c553d5ad3c2047fb2f6d11895c2bb17",
+          "path": "/api/smart_led_manager/frontend/b175c644ca65f9bb85ad8394219d4276a7858aa15cd15e7a53d8e557338c5888/visual-editor-panel.mjs"
+        },
+        "snapshot": "c53d7f10f1942280fa4ba81f57001148f9d6531c555e8cab6d9523bf1a074050",
+        "selection": [
+          "76d2d0f77cc44b82a9a7b5e20db2df1f",
+          "5d5de6a04f6b4de180eb60498b6972c7"
+        ],
+        "raw": [
+          1,
+          2,
+          127,
+          128,
+          254,
+          255
+        ]
+      }
+    },
+    {
+      "id": "D441-24/rollback",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:08:13.778Z",
+      "detail": {
+        "frontend": {
+          "digest": "9f35722b000383235b1959ae63a0c791eae90ae6d8eab9cbb622daa5e30aa41d",
+          "path": "/api/smart_led_manager/frontend/720313dcc697cfd474d3382c71cf84d122fdbac21c287294a229eded13c44f40/visual-editor-panel.mjs"
+        },
+        "snapshot": "c53d7f10f1942280fa4ba81f57001148f9d6531c555e8cab6d9523bf1a074050",
+        "sameProfile": true,
+        "backedUpConfigEntry": true
+      }
+    },
+    {
+      "id": "D441-24/return",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:08:26.823Z",
+      "detail": {
+        "frontend": {
+          "digest": "bae274cad625e6a25d650f6b0628fbcc8c553d5ad3c2047fb2f6d11895c2bb17",
+          "path": "/api/smart_led_manager/frontend/b175c644ca65f9bb85ad8394219d4276a7858aa15cd15e7a53d8e557338c5888/visual-editor-panel.mjs"
+        },
+        "snapshot": "c53d7f10f1942280fa4ba81f57001148f9d6531c555e8cab6d9523bf1a074050"
+      }
+    },
+    {
+      "id": "D441-10/graphic-non-brightness-save",
+      "result": "Fallida",
+      "utc": "2026-12-12T15:08:27.532Z",
+      "detail": {
+        "error": "Object"
+      }
+    },
+    {
+      "id": "D441-14/zone-and-mode-renaming",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:08:29.263Z",
+      "detail": {
+        "mode": "76d2d0f77cc44b82a9a7b5e20db2df1f",
+        "zone": "d2142db3b2a546c0badcf7e87adcfc8b",
+        "labels": [
+          "Base C renombrada — Zona C A renombrada",
+          "Base C renombrada — Zona C A renombrada",
+          "Base C renombrada — Zona C A renombrada"
+        ],
+        "untouchedScript": true,
+        "nativePickerRendering": "covered separately by the existing browser run"
+      }
+    },
+    {
+      "id": "D441-01-03-04/two-Demo-zones",
+      "result": "Aprobada",
+      "utc": "2026-12-12T15:08:49.137Z",
+      "detail": {
+        "a": "light.bed_light",
+        "b": "light.ceiling_lights",
+        "c": "light.kitchen_lights",
+        "confirmed": true,
+        "didNotModifyBOrC": true,
+        "request": "slm-c-masking",
+        "expires": "2026-12-12T15:08:47.271577+00:00",
+        "currentWinnerAfterExpiry": "smart_led_manager:mode:76d2d0f77cc44b82a9a7b5e20db2df1f"
+      }
+    }
+  ],
+  "fixtures": {
+    "a": "light.bed_light",
+    "b": "light.ceiling_lights",
+    "c": "light.kitchen_lights",
+    "authorized": [
+      "light.bed_light",
+      "light.ceiling_lights"
+    ]
+  }
+}

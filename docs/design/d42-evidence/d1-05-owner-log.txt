@@ -1,0 +1,1 @@
+Unable to apply current intent to light.gledopto_gl_c_007p: send failed after 1 attempt: HomeAssistantError: Failed to send request: device did not respond; intent retained

@@ -1,0 +1,63 @@
+{
+  "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "arbol": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "instalador": "Smart_LED_Manager_0.1.0-alpha.3_C.2-R.2_e18bdc1.zip",
+  "archivos": 48,
+  "entradas_de_directorio": 8,
+  "bytes": 548203,
+  "sha256": "c0d5b9475a64cdc8041c1b4193d1423cf03958e391609867826f3df7d905378a",
+  "crc32": "ac31fd24",
+  "entradas_crc": "correctas",
+  "comparacion_git": "48 de 48, byte por byte",
+  "historial": [
+    {
+      "candidato": "ea39287",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip",
+      "bytes": 535107,
+      "sha256": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "a19c02e",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.1_a19c02e.zip",
+      "bytes": 535918,
+      "sha256": "500efb2a7a8fb1215d0425239b4bcaada6d18d3a18b5ad0d6e0413313299d043",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "a9d9b3e",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.2_a9d9b3e.zip",
+      "bytes": 538486,
+      "sha256": "1abdf0e9f4b06dae1a6ea024886ee0a3d9b8639cee52ea8182fd4b9664d07e31",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "0aec6a4",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.3_0aec6a4.zip",
+      "bytes": 543162,
+      "sha256": "ab9e763cccec2f9282e9d45ea3579704f1db42b626a2b92cdd1cdbdb76616dfc",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "482bd52",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.3_482bd52.zip",
+      "bytes": 543212,
+      "sha256": "95f4a14d6685bd6dd9b66e32887748efdf2406a97dabd415e0e94992942a4a73",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "cd11efd",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.4_cd11efd.zip",
+      "bytes": 546417,
+      "sha256": "1372a04c4b947b2d59f0b75db637ba774a9c50898875e31ff4f3410065d82b83",
+      "entradas_crc": "correctas"
+    },
+    {
+      "candidato": "dab1c5e",
+      "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.5_dab1c5e.zip",
+      "bytes": 548036,
+      "sha256": "035051620111b44c2819bd24a3772dc5d5793d4d5c6560639f9c106ba1ffa1f1",
+      "entradas_crc": "correctas"
+    }
+  ]
+}

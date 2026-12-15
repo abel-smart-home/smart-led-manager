@@ -1,0 +1,60 @@
+{
+  "historicos": [
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.1_ea39287.zip",
+      "reference": "ea39287",
+      "bytes": 535107,
+      "sha256": "016a06a920c86bdf803111d05a7ca391080a1f972393d0177f97fb89a01257da",
+      "crc32": "f70e86f9",
+      "entries_verified": 47
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.1_a19c02e.zip",
+      "reference": "a19c02e",
+      "bytes": 535918,
+      "sha256": "500efb2a7a8fb1215d0425239b4bcaada6d18d3a18b5ad0d6e0413313299d043",
+      "crc32": "524d22eb",
+      "entries_verified": 47
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.2_a9d9b3e.zip",
+      "reference": "a9d9b3e",
+      "bytes": 538486,
+      "sha256": "1abdf0e9f4b06dae1a6ea024886ee0a3d9b8639cee52ea8182fd4b9664d07e31",
+      "crc32": "a6a22d29",
+      "entries_verified": 48
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.3_0aec6a4.zip",
+      "reference": "0aec6a4",
+      "bytes": 543162,
+      "sha256": "ab9e763cccec2f9282e9d45ea3579704f1db42b626a2b92cdd1cdbdb76616dfc",
+      "crc32": "ea0e72ad",
+      "entries_verified": 48
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.3_482bd52.zip",
+      "reference": "482bd52",
+      "bytes": 543212,
+      "sha256": "95f4a14d6685bd6dd9b66e32887748efdf2406a97dabd415e0e94992942a4a73",
+      "crc32": "14c5fd99",
+      "entries_verified": 48
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.4_cd11efd.zip",
+      "reference": "cd11efd",
+      "bytes": 546417,
+      "sha256": "1372a04c4b947b2d59f0b75db637ba774a9c50898875e31ff4f3410065d82b83",
+      "crc32": "c532cce9",
+      "entries_verified": 48
+    },
+    {
+      "archive": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.5_dab1c5e.zip",
+      "reference": "dab1c5e",
+      "bytes": 548036,
+      "sha256": "035051620111b44c2819bd24a3772dc5d5793d4d5c6560639f9c106ba1ffa1f1",
+      "crc32": "af870835",
+      "entries_verified": 48
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "fecha_local": null,
+  "candidato_sha": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "origen_sha": null,
+  "responsable": "Abel",
+  "entorno": {
+    "equipo": null,
+    "haos": null,
+    "core": null,
+    "supervisor": null,
+    "zha": null,
+    "dongle": null,
+    "controlador": null,
+    "firmware": null,
+    "entidad_del_unico_destino": null,
+    "zona": null,
+    "modo_inicial": null,
+    "politica_manual": null,
+    "intervalo_minimo_s": null,
+    "perfil_recuperacion": null,
+    "matter_hub_version_y_edicion": null,
+    "puente": null,
+    "alexa_modelo_e_idioma": null
+  },
+  "respaldo": {
+    "verificado": null,
+    "fecha": null,
+    "ubicacion_privada_confirmada": null
+  },
+  "niveles": {
+    "A": "prueba automatizada a cargo de Codex",
+    "L": "laboratorio a cargo de Codex",
+    "F": "prueba física a cargo de Abel"
+  },
+  "variantes_F": [
+    {
+      "caso": "D441-01",
+      "variante": "solicitado y regreso del ganador",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-02",
+      "variante": "detectado si se reproduce",
+      "resultado": "No ejecutada",
+      "condicion": "informar explícitamente si no fue reproducible",
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-02",
+      "variante": "solicitado y detectado simultáneos si se reproduce",
+      "resultado": "No ejecutada",
+      "condicion": "informar explícitamente si no fue reproducible",
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-03",
+      "variante": "liberación bajo P90",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-06",
+      "variante": "1 %",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-06",
+      "variante": "50 %",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-06",
+      "variante": "75 %",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-06",
+      "variante": "100 %",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-11",
+      "variante": "conservar brillo",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-11",
+      "variante": "Apagada y aviso sobre Apagada",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-08",
+      "variante": "aviso fijo",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-08",
+      "variante": "animado, pausa y retorno",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-17",
+      "variante": "modo inactivo",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-18",
+      "variante": "activo con alternativa",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-18",
+      "variante": "Apagada sin alternativa",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-19",
+      "variante": "aviso guardado",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-19",
+      "variante": "aviso ad hoc y P20 posterior",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-20",
+      "variante": "interruptor propio y dependencias externas",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-24",
+      "variante": "actualización desde origen real",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-24",
+      "variante": "recarga, reinicio y navegador",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "ejecución local, exposición y reconocimiento",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "una ejecución por orden, repetición e identidad",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "P90 sobre modo de voz, recuperación sin repetir script",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "Apagada por voz, aviso y vuelta a Apagada",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "interruptor persistente y cambio de modo",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "prioridades, desempate y deduplicación",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "recuperación natural si se reproduce",
+      "resultado": "No ejecutada",
+      "condicion": "informar explícitamente si no fue reproducible",
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    },
+    {
+      "caso": "D441-25",
+      "variante": "Matter Hub y Alexa tras recarga y reinicio",
+      "resultado": "No ejecutada",
+      "condicion": null,
+      "evidencia": null,
+      "observacion": null,
+      "incidencia": null
+    }
+  ],
+  "registros_por_orden_voz": [
+    {
+      "hora": null,
+      "frase": null,
+      "objetivo": null,
+      "respuesta_alexa": null,
+      "traza": null,
+      "contador_antes": null,
+      "contador_despues": null,
+      "incremento": null,
+      "request_id": null,
+      "activated_at": null,
+      "modo_seleccionado": null,
+      "ganador": null,
+      "estado_reportado_ha": null,
+      "observacion_fisica": null
+    }
+  ],
+  "restauracion": {
+    "solicitudes_y_avisos_temporales_cancelados": null,
+    "exposicion_temporal_retirada": null,
+    "scripts_automatizaciones_ayudantes_temporales_retirados": null,
+    "modos_y_avisos_temporales_retirados": null,
+    "politica_y_preferencias_restauradas": null,
+    "zona_y_seleccion_inicial_confirmadas": null,
+    "tira_habitual_verificada": null,
+    "puente_y_alexa_habituales_verificados": null,
+    "reversion_si_necesaria": null
+  }
+}

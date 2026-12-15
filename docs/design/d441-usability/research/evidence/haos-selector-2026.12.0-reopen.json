@@ -1,0 +1,78 @@
+{
+  "core": "2026.12.0",
+  "chromium": "158.0.8127.108",
+  "os": "HAOS 18.4 VirtualBox",
+  "functionalSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "componentVersion": "0.1.0-alpha.3",
+  "ui": [
+    {
+      "name": "referenced_mode_reopen",
+      "before": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "revision": "25f49539f0954b07575a8ffdca2a71d41a2d976f06c3311fc399ba79e02331b7",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Referenced 9551717 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "reopenAction": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "listPath": "/config/script/dashboard",
+      "reopenEditor": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "getServicesBeforeReload": [],
+      "existingAutomationActivatedMode": true,
+      "existingScriptActivatedMode": true,
+      "deletedModeInvocation": "service_validation_error"
+    }
+  ],
+  "lifecycle": [
+    {
+      "referenceModeId": "0bfadd1a641f436195a821ceb51457ce",
+      "refsAfterRename": [
+        "0bfadd1a641f436195a821ceb51457ce",
+        "0bfadd1a641f436195a821ceb51457ce"
+      ],
+      "refsAfterDelete": [
+        "0bfadd1a641f436195a821ceb51457ce",
+        "0bfadd1a641f436195a821ceb51457ce"
+      ],
+      "selectedAfterDelete": null
+    }
+  ],
+  "officialEvents": [],
+  "pass": true
+}

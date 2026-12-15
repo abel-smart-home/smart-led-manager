@@ -1,0 +1,47 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "zones",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-15/L04: tres mutaciones de zona con referencia nativa abierta",
+      "mutations": [
+        {
+          "op": "alta",
+          "draft": "1b848403c4fe45daa61223a9e2d68fe0",
+          "savedMode": "ea123c4d007b458ebba9b4ebe401f42b",
+          "published": "Modo original R3 — Zona R3",
+          "selectorOpen": "Modo original R3 — Zona R3",
+          "zone": "5966b11839ea4cb0b79e4f6ae4d67842",
+          "revision": "bcca13eec49ec60d0ee7f6e2026761b1e85c923e51e4d4b54b189be962036e94"
+        },
+        {
+          "op": "renombre",
+          "draft": "1b848403c4fe45daa61223a9e2d68fe0",
+          "savedMode": "ea123c4d007b458ebba9b4ebe401f42b",
+          "published": "Modo original R3 — Zona referencia renombrada R3",
+          "selectorOpen": "Modo original R3 — Zona R3",
+          "zone": "c28afddede524ef1a828c2e2cbe23ce2",
+          "revision": "70bb7f56d631475982d79bb5b10a20ca0769268946a240f5a126ea2b254d8d3a"
+        },
+        {
+          "op": "baja",
+          "draft": "1b848403c4fe45daa61223a9e2d68fe0",
+          "savedMode": "ea123c4d007b458ebba9b4ebe401f42b",
+          "published": "Modo original R3 — Zona referencia renombrada R3",
+          "selectorOpen": "Modo original R3 — Zona R3",
+          "zone": "5966b11839ea4cb0b79e4f6ae4d67842",
+          "revision": "01bacaba16eb70a19cccddfe7b4fcb1b55bd8d2e92762c28f8ab05ba0dd28b63"
+        }
+      ],
+      "normalReload": "Modo original R3 — Zona referencia renombrada R3",
+      "savedId": "ea123c4d007b458ebba9b4ebe401f42b",
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

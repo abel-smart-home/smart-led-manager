@@ -1,0 +1,366 @@
+{
+  "core": "2026.11.0",
+  "findings": {
+    "manual_masked_and_repeated": {
+      "before": {
+        "ram": [
+          "manual:detected:light.demo_a",
+          "manual:light.demo_a",
+          "manual:light.demo_b",
+          "notice-high",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:detected:light.demo_a",
+          "manual:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "notice-high",
+        "winner_b": "manual:light.demo_b"
+      },
+      "after": {
+        "ram": [
+          "manual:light.demo_b",
+          "notice-high",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "notice-high",
+        "winner_b": "manual:light.demo_b"
+      }
+    },
+    "read_only_context": {
+      "service": "released",
+      "admin_diagnostics": "Unauthorized",
+      "admin_mutate": "Unauthorized"
+    },
+    "fail_write_1": {
+      "after_failure": {
+        "ram": [
+          "manual:detected:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:detected:light.demo_a",
+          "manual:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "manual:detected:light.demo_a",
+        "winner_b": "manual:light.demo_b"
+      },
+      "persistence_pending": true,
+      "after_deliberate_repeat": {
+        "ram": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "smart_led_manager:mode:mode_a",
+        "winner_b": "manual:light.demo_b"
+      }
+    },
+    "fail_write_2": {
+      "after_failure": {
+        "ram": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:detected:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "smart_led_manager:mode:mode_a",
+        "winner_b": "manual:light.demo_b"
+      },
+      "persistence_pending": true,
+      "after_deliberate_repeat": {
+        "ram": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "smart_led_manager:mode:mode_a",
+        "winner_b": "manual:light.demo_b"
+      }
+    },
+    "interleaved_manual": {
+      "response": {
+        "enabled": false,
+        "targets": [
+          "light.demo_a"
+        ]
+      },
+      "state": {
+        "ram": [
+          "manual:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "store": [
+          "manual:light.demo_a",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a"
+        ],
+        "winner_a": "manual:light.demo_a",
+        "winner_b": "manual:light.demo_b"
+      }
+    },
+    "native_options_schema": {
+      "1": 1,
+      "2": 2,
+      "127": 127,
+      "128": 128,
+      "254": 254,
+      "255": 255,
+      "None": null
+    },
+    "delete_and_reinitialize": {
+      "before_revision": "7649f672345b243eab087fcc91257d4194918fb04c28d46cc322b0d51210c087",
+      "after_revision": "937353d96ca42efa90f7304da972b8a910f2370777521883bc4733a2f7a2e7ec",
+      "before": {
+        "ram": [
+          "adhoc_probe",
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a",
+          "smart_led_manager:mode:mode_b",
+          "smart_led_manager:notice:saved_probe"
+        ],
+        "store": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_a",
+          "smart_led_manager:mode:mode_b"
+        ],
+        "winner_a": "adhoc_probe",
+        "winner_b": "manual:light.demo_b"
+      },
+      "after": {
+        "ram": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_b",
+          "smart_led_manager:notice:saved_probe"
+        ],
+        "store": [
+          "manual:light.demo_b",
+          "smart_led_manager:mode:mode_b"
+        ],
+        "winner_a": "smart_led_manager:notice:saved_probe",
+        "winner_b": "manual:light.demo_b"
+      },
+      "selected_b": true,
+      "saved_deadline_preserved": true,
+      "ad_hoc_survived": false
+    },
+    "service_metadata": {
+      "stages": {
+        "initial": {
+          "activate_mode.mode_id": [
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "deactivate_mode.mode_id": [
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "set_zone_mode.zone_id": [
+            {
+              "label": "Sala",
+              "value": "zone_a"
+            },
+            {
+              "label": "Oficina",
+              "value": "zone_b"
+            }
+          ],
+          "run_notice.notice_id": []
+        },
+        "create": {
+          "activate_mode.mode_id": [
+            {
+              "label": "Cine \u2014 Sala",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "deactivate_mode.mode_id": [
+            {
+              "label": "Cine \u2014 Sala",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "set_zone_mode.zone_id": [
+            {
+              "label": "Sala",
+              "value": "zone_a"
+            },
+            {
+              "label": "Oficina",
+              "value": "zone_b"
+            }
+          ],
+          "run_notice.notice_id": [
+            {
+              "label": "Lavadora",
+              "value": "notice_a"
+            }
+          ]
+        },
+        "rename": {
+          "activate_mode.mode_id": [
+            {
+              "label": "Pel\u00edcula \u2014 Sal\u00f3n",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "deactivate_mode.mode_id": [
+            {
+              "label": "Pel\u00edcula \u2014 Sal\u00f3n",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "set_zone_mode.zone_id": [
+            {
+              "label": "Sal\u00f3n",
+              "value": "zone_a"
+            },
+            {
+              "label": "Oficina",
+              "value": "zone_b"
+            }
+          ],
+          "run_notice.notice_id": [
+            {
+              "label": "Fin de lavado",
+              "value": "notice_a"
+            }
+          ]
+        },
+        "rename_zone": {
+          "activate_mode.mode_id": [
+            {
+              "label": "Pel\u00edcula \u2014 Sal\u00f3n renovado",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "deactivate_mode.mode_id": [
+            {
+              "label": "Pel\u00edcula \u2014 Sal\u00f3n renovado",
+              "value": "mode_a"
+            },
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "set_zone_mode.zone_id": [
+            {
+              "label": "Sal\u00f3n renovado",
+              "value": "zone_a"
+            },
+            {
+              "label": "Oficina",
+              "value": "zone_b"
+            }
+          ],
+          "run_notice.notice_id": [
+            {
+              "label": "Fin de lavado",
+              "value": "notice_a"
+            }
+          ]
+        },
+        "delete": {
+          "activate_mode.mode_id": [
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "deactivate_mode.mode_id": [
+            {
+              "label": "Lectura \u2014 Oficina",
+              "value": "mode_b"
+            }
+          ],
+          "set_zone_mode.zone_id": [
+            {
+              "label": "Sala",
+              "value": "zone_a"
+            },
+            {
+              "label": "Oficina",
+              "value": "zone_b"
+            }
+          ],
+          "run_notice.notice_id": []
+        }
+      },
+      "registry_events": []
+    },
+    "rgb": {
+      "activate": {
+        "{'brightness_pct': 50}": "rejected",
+        "{'brightness': 0}": "rejected",
+        "{'brightness': 256}": "rejected",
+        "omitted": null,
+        "explicit_raw": 127
+      },
+      "set_scene": {
+        "{'brightness_pct': 50}": "rejected",
+        "{'brightness': 0}": "rejected",
+        "{'brightness': 256}": "rejected",
+        "omitted": null,
+        "explicit_raw": 127
+      },
+      "notify": {
+        "{'brightness_pct': 50}": "rejected",
+        "{'brightness': 0}": "rejected",
+        "{'brightness': 256}": "rejected",
+        "omitted": 255,
+        "explicit_raw": 127
+      },
+      "set_manual_override": {
+        "{'brightness_pct': 50}": "rejected",
+        "{'brightness': 0}": "rejected",
+        "{'brightness': 256}": "rejected",
+        "omitted": 72,
+        "explicit_raw": 127
+      }
+    }
+  }
+}

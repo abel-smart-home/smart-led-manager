@@ -1,0 +1,13 @@
+{
+  "labName": "SLM-D441A-Lab",
+  "uuid": "b1992dfb-d484-4e4f-89d6-97cd2645e1cd",
+  "shutdown": "forced_after_guest_watchdog_and_unanswered_acpi",
+  "unregistered": true,
+  "virtualBoxAutomaticDiskDeletion": "VBOX_E_FILE_ERROR",
+  "disposableDiskRemoved": true,
+  "labDirectoryRemoved": true,
+  "preexistingVirtualMachinesPreserved": 5,
+  "sourceArchivePreserved": true,
+  "sourceArchiveBytes": 5286247311,
+  "remainingLabListeners": []
+}

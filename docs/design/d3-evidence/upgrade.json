@@ -1,0 +1,144 @@
+{
+  "core": "2026.11.3",
+  "phases": [
+    {
+      "phase": "C.2.5 warm",
+      "prefix": "/smart_led_manager_frontend/",
+      "modules": {
+        "admin-views.mjs": "9e1ff15cf090629ccf41ebf89a24e1dade31c3e0e720ce8aae27cc69f212b871",
+        "plan-views.mjs": "935b915ab4784faacd7cdb14b7238efdb0f76568b606ab90068cb8f17d864db3",
+        "rule-controls.mjs": "857b2853c5131b3dfafa66d071a113f02ad57e5f5f1a1cf215cf7d42e78f1a04",
+        "settings-views.mjs": "08170258cd0064126e358ab2925172cf48bb80d885eb21d75e38a7234556f7b3",
+        "smart-views.mjs": "81c815b2021183e4e834472c9118a8c883eb6afc6aeee51616880aed54710a03",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "652f8082f3a01d2ce24911e6c05ea8071157639739671fe9e59dd93ec0fdab22"
+      },
+      "cachedControls": "857b2853c5131b3dfafa66d071a113f02ad57e5f5f1a1cf215cf7d42e78f1a04"
+    },
+    {
+      "phase": "warm update from C.2.5",
+      "prefix": "/api/smart_led_manager/frontend/b157315ccd5e06f15815448ccbd151cc3f59c26061f78cb95bbb1009b61fe409/",
+      "modules": {
+        "admin-views.mjs": "9d03c25b38f790ee124d4640c40f1ae7df1a60dfcf79e3e9d9f32003e99e300f",
+        "plan-views.mjs": "d79d8b7da74f53eceb667c7aec6d3b28fd9057cec2133c3de081f09d5ee07210",
+        "rule-controls.mjs": "094f9a12889185dfbb68a593bf1425b1a5cf4c2ff4b5cc74a330dc7eaf6e122f",
+        "settings-views.mjs": "2cf655dc396db7d0b8e7c33367130543a668a57adae8fc7b9a8294b63352956d",
+        "smart-views.mjs": "294d92e8e75846d204a33018a1e2117a9dd5addb71ff33d99e85378d4e289ba1",
+        "timing-views.mjs": "d11f0451ab22fbe5cc71e4b004765d7c35b2f28101630170a0ac5c4ea78d5dcf",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "d38cd08633148df44655c7ccbac0a7040d6cda94a940dc43f90ffae8b25c3d5d"
+      },
+      "cards": 5,
+      "navigation": true,
+      "draftGuard": true,
+      "saveConfirmed": true,
+      "preservedConfiguration": true,
+      "javascriptErrors": 0
+    },
+    {
+      "phase": "normal reload",
+      "prefix": "/api/smart_led_manager/frontend/b157315ccd5e06f15815448ccbd151cc3f59c26061f78cb95bbb1009b61fe409/",
+      "preservedConfiguration": true,
+      "javascriptErrors": 0
+    },
+    {
+      "phase": "rollback to C.2.5",
+      "prefix": "/smart_led_manager_frontend/",
+      "modules": {
+        "admin-views.mjs": "9e1ff15cf090629ccf41ebf89a24e1dade31c3e0e720ce8aae27cc69f212b871",
+        "plan-views.mjs": "935b915ab4784faacd7cdb14b7238efdb0f76568b606ab90068cb8f17d864db3",
+        "rule-controls.mjs": "857b2853c5131b3dfafa66d071a113f02ad57e5f5f1a1cf215cf7d42e78f1a04",
+        "settings-views.mjs": "08170258cd0064126e358ab2925172cf48bb80d885eb21d75e38a7234556f7b3",
+        "smart-views.mjs": "81c815b2021183e4e834472c9118a8c883eb6afc6aeee51616880aed54710a03",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "652f8082f3a01d2ce24911e6c05ea8071157639739671fe9e59dd93ec0fdab22"
+      },
+      "cachedControls": "857b2853c5131b3dfafa66d071a113f02ad57e5f5f1a1cf215cf7d42e78f1a04"
+    },
+    {
+      "phase": "original C.2.6 defect",
+      "symptom": "The requested module './rule-controls.mjs' does not provide an export named 'panelNavigation'",
+      "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+      "servedBy": "cache-storage",
+      "cachedControls": "857b2853c5131b3dfafa66d071a113f02ad57e5f5f1a1cf215cf7d42e78f1a04",
+      "serverControls": "46e37b5816c700851f0548f39246d32a69ca67e497d582f3b7b7c716a5cece90",
+      "cards": 0
+    },
+    {
+      "phase": "second update",
+      "prefix": "/api/smart_led_manager/frontend/b157315ccd5e06f15815448ccbd151cc3f59c26061f78cb95bbb1009b61fe409/",
+      "modules": {
+        "admin-views.mjs": "9d03c25b38f790ee124d4640c40f1ae7df1a60dfcf79e3e9d9f32003e99e300f",
+        "plan-views.mjs": "d79d8b7da74f53eceb667c7aec6d3b28fd9057cec2133c3de081f09d5ee07210",
+        "rule-controls.mjs": "094f9a12889185dfbb68a593bf1425b1a5cf4c2ff4b5cc74a330dc7eaf6e122f",
+        "settings-views.mjs": "2cf655dc396db7d0b8e7c33367130543a668a57adae8fc7b9a8294b63352956d",
+        "smart-views.mjs": "294d92e8e75846d204a33018a1e2117a9dd5addb71ff33d99e85378d4e289ba1",
+        "timing-views.mjs": "d11f0451ab22fbe5cc71e4b004765d7c35b2f28101630170a0ac5c4ea78d5dcf",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "d38cd08633148df44655c7ccbac0a7040d6cda94a940dc43f90ffae8b25c3d5d"
+      },
+      "cards": 5,
+      "preservedConfiguration": true,
+      "javascriptErrors": 0
+    },
+    {
+      "phase": "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "previousPrefix": "/api/smart_led_manager/frontend/21a522810809d998065c05212e32fc919d71d4c61e3e225d0d98aed2226e644c/",
+      "prefix": "/api/smart_led_manager/frontend/e4255f97be398513cb41883cc2a3fc8f07437a1a85caeb635f434fe46d905fa8/",
+      "modules": {
+        "admin-views.mjs": "9d03c25b38f790ee124d4640c40f1ae7df1a60dfcf79e3e9d9f32003e99e300f",
+        "plan-views.mjs": "666fbf80762821259caec689b91356bc3fe28fae0543368ec3c3f29ddd6e4ca1",
+        "rule-controls.mjs": "094f9a12889185dfbb68a593bf1425b1a5cf4c2ff4b5cc74a330dc7eaf6e122f",
+        "settings-views.mjs": "ca1602d6e485a0d0b2de8920aa57ffb29ba41d42023c0f6bcfea826fe6695942",
+        "smart-views.mjs": "294d92e8e75846d204a33018a1e2117a9dd5addb71ff33d99e85378d4e289ba1",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "f11fb74273cef1079002c8f86df2e147784710d2f6a5a327bcb8d83efed08876"
+      },
+      "cards": 5,
+      "preservedConfiguration": true,
+      "preservedRecovery": true,
+      "javascriptErrors": 0
+    },
+    {
+      "phase": "approved D.1 to D.2 with rollback and repeated upgrade",
+      "previousPrefix": "/api/smart_led_manager/frontend/e4255f97be398513cb41883cc2a3fc8f07437a1a85caeb635f434fe46d905fa8/",
+      "prefix": "/api/smart_led_manager/frontend/b157315ccd5e06f15815448ccbd151cc3f59c26061f78cb95bbb1009b61fe409/",
+      "modules": {
+        "admin-views.mjs": "9d03c25b38f790ee124d4640c40f1ae7df1a60dfcf79e3e9d9f32003e99e300f",
+        "plan-views.mjs": "d79d8b7da74f53eceb667c7aec6d3b28fd9057cec2133c3de081f09d5ee07210",
+        "rule-controls.mjs": "094f9a12889185dfbb68a593bf1425b1a5cf4c2ff4b5cc74a330dc7eaf6e122f",
+        "settings-views.mjs": "2cf655dc396db7d0b8e7c33367130543a668a57adae8fc7b9a8294b63352956d",
+        "smart-views.mjs": "294d92e8e75846d204a33018a1e2117a9dd5addb71ff33d99e85378d4e289ba1",
+        "timing-views.mjs": "d11f0451ab22fbe5cc71e4b004765d7c35b2f28101630170a0ac5c4ea78d5dcf",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "d38cd08633148df44655c7ccbac0a7040d6cda94a940dc43f90ffae8b25c3d5d"
+      },
+      "cards": 5,
+      "preservedConfiguration": true,
+      "preservedRecovery": true,
+      "preservedTemporalPolicy": true,
+      "javascriptErrors": 0
+    },
+    {
+      "phase": "approved D.2 to D.3 with rollback and repeated upgrade",
+      "previousPrefix": "/api/smart_led_manager/frontend/b157315ccd5e06f15815448ccbd151cc3f59c26061f78cb95bbb1009b61fe409/",
+      "prefix": "/api/smart_led_manager/frontend/fe65a67c890cca32f99be471f4cab36ce5c10b658fa2e54a605f025362f84434/",
+      "modules": {
+        "admin-views.mjs": "6a4c2b4bbc38247e78505d44503bf392d125484b3860d66314bddddc85386422",
+        "plan-views.mjs": "d79d8b7da74f53eceb667c7aec6d3b28fd9057cec2133c3de081f09d5ee07210",
+        "rule-controls.mjs": "094f9a12889185dfbb68a593bf1425b1a5cf4c2ff4b5cc74a330dc7eaf6e122f",
+        "settings-views.mjs": "2cf655dc396db7d0b8e7c33367130543a668a57adae8fc7b9a8294b63352956d",
+        "smart-views.mjs": "294d92e8e75846d204a33018a1e2117a9dd5addb71ff33d99e85378d4e289ba1",
+        "timing-views.mjs": "d11f0451ab22fbe5cc71e4b004765d7c35b2f28101630170a0ac5c4ea78d5dcf",
+        "visual-editor-model.mjs": "5986ba9100cbc818429c38d0905f07523d900bffb8344643f7ace108fdc2d260",
+        "visual-editor-panel.mjs": "ff8ba67071edb4c30b8fed79749ca7e16a28d6e76312297ee875c1e2acc310f8"
+      },
+      "cards": 5,
+      "preservedConfiguration": true,
+      "preservedRecovery": true,
+      "preservedTemporalPolicy": true,
+      "preservedSwitchSettings": true,
+      "javascriptErrors": 0
+    }
+  ]
+}

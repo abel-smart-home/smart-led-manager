@@ -1,0 +1,97 @@
+{
+  "propietario": "Abel",
+  "fecha_local": "2026-12-11",
+  "entorno": "HAOS VirtualBox",
+  "core": "2026.12.2",
+  "candidato": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "arbol_componente": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+  "clientes": [
+    "Chrome",
+    "Chrome móvil",
+    "Home Assistant Companion App"
+  ],
+  "casos": [
+    {
+      "id": "B5-01",
+      "descripcion": "Actualización y conservación",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-02",
+      "descripcion": "Ayuda de selectores",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-03",
+      "descripcion": "Crear, renombrar y eliminar desde selectores",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-04",
+      "descripcion": "Zonas y avisos guardados",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-05",
+      "descripcion": "Menú lateral desde navegador móvil",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-06",
+      "descripcion": "Companion App",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-07",
+      "descripcion": "Continuar editando",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-08",
+      "descripcion": "Guardar y salir / Descartar y salir",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-09",
+      "descripcion": "Conflicto de configuración",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-10",
+      "descripcion": "Navegación y protección adicional",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-11",
+      "descripcion": "Consolidación visual",
+      "resultado": "aprobada"
+    },
+    {
+      "id": "B5-12",
+      "descripcion": "Regresión y persistencia",
+      "resultado": "aprobada"
+    }
+  ],
+  "totales": {
+    "aprobados": 12,
+    "fallidos": 0,
+    "pendientes": 0
+  },
+  "selectores": {
+    "nivel": "C",
+    "procedimiento": "recarga normal F5"
+  },
+  "validacion_visual": "aprobada",
+  "observacion": {
+    "id": "B5-07",
+    "texto": "B5-07 el navegador no permite cancelar la salida y navega directamente, regreso a Smart LED Manager y sigue intacto el borrador",
+    "clasificacion": "conservación temporal del borrador al volver al mismo documento, aprobada"
+  },
+  "obs_nav_01": "cerrada",
+  "instalador": {
+    "archivo": "Smart_LED_Manager_0.1.0-alpha.3_D.4.4.1-B.5_dab1c5e.zip",
+    "archivos": 48,
+    "bytes": 548036,
+    "sha256": "035051620111b44c2819bd24a3772dc5d5793d4d5c6560639f9c106ba1ffa1f1"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-04",
+  "baselineCommit": "17e73308eb29b61f9bef5d37e55218c78e9ff976",
+  "fixedCommit": "f49def6ca81fae05d1a665a49a5f3fc57580bb96",
+  "installedControllerSha256": "7702b1a3c7fc81aab96bf5c5a8373963b0b3d84b511d2330dcc2e7c260c8c3f3",
+  "baseline": {
+    "run": "baseline",
+    "platform": "HAOS 18.4 in isolated VirtualBox",
+    "core": "2026.11.3",
+    "browserProfileReused": true,
+    "module": "/api/smart_led_manager/frontend/c9d04d95a42b5b627339a9146edb9106036a0fae7646c60febf364dc867a975a/visual-editor-panel.mjs",
+    "uncaughtJavaScript": 0,
+    "evidence": [
+      {
+        "scenario": "INC-D31-01",
+        "maskedByCine": true,
+        "winsAfterRelease": true,
+        "maskedByOff": true,
+        "disappearsWhenConditionFalse": true
+      },
+      {
+        "scenario": "D31 Parpadeo → Apagado P60",
+        "obsoleteFrames": 0
+      },
+      {
+        "scenario": "D31 Pulso → Apagado P60",
+        "obsoleteFrames": 0
+      },
+      {
+        "scenario": "Aviso P70 → Apagado P80",
+        "noticeContinues": false,
+        "endsOff": true
+      },
+      {
+        "scenario": "Aviso P90 → Apagado P60",
+        "noticeContinues": true,
+        "endsOff": true
+      },
+      {
+        "scenario": "Aviso P90 → Apagado P100",
+        "noticeContinues": false,
+        "endsOff": true
+      },
+      {
+        "scenario": "D.2 pause/resume",
+        "retainedBudget": 4.99
+      },
+      {
+        "scenario": "availability and optional switch",
+        "reconnectedOff": true,
+        "peerUnaffected": true,
+        "switchOn": true
+      },
+      {
+        "scenario": "INC-D31-02/03 stress",
+        "modeChanges": 18,
+        "configEntryReloads": 3,
+        "orders": 6,
+        "minimumObservedMs": 34,
+        "configuredSeconds": 0.75,
+        "controlsRecovered": true,
+        "noPendingTasks": true
+      }
+    ]
+  },
+  "fixed": {
+    "run": "fixed",
+    "gitCommit": "f49def6ca81fae05d1a665a49a5f3fc57580bb96",
+    "platform": "HAOS 18.4 in isolated VirtualBox",
+    "core": "2026.11.3",
+    "browserProfileReused": true,
+    "module": "/api/smart_led_manager/frontend/0867a7bf9dfffed20444d9863e792bb9493a0cb6767a7741a3169101b7648d53/visual-editor-panel.mjs",
+    "uncaughtJavaScript": [],
+    "revokedJavaScript": [],
+    "evidence": [
+      {
+        "scenario": "INC-D31-01",
+        "maskedByCine": true,
+        "winsAfterRelease": true,
+        "maskedByOff": true,
+        "disappearsWhenConditionFalse": true
+      },
+      {
+        "scenario": "D31 Parpadeo → Apagado P60",
+        "obsoleteFrames": 0
+      },
+      {
+        "scenario": "D31 Pulso → Apagado P60",
+        "obsoleteFrames": 0
+      },
+      {
+        "scenario": "Aviso P70 → Apagado P80",
+        "noticeContinues": false,
+        "endsOff": true
+      },
+      {
+        "scenario": "Aviso P90 → Apagado P60",
+        "noticeContinues": true,
+        "endsOff": true
+      },
+      {
+        "scenario": "Aviso P90 → Apagado P100",
+        "noticeContinues": false,
+        "endsOff": true
+      },
+      {
+        "scenario": "D.2 pause/resume",
+        "retainedBudget": 4.99
+      },
+      {
+        "scenario": "availability and optional switch",
+        "reconnectedOff": true,
+        "peerUnaffected": true,
+        "switchOn": true
+      },
+      {
+        "scenario": "INC-D31-02/03 stress",
+        "modeChanges": 18,
+        "configEntryReloads": 3,
+        "orders": 6,
+        "minimumObservedMs": 751,
+        "configuredSeconds": 0.75,
+        "controlsRecovered": true,
+        "noPendingTasks": true
+      }
+    ]
+  },
+  "reloadDuringAnimation": {
+    "commit": "f49def6ca81fae05d1a665a49a5f3fc57580bb96",
+    "reloadDuringAnimation": true,
+    "modePersistedAcrossReload": true,
+    "showsControlledModeError": true,
+    "panelReenabledAfterError": true,
+    "offSelectedFromPanel": true,
+    "uncaughtJavaScript": []
+  }
+}

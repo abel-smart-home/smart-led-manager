@@ -1,0 +1,105 @@
+{
+  "core": "2026.12.2",
+  "targets": [
+    "light.bed_light"
+  ],
+  "physical": false,
+  "external_dependencies": {
+    "script_unchanged": true,
+    "automation_unchanged": true
+  },
+  "ad_hoc": {
+    "before": {
+      "request_id": "d441-b4-ad-hoc",
+      "source": "action:notify",
+      "name": "Aviso ad hoc B.4",
+      "module": "notification",
+      "targets": [
+        "light.bed_light"
+      ],
+      "priority": 98,
+      "command": {
+        "turn_on": true,
+        "color": [
+          210,
+          20,
+          40
+        ],
+        "brightness": 127,
+        "transition": 0,
+        "effect": null,
+        "animation": {
+          "kind": "none",
+          "colors": [],
+          "interval": 1,
+          "repetitions": null
+        }
+      },
+      "active": true,
+      "activated_at": "2026-12-14T23:45:39.726634+00:00",
+      "updated_at": "2026-12-14T23:45:39.726634+00:00",
+      "expires_at": "2026-12-14T23:45:52.726634+00:00",
+      "allow_turn_on": true,
+      "persistent": false,
+      "restoration_policy": "next_valid",
+      "temporary_policy": "real_time",
+      "metadata": "**REDACTED**"
+    },
+    "after": {
+      "request_id": "d441-b4-ad-hoc",
+      "source": "action:notify",
+      "name": "Aviso ad hoc B.4",
+      "module": "notification",
+      "targets": [
+        "light.bed_light"
+      ],
+      "priority": 98,
+      "command": {
+        "turn_on": true,
+        "color": [
+          210,
+          20,
+          40
+        ],
+        "brightness": 127,
+        "transition": 0,
+        "effect": null,
+        "animation": {
+          "kind": "none",
+          "colors": [],
+          "interval": 1,
+          "repetitions": null
+        }
+      },
+      "active": true,
+      "activated_at": "2026-12-14T23:45:39.726634+00:00",
+      "updated_at": "2026-12-14T23:45:39.726634+00:00",
+      "expires_at": "2026-12-14T23:45:52.726634+00:00",
+      "allow_turn_on": true,
+      "persistent": false,
+      "restoration_policy": "next_valid",
+      "temporary_policy": "real_time",
+      "metadata": "**REDACTED**"
+    }
+  },
+  "saved": {
+    "before": [
+      {
+        "request_id": "smart_led_manager:notice:77c482f792674e58b76a09123020f1b8",
+        "target": "light.bed_light",
+        "state": "active",
+        "remaining": 11.255,
+        "deadline": "2026-12-14T23:47:04.986484+00:00"
+      }
+    ],
+    "after": [
+      {
+        "request_id": "smart_led_manager:notice:77c482f792674e58b76a09123020f1b8",
+        "target": "light.bed_light",
+        "state": "active",
+        "remaining": 10.114,
+        "deadline": "2026-12-14T23:47:04.986484+00:00"
+      }
+    ]
+  }
+}

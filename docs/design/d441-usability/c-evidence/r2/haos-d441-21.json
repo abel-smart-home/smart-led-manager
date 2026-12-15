@@ -1,0 +1,204 @@
+{
+  "baseline": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "baselineTree": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+  "runId": "25f6c578",
+  "fixture": "HAOS 18.4 VirtualBox, luz Demo",
+  "core": "2026.12.2",
+  "tests": [
+    {
+      "id": "visual-before",
+      "revision": {
+        "status": "ready",
+        "receipt": {
+          "revision": "322b62f9590749163dd1019e05f039c30dbe359e932f76d900702a17a14298df",
+          "item": null,
+          "deleted_mode_id": "7a57e2b52d3943e7b0e3121d618631e6",
+          "reloading": true
+        },
+        "applied": "322b62f9590749163dd1019e05f039c30dbe359e932f76d900702a17a14298df",
+        "sent": {
+          "id": "669112d2c2fe7d03270a24e1c5f5d9cc",
+          "mode": "7a57e2b52d3943e7b0e3121d618631e6",
+          "socket": "19852.95"
+        },
+        "message": "Modo eliminado correctamente."
+      },
+      "completed": true
+    },
+    {
+      "id": "normal-and-ordered-restart",
+      "before": {
+        "label": "25f6c578-normal-before-1",
+        "sha256": "05df670c16db4f8f110f9090946087c20874956bed519bb8a766cece7203742e",
+        "containsMode": 1,
+        "storePath": "file",
+        "coreRunning": true,
+        "exitCode": 0
+      },
+      "revision": {
+        "status": "ready",
+        "receipt": {
+          "revision": "3395fc89bc572e05d1ab26edb4183674d3762f1830eb2b781b67c90a8607aac6",
+          "item": null,
+          "deleted_mode_id": "346d4961e27040e8994942424a529075",
+          "reloading": true
+        },
+        "applied": "3395fc89bc572e05d1ab26edb4183674d3762f1830eb2b781b67c90a8607aac6",
+        "sent": {
+          "id": "d87068d2e0e8e5a463ba550017f10c3d",
+          "mode": "346d4961e27040e8994942424a529075",
+          "socket": "19852.394"
+        },
+        "message": "Modo retirado de la configuración actual.\nGuardado permanente sin confirmar por Home Assistant."
+      },
+      "persisted": {
+        "label": "25f6c578-normal-disk-1",
+        "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+        "containsMode": 0,
+        "storePath": "file",
+        "coreRunning": true,
+        "exitCode": 0
+      },
+      "restart": {
+        "stopped": {
+          "label": "25f6c578-normal",
+          "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+          "containsMode": 0,
+          "storePath": "file",
+          "coreRunning": false,
+          "exitCode": 0
+        },
+        "restored": {
+          "label": "25f6c578-normal",
+          "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+          "containsMode": 0,
+          "storePath": "file",
+          "coreRunning": false,
+          "exitCode": 0
+        }
+      },
+      "catalogAfterRestart": false,
+      "writeCount": 1,
+      "completed": true
+    },
+    {
+      "id": "fault-ordenado",
+      "before": {
+        "label": "25f6c578-ordenado-before-1",
+        "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+        "containsMode": 1,
+        "storePath": "file",
+        "coreRunning": true,
+        "exitCode": 0
+      },
+      "initialFocus": true,
+      "draftAfterCancel": "Borrador local R2",
+      "locked": {
+        "label": "25f6c578-ordenado",
+        "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+        "containsMode": 1,
+        "storePath": "directory",
+        "coreRunning": true,
+        "exitCode": 0
+      },
+      "revision": {
+        "status": "ready",
+        "receipt": {
+          "revision": "8297c064c9a4cbcaf4b9bf0ec08d5f6394064cf4972f74c8a982a83f556e4687",
+          "item": null,
+          "deleted_mode_id": "fba99c29a5244921be48120e62deb9c1",
+          "reloading": true
+        },
+        "applied": "8297c064c9a4cbcaf4b9bf0ec08d5f6394064cf4972f74c8a982a83f556e4687",
+        "sent": {
+          "id": "ca7d510935235c4d9344422e9c9b9dbd",
+          "mode": "fba99c29a5244921be48120e62deb9c1",
+          "socket": "19852.534"
+        },
+        "message": "Modo retirado de la configuración actual.\nGuardado permanente sin confirmar por Home Assistant."
+      },
+      "draftAfterApplied": null,
+      "failure": {
+        "count": 1,
+        "error": "Error writing config for core.config_entries: [Errno 21] Is a directory: '/config/.storage/tmp{archivo}_9p' -> '/config/.storage/core.config_entries'"
+      },
+      "restart": {
+        "stopped": {
+          "label": "25f6c578-ordenado",
+          "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+          "containsMode": 1,
+          "storePath": "directory",
+          "coreRunning": false,
+          "exitCode": 0
+        },
+        "restored": {
+          "label": "25f6c578-ordenado",
+          "sha256": "eeb882bc3520fc32b92edb92bed22ce9bd4c15d860fb52c3f9989c1e1877ce56",
+          "containsMode": 1,
+          "storePath": "file",
+          "coreRunning": false,
+          "exitCode": 0
+        }
+      },
+      "modeReappeared": true,
+      "deliberateRead": {
+        "receiptAfterRestart": null,
+        "status": "ready",
+        "modePresent": true
+      },
+      "writeCount": 1,
+      "completed": true
+    },
+    {
+      "id": "disconnect-after-send",
+      "frames": [
+        {
+          "id": "8b9431bec8fd6861bb250579d66fc19b",
+          "mode": "357ea660e99f4779bcd1f2c731abe2fd",
+          "socket": "19852.540"
+        }
+      ],
+      "closes": 1,
+      "draft": null,
+      "message": {
+        "notice": "Modo retirado de la configuración actual.\nGuardado permanente sin confirmar por Home Assistant."
+      },
+      "modePresent": false,
+      "queries": 2,
+      "deliberateRead": {
+        "status": "ready",
+        "revision": "2d92d082a5b3a25c1ca86a930c3a0df4e14a14eec7f5c6bd8b34cf8d5b883437",
+        "applied_revision": "2d92d082a5b3a25c1ca86a930c3a0df4e14a14eec7f5c6bd8b34cf8d5b883437",
+        "entry_state": "loaded",
+        "mutation": {
+          "revision": "2d92d082a5b3a25c1ca86a930c3a0df4e14a14eec7f5c6bd8b34cf8d5b883437",
+          "item": null,
+          "deleted_mode_id": "357ea660e99f4779bcd1f2c731abe2fd",
+          "reloading": true
+        }
+      },
+      "completed": true
+    },
+    {
+      "id": "disconnect-before-send",
+      "frames": [],
+      "closes": 1,
+      "draft": "Borrador de red R2",
+      "message": {
+        "error": "No se pudo confirmar la eliminación. Actualiza el estado antes de volver a intentarlo."
+      },
+      "modePresent": true,
+      "completed": true
+    },
+    {
+      "id": "installed-deletion-regression",
+      "completed": false,
+      "error": "The expression evaluated to a falsy value:\n\n  assert.ok(await run(`pick(${JSON.stringify(cancel)}).matches(':focus')`))\n"
+    }
+  ],
+  "assetBaseline": "bae274cad625e6a25d650f6b0628fbcc8c553d5ad3c2047fb2f6d11895c2bb17",
+  "assetsCandidate": {
+    "custom_components/smart_led_manager/frontend/visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "custom_components/smart_led_manager/frontend/admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}
