@@ -6,6 +6,18 @@ Con **Conservar brillo de la luz** marcado, la sección muestra **Brillo**, **Si
 
 El editor reutiliza la reserva exacta del mismo borrador y recupera el foco en la casilla al alternarla. Si se reabre un modo guardado con brillo nulo, al desmarcar se ofrece 100 % (raw 255), como antes. El modo conserva `brightness: null` mientras la casilla siga marcada. La vista ilustrativa se genera a partir del borrador y su intensidad no depende del estado de una luz.
 
+El candidato funcional es `2a530a0814b6e6efb33f54078d75a0d322bd133c`, con árbol del componente `74b60b7a69a178c9c33e124276467a7ad965206f`. El ZIP contiene 48 archivos cotejados byte por byte con Git. [Diff completo respecto a R.3](https://github.com/abel-smart-home/smart-led-manager/compare/a0de69ebdff2d4efce1ad9c7faba45662802123e...2a530a0814b6e6efb33f54078d75a0d322bd133c) · [Integridad del instalador](integridad-instalador.json).
+
+## Archivos del componente y pruebas
+
+| Archivo | Cambio |
+| --- | --- |
+| `frontend/admin-views.mjs` | Textos en español e inglés y vista previa del modo sin usar el valor reservado del borrador. |
+| `frontend/rule-controls.mjs` | Resumen sin control de rango en el modo que conserva brillo. Ayuda con asociación accesible al rango cuando sí aplica un valor. |
+| `frontend/visual-editor-panel.mjs` | Retira el valor reservado de la interfaz de renderizado. El alternado sigue usando `_configuredModeBrightness`. |
+| `tests/frontend/brightness.test.mjs` | Verifica presentación en español e inglés, rango y diferencia entre mínimo, conservar y apagada. |
+| `tests/frontend/ha-panel-brightness.mjs` | Verifica foco, guardado, reapertura, descarte, precisión de los seis raw, cambio de color con brillo nulo y simulación sin órdenes. Conserva la regresión de reglas y avisos. |
+
 ## Impacto
 
 | Evidencia | Vigencia |
@@ -16,4 +28,4 @@ El editor reutiliza la reserva exacta del mismo borrador y recupera el foco en l
 
 La conversión de porcentajes, el formato de almacenamiento, ConfigEntry, el motor, los formularios nativos, los servicios y la exposición a voz conservan sus contratos. La superficie compartida de reglas y avisos conserva el mismo control porcentual.
 
-[Matriz histórica de aceptación](../acceptance-matrix.md) · [Instalación, reversión y recorrido del propietario](instalacion-y-validacion.md).
+[Comparación visual antes y después](comparacion-visual.md) · [Pruebas y CI](pruebas.md) · [Matriz histórica de aceptación](../acceptance-matrix.md) · [Instalación, reversión y recorrido del propietario](instalacion-y-validacion.md).

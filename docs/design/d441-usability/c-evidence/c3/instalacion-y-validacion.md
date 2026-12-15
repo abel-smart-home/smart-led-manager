@@ -1,6 +1,6 @@
 # Instalación, reversión y validación de R.2 y C.3
 
-Esta campaña usa el mismo instalador C.3 de principio a fin. La versión visible en Home Assistant sigue siendo `0.1.0-alpha.3`. Confirma el SHA del candidato y la huella del ZIP con los valores de la entrega antes de sustituir la carpeta.
+Esta campaña usa `Smart_LED_Manager_0.1.0-alpha.3_C.3_2a530a0.zip` de principio a fin. El SHA funcional es `2a530a0814b6e6efb33f54078d75a0d322bd133c` y la versión visible en Home Assistant sigue siendo `0.1.0-alpha.3`. Comprueba que la huella SHA-256 del ZIP sea `1aa76465b049f6118e7be0276000de33ced83faf7ddcaf326b2527e20d9911fe` antes de instalar. En Windows puedes calcularla con `Get-FileHash -Algorithm SHA256` seguido de la ruta del ZIP. [Verificación completa](integridad-instalador.json).
 
 ## Instalar y poder volver
 
