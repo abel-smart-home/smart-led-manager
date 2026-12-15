@@ -17,6 +17,7 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 - [Resultados de C.2 y defecto que bloquea C.3](laboratory-c2.md)
 - [Investigación C.2-R.1 y propuesta para DEF-D441-C-01](r1/README.md)
 - [Publicación de C.2-R.2 para auditoría independiente](r2/README.md)
+- [R.3 · Finalización del laboratorio pendiente](r3/README.md)
 - [Compatibilidad de selectores](selector-compatibility.md)
 - [Comparación visual](visual-comparison.md)
 - [Guía física F1 a F4](owner-physical-checks.md)

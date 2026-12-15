@@ -1,0 +1,20 @@
+{
+  "entorno": "VM desechable SLM-C2-R3-Disposable, VirtualBox, HAOS 18.4 y Home Assistant Demo",
+  "creacion": "Disco de HAOS verificado y medio de solo lectura con el componente exportado del candidato Git",
+  "haos_18_4_zip_sha256": "e46c3b9bcf437ff56e5905b29e92ebaef4a50dac376eb8d919c29fbcea33b7be",
+  "nvda_2026_3_2_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+  "candidato": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "core_principal": "2026.12.2",
+  "core_matriz": ["2026.11.0", "2026.11.2"],
+  "interfaces_del_laboratorio": "Solo loopback",
+  "retirada": "Apagado ordenado desde el invitado. VM y medios desregistrados. Discos, perfiles de prueba, trazas de trabajo y credenciales sintéticas retirados.",
+  "maquinas_previas_cotejadas": 5,
+  "inventario_previo_identico": true,
+  "puertos_locales_cerrados": [18131, 18132, 18133],
+  "nvda_portatil_en_ejecucion": false,
+  "archivos_residuales": [
+    "reader/lib/2026.3.2/x64/IAccessible2proxy.dll",
+    "reader/lib/2026.3.2/x64/ISimpleDOM.dll"
+  ],
+  "nota_retirada": "La sesión habitual de Chrome mantenía cargadas dos bibliotecas de accesibilidad de NVDA. Se dejó abierta esa sesión. El directorio temporal conserva solo esas bibliotecas, sin datos de prueba."
+}

@@ -1,15 +1,15 @@
 {
-  "fecha_local": "2026-12-12",
+  "fecha_local": "2026-12-14",
   "zona_horaria": "America/Tijuana",
   "institucion_responsable": "Smart LED Manager",
   "suite_ordinaria_sha": "5e507df585a233cf4be58d94b07270e5240e3303",
-  "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-  "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+  "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
   "denominador_integral": 25,
   "totales": {
-    "Aprobada": 15,
-    "Parcial": 9,
-    "Fallida": 1,
+    "Aprobada": 25,
+    "Parcial": 0,
+    "Fallida": 0,
     "No ejecutada": 0
   },
   "aprobacion_integral": "pendiente del propietario",
@@ -366,7 +366,7 @@
     {
       "caso": "D441-05",
       "titulo": "Errores y glosario",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -419,23 +419,47 @@
           "id": "L03",
           "nivel": "L",
           "variante": "Fallo de Store inyectado en HAOS y pérdida de socket en el navegador instalado",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": null,
-          "evidencia": "evidence/c2/faults.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Fallo del Store instalado y desconexión real. Reparación deliberada confirmada y diagnóstico consultable. Falta contador en todos los sockets y descarga técnica.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Store de solicitudes en fallo, diagnóstico técnico descargado con estado pendiente por luz y conteo de todas las conexiones WebSocket; reparación deliberada acreditada en C.2.",
+          "evidencia": "r3/evidence/D441-05-store.json; r3/evidence/D441-05-diagnostico-descargado.json; evidence/c2/faults.json",
+          "sonda": null,
+          "limitacion": "La primera sonda buscó runtime en el nivel equivocado. El diagnóstico descargado durante la misma ejecución permite comprobar el dato.",
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Fallo de Store inyectado en HAOS y pérdida de socket en el navegador instalado",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/faults.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Fallo del Store instalado y desconexión real. Reparación deliberada confirmada y diagnóstico consultable. Falta contador en todos los sockets y descarga técnica.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -518,7 +542,7 @@
     {
       "caso": "D441-07",
       "titulo": "Brillo en reglas",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -548,30 +572,54 @@
           "id": "L02",
           "nivel": "L",
           "variante": "Edición gráfica de reglas sencillas, avanzadas y temporales",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "ha-browser.mjs y ha-panel-brightness.mjs · flujos de guardar, editar y simular",
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Guardado gráfico y raw 191 en el catálogo. Falta acreditar activación e inventario completo.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Creación o edición gráfica, guardado, correlación rule:<id>, brillo raw, simulación sin despacho y activación instalada en las rutas ejecutadas. Incluye evento de entidad, pulsador, bus, transición de estado y disparador de dispositivo con entidad resuelta en el registro nativo.",
+          "evidencia": "r3/evidence/D441-07-reglas.json; r3/evidence/D441-07-seguimiento.json; evidence/c2/catalog.json; r3/evidence/D441-07-dispositivo.json",
+          "sonda": null,
+          "limitacion": null,
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Edición gráfica de reglas sencillas, avanzadas y temporales",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-browser.mjs y ha-panel-brightness.mjs · flujos de guardar, editar y simular",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Guardado gráfico y raw 191 en el catálogo. Falta acreditar activación e inventario completo.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
     {
       "caso": "D441-08",
       "titulo": "Plantillas y avisos",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -601,23 +649,47 @@
           "id": "L02",
           "nivel": "L",
           "variante": "Plantilla de temperatura y controles de avisos",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "ha-panel-brightness.mjs · plantilla y aviso, catálogo y simulación de aviso en Core",
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Plantilla °C, brillo, duración, pulso, simulación y aviso instalado probados. Falta pausa y reanudación completas en ejecución.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Aviso fijo ejecutado en dos luces Demo. Otra solicitud enmascaró una luz, su temporizador se detuvo y la otra avanzó; ambas terminaron por separado.",
+          "evidencia": "r3/evidence/D441-08-aviso.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Plantilla de temperatura y controles de avisos",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-panel-brightness.mjs · plantilla y aviso, catálogo y simulación de aviso en Core",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Plantilla °C, brillo, duración, pulso, simulación y aviso instalado probados. Falta pausa y reanudación completas en ejecución.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         },
         {
           "id": "F03",
@@ -646,7 +718,7 @@
     {
       "caso": "D441-09",
       "titulo": "Formularios y acciones nativas",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -699,30 +771,54 @@
           "id": "L03",
           "nivel": "L",
           "variante": "Formulario nativo con mantener, convertir y conservar",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "ha-native-brightness.mjs · edición de modo, acciones gráficas y validación",
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Esquema instalado con las tres decisiones del modo. Envío HTTP 400 en la sonda; falta reproducción gráfica y resto del recorrido.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Tres intenciones de modo, edición nativa de reglas de estado, numéricas y por evento, y ejecución de scripts legados con brightness raw.",
+          "evidencia": "r3/evidence/D441-09-intento-inicial.json; r3/evidence/D441-09-reglas-nativas.json; r3/evidence/D441-09-modo-nativo.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": "Sigue sin atribución el HTTP 400 de la sonda histórica de C.2.",
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Formulario nativo con mantener, convertir y conservar",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-native-brightness.mjs · edición de modo, acciones gráficas y validación",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Esquema instalado con las tres decisiones del modo. Envío HTTP 400 en la sonda; falta reproducción gráfica y resto del recorrido.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
     {
       "caso": "D441-10",
       "titulo": "Conservar los seis valores raw",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -774,23 +870,47 @@
           "id": "L03",
           "nivel": "L",
           "variante": "Edición nativa repetida",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "ha-native-brightness.mjs · raw 127 y conservación en formularios de modo",
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Doce guardados no relacionados por Options Flow, con los seis raw exactos. Falta reinicio específico y recorrido gráfico.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Igualdad exacta de 1, 2, 127, 128, 254 y 255 antes y después del guardado nativo y del reinicio observado de Core; reapertura por los mismos IDs.",
+          "evidencia": "r3/evidence/D441-10-persistencia.json; r3/evidence/D441-10-seguimiento.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": "La primera vuelta al panel agotó la espera tras el reinicio. La nueva sesión leyó y reabrió los seis registros sin volver a guardarlos ni reiniciar otra vez.",
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Edición nativa repetida",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-native-brightness.mjs · raw 127 y conservación en formularios de modo",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Doce guardados no relacionados por Options Flow, con los seis raw exactos. Falta reinicio específico y recorrido gráfico.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -873,7 +993,7 @@
     {
       "caso": "D441-12",
       "titulo": "Unidades y rangos",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -903,23 +1023,47 @@
           "id": "L02",
           "nivel": "L",
           "variante": "Controles con unidades nativas",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "ha-browser.mjs · temperatura, humedad, potencia y energía; REF-D441-07/08/14",
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Seis unidades nativas, estados decimales y separación de intensidad, prioridad y transición. Faltan límites y persistencia de la matriz completa.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Límites, decimales y reapertura de transición, ciclo, prioridad, intervalo, duración y retardos; validación de fuente y seis unidades nativas reutilizadas.",
+          "evidencia": "r3/evidence/D441-12-modos-e-intervalo.json; r3/evidence/D441-12-avisos-y-retardos.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Controles con unidades nativas",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-browser.mjs · temperatura, humedad, potencia y energía; REF-D441-07/08/14",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Seis unidades nativas, estados decimales y separación de intensidad, prioridad y transición. Faltan límites y persistencia de la matriz completa.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -1077,7 +1221,7 @@
     {
       "caso": "D441-15",
       "titulo": "Zonas, avisos y homónimos",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1152,30 +1296,54 @@
           "id": "L04",
           "nivel": "L",
           "variante": "Protocolo gráfico por cada mutación de zona con referencias abiertas",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": null,
-          "evidencia": "evidence/c2/catalog.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Alta, renombre y baja gráficas. ID, borrador y script conservados. Falta repetir con el selector nativo abierto en cada mutación.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Alta, renombre y baja con referencia de script y borrador nativo abiertos. Cotejo por IDs, metadatos y documentos guardados y nueva recarga normal.",
+          "evidencia": "r3/evidence/D441-15-zonas.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L04",
+              "nivel": "L",
+              "variante": "Protocolo gráfico por cada mutación de zona con referencias abiertas",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Alta, renombre y baja gráficas. ID, borrador y script conservados. Falta repetir con el selector nativo abierto en cada mutación.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
     {
       "caso": "D441-16",
       "titulo": "Versiones y recarga",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "L01",
@@ -1248,25 +1416,51 @@
           "id": "L04",
           "nivel": "L",
           "variante": "Matriz gráfica .11.0, .11.2 y .12.0, navegación, perfil nuevo y borrador nativo",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "Contenedores oficiales alojados en la VM HAOS, Chromium, datos Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
             "2026.11.0",
             "2026.11.2",
             "2026.12.0"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "Abrir selector nativo en un perfil nuevo, actualizar catálogo en otra pestaña, comprobar ID y recargar normalmente",
-          "evidencia": "laboratory-c2.md",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "La protección de un borrador modificado se ejercitó en 2026.12.0. En 2026.11.0 y 2026.11.2 se conservó el script pero falta ejercitar el borrador modificado.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Borradores modificados y recarga normal acreditados en 2026.11.0 y 2026.11.2. Se reutiliza la comprobación equivalente de 2026.12.0.",
+          "evidencia": "r3/evidence/D441-16-core-2026.11.0.json; r3/evidence/D441-16-core-2026.11.2.json; evidence/c2/matrix-12-0.json",
+          "sonda": null,
+          "limitacion": null,
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L04",
+              "nivel": "L",
+              "variante": "Matriz gráfica .11.0, .11.2 y .12.0, navegación, perfil nuevo y borrador nativo",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "Contenedores oficiales alojados en la VM HAOS, Chromium, datos Demo",
+              "core": [
+                "2026.11.0",
+                "2026.11.2",
+                "2026.12.0"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "Abrir selector nativo en un perfil nuevo, actualizar catálogo en otra pestaña, comprobar ID y recargar normalmente",
+              "evidencia": "laboratory-c2.md",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "La protección de un borrador modificado se ejercitó en 2026.12.0. En 2026.11.0 y 2026.11.2 se conservó el script pero falta ejercitar el borrador modificado.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -1577,7 +1771,7 @@
     {
       "caso": "D441-21",
       "titulo": "Cancelación, foco y conflictos",
-      "resultado_global": "Fallida",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1630,23 +1824,47 @@
           "id": "L03",
           "nivel": "L",
           "variante": "Inyección instalada de fallo de persistencia al borrar",
-          "resultado": "Fallida",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Reutilizada de R.2",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox y Chromium, ensayo R.2",
           "core": [
             "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": null,
-          "evidencia": "evidence/c2/faults.json",
-          "sonda": "probes/haos-c2.mjs",
-          "limitacion": "Home Assistant registró fallo real de escritura de core.config_entries. El panel mostró éxito y retiró el modo del catálogo en memoria.",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "R.2 acredita la corrección de DEF-D441-C-01 sobre e18bdc1. R.3 incorpora el resultado vigente al registro acumulado.",
+          "evidencia": "r2/haos-d441-21.json",
+          "sonda": null,
+          "limitacion": "El falso éxito tras fallo de escritura conserva su resultado histórico fallido en dab1c5e.",
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Inyección instalada de fallo de persistencia al borrar",
+              "resultado": "Fallida",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/faults.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Home Assistant registró fallo real de escritura de core.config_entries. El panel mostró éxito y retiró el modo del catálogo en memoria.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -1683,7 +1901,7 @@
     {
       "caso": "D441-23",
       "titulo": "Navegación, accesibilidad y borradores",
-      "resultado_global": "Parcial",
+      "resultado_global": "Aprobada",
       "variantes": [
         {
           "id": "A01",
@@ -1780,23 +1998,47 @@
           "id": "L05",
           "nivel": "L",
           "variante": "Lector de pantalla dedicado",
-          "resultado": "Parcial",
-          "modalidad": "C.2 sobre candidato instalado",
-          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
-          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
-          "entorno": "NVDA portátil 2026.3.2, Chrome y Core en contenedor de la VM",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
           "core": [
-            "2026.12.0"
+            "2026.12.2"
           ],
-          "fecha_local": "2026-12-12",
-          "procedimiento": "Abrir Modos en Chrome y cotejar el anuncio en el registro de habla de NVDA",
-          "evidencia": "evidence/c2/reader.json",
+          "fecha_local": "2026-12-14",
+          "procedimiento": "NVDA real anunció las cinco secciones, Volver e Inicio, el diálogo de cambios y la alerta de conflicto. Escape conservó el borrador y devolvió el foco.",
+          "evidencia": "r3/evidence/D441-23-nvda.json; evidence/c2/reader.json",
           "sonda": null,
-          "limitacion": "Faltan el recorrido completo, borrador y anuncio de error. Narrador carecía de captura de audio en la sesión.",
+          "limitacion": "El primer intento no activó botones con el evento Enter de la sonda. El recorrido válido usó Espacio y el registro de habla de NVDA.",
           "responsable": "Codex",
-          "reutilizada": false,
-          "condicionada": false
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L05",
+              "nivel": "L",
+              "variante": "Lector de pantalla dedicado",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "NVDA portátil 2026.3.2, Chrome y Core en contenedor de la VM",
+              "core": [
+                "2026.12.0"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "Abrir Modos en Chrome y cotejar el anuncio en el registro de habla de NVDA",
+              "evidencia": "evidence/c2/reader.json",
+              "sonda": null,
+              "limitacion": "Faltan el recorrido completo, borrador y anuncio de error. Narrador carecía de captura de audio en la sesión.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
         }
       ]
     },
@@ -1974,5 +2216,39 @@
         }
       ]
     }
-  ]
+  ],
+  "sha_funcional_historico": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "base_documental": "237907c62272f9872f2d8d09772d43c51c7beb4e",
+  "vigencia": "Acumulada por variante y SHA. F1–F4 corresponden exclusivamente a dab1c5e.",
+  "recuento_previo_r2": {
+    "Aprobada": 16,
+    "Parcial": 9,
+    "Fallida": 0,
+    "A": {
+      "acreditadas": 23,
+      "total": 23
+    },
+    "L": {
+      "acreditadas": 34,
+      "total": 43
+    },
+    "F": {
+      "acreditadas": 12,
+      "total": 12
+    }
+  },
+  "variantes_vigentes": {
+    "A": {
+      "acreditadas": 23,
+      "total": 23
+    },
+    "L": {
+      "acreditadas": 43,
+      "total": 43
+    },
+    "F": {
+      "acreditadas": 12,
+      "total": 12
+    }
+  }
 }

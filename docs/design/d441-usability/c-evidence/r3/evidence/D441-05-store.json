@@ -1,0 +1,39 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "store",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-05/L03: fallo del Store, reparación y descarga",
+      "result": "No acreditada",
+      "error": "Cannot read properties of undefined (reading 'manual_release')"
+    },
+    {
+      "id": "D441-05/L03: desconexión y conteo en todos los sockets CDP",
+      "uncertain": true,
+      "sockets": {
+        "closed": [
+          "22520.179"
+        ],
+        "outgoing": [
+          {
+            "socket": "22520.179",
+            "type": "smart_led_manager/admin/release_manual",
+            "repair_only": false
+          }
+        ],
+        "diagnosticReads": [
+          "22520.312",
+          "22520.312"
+        ]
+      },
+      "resend": 0,
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

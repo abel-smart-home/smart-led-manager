@@ -1,0 +1,72 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "reader",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-23/L05: cinco secciones y vuelta por teclado con NVDA",
+      "speech": [
+        {
+          "section": "lights",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Luces administradas\\nSeleccionar controladores', 'botón']"
+        },
+        {
+          "control": "Volver",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), '← Volver', 'botón']"
+        },
+        {
+          "section": "zones",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Zonas', 'Organizar habitaciones', 'botón']"
+        },
+        {
+          "control": "Volver",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), '← Volver', 'botón']"
+        },
+        {
+          "section": "modes",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Modos de iluminación', 'Ambientes, escenas y efectos', 'botón']"
+        },
+        {
+          "control": "Volver",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), '← Volver', 'botón']"
+        },
+        {
+          "section": "smart",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Iluminación inteligente', 'Sensores y automatizaciones', 'botón']"
+        },
+        {
+          "control": "Volver",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', '← Volver', 'botón']"
+        },
+        {
+          "section": "settings",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Configuración', 'Ajustes y diagnóstico', 'botón']"
+        },
+        {
+          "control": "Inicio",
+          "utterance": "Speaking [LangChangeCommand ('es_MX'), 'principal región', 'Inicio', 'botón']"
+        }
+      ],
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-23/L05: borrador, Escape y anuncio de conflicto",
+      "draftDialog": "Speaking [LangChangeCommand ('es_MX'), 'Cambios sin guardar', 'diálogo', 'Has modificado la configuración. ¿Qué deseas hacer?', CancellableSpeech (still valid)]",
+      "draftPreserved": true,
+      "returnFocus": "<button data-home=\"top\" class=\"slm-nav-home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"",
+      "conflict": "Speaking [LangChangeCommand ('es_MX'), 'alerta', 'La configuración cambió en otra sesión. Recarga antes de guardar.', CancellableSpeech (still valid)]",
+      "errorAnnounced": true,
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  },
+  "reader": {
+    "software": "NVDA portátil",
+    "version": "2026.3.2",
+    "logScope": "Fragmentos de habla del fixture, no se publica el registro completo"
+  }
+}

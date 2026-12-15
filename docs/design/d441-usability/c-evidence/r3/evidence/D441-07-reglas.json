@@ -1,0 +1,92 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "rules",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-07/L02: sencilla de estado",
+      "rule": "e9f162070d3c4c1bb3989eb1f3c17bf1",
+      "raw": 191,
+      "winner": "rule:e9f162070d3c4c1bb3989eb1f3c17bf1",
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: numérica fixed",
+      "rule": "d9276455f6244e04812a6db186f9bdde",
+      "raw": 77,
+      "mode": "fixed",
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: numérica interpolate",
+      "previewNoDispatch": true,
+      "rule": "9ac73212b5d44c419daba5cfd1530292",
+      "raw": 77,
+      "mode": "interpolate",
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: numérica ranges",
+      "previewNoDispatch": true,
+      "rule": "1254a61b159d4acb97131a6c5c6c3d09",
+      "raw": 77,
+      "mode": "ranges",
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: continua avanzada",
+      "rule": "92ec6e01c60845d1a67d73047ac54e8b",
+      "raw": 128,
+      "previewNoDispatch": true,
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: solo horario sin sensor",
+      "rule": "22a457866fc1467dbdeff2e3e01f1c81",
+      "schedule": {
+        "type": "time",
+        "after": "05:12",
+        "before": "05:20",
+        "weekdays": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "raw": 153,
+      "previewNoDispatch": true,
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: evento event_bus",
+      "request": "rule:162f32e9a96f47e5a3b4095078c2243e",
+      "raw": 191,
+      "trigger": {
+        "platform": "event",
+        "event_type": "slm_r3_event"
+      },
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-07/L02: evento trigger_state",
+      "request": "rule:d4ba9caf82614d6da105db8c3d088021",
+      "raw": 191,
+      "trigger": {
+        "platform": "state",
+        "entity_id": "binary_sensor.slm_r3_condition",
+        "to": "on",
+        "from": "off"
+      },
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

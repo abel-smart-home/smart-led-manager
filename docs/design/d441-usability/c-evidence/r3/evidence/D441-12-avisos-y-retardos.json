@@ -1,0 +1,31 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "limits",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-12/L02: duración, ciclo y transición en aviso",
+      "reopened": {
+        "duration": 10.5,
+        "period": 1.25,
+        "transition": 0.7,
+        "priority": 86
+      },
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-12/L02: fuente inválida y retardos decimales",
+      "retardos": {
+        "activacion": 1.25,
+        "desactivacion": 2.75
+      },
+      "invalidSourceRejected": true,
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}
