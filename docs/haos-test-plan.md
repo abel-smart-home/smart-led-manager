@@ -1706,3 +1706,20 @@ D.4.3 conservan su clasificación.
 
 Se confirmó D441-21/L03 en HAOS VirtualBox. El panel mostró una baja confirmada mientras Core registraba un fallo al escribir la ConfigEntry. C.3 permanece detenido; C mantiene 15/25 casos completos, nueve parciales y uno fallido. Los resultados físicos de C.1 siguen atribuidos a `dab1c5e`.
 [Informe independiente de laboratorio](design/d441-usability/c-evidence/laboratory-c2.md).
+
+### Cierre definitivo de D.4.4.1 y preparación de D.4.5
+
+El 15 de diciembre de 2026 Abel aprobó las diez comprobaciones físicas
+VF-01 a VF-10 de R.2/C.3 sobre `2a530a0`, Core 2026.12.2, con cero
+fallos y cero observaciones nuevas. VF-05 confirmó el cambio de color
+con raw 77 antes y después. Abel confirmó la restauración de su entorno
+y cerró OBS-D441-C-01, D.4.4.1-C y D.4.4.1. Los 25 casos y las 78
+variantes acreditadas conservan sus SHA y entornos. F1–F4 se conservan
+sobre `dab1c5e`. D42-11 sigue parcial y F4-06 queda no reproducida.
+El alcance de red conserva la limitación de observación sin medición
+de paquetes Zigbee. D.4.3 sigue aplazada.
+[Aprobación de Abel](design/d441-usability/c-evidence/c3/aprobacion-propietario.md).
+
+D.4.5 está autorizada con el candidato congelado. El inicio se registrará
+cuando Abel confirme la fecha y hora efectiva en America/Tijuana.
+[Protocolo de 72 horas](haos-d45-protocolo.md) · [Plantilla](haos-d45-resultados-plantilla.md).

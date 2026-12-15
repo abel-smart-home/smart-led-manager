@@ -12,7 +12,7 @@
     "Fallida": 0,
     "No ejecutada": 0
   },
-  "aprobacion_integral": "pendiente del propietario",
+  "aprobacion_integral": "aprobada por Abel el 2026-12-15",
   "variantes_F_ejecutadas": 12,
   "casos": [
     {
@@ -2250,5 +2250,39 @@
       "acreditadas": 12,
       "total": 12
     }
+  },
+  "cierre_fisico_r2_c3": {
+    "fecha_local": "2026-12-15",
+    "zona_horaria": "America/Tijuana",
+    "origen_integral": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+    "sha": "2a530a0814b6e6efb33f54078d75a0d322bd133c",
+    "arbol": "74b60b7a69a178c9c33e124276467a7ad965206f",
+    "core": "2026.12.2",
+    "responsable": "Abel",
+    "casos": [
+      "VF-01",
+      "VF-02",
+      "VF-03",
+      "VF-04",
+      "VF-05",
+      "VF-06",
+      "VF-07",
+      "VF-08",
+      "VF-09",
+      "VF-10"
+    ],
+    "aprobadas": 10,
+    "fallidas": 0,
+    "observaciones_nuevas": 0,
+    "instalacion_correcta": true,
+    "inventario_conservado": true,
+    "vf05": {
+      "raw_antes": 77,
+      "raw_despues": 77,
+      "cambio_color": "correcto",
+      "intensidad_percibida": "similar"
+    },
+    "obs-d441-c-01": "cerrada",
+    "evidencia": "c3/aprobacion-propietario.md"
   }
 }

@@ -19,6 +19,7 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 - [Publicación de C.2-R.2 para auditoría independiente](r2/README.md)
 - [R.3 · Finalización del laboratorio pendiente](r3/README.md)
 - [C.3 · Claridad visual de «Conservar brillo»](c3/README.md)
+- [Cierre definitivo de D.4.4.1 aprobado por Abel](c3/aprobacion-propietario.md)
 - [Compatibilidad de selectores](selector-compatibility.md)
 - [Comparación visual](visual-comparison.md)
 - [Guía física F1 a F4](owner-physical-checks.md)
@@ -26,8 +27,9 @@ las aprobaciones históricas de B ni los casos físicos anteriores.
 - [Formulario y restauración del propietario](owner-report-template.json)
 - [Huellas de la evidencia](SHA256SUMS.txt)
 
-A corresponde a automatización, L a laboratorio instalado y F al
-hardware de Abel. En cada resultado se identifica el árbol, la
-procedencia de la evidencia y el entorno. La aprobación integral
-requiere la revisión expresa del propietario. F1–F4 se consolidaron en C.1. C.2 detectó un defecto bloqueante de persistencia en D441-21/L03. C.3 permanece detenido. D.4.3 permanece aplazada. D.4.5,
-D.4.6 y la publicación conservan su autorización independiente.
+A corresponde a automatización, L a laboratorio instalado y F a hardware.
+Cada variante conserva su árbol, su origen y su entorno. Abel cerró
+D.4.4.1-C y D.4.4.1 tras confirmar R.2/C.3. D441-21/L03 conserva el
+fallo histórico de C.2 y la aprobación posterior de R.2. D.4.3 sigue
+aplazada y D.4.5 está autorizada a la espera del inicio efectivo.
+[Protocolo D.4.5](../../../haos-d45-protocolo.md).

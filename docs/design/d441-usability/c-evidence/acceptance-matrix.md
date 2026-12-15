@@ -1,6 +1,6 @@
 # Matriz integral de D.4.4.1-C
 
-**25/25 casos completos, 0/25 parciales, 0 fallidos vigentes y 0 íntegramente sin ejecutar.** Quedan acreditadas 78/78 variantes en sus respectivos SHA, con 23/23 automatizadas, 43/43 de laboratorio y 12/12 físicas agrupadas. La aprobación física F1–F4 pertenece a `dab1c5e`. La aprobación integral sigue pendiente del propietario.
+**25/25 casos completos, 0/25 parciales, 0 fallidos vigentes y 0 íntegramente sin ejecutar.** Quedan acreditadas 78/78 variantes en sus respectivos SHA, con 23/23 automatizadas, 43/43 de laboratorio y 12/12 físicas agrupadas. La aprobación física F1–F4 pertenece a `dab1c5e`. Abel aprobó el cierre integral el 15 de diciembre de 2026 y confirmó 10/10 comprobaciones complementarias R.2/C.3 en `2a530a0`. [Aprobación definitiva de Abel](c3/aprobacion-propietario.md).
 
 Cada columna indica el resultado de variantes distintas de ese nivel.
 En la tabla, ✓ significa aprobada dentro de su entorno, y — indica que
@@ -42,7 +42,7 @@ procedimiento, origen, fecha, SHA, Core y responsable.
 R.2 acreditó D441-21/L03 en `e18bdc1`. El fallo histórico permanece registrado en `dab1c5e`. Antes de R.3 constaban 16 casos completos, 9 parciales y 69/78 variantes acreditadas, con 23/23 A, 34/43 L y 12/12 F agrupadas.
 [C.2 histórica](laboratory-c2.md) · [R.2](r2/Informe-auditoria.md) · [R.3](r3/README.md).
 
-D441-25 conserva F4-06 como no reproducida y la protección de red solo en el alcance observable, sin medición de paquetes Zigbee. D441-11 conserva OBS-D441-C-01 como observación visual con la conservación física aprobada. [Resultados y conciliaciones F1–F4](owner-physical-results.md).
+D441-25 conserva F4-06 como no reproducida y la protección de red solo en el alcance observable, sin medición de paquetes Zigbee. D441-11 conserva el antecedente visual OBS-D441-C-01. Abel confirmó su cierre en `2a530a0`, con brillo raw 77 antes y después del cambio de color. [Resultados y conciliaciones F1–F4](owner-physical-results.md).
 
 La misma traza de las dos luces Demo se cita en D441-01, 03 y 04
 porque ejercitó garantías distintas. El recuento integral usa

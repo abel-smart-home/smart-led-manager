@@ -22,4 +22,4 @@ SHA funcional `2a530a0814b6e6efb33f54078d75a0d322bd133c`, árbol `74b60b7a69a178
 - La regresión instalada comprobó reglas, avisos, ambos accesos de eliminación, foco tras eliminar, conflicto y continuidad de avisos compatibles. Los resultados previos de R.2 y R.3 mantienen su clasificación original. [Registro del ensayo instalado](https://github.com/abel-smart-home/smart-led-manager/actions/runs/49475333202/job/152305431414).
 - En Windows local pasaron Ruff, 47 pruebas frontend y la regresión DOM en Chrome con fixture. El arranque de Core en Windows nativo fue rechazado y pytest local se detuvo al importar `fcntl`. La ejecución Python, las capturas y las pruebas instaladas acreditadas proceden del entorno Linux de CI.
 
-La campaña física focalizada R.2/C.3 sigue pendiente de Abel. [Instalación y validación](instalacion-y-validacion.md).
+Abel aprobó la campaña física focalizada R.2/C.3 sobre este SHA, con VF-01 a VF-10 aprobadas. [Registro del propietario](aprobacion-propietario.md).

@@ -24,7 +24,7 @@ El candidato funcional es `2a530a0814b6e6efb33f54078d75a0d322bd133c`, con árbol
 | --- | --- |
 | R.2 | La consulta del recibo, la revisión aplicada y los avisos de persistencia conservan su código. La regresión instalada usa la prueba de eliminación existente. |
 | R.3 | El cambio se limita a la presentación de brillo en el editor de modos. Las nueve variantes de laboratorio conservan su evidencia y sus SHA. La prueba focalizada vuelve a recorrer las superficies afectadas. |
-| F1–F4 | Conservan su resultado y alcance sobre `dab1c5e`. La nueva campaña de Abel comprobará la presentación y el efecto físico de un cambio de color, junto con las confirmaciones ordinarias de R.2. |
+| F1–F4 | Conservan su resultado y alcance sobre `dab1c5e`. La campaña complementaria R.2/C.3 aprobó 10/10 comprobaciones sobre `2a530a0`, incluida la conservación exacta del brillo al cambiar de color. [Aprobación de Abel](aprobacion-propietario.md). |
 
 La conversión de porcentajes, el formato de almacenamiento, ConfigEntry, el motor, los formularios nativos, los servicios y la exposición a voz conservan sus contratos. La superficie compartida de reglas y avisos conserva el mismo control porcentual.
 

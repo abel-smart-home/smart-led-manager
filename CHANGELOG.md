@@ -7,6 +7,13 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Cierre de D.4.4.1 y preparación de estabilidad
+
+- Abel aprobó 10/10 comprobaciones R.2/C.3 sobre `2a530a0`, cerró
+  OBS-D441-C-01 y aprobó el cierre integral de D.4.4.1. D.4.5 queda
+  autorizada y pendiente de inicio efectivo.
+  [Registro del propietario](docs/design/d441-usability/c-evidence/c3/aprobacion-propietario.md).
+
 ### Claridad de «Conservar brillo» — D.4.4.1-C.3
 
 - El editor de modos muestra «Sin modificar» y oculta el deslizador y la escala
