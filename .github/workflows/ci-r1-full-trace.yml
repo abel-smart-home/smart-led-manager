@@ -1,0 +1,55 @@
+name: CI-R1 full browser trace
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r1-full-trace.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  browser_update:
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository and historical installation SHAs
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare disposable configuration and historical component folders
+        run: |
+          fixture="$RUNNER_TEMP/slm-upgrade"
+          mkdir -p "$fixture"/{previous,broken,validated,d1,d2,d3,config/.storage}
+          git archive e9ac4753680f03a541483ddab43277039bb0d39e custom_components/smart_led_manager | tar -x -C "$fixture/previous"
+          git archive 5a4d95eeb7143acc4d9af4dabaace2ab9cd4d872 custom_components/smart_led_manager | tar -x -C "$fixture/broken"
+          git archive fa0c947fa2cdc7a03214d325edef6c0348f775cf custom_components/smart_led_manager | tar -x -C "$fixture/validated"
+          git archive 2735c9765c7c2629b8fcabb5f201b087b52b25d8 custom_components/smart_led_manager | tar -x -C "$fixture/d1"
+          git archive c0fb1857a7d657bed50eec78931c3848e812bdb0 custom_components/smart_led_manager | tar -x -C "$fixture/d2"
+          git archive 657dc731d12a3afa9ef0ecb331cfb7fcfc6bcc44 custom_components/smart_led_manager | tar -x -C "$fixture/d3"
+          printf 'default_config:\n' > "$fixture/config/configuration.yaml"
+          printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$fixture/config/.storage/onboarding"
+      - name: Reproduce, update, reload, and roll back in one browser profile
+        run: |
+          python tests/frontend/ci-r1-full-trace.py
+          node tests/frontend/ci-r1-full.generated.mjs "$(command -v google-chrome)" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/slm-upgrade" "$RUNNER_TEMP/slm-upgrade-evidence"
+      - name: Upload the browser cache evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r1-full-${{ matrix.attempt }}
+          path: ${{ runner.temp }}/slm-upgrade-evidence
+      - name: Inspect Home Assistant on failure
+        if: failure()
+        run: |
+          for container in $(docker ps -aq --filter label=slm-upgrade-test=true); do
+            docker logs --tail 80 "$container"
+          done
