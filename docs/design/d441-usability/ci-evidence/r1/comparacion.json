@@ -1,0 +1,2584 @@
+{
+  "ci-r1-baseline-1": {
+    "sha256_zip": "36de7f4a6ca47a2eaf299f2b434c5ef8adea0c57be9e010d7e124445b784cdf8",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49657978803",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2634,
+    "eventos_descartados": 8061,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 21,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:01:36.403Z",
+        "ms": 88284,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "8D5D721148A8CF69D1A6DE533D7BFDC2",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-baseline-2": {
+    "sha256_zip": "e128e3ed38e55fd79a11b252a968c0fa7213f6c21b970ddd5f1b5174497df3f4",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49657978803",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8035,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:01:57.634Z",
+        "ms": 107980,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "5A3222AA78FD16C42D795429536DC1CB",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-baseline-3": {
+    "sha256_zip": "ba4b4813ccfa430baf078ca42d463e37e8cbbfad5f2973f6548ddbb153eaab4a",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49657978803",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8127,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:01:50.850Z",
+        "ms": 100228,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "1DB31A0C46C8BA10CCB3E6AEAB7BFA4D",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-baseline-4": {
+    "sha256_zip": "29a124363dab69095b00ddb556d1568549bf9863cbf37946e46d923f2bb83e33",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49657978803",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8209,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:01:34.809Z",
+        "ms": 85529,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "FADA0385A4A58D640B2A06BD53FCFB5F",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-baseline-5": {
+    "sha256_zip": "8a05e02629e4e155167ff85e70ae2312c3949a946b00467140bb8030c66b085c",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49657978803",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2505,
+    "eventos_descartados": 2319,
+    "ultimas_fases": [
+      "fixed-again",
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 2,
+    "incidentes_importacion": [
+      {
+        "excepcion": {
+          "utc": "2026-12-15T22:02:46.988Z",
+          "ms": 148188,
+          "phase": "d1-again",
+          "where": "Runtime.exceptionThrown",
+          "kind": "native-import",
+          "resource": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+          "target": "48698EC6898F479786C48C909377A6F3",
+          "context": 2,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        },
+        "peticiones": [
+          {
+            "utc": "2026-12-15T22:02:46.925Z",
+            "ms": 148125,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.62",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1"
+          },
+          {
+            "utc": "2026-12-15T22:02:46.988Z",
+            "ms": 148187,
+            "phase": "d1-again",
+            "event": "network.failed",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.62",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1",
+            "duration": 71,
+            "canceled": true,
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "utc": "2026-12-15T22:02:46.988Z",
+            "ms": 148187,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.116",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1"
+          },
+          {
+            "utc": "2026-12-15T22:02:47.093Z",
+            "ms": 148292,
+            "phase": "d1-again",
+            "event": "network.response",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.116",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1",
+            "status": 200,
+            "duration": 110,
+            "disk": false,
+            "worker": false,
+            "prefetch": false
+          },
+          {
+            "utc": "2026-12-15T22:02:47.198Z",
+            "ms": 148397,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.127",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1"
+          },
+          {
+            "utc": "2026-12-15T22:02:47.200Z",
+            "ms": 148399,
+            "phase": "d1-again",
+            "event": "network.response",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "request": "5548.127",
+            "path": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1",
+            "status": 200,
+            "duration": 9,
+            "disk": true,
+            "worker": true,
+            "prefetch": false,
+            "workerSource": "cache-storage"
+          }
+        ],
+        "pares_frame_loader": [
+          [
+            "48698EC6898F479786C48C909377A6F3",
+            "991C2BAC74E199A1642388657D8DC5C1"
+          ]
+        ],
+        "contexto": [
+          {
+            "utc": "2026-12-15T22:02:46.688Z",
+            "ms": 147887,
+            "phase": "d1-again",
+            "event": "core.config-entry-loaded"
+          },
+          {
+            "utc": "2026-12-15T22:02:46.795Z",
+            "ms": 147994,
+            "phase": "d1-again",
+            "event": "Page.frameNavigated",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "loader": "991C2BAC74E199A1642388657D8DC5C1",
+            "path": "/smart-led-manager-editor"
+          },
+          {
+            "utc": "2026-12-15T22:02:46.810Z",
+            "ms": 148009,
+            "phase": "d1-again",
+            "event": "Runtime.executionContextCreated",
+            "target": "48698EC6898F479786C48C909377A6F3",
+            "context": 2,
+            "frame": "48698EC6898F479786C48C909377A6F3",
+            "isDefault": true
+          },
+          {
+            "utc": "2026-12-15T22:02:47.590Z",
+            "ms": 148790,
+            "phase": "d1-again",
+            "event": "core.frontend-ready",
+            "cards": 5
+          }
+        ]
+      }
+    ],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:01:45.792Z",
+        "ms": 86992,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "48698EC6898F479786C48C909377A6F3",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      },
+      {
+        "utc": "2026-12-15T22:02:46.988Z",
+        "ms": 148188,
+        "phase": "d1-again",
+        "where": "Runtime.exceptionThrown",
+        "kind": "native-import",
+        "resource": "/frontend_latest/30398.26ad8bf23a5061e4.js",
+        "target": "48698EC6898F479786C48C909377A6F3",
+        "context": 2,
+        "path": "/smart-led-manager-editor",
+        "line": 0
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-d1-2026.11.3-beta-1": {
+    "sha256_zip": "28602b5a749d00228bdfda4b7baf82566a9338cb306a7915cdc10f968a62f7ef",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/160.0.8195.19"
+    ],
+    "puntos_retenidos": 2456,
+    "eventos_descartados": 286,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome for Testing 160.0.8195.19",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 101,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-bypass-1": {
+    "sha256_zip": "ae853bc0e8b2e395011744c3c3413bdb93d3e763430f3111863f5972bc8feb26",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 273,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 124,
+      "cacheStorage": 2
+    }
+  },
+  "ci-r1-d1-2026.11.3-bypass-2": {
+    "sha256_zip": "38a2f4548f67befb8f8ffab1c23f9a1744999502e84caf84996a58e3fb55b89f",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 311,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 105,
+      "cacheStorage": 2
+    }
+  },
+  "ci-r1-d1-2026.11.3-cpu-1": {
+    "sha256_zip": "4d77ce50edaf56a520699c62be30c4337f95d43f3c5616a3e517baeb6a66d07a",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 296,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 110,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-cpu-2": {
+    "sha256_zip": "b7806a67e432d96cf70500a451030da02ac8c5757ac78c706061614b6c19c7f0",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [],
+    "puntos_retenidos": 31,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "validated"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:07:05.987Z",
+        "ms": 64958,
+        "phase": "validated",
+        "where": "chromium.session",
+        "kind": "timeout"
+      }
+    ],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {}
+  },
+  "ci-r1-d1-2026.11.3-latency-1": {
+    "sha256_zip": "67c427ab2dc75b3d62dd87426a89d846096e7990f71812defdf0ef7205b0b21a",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2459,
+    "eventos_descartados": 256,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 41,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-latency-2": {
+    "sha256_zip": "b7e04d422cd179e0a79bf1119de0373a540dd24f64287831b42ddcace4ae98fd",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2459,
+    "eventos_descartados": 308,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 138,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-reference-1": {
+    "sha256_zip": "ef0d57a38d43ef9440a7efd07baca574f45006031b761cb66f5fc7791cc203f7",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2459,
+    "eventos_descartados": 302,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 72,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-reference-2": {
+    "sha256_zip": "a89bb2b786c07f6b397380c33f19a6243222f8969edfdd9dda4ea3078cf1a777",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [],
+    "puntos_retenidos": 30,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "validated"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:07:30.579Z",
+        "ms": 57296,
+        "phase": "validated",
+        "where": "chromium.session",
+        "kind": "timeout"
+      }
+    ],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {}
+  },
+  "ci-r1-d1-2026.11.3-runner-1": {
+    "sha256_zip": "8ffd1c369edf27993a3fd6cc788d2c421ac34f51621935954eb662721e043f71",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu24",
+      "imageVersion": "20261129.29.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:313029fcb3acece69f9f3294eb1344c8e1ade8ab93d3b42b03e368994da1b587"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 319,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 107,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.11.3-runner-2": {
+    "sha256_zip": "250fb96f8ae3527edb00788bb28d3b15336cd183df3e630f0bd3a19b5902f980",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu24",
+      "imageVersion": "20261129.29.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:313029fcb3acece69f9f3294eb1344c8e1ade8ab93d3b42b03e368994da1b587"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 290,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 59,
+      "cacheStorage": 416
+    }
+  },
+  "ci-r1-d1-2026.12.2-beta-1": {
+    "sha256_zip": "6dbaaf15c7a9f9d0413e21ada7d930c5854b46b47f2094ad8bcae25c53c2a85c",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/160.0.8195.19"
+    ],
+    "puntos_retenidos": 1758,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "validated",
+      "d1"
+    ],
+    "cancelaciones_nativas_observadas": 3,
+    "incidentes_importacion": [
+      {
+        "excepcion": {
+          "utc": "2026-12-15T22:11:30.730Z",
+          "ms": 57383,
+          "phase": "d1",
+          "where": "Runtime.exceptionThrown",
+          "kind": "native-import",
+          "resource": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+          "target": "E0999C66DDEE56B9D517C239AF54C19A",
+          "context": 2,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        },
+        "peticiones": [
+          {
+            "utc": "2026-12-15T22:11:30.668Z",
+            "ms": 57321,
+            "phase": "d1",
+            "event": "network.start",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "request": "2602.44",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC"
+          },
+          {
+            "utc": "2026-12-15T22:11:30.668Z",
+            "ms": 57321,
+            "phase": "d1",
+            "event": "ci-r1.initiator",
+            "request": "2602.44",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "kind": "script",
+            "stack": [
+              {
+                "url": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+                "script": "12",
+                "line": 134,
+                "column": 393669
+              },
+              {
+                "url": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+                "script": "12",
+                "line": 134,
+                "column": 364843
+              },
+              {
+                "url": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+                "script": "12",
+                "line": 134,
+                "column": 364822
+              },
+              {
+                "url": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+                "script": "12",
+                "line": 134,
+                "column": 40053
+              },
+              {
+                "url": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+                "script": "12",
+                "line": 134,
+                "column": 46479
+              }
+            ]
+          },
+          {
+            "utc": "2026-12-15T22:11:30.723Z",
+            "ms": 57376,
+            "phase": "d1",
+            "event": "network.failed",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "request": "2602.44",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC",
+            "duration": 57,
+            "canceled": true,
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "utc": "2026-12-15T22:11:30.730Z",
+            "ms": 57383,
+            "phase": "d1",
+            "event": "network.start",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "request": "2602.116",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC"
+          },
+          {
+            "utc": "2026-12-15T22:11:30.730Z",
+            "ms": 57383,
+            "phase": "d1",
+            "event": "ci-r1.initiator",
+            "request": "2602.116",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "kind": "script",
+            "stack": [
+              {
+                "url": "/smart-led-manager-editor",
+                "script": "5",
+                "line": 0,
+                "column": 2201
+              },
+              {
+                "url": "/smart-led-manager-editor",
+                "script": "5",
+                "line": 0,
+                "column": 2366
+              },
+              {
+                "url": "/smart-led-manager-editor",
+                "script": "5",
+                "line": 0,
+                "column": 2628
+              }
+            ]
+          },
+          {
+            "utc": "2026-12-15T22:11:30.908Z",
+            "ms": 57561,
+            "phase": "d1",
+            "event": "network.response",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "request": "2602.116",
+            "path": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC",
+            "status": 200,
+            "duration": 216,
+            "disk": false,
+            "worker": false,
+            "prefetch": false
+          }
+        ],
+        "pares_frame_loader": [
+          [
+            "E0999C66DDEE56B9D517C239AF54C19A",
+            "46C02F3B8575E69D5AE17D947AC291AC"
+          ]
+        ],
+        "contexto": [
+          {
+            "utc": "2026-12-15T22:11:30.513Z",
+            "ms": 57166,
+            "phase": "d1",
+            "event": "core.config-entry-loaded"
+          },
+          {
+            "utc": "2026-12-15T22:11:30.539Z",
+            "ms": 57192,
+            "phase": "d1",
+            "event": "Page.frameNavigated",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "loader": "46C02F3B8575E69D5AE17D947AC291AC",
+            "path": "/smart-led-manager-editor"
+          },
+          {
+            "utc": "2026-12-15T22:11:30.552Z",
+            "ms": 57205,
+            "phase": "d1",
+            "event": "Runtime.executionContextCreated",
+            "target": "E0999C66DDEE56B9D517C239AF54C19A",
+            "context": 2,
+            "frame": "E0999C66DDEE56B9D517C239AF54C19A",
+            "isDefault": true
+          },
+          {
+            "utc": "2026-12-15T22:11:31.712Z",
+            "ms": 58364,
+            "phase": "d1",
+            "event": "core.frontend-ready",
+            "cards": 5
+          }
+        ]
+      }
+    ],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:11:30.730Z",
+        "ms": 57383,
+        "phase": "d1",
+        "where": "Runtime.exceptionThrown",
+        "kind": "native-import",
+        "resource": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+        "target": "E0999C66DDEE56B9D517C239AF54C19A",
+        "context": 2,
+        "path": "/smart-led-manager-editor",
+        "line": 0
+      }
+    ],
+    "chromium_version": "Google Chrome for Testing 160.0.8195.19",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 3,
+      "imports": 1,
+      "exceptions": 1,
+      "network": 139,
+      "cacheStorage": 211
+    }
+  },
+  "ci-r1-d1-2026.12.2-beta-2": {
+    "sha256_zip": "e7845e3d620b8d9e61d699dfca2bb6ba9835840051aa094e41b79202dd600673",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49660615931",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/160.0.8195.19"
+    ],
+    "puntos_retenidos": 2457,
+    "eventos_descartados": 318,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome for Testing 160.0.8195.19",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 134,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-beta-bypass-2": {
+    "sha256_zip": "80b295746e7a929408037e08b07e50dc47bc53e4e8fae116d810135104cf82b9",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49660615931",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/160.0.8195.19"
+    ],
+    "puntos_retenidos": 2456,
+    "eventos_descartados": 473,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome for Testing 160.0.8195.19",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 243,
+      "cacheStorage": 0
+    }
+  },
+  "ci-r1-d1-2026.12.2-bypass-1": {
+    "sha256_zip": "fd6668f800e855f64bc832b7c7a60a838c207e7ed3f9e86eb810bbd7110a4466",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 383,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 113,
+      "cacheStorage": 2
+    }
+  },
+  "ci-r1-d1-2026.12.2-bypass-2": {
+    "sha256_zip": "b34bc94aa854f73264cfdca78e03da3b40f19f9e6a4e842f1b5520198d800e8e",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2459,
+    "eventos_descartados": 335,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 114,
+      "cacheStorage": 3
+    }
+  },
+  "ci-r1-d1-2026.12.2-cpu-1": {
+    "sha256_zip": "3e9bb5ce816dda8aa0971d56215bae24f3dc8d8a41367d59a29b93f14c190892",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 341,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 137,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-cpu-2": {
+    "sha256_zip": "636753dba081e9f107f7bd38868e05e709c62e0481365777330340cf73149842",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 482,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 72,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-latency-1": {
+    "sha256_zip": "8edab6f21f112f03c69aa991b8231dd128496480795189c41e71c3c31b1cc5c1",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 101,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "validated"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:08:26.988Z",
+        "ms": 45686,
+        "phase": "validated",
+        "where": "cdp.command",
+        "kind": "context-or-target",
+        "request": 12,
+        "target": "D3F5953353CFC57D274CE8A7E7C21D7C",
+        "startContext": 2,
+        "startFrame": "D3F5953353CFC57D274CE8A7E7C21D7C",
+        "startLoader": "104BE0E3D55431F43EF2593436115035",
+        "startPath": "/smart-led-manager-editor",
+        "method": "Runtime.evaluate",
+        "caller": "ha-browser-session.mjs:110:25",
+        "elapsed": 20,
+        "context": 2,
+        "frame": "D3F5953353CFC57D274CE8A7E7C21D7C",
+        "loader": "104BE0E3D55431F43EF2593436115035",
+        "path": "/smart-led-manager-editor"
+      }
+    ],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {}
+  },
+  "ci-r1-d1-2026.12.2-latency-2": {
+    "sha256_zip": "3cd9d06fc6198b1ed679131f4b60eccb987a69d22dd8c85866856ec4aa7f6dae",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 327,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 108,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-reference-1": {
+    "sha256_zip": "18d042e728d3196f34a098fe27017de8e9a99e24423e3298af735bade86c3b24",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2459,
+    "eventos_descartados": 356,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 111,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-reference-2": {
+    "sha256_zip": "edbb7783316e88ef07821734c6dc72b216d2b0bc251f8816d6538f228e3e3c5f",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 498,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 82,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-runner-1": {
+    "sha256_zip": "0af0124fd33cd2da24ae9cdec54300e429690f16f28fa0d3aa283b1f549940cb",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu24",
+      "imageVersion": "20261129.29.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:ea981d825de73513d5494fdd4e898ccfdea90532c4d0dff6963b3d095c9d76d4"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 530,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 92,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-d1-2026.12.2-runner-2": {
+    "sha256_zip": "cfee027366b498204c04dce2f7ad70633a89983eab16849bf7662a2d28d92cdb",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu24",
+      "imageVersion": "20261129.29.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:ea981d825de73513d5494fdd4e898ccfdea90532c4d0dff6963b3d095c9d76d4"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2460,
+    "eventos_descartados": 338,
+    "ultimas_fases": [
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [
+      "approved C.2.6 to D.1 with rollback and repeated upgrade"
+    ],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 105,
+      "cacheStorage": 428
+    }
+  },
+  "ci-r1-full-1": {
+    "sha256_zip": "587ace0378a2502e38541a99def16ad1611ee22a19656f1dc195338c117e2abd",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49659199386",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2639,
+    "eventos_descartados": 10848,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:08:45.731Z",
+        "ms": 103870,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "B4678E30C64F99FB9D44E7DD7B8CBEC6",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-full-2": {
+    "sha256_zip": "082bf31905dc2ff6d4faa25ad11a28c011c1b952209197f21b932ba2cce1339b",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49659199386",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2641,
+    "eventos_descartados": 10771,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 1,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T22:08:21.897Z",
+        "ms": 83701,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "ACFBDF3B3B2AFC8DA4BEC8F725CB7594",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "ci-r1-native-2026.11.3-cpu-1": {
+    "sha256_zip": "5a5431b07a4f0851e5c9feefe056474fa322a081ec9ca77218f8d4d4f41d21c8",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1257,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 143,
+      "cacheStorage": 112
+    }
+  },
+  "ci-r1-native-2026.11.3-latency-1": {
+    "sha256_zip": "298e18b429e8b00fbe567cbbf7b9bc5db5fa9cb56880835c57501beac725a317",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1232,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 141,
+      "cacheStorage": 112
+    }
+  },
+  "ci-r1-native-2026.11.3-reference-1": {
+    "sha256_zip": "5f8f19716073f251b2441e450f7307d0cd9d4dbc1cd69dc37096c570c13245f7",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1247,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.11.3",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 142,
+      "cacheStorage": 111
+    }
+  },
+  "ci-r1-native-2026.12.2-cpu-1": {
+    "sha256_zip": "34203531d69d5ef5e3b6833540cd9525a3d6724445aa5cb333d4aaaac5689451",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1258,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 73,
+      "cacheStorage": 115
+    }
+  },
+  "ci-r1-native-2026.12.2-latency-1": {
+    "sha256_zip": "d2e1d31ec4b28862f4577d11002cb7ffa19851e58a4e07feebc34709f7d11aab",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1218,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 61,
+      "cacheStorage": 114
+    }
+  },
+  "ci-r1-native-2026.12.2-reference-1": {
+    "sha256_zip": "88aceeeff6b1f147180568b21e3f88d73cca38b119afeb6cde430ea0f5ceece6",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "experiment",
+      "run": "49658994444",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 1345,
+    "eventos_descartados": 0,
+    "ultimas_fases": [
+      "native-warm",
+      "native-restart"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [],
+    "chromium_version": "Google Chrome 158.0.8127.88",
+    "fases_completadas": [],
+    "sonda": {
+      "coreVersion": "2026.12.2",
+      "aborted": 0,
+      "imports": 0,
+      "exceptions": 0,
+      "network": 111,
+      "cacheStorage": 114
+    }
+  },
+  "historico-final-pr": {
+    "sha256_zip": "560277f07a5a301789e86bfb0c0adf1aeb1a346bf9c2c3e5c46878a8912ebac8",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "48946033294",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8043,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-12T07:17:54.104Z",
+        "ms": 86011,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "E03D022C5EB8BE63610A702FE56A9BA9",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "historico-final-rama": {
+    "sha256_zip": "1b8c257915a9e688545d2dcc179a6acfb0c1687e7754a4e4593c3b5757a7f474",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1018-aws",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "48946028380",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8103,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-12T07:17:54.788Z",
+        "ms": 82985,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "783D9728C90611CD50D2165B32EC8176",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "historico-inicial-pr": {
+    "sha256_zip": "e9762745d925700b7fca1c13a739579f70ac2cc4a11cd37e946499930f68761b",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "48945271633",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [],
+    "puntos_retenidos": 2912,
+    "eventos_descartados": 8604,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-12T07:09:18.496Z",
+        "ms": 78447,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "EFB90E1C6C110EA4A6EFDE42C79A8528",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "historico-inicial-rama": {
+    "sha256_zip": "de26fc42000ff7900d4d2ba077671f7d6752ac8d06b3348514eee7451261eb23",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "48945267261",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [],
+    "puntos_retenidos": 2912,
+    "eventos_descartados": 8740,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-12T07:09:40.202Z",
+        "ms": 102527,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "23AA8340D208FA54085A190A5EFA6455",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  },
+  "reference-fail": {
+    "sha256_zip": "3f33a29d08bb86830124a8e72795b6b0993013ea7ca126ba478238e76dde0a44",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49476379920",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2504,
+    "eventos_descartados": 2681,
+    "ultimas_fases": [
+      "fixed-again",
+      "validated",
+      "d1",
+      "rollback-d1",
+      "d1-again"
+    ],
+    "cancelaciones_nativas_observadas": 1,
+    "incidentes_importacion": [
+      {
+        "excepcion": {
+          "utc": "2026-12-15T06:08:50.459Z",
+          "ms": 159242,
+          "phase": "d1-again",
+          "where": "Runtime.exceptionThrown",
+          "kind": "native-import",
+          "resource": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+          "target": "8DBF74AA1077261977B7B9E571780B14",
+          "context": 2,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        },
+        "peticiones": [
+          {
+            "utc": "2026-12-15T06:08:50.423Z",
+            "ms": 159207,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.33",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.449Z",
+            "ms": 159233,
+            "phase": "d1-again",
+            "event": "network.failed",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.33",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384",
+            "duration": 47,
+            "canceled": true,
+            "error": "net::ERR_ABORTED"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.458Z",
+            "ms": 159241,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.116",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.538Z",
+            "ms": 159321,
+            "phase": "d1-again",
+            "event": "network.response",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.116",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384",
+            "status": 200,
+            "duration": 95,
+            "disk": false,
+            "worker": false,
+            "prefetch": false
+          },
+          {
+            "utc": "2026-12-15T06:08:50.715Z",
+            "ms": 159499,
+            "phase": "d1-again",
+            "event": "network.start",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.126",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.718Z",
+            "ms": 159502,
+            "phase": "d1-again",
+            "event": "network.response",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "request": "5441.126",
+            "path": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384",
+            "status": 200,
+            "duration": 13,
+            "disk": true,
+            "worker": true,
+            "prefetch": false,
+            "workerSource": "cache-storage"
+          }
+        ],
+        "pares_frame_loader": [
+          [
+            "8DBF74AA1077261977B7B9E571780B14",
+            "F638E38A386B1F35DA05F227A0CF3384"
+          ]
+        ],
+        "contexto": [
+          {
+            "utc": "2026-12-15T06:08:50.268Z",
+            "ms": 159051,
+            "phase": "d1-again",
+            "event": "core.config-entry-loaded"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.291Z",
+            "ms": 159075,
+            "phase": "d1-again",
+            "event": "Page.frameNavigated",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "loader": "F638E38A386B1F35DA05F227A0CF3384",
+            "path": "/smart-led-manager-editor"
+          },
+          {
+            "utc": "2026-12-15T06:08:50.306Z",
+            "ms": 159090,
+            "phase": "d1-again",
+            "event": "Runtime.executionContextCreated",
+            "target": "8DBF74AA1077261977B7B9E571780B14",
+            "context": 2,
+            "frame": "8DBF74AA1077261977B7B9E571780B14",
+            "isDefault": true
+          },
+          {
+            "utc": "2026-12-15T06:08:51.225Z",
+            "ms": 160008,
+            "phase": "d1-again",
+            "event": "core.frontend-ready",
+            "cards": 5
+          }
+        ]
+      }
+    ],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T06:07:43.771Z",
+        "ms": 92555,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "8DBF74AA1077261977B7B9E571780B14",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      },
+      {
+        "utc": "2026-12-15T06:08:50.459Z",
+        "ms": 159242,
+        "phase": "d1-again",
+        "where": "Runtime.exceptionThrown",
+        "kind": "native-import",
+        "resource": "/frontend_latest/17247.f2ac0dd00c8483ec.js",
+        "target": "8DBF74AA1077261977B7B9E571780B14",
+        "context": 2,
+        "path": "/smart-led-manager-editor",
+        "line": 0
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update"
+    ],
+    "sonda": {}
+  },
+  "reference-pass": {
+    "sha256_zip": "6a9d0587dd5b2ef54e186403a5ff42518508669a472e6ea057ea2d9219a0ba31",
+    "entorno": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-1020-azure",
+      "runnerOS": "Linux",
+      "runnerArch": "X64",
+      "image": "ubuntu26",
+      "imageVersion": "20261129.15.1",
+      "job": "browser_update",
+      "run": "49476386775",
+      "attempt": "1"
+    },
+    "imagen_core": [
+      "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+    ],
+    "chromium": [
+      "Chrome/158.0.8127.88"
+    ],
+    "puntos_retenidos": 2613,
+    "eventos_descartados": 8104,
+    "ultimas_fases": [
+      "save-d31",
+      "restore-d3-config",
+      "restore-d31-config",
+      "b1-historic-brightness",
+      "b2-historic-brightness"
+    ],
+    "cancelaciones_nativas_observadas": 0,
+    "incidentes_importacion": [],
+    "primeros_fallos": [
+      {
+        "utc": "2026-12-15T06:07:37.282Z",
+        "ms": 84689,
+        "phase": "broken",
+        "where": "Runtime.exceptionThrown",
+        "kind": "historical-panelNavigation",
+        "target": "825951F5EC54DF398891BABABB0C1DDD",
+        "context": 2,
+        "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+        "line": 28
+      }
+    ],
+    "fases_completadas": [
+      "C.2.5 warm",
+      "warm update from C.2.5",
+      "normal reload",
+      "rollback to C.2.5",
+      "original C.2.6 defect",
+      "second update",
+      "approved C.2.6 to D.1 with rollback and repeated upgrade",
+      "approved D.1 to D.2 with rollback and repeated upgrade",
+      "approved D.2 to D.3 with rollback and repeated upgrade",
+      "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+      "B.1 to B.2 with unchanged native scripts and automations"
+    ],
+    "sonda": {}
+  }
+}
