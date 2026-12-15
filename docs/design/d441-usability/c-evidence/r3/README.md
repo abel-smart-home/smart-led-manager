@@ -31,8 +31,10 @@ D441-21/L03 conserva el fallo histórico de `dab1c5e` por falso éxito tras un f
 
 R.3 publica únicamente documentación y evidencia en la rama `feat/v0.1.0-alpha.3-c2`. El componente, las pruebas y los workflows conservan su contenido. El instalador de R.2 conserva su huella y los 48 archivos coinciden byte por byte con Git. Los siete ZIP del inventario histórico pasaron el cotejo de tamaño, SHA-256 y CRC de entradas. [Integridad](integridad-instalador.json) · [Huellas de R.3](SHA256SUMS.txt).
 
+El manifiesto identifica los bytes almacenados en Git. Para verificar un archivo en Windows, lee el blob de la revisión publicada. La configuración local de Git puede convertir los finales de línea al copiar los archivos de texto al directorio de trabajo.
+
 La CI de `e18bdc1` aprobó en rama y PR. La ejecución de rama de `237907c` falló en `browser_update` durante la segunda actualización histórica a D.1, al cargar un módulo nativo de Home Assistant. La ejecución del PR aprobó. Se conserva como incidencia compatible con CI-01 y de causa raíz sin demostrar. [CI funcional de R.2](../r2/ci.md) · [Rama de `237907c`](https://github.com/abel-smart-home/smart-led-manager/actions/runs/49425577505) · [PR de `237907c`](https://github.com/abel-smart-home/smart-led-manager/actions/runs/49425588041).
 
-La publicación R.3 usa los workflows ordinarios. Las ejecuciones de rama y PR se identifican por el SHA documental publicado. [Actions de la rama](https://github.com/abel-smart-home/smart-led-manager/actions?query=branch%3Afeat%2Fv0.1.0-alpha.3-c2) · [Comprobaciones del PR #3](https://github.com/abel-smart-home/smart-led-manager/pull/3/checks).
+La publicación R.3 usa los workflows ordinarios. [Resultados de CI](ci.md) · [Actions de la rama](https://github.com/abel-smart-home/smart-led-manager/actions?query=branch%3Afeat%2Fv0.1.0-alpha.3-c2) · [Comprobaciones del PR #3](https://github.com/abel-smart-home/smart-led-manager/pull/3/checks).
 
 Queda pendiente la revisión independiente y la decisión del propietario. C.3, OBS-D441-C-01 y las 72 horas de estabilidad siguen fuera del alcance de R.3.
