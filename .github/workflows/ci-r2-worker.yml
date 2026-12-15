@@ -1,0 +1,45 @@
+name: CI-R2 service worker control
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r2-worker.yml, tests/frontend/ci-r2-worker-control.mjs]
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Run the explicit worker cancellation control
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-worker"
+          mkdir -p "$lab"/{private,evidence}
+          chmod 700 "$lab/private"
+          python tests/frontend/ci-r2/generate.py
+          curl -fsS https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip -o "$lab/chrome.zip"
+          unzip -q "$lab/chrome.zip" -d "$lab"
+          "$lab/chrome-linux64/chrome" --version | tee "$lab/evidence/chromium.txt"
+          CI_R2_NETLOG="$lab/private/raw.json" node tests/frontend/ci-r2-worker-control.mjs "$lab/chrome-linux64/chrome" "$lab/evidence"
+      - name: Sanitize before uploading
+        if: always()
+        run: |
+          lab="$RUNNER_TEMP/ci-r2-worker"
+          trap 'rm -f -- "$lab/private/raw.json"' EXIT
+          node tests/frontend/ci-r2/netlog.mjs "$lab/private/raw.json" "$lab/evidence/netlog.json"
+      - name: Publish only scoped evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r2-worker-1
+          path: |
+            ${{ runner.temp }}/ci-r2-worker/evidence/cdp.json
+            ${{ runner.temp }}/ci-r2-worker/evidence/netlog.json
+            ${{ runner.temp }}/ci-r2-worker/evidence/control-trace.json
+            ${{ runner.temp }}/ci-r2-worker/evidence/worker-control.json
+            ${{ runner.temp }}/ci-r2-worker/evidence/chromium.txt
