@@ -1,0 +1,76 @@
+name: CI-R1 reduced browser experiments
+on:
+  push:
+    branches: [codex/ci-r1-browser-update]
+    paths: [.github/workflows/ci-r1-experiments.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  experiment:
+    name: ${{ matrix.scenario }} / ${{ matrix.core }} / ${{ matrix.control }} / ${{ matrix.attempt }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        scenario: [d1]
+        core: ["2026.11.3", "2026.12.2"]
+        control: [reference, latency, cpu, bypass, runner]
+        attempt: [1, 2]
+        include:
+          - {scenario: native, core: "2026.11.3", control: reference, attempt: 1}
+          - {scenario: native, core: "2026.12.2", control: reference, attempt: 1}
+          - {scenario: native, core: "2026.11.3", control: latency, attempt: 1}
+          - {scenario: native, core: "2026.12.2", control: latency, attempt: 1}
+          - {scenario: native, core: "2026.11.3", control: cpu, attempt: 1}
+          - {scenario: native, core: "2026.12.2", control: cpu, attempt: 1}
+          - {scenario: d1, core: "2026.11.3", control: beta, attempt: 1}
+          - {scenario: d1, core: "2026.12.2", control: beta, attempt: 1}
+    runs-on: ${{ matrix.control == 'runner' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    timeout-minutes: 9
+    env:
+      CI_R1_CORE: ${{ matrix.core }}
+      CI_R1_CONTROL: ${{ matrix.control }}
+      CI_R1_SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build the isolated scenario
+        run: |
+          fixture="$RUNNER_TEMP/ci-r1"
+          mkdir -p "$fixture"/{validated,d1,config/.storage}
+          git archive fa0c947fa2cdc7a03214d325edef6c0348f775cf custom_components/smart_led_manager | tar -x -C "$fixture/validated"
+          git archive 2735c9765c7c2629b8fcabb5f201b087b52b25d8 custom_components/smart_led_manager | tar -x -C "$fixture/d1"
+          printf 'default_config:\n' > "$fixture/config/configuration.yaml"
+          printf '{"version":4,"minor_version":1,"key":"onboarding","data":{"done":["core_config","integration","analytics"]}}\n' > "$fixture/config/.storage/onboarding"
+          python tests/frontend/ci-r1-prepare.py
+          git diff --exit-code -- tests/frontend/ha-upgrade.mjs tests/frontend/ha-browser-session.mjs
+      - name: Select and record Chromium
+        run: |
+          browser="$(command -v google-chrome)"
+          if [ "$CI_R1_CONTROL" = beta ]; then
+            url="$(curl -fsS https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json | jq -er '.channels.Beta.downloads.chrome[] | select(.platform=="linux64") | .url')"
+            case "$url" in https://storage.googleapis.com/chrome-for-testing-public/*/linux64/chrome-linux64.zip) ;; *) exit 1 ;; esac
+            curl -fsS "$url" -o "$RUNNER_TEMP/chrome-beta.zip"
+            unzip -q "$RUNNER_TEMP/chrome-beta.zip" -d "$RUNNER_TEMP/ci-r1-beta"
+            browser="$RUNNER_TEMP/ci-r1-beta/chrome-linux64/chrome"
+          fi
+          mkdir -p "$RUNNER_TEMP/ci-r1-evidence"
+          "$browser" --version | tee "$RUNNER_TEMP/ci-r1-evidence/chromium.txt"
+          printf 'CI_R1_BROWSER=%s\n' "$browser" >> "$GITHUB_ENV"
+      - name: Run the reduced scenario once
+        run: |
+          script=tests/frontend/ci-r1-native.mjs
+          if [ "$CI_R1_SCENARIO" = d1 ]; then script=tests/frontend/ci-r1-d1.generated.mjs; fi
+          node "$script" "$CI_R1_BROWSER" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/ci-r1" "$RUNNER_TEMP/ci-r1-evidence"
+      - name: Preserve the individual trace
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-r1-${{ matrix.scenario }}-${{ matrix.core }}-${{ matrix.control }}-${{ matrix.attempt }}
+          path: ${{ runner.temp }}/ci-r1-evidence
