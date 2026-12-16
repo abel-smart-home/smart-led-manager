@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "observedArtifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16936218981",
+  "matchingWindowMs": 75,
+  "frontendPackage": "home-assistant-frontend==20261125.5",
+  "frontendAssetsSha256": {
+    "hass_frontend/frontend_latest/app.f3f3475f96e7d7cd.js": "4048c29389c6e18fac0e647f1a52c209c82c3f7c09631e180a12b6cef49c5a73",
+    "hass_frontend/frontend_latest/app.f3f3475f96e7d7cd.js.map": "82eb01493943d938047230f7db6f27754da7b78d0f80767611d89cbdbf5ce858",
+    "hass_frontend/index.html": "459ec5bc3f8f97df39688a99991defe8e6839adacec5950ecccae46a76398a6e"
+  },
+  "webpackImport": {
+    "line": 134,
+    "column": 393669,
+    "mappedGeneratedColumn": 393665,
+    "source": "webpack runtime module_chunk_loading"
+  },
+  "r1HigherStackFrame": {
+    "line": 134,
+    "column": 40053,
+    "source": "src/state/more-info-mixin.ts",
+    "method": "firstUpdated"
+  },
+  "recoveryHeadProbes": [
+    {
+      "line": 0,
+      "column": 2201,
+      "source": "index.html",
+      "method": "HEAD"
+    },
+    {
+      "line": 134,
+      "column": 66287,
+      "source": "src/util/recover-stale-build.ts",
+      "method": "HEAD"
+    }
+  ],
+  "exceptionsObserved": 0,
+  "editorGraphCheckpoints": [
+    {
+      "event": "checkpoint",
+      "utcMs": 1797373783411,
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "label": "module graph complete",
+      "worker": true,
+      "ready": "complete"
+    },
+    {
+      "event": "checkpoint",
+      "utcMs": 1797373798636,
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "label": "module graph complete",
+      "worker": true,
+      "ready": "complete"
+    },
+    {
+      "event": "checkpoint",
+      "utcMs": 1797373814042,
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "label": "module graph complete",
+      "worker": true,
+      "ready": "complete"
+    },
+    {
+      "event": "checkpoint",
+      "utcMs": 1797373828994,
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "label": "module graph complete",
+      "worker": true,
+      "ready": "complete"
+    }
+  ],
+  "abortedRequests": [
+    {
+      "path": "/frontend_latest/41027.06396e76c22fc417.js",
+      "request": "2603.38",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 51,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [
+        {
+          "id": 4049,
+          "deltaMs": 68,
+          "http": [
+            200
+          ]
+        },
+        {
+          "id": 4052,
+          "deltaMs": 69,
+          "http": [
+            200
+          ]
+        }
+      ],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.117",
+          "startedAfterInitialMs": 62,
+          "resource": "Fetch",
+          "column": 2201,
+          "role": "HEAD nativo de index.html",
+          "http": 200,
+          "worker": false,
+          "workerSource": null
+        },
+        {
+          "request": "2603.118",
+          "startedAfterInitialMs": 63,
+          "resource": "Fetch",
+          "column": 66287,
+          "role": "HEAD nativo de recover-stale-build",
+          "http": 200,
+          "worker": false,
+          "workerSource": null
+        },
+        {
+          "request": "2603.136",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    },
+    {
+      "path": "/frontend_latest/96493.aab6633acd998ca5.js",
+      "request": "2603.37",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 51,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.135",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    },
+    {
+      "path": "/frontend_latest/89064.8494cc44891efc6a.js",
+      "request": "2603.36",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 51,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.134",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    },
+    {
+      "path": "/frontend_latest/18554.674b41e6cef42ad3.js",
+      "request": "2603.35",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 51,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.133",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    },
+    {
+      "path": "/frontend_latest/6715.f2a96b1de04d7dde.js",
+      "request": "2603.34",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 51,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.132",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    },
+    {
+      "path": "/frontend_latest/8562.889e960845f26c0b.js",
+      "request": "2603.33",
+      "target": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "frame": "7E18BA505D7ADAF1CE1E37CB84BB7263",
+      "loader": "E7093CDAC942CBFD26140E89CB129AE8",
+      "context": 2,
+      "wallMs": 1797373797373,
+      "resource": "Script",
+      "initiator": {
+        "script": "/frontend_latest/app.f3f3475f96e7d7cd.js",
+        "line": 134,
+        "column": 393669
+      },
+      "durationMs": 52,
+      "error": "net::ERR_ABORTED",
+      "httpObserved": false,
+      "netLogCandidates": [],
+      "laterRequestsSameLoader": [
+        {
+          "request": "2603.131",
+          "startedAfterInitialMs": 572,
+          "resource": "Script",
+          "column": 393669,
+          "role": "importación webpack",
+          "http": 200,
+          "worker": true,
+          "workerSource": "cache-storage"
+        }
+      ]
+    }
+  ]
+}

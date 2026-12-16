@@ -1,0 +1,897 @@
+{
+  "schema": 1,
+  "attempts": [
+    {
+      "case": "real-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061364",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16936218981",
+      "sha256": "7560a685719108f623f528be715de7530c23c4fb072e8a93779b47256af06314",
+      "bytes": 254424,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "netlog.json",
+        "summary.json",
+        "upgrade.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 458,
+      "nativeAborts": 6,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "summary": {
+          "coreVersion": "2026.12.2",
+          "aborted": 6,
+          "imports": 0,
+          "exceptions": 0,
+          "network": 140,
+          "cacheStorage": 430
+        },
+        "upgrade": {
+          "core": "2026.12.2",
+          "phases": [
+            {
+              "phase": "approved C.2.6 to D.1 with rollback and repeated upgrade",
+              "cards": 5,
+              "preservedRecovery": true,
+              "javascriptErrors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "real-2",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061420",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16938306078",
+      "sha256": "897b734b2a56af8034f13dc8ef1478cc99c6d9f8c3649801520291176a230a09",
+      "bytes": 251562,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "netlog.json",
+        "summary.json",
+        "upgrade.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 424,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "summary": {
+          "coreVersion": "2026.12.2",
+          "aborted": 0,
+          "imports": 0,
+          "exceptions": 0,
+          "network": 139,
+          "cacheStorage": 428
+        },
+        "upgrade": {
+          "core": "2026.12.2",
+          "phases": [
+            {
+              "phase": "approved C.2.6 to D.1 with rollback and repeated upgrade",
+              "cards": 5,
+              "preservedRecovery": true,
+              "javascriptErrors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "bypass-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968060964",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16937353057",
+      "sha256": "3070cb16565c9f70f38103c6e926f1bb782c5191169185ad85bd92ce685504c1",
+      "bytes": 281901,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "netlog.json",
+        "summary.json",
+        "upgrade.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 537,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "summary": {
+          "coreVersion": "2026.12.2",
+          "aborted": 0,
+          "imports": 0,
+          "exceptions": 0,
+          "network": 139,
+          "cacheStorage": 3
+        },
+        "upgrade": {
+          "core": "2026.12.2",
+          "phases": [
+            {
+              "phase": "approved C.2.6 to D.1 with rollback and repeated upgrade",
+              "cards": 5,
+              "preservedRecovery": true,
+              "javascriptErrors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "settle-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061415",
+      "result": "failure",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16935499889",
+      "sha256": "a7bf35d012328021b69bddb426759d723a299038118e760708b065505ec321f5",
+      "bytes": 187857,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "netlog.json",
+        "summary.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 430,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:29:18.695Z",
+          "ms": 34122,
+          "phase": "validated",
+          "where": "cdp.command",
+          "kind": "exception",
+          "request": 49,
+          "target": "AC96DBBDCE47C7C4FB6123BD437BAC5F",
+          "startContext": 4,
+          "startFrame": "AC96DBBDCE47C7C4FB6123BD437BAC5F",
+          "startLoader": "3ACB6454655FB192E57AB92DC6BEC1D8",
+          "startPath": "/smart-led-manager-editor",
+          "method": "Runtime.evaluate",
+          "caller": "ci-r2-browser.generated.mjs:165:20",
+          "elapsed": 99,
+          "context": 5,
+          "frame": "AC96DBBDCE47C7C4FB6123BD437BAC5F",
+          "loader": "8E4A49863CDCAB308C826AD9DE253F0A",
+          "path": "/smart-led-manager-editor"
+        }
+      ],
+      "details": {
+        "summary": {
+          "coreVersion": "2026.12.2",
+          "aborted": 0,
+          "imports": 0,
+          "exceptions": 0,
+          "network": 139,
+          "cacheStorage": 0
+        }
+      }
+    },
+    {
+      "case": "minimal-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061367",
+      "result": "failure",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16938550925",
+      "sha256": "96cd373af9dcaa79f54a2f1d9985a679338cb0c471af47a815fc4fcaba8a58ba",
+      "bytes": 220879,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "minimal.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 374,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:30:46.072Z",
+          "ms": 118198,
+          "phase": "minimal-upgrade",
+          "where": "chromium.session",
+          "kind": "timeout"
+        }
+      ],
+      "details": {
+        "minimal": {
+          "phases": [
+            {
+              "version": 1,
+              "modules": 2,
+              "errors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "minimal-2",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061539",
+      "result": "failure",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16936373947",
+      "sha256": "752235090a99ee104ee82dd3dcde3d2261cb00daa750abb1332f940eae16defe",
+      "bytes": 182744,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "minimal.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 391,
+      "nativeAborts": 0,
+      "runtimeExceptions": 1,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:29:27.576Z",
+          "ms": 41338,
+          "phase": "minimal-warm",
+          "where": "Runtime.exceptionThrown",
+          "kind": "exception",
+          "target": "F6A53611986B5A3491E5BA9935AE894A",
+          "context": 4,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        }
+      ],
+      "details": {
+        "minimal": {
+          "phases": []
+        }
+      }
+    },
+    {
+      "case": "controls-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061552",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16938675376",
+      "sha256": "a3621b17b5f9918f592d2834d2b5134224f34b6cec0773af37716760ac0e4ad6",
+      "bytes": 5767,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "control-trace.json",
+        "controls.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 382,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "controls": {
+          "persistent404": {
+            "importRejected": true,
+            "http": 404
+          },
+          "explicitAbortController": {
+            "serverSawRequest": true,
+            "peerClosed": true,
+            "fetchAfterward": 200
+          },
+          "canceledThenHttp200": {
+            "first": {
+              "failure": "TypeError"
+            },
+            "network": 200,
+            "sameDocument": {
+              "value": 42
+            },
+            "newDocument": 42
+          },
+          "staleCache": {
+            "moduleRejected": true,
+            "workerControl": true,
+            "cachedHttp": 200,
+            "outdatedExport": true
+          }
+        }
+      }
+    },
+    {
+      "case": "idle-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061120",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16938305864",
+      "sha256": "8a11f654185a8b86752f91a3f669c1fdd4ccb6261320839135ab0639b48772ca",
+      "bytes": 3530,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "control-trace.json",
+        "controls.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 679,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:29:05.882Z",
+          "ms": 821,
+          "phase": "initial",
+          "where": "cdp.command",
+          "kind": "context-or-target",
+          "request": 7,
+          "target": "D82D6FFA44C379AF9780A95ACAF8FA5B",
+          "startContext": 2,
+          "startFrame": "D82D6FFA44C379AF9780A95ACAF8FA5B",
+          "startLoader": "3E07F92CE4BB2AEC588D458D2162550A",
+          "startPath": "[other]",
+          "method": "Runtime.evaluate",
+          "caller": "ci-r2-browser.generated.mjs:165:20",
+          "elapsed": 39,
+          "context": 2,
+          "frame": "D82D6FFA44C379AF9780A95ACAF8FA5B",
+          "loader": "3E07F92CE4BB2AEC588D458D2162550A",
+          "path": "[other]"
+        }
+      ],
+      "details": {
+        "controls": {
+          "context": {
+            "oldReadRejected": true,
+            "sameTargetAlive": true,
+            "control": "idle"
+          }
+        }
+      }
+    },
+    {
+      "case": "pressure-1",
+      "commit": "c447069324c79c754f10f181c567b8715998df9e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/job/152968061034",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49663454980/artifacts/16937955549",
+      "sha256": "46e5038dce5bf7ad41ce3081b4e56b82c8cea92991c5a97503ee0a182b289092",
+      "bytes": 3578,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "control-trace.json",
+        "controls.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 857,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:29:02.289Z",
+          "ms": 1082,
+          "phase": "initial",
+          "where": "cdp.command",
+          "kind": "context-or-target",
+          "request": 7,
+          "target": "18303B5E72C32A10F4EEA69790D98537",
+          "startContext": 2,
+          "startFrame": "18303B5E72C32A10F4EEA69790D98537",
+          "startLoader": "78E09975DAE4530F424477B28C0BB96F",
+          "startPath": "[other]",
+          "method": "Runtime.evaluate",
+          "caller": "ci-r2-browser.generated.mjs:165:20",
+          "elapsed": 27,
+          "context": 2,
+          "frame": "18303B5E72C32A10F4EEA69790D98537",
+          "loader": "78E09975DAE4530F424477B28C0BB96F",
+          "path": "[other]"
+        }
+      ],
+      "details": {
+        "controls": {
+          "context": {
+            "oldReadRejected": true,
+            "sameTargetAlive": true,
+            "control": "pressure"
+          }
+        }
+      }
+    },
+    {
+      "case": "worker-1",
+      "commit": "7dc8e2c6a17916759dcce874d583881bc8c4088e",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664074425/job/152970249701",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664074425/artifacts/16938461263",
+      "sha256": "ac2deea569cba59649332ba82c18535aa593e24fa65ba1927bb580b7fa6be51a",
+      "bytes": 3648,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "control-trace.json",
+        "netlog.json",
+        "worker-control.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 257,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "worker-control": {
+          "fixtureWorkerCanceledFetch": true,
+          "fixtureSawConnectionClose": true,
+          "nextFetchHttp": 200
+        }
+      }
+    },
+    {
+      "case": "minimal-ready-1",
+      "commit": "b4ea58e4df730abc83dffb7c233b0ef18d34f3dd",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664497680/job/152971757981",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664497680/artifacts/16936399323",
+      "sha256": "0c4368a39f9c834c47206c2993755c05706ae9ceeec530a273300ac1f7169f7a",
+      "bytes": 239294,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "minimal.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 570,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "minimal": {
+          "phases": [
+            {
+              "version": 1,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 2,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 1,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 2,
+              "modules": 2,
+              "errors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "minimal-ready-2",
+      "commit": "b4ea58e4df730abc83dffb7c233b0ef18d34f3dd",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664497680/job/152971758494",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49664497680/artifacts/16936584887",
+      "sha256": "fb363839924f78f828e68ca5b5a39ba9063f5529e76ebf5d53fb686ad1e0c83e",
+      "bytes": 225598,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "ha-trace.json",
+        "minimal.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 405,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [],
+      "details": {
+        "minimal": {
+          "phases": [
+            {
+              "version": 1,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 2,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 1,
+              "modules": 2,
+              "errors": 0
+            },
+            {
+              "version": 2,
+              "modules": 2,
+              "errors": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "dialog-abort-once",
+      "commit": "d36e62b541c23af141725f8242084cd26d8c7555",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49665177253/job/152974180029",
+      "result": "failure",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49665177253/artifacts/16938872180",
+      "sha256": "d358128ebada7761f5ab98a82fe8af838435383d6b2494cd729f63c1bd2cf328",
+      "bytes": 219036,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "dialog.json",
+        "ha-trace.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 336,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:38:57.893Z",
+          "ms": 56477,
+          "phase": "d1",
+          "where": "chromium.session",
+          "kind": "exception"
+        }
+      ],
+      "details": {
+        "dialog": {
+          "mode": "abort-once",
+          "requests": [
+            {
+              "request": "2506.97",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2506.97",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2506.1437",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2506.1437",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2570.44",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2570.44",
+              "event": "response",
+              "status": 200
+            }
+          ],
+          "injected": 0
+        }
+      }
+    },
+    {
+      "case": "dialog-persistent-404",
+      "commit": "d36e62b541c23af141725f8242084cd26d8c7555",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49665177253/job/152974179688",
+      "result": "failure",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49665177253/artifacts/16936399772",
+      "sha256": "39a9381d04a4d9515a55c09e7c3f543afa1fa2a393c11354a772b827f3a10313",
+      "bytes": 226411,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "dialog.json",
+        "ha-trace.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 524,
+      "nativeAborts": 0,
+      "runtimeExceptions": 0,
+      "firstFailures": [
+        {
+          "utc": "2026-12-15T22:39:03.919Z",
+          "ms": 61327,
+          "phase": "d1",
+          "where": "chromium.session",
+          "kind": "exception"
+        }
+      ],
+      "details": {
+        "dialog": {
+          "mode": "persistent-404",
+          "requests": [
+            {
+              "request": "2721.128",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2721.128",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2721.1463",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2721.1463",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2785.44",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2785.44",
+              "event": "response",
+              "status": 200
+            }
+          ],
+          "injected": 0
+        }
+      }
+    },
+    {
+      "case": "dialog-abort-once-network",
+      "commit": "80ef712acad496477c3d0251cd5442f707eb81ad",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49714009194/job/153141184026",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49714009194/artifacts/16959949774",
+      "sha256": "1d904a47926619ddf62ff3a74249a7d5b3560aea3d5ee37eb6242a23e35a0cdf",
+      "bytes": 230177,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "dialog.json",
+        "ha-trace.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 624,
+      "nativeAborts": 1,
+      "runtimeExceptions": 1,
+      "firstFailures": [
+        {
+          "utc": "2026-12-16T03:56:51.481Z",
+          "ms": 52028,
+          "phase": "d1",
+          "where": "Runtime.exceptionThrown",
+          "kind": "native-import",
+          "resource": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+          "target": "FFCBD81A7AA856DB98BFF9E52E19736B",
+          "context": 2,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        }
+      ],
+      "details": {
+        "dialog": {
+          "mode": "abort-once",
+          "requests": [
+            {
+              "request": "2691.130",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2691.130",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2691.1462",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2691.1462",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2757.44",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2757.116",
+              "event": "start",
+              "method": "HEAD",
+              "kind": "Fetch"
+            },
+            {
+              "request": "2757.116",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2757.145",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2757.145",
+              "event": "response",
+              "status": 200
+            }
+          ],
+          "injected": 1,
+          "bypassWorkerDuringInterception": true,
+          "nativeErrors": 1,
+          "functional": true,
+          "sameDocument": true
+        }
+      }
+    },
+    {
+      "case": "dialog-persistent-404-network",
+      "commit": "80ef712acad496477c3d0251cd5442f707eb81ad",
+      "job": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49714009194/job/153141184214",
+      "result": "success",
+      "artifact": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/49714009194/artifacts/16960293394",
+      "sha256": "b3817f03d2908476c905f981929507de6c9739c51f1f8d8ff3496d0de08cb4ba",
+      "bytes": 236619,
+      "files": [
+        "cdp.json",
+        "chromium.txt",
+        "dialog.json",
+        "ha-trace.json",
+        "netlog.json"
+      ],
+      "chromium": "Google Chrome for Testing 160.0.8195.19",
+      "readyAfterLaunchMs": 482,
+      "nativeAborts": 3,
+      "runtimeExceptions": 2,
+      "firstFailures": [
+        {
+          "utc": "2026-12-16T03:56:44.215Z",
+          "ms": 56100,
+          "phase": "d1",
+          "where": "Runtime.exceptionThrown",
+          "kind": "native-import",
+          "resource": "/frontend_latest/29569.7414c3b96ceaf0b4.js",
+          "target": "8E3B5F7B025C3E7477142D097562C92C",
+          "context": 2,
+          "path": "/smart-led-manager-editor",
+          "line": 0
+        }
+      ],
+      "details": {
+        "dialog": {
+          "mode": "persistent-404",
+          "requests": [
+            {
+              "request": "2515.131",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2515.131",
+              "event": "response",
+              "status": 200
+            },
+            {
+              "request": "2576.43",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2576.43",
+              "event": "response",
+              "status": 404
+            },
+            {
+              "request": "2576.103",
+              "event": "start",
+              "method": "HEAD",
+              "kind": "Fetch"
+            },
+            {
+              "request": "2576.103",
+              "event": "response",
+              "status": 404
+            },
+            {
+              "request": "2576.160",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2576.160",
+              "event": "response",
+              "status": 404
+            },
+            {
+              "request": "2576.220",
+              "event": "start",
+              "method": "HEAD",
+              "kind": "Fetch"
+            },
+            {
+              "request": "2576.220",
+              "event": "response",
+              "status": 404
+            },
+            {
+              "request": "2576.262",
+              "event": "start",
+              "method": "GET",
+              "kind": "Script"
+            },
+            {
+              "request": "2576.262",
+              "event": "response",
+              "status": 404
+            },
+            {
+              "request": "2576.263",
+              "event": "start",
+              "method": "HEAD",
+              "kind": "Fetch"
+            },
+            {
+              "request": "2576.263",
+              "event": "response",
+              "status": 404
+            }
+          ],
+          "injected": 6,
+          "bypassWorkerDuringInterception": true,
+          "nativeErrors": 2,
+          "functional": false,
+          "sameDocument": true
+        }
+      }
+    }
+  ]
+}
