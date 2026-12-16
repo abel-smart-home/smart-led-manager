@@ -15,7 +15,7 @@ def replace(old, new):
 replace("const recorder = capture();", """const recorder = capture();
 const targetPath = "/frontend_latest/29569.7414c3b96ceaf0b4.js";
 const mode = process.env.CI_R2_DIALOG;
-const dialog = { mode, requests: [], injected: 0 };
+const dialog = { mode, requests: [], injected: 0, bypassWorkerDuringInterception: true };
 let protocol;
 let intervention;
 let interceptorError;""")
@@ -53,13 +53,16 @@ replace('    assert.deepEqual(errors, []);\n    return { prefix, modules };', ''
     return { prefix, modules };''')
 begin = source.index('    await restart("d1", d1);')
 end = source.index("  } finally {", begin)
-source = source[:begin] + '''    await send("Fetch.enable", { patterns: [{ urlPattern: origin + targetPath }] });
+source = source[:begin] + '''    // The first attempt served the target from CacheStorage without a Fetch pause.
+    // Hold bypass constant in both injection arms and keep the warmed profile.
+    await send("Network.setBypassServiceWorker", { bypass: true });
+    await send("Fetch.enable", { patterns: [{ urlPattern: origin + targetPath }] });
     await restart("d1", d1);
     const first = await graph(d1, true);
     assert.notEqual(first.prefix, approved.prefix);
     await intervention;
     if (interceptorError) throw interceptorError;
-    assert.ok(dialog.injected > 0);
+    assert.ok(dialog.injected > 0, "the selected failure must be injected before using the dialog");
     await api("/api/states/" + light, {
       state: "off", attributes: { friendly_name: "CI-R2 native dialog", supported_color_modes: ["rgb"] },
     });
@@ -77,6 +80,7 @@ source = source[:begin] + '''    await send("Fetch.enable", { patterns: [{ urlPa
     await intervention;
     if (interceptorError) throw interceptorError;
     dialog.sameDocument = (await send("Page.getFrameTree")).frameTree.frame.loaderId === before;
+    if (dialog.functional) assert.equal(dialog.sameDocument, true);
     assert.equal(dialog.functional, mode === "abort-once");
 ''' + source[end:]
 (root / "ci-r2-dialog.generated.mjs").write_bytes(source.encode())
