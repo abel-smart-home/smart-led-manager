@@ -2309,7 +2309,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
         this._set("brightness", el.checked ? null : this._configuredModeBrightness ?? 255);
         root.querySelector('[data-admin-boolean="keep_brightness"]')?.focus({preventScroll: true});
       }
-      else this._set(field, el.checked);
+      else this._set(field, el.checked, field !== "release_detected_manual_on_mode");
     });
     const aliasInput = root.querySelector("[data-switch-alias]");
     if (aliasInput) {

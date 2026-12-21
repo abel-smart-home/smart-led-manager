@@ -391,7 +391,7 @@ try {
     admin = structuredClone(demo);
     editor._openView("home");
     const view = { "edit-zone":"zones", "create-zone":"zones", "draft-exit":"zones",
-      "create-mode":"modes", "edit-mode":"modes", "active-mode":"modes" }[name] ?? name;
+      "create-mode":"modes", "edit-mode":"modes", "active-mode":"modes", "mr-preference":"settings" }[name] ?? name;
     if (name === "active-mode") admin.status.living = {selected_mode_id:"cinema", state:"winner"};
     if (name === "smart" || name === "automation-list") {
       pick("[data-rules]").click();
@@ -435,6 +435,12 @@ try {
       if (name.startsWith("create-")) pick("[data-admin-create]").click();
       if (name === "edit-mode") pick('[data-admin-edit="cinema"]').click();
       if (name === "create-mode") change('[data-path="zone_id"]', "living");
+      if (name === "mr-preference") {
+        pick('[data-settings-view="priorities"]').click();
+        await waitFor(() => pick('[data-save]:enabled'), "Priorities did not load");
+        change('[data-path="manual_policy"]', "respect");
+        pick('[data-admin-boolean="release_detected_manual_on_mode"]').focus();
+      }
     }
     window.scrollTo(0, 0);
     const width = document.documentElement.scrollWidth;
@@ -520,6 +526,23 @@ try {
     return state === "PENDING" ? null : state;
   });
   assert.equal(result, "BROWSER_SMOKE_PASSED");
+  const preference = 'document.querySelector("smart-led-manager-visual-editor").shadowRoot';
+  for (const [width, height, theme] of [[390,844,"dark"], [1280,900,"light"], [390,844,"light"], [1280,900,"dark"]]) {
+    await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
+    const prepared = await send("Runtime.evaluate", {
+      expression: `window.captureAdmin("mr-preference", "${theme}")`,
+      awaitPromise: true, returnByValue: true,
+    });
+    assert.equal(prepared.exceptionDetails, undefined);
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", {type,key:" ",code:"Space",windowsVirtualKeyCode:32});
+    }
+    const checked = await send("Runtime.evaluate", {
+      expression: `(() => {const root=${preference}; const field=root.querySelector('[data-admin-boolean=release_detected_manual_on_mode]'); const main=root.querySelector("main"); return {checked:field.checked, focused:root.activeElement===field, fits:main.scrollWidth<=main.clientWidth+1};})()`,
+      returnByValue:true,
+    });
+    assert.deepEqual(checked.result.value, {checked:true,focused:true,fits:true});
+  }
   if (captures) {
     await mkdir(captures, { recursive: true });
     const c23 = basename(captures) === "c23-evidence";

@@ -182,8 +182,8 @@ function preferenceForm({ view, t, draft, status, version, ready, canSave, savin
       ${selectField(t.manualLabel, "manual_policy", optionRows(t.manualChoices), draft.manual_policy)}
       <p>${t.manualExplain[draft.manual_policy] ?? t.noData}</p>
       ${draft.manual_policy === "respect" ? `
-        <label class="slm-check"><input type="checkbox" data-admin-boolean="release_detected_manual_on_mode"
-          aria-describedby="slm-release-detected-manual-help" ${draft.release_detected_manual_on_mode ? "checked" : ""}>${t.releaseDetectedManualOnMode}</label>
+        <label class="slm-check slm-manual-mode-option"><input type="checkbox" data-admin-boolean="release_detected_manual_on_mode"
+          aria-describedby="slm-release-detected-manual-help" ${draft.release_detected_manual_on_mode ? "checked" : ""}><span>${t.releaseDetectedManualOnMode}</span></label>
         <p id="slm-release-detected-manual-help" class="slm-settings-hint">${t.releaseDetectedManualOnModeHelp}</p>` : ""}
       <p class="slm-settings-hint">${t.detectionLimit}</p></section>
     <details class="slm-picker" data-admin-expanded="network" ${networkOpen ? "open" : ""}>
@@ -377,6 +377,9 @@ export const SETTINGS_STYLES = `
   .slm-settings-form .slm-picker label{margin-top:12px}
   .slm-settings-form [role=alert]{color:var(--error-color,#b91c1c)}
   .slm-settings-form [data-reset-preferences]{margin-inline-end:auto}
+  .slm-settings-form .slm-manual-mode-option{align-items:flex-start;min-width:0}
+  .slm-manual-mode-option input[type=checkbox]{flex:none;margin:0}
+  .slm-manual-mode-option span{min-width:0;overflow-wrap:anywhere}
   .slm-recovery-form label.slm-check{align-items:flex-start;gap:10px}
   .slm-recovery-form .slm-check input[type=checkbox]{flex:none;margin:0}
   .slm-recovery-preview{grid-template-rows:1fr auto auto 1fr;gap:10px;color:#f2f5fb;text-align:center;padding:14px}

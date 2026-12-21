@@ -343,7 +343,9 @@ async function runBrowser(trace) {
     for (const [device, theme, width, height] of releaseViews) {
       await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
       await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
+      await waitFor(() => run(`innerWidth === ${width} && innerHeight === ${height}`), "manual preference viewport");
       await run("document.fonts.ready.then(() => true)");
+      await delay(400);
       await run(`pick('${releaseField}').closest('label').scrollIntoView({block:'center'})`);
       await checkNavigation("priorities");
       await captureSetting(device, "mr-" + state);
@@ -355,6 +357,7 @@ async function runBrowser(trace) {
     await send("Input.dispatchKeyEvent", {type,key:" ",code:"Space",windowsVirtualKeyCode:32});
   }
   assert.ok(await run(`pick('${releaseField}').checked`));
+  assert.ok(await run(`panel().shadowRoot.activeElement === pick('${releaseField}')`));
   await captureManualModePreference("checked");
   await run("click('[data-home=top]'); click('[data-exit-continue]')");
   assert.ok(await run(`pick('${releaseField}').checked`));

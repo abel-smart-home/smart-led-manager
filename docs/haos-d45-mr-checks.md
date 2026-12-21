@@ -32,12 +32,26 @@ prioridades, los IDs de entidad y la recuperación Zigbee se conservan.
 
 La CI ordinaria conserva su matriz de Core, Ruff y cobertura Python,
 pruebas frontend, Chromium, `browser_update`, Hassfest y HACS. El
-entorno local Windows superó Ruff, 85 pruebas Python focalizadas y 48
-pruebas frontend. La ejecución completa de pytest con cobertura se
-delega a los runners Linux porque el complemento de pruebas de Home
-Assistant requiere `fcntl`, que no está disponible en Windows.
-El
-artefacto `ha-core-panel-c26` añade las capturas de la casilla marcada
+entorno local Windows superó Ruff, 85 pruebas Python focalizadas, 48
+pruebas frontend y el recorrido Chromium con servicios simulados. La
+ejecución completa de pytest con cobertura se delega a los runners
+Linux porque el complemento de pruebas de Home Assistant requiere
+`fcntl`, que no está disponible en Windows.
+
+La primera ejecución ordinaria de `2e918eb` encontró dos incidencias.
+Las fixtures de pytest fallaron antes de las pruebas al instalar
+`habluetooth 10.0.1`, sin `recover_adapter`. El
+[job aprobado del 15/12](https://github.com/abel-smart-home/smart-led-manager/actions/runs/49659718082/job/152954690828)
+usó `9.0.0`, por lo que esa versión queda fijada sólo para el entorno
+de pruebas. Chromium reportó un desbordamiento en Prioridades durante
+la captura posterior a marcar la casilla con el teclado. Se conserva
+el foco, se limita el ancho del texto y se espera la disposición tras
+redimensionar. El recorrido local verifica el foco y el ancho en las
+cuatro combinaciones de tamaño y tema.
+[CI de rama inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/50915201651) ·
+[CI del PR inicial](https://github.com/abel-smart-home/smart-led-manager/actions/runs/50915213382).
+
+El artefacto `ha-core-panel-c26` añade las capturas de la casilla marcada
 y desmarcada en escritorio (1280 × 900) y móvil (390 × 844), temas
 claro y oscuro. Deben compararse con
 [Prioridades aprobada](design/reference/19-prioridades.png) y las
