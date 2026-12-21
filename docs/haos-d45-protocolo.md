@@ -2,6 +2,8 @@
 
 **Estado inicial** · Campaña autorizada y preparada. El periodo comienza con la confirmación de Abel y su fecha y hora local de inicio en America/Tijuana. Registra también el desfase UTC para conservar la duración exacta si cambia la hora local.
 
+**Seguimiento del propietario** · Inicio confirmado el 15/12/2026 a las 14:20 (America/Tijuana). El 21/12/2026 a las 13:33, tras 143 h 13 min, Abel informó uso activo aparentemente correcto y una limitación con el control manual y los modos solicitados por voz. El cierre integral sigue pendiente. La intervención D.4.5-R.1 tiene [cuatro comprobaciones físicas focalizadas](haos-d45-mr-checks.md); su resultado permitirá evaluar la necesidad de otra ventana de estabilidad.
+
 **Instalación de referencia** · Raspberry Pi 5 con HAOS 18.5 y Core 2026.12.2, ZHA, Sonoff Dongle MG24 Plus y GLEDOPTO GL-C-007P. Usa la exposición de Matter Hub y Alexa que ya funciona en esa instalación. Candidato `2a530a0814b6e6efb33f54078d75a0d322bd133c`, árbol `74b60b7a69a178c9c33e124276467a7ad965206f`, versión `0.1.0-alpha.3`. El componente instalado y su configuración de red se mantienen congelados durante la ventana. [Instalador e integridad aprobados](design/d441-usability/c-evidence/c3/integridad-instalador.json).
 
 ## Verificación inicial

@@ -328,6 +328,45 @@ async function runBrowser(trace) {
   await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=priorities]')"), "confirmed save of priorities");
   assert.equal((await ws("admin/get")).admin.preferences.tie_breaker, "lexical");
 
+  // MR-06: capture and exercise the new preference in the installed HA panel.
+  const releaseField = "[data-admin-boolean=release_detected_manual_on_mode]";
+  const releaseViews = [
+    ["desktop-light", "light", 1280, 900], ["desktop-dark", "dark", 1280, 900],
+    ["mobile-light", "light", 390, 844], ["mobile-dark", "dark", 390, 844],
+  ];
+  await openSettings("priorities");
+  assert.equal((await ws("admin/get")).admin.preferences.release_detected_manual_on_mode, false);
+  assert.ok(await run(`!pick('${releaseField}')`));
+  await run("change('[data-path=manual_policy]', 'respect', 'change')");
+  assert.ok(await run(`!!pick('${releaseField}') && !pick('${releaseField}').checked`));
+  async function captureManualModePreference(state) {
+    for (const [device, theme, width, height] of releaseViews) {
+      await send("Emulation.setDeviceMetricsOverride", {width,height,deviceScaleFactor:1,mobile:false});
+      await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-color-scheme",value:theme}]});
+      await run("document.fonts.ready.then(() => true)");
+      await run(`pick('${releaseField}').closest('label').scrollIntoView({block:'center'})`);
+      await checkNavigation("priorities");
+      await captureSetting(device, "mr-" + state);
+    }
+  }
+  await captureManualModePreference("unchecked");
+  await run(`pick('${releaseField}').focus()`);
+  for (const type of ["keyDown", "keyUp"]) {
+    await send("Input.dispatchKeyEvent", {type,key:" ",code:"Space",windowsVirtualKeyCode:32});
+  }
+  assert.ok(await run(`pick('${releaseField}').checked`));
+  await captureManualModePreference("checked");
+  await run("click('[data-home=top]'); click('[data-exit-continue]')");
+  assert.ok(await run(`pick('${releaseField}').checked`));
+  await run("click('[data-save]')");
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=priorities]')"), "confirmed manual-mode release preference");
+  assert.equal((await ws("admin/get")).admin.preferences.release_detected_manual_on_mode, true);
+  await openSettings("priorities");
+  assert.ok(await run(`pick('${releaseField}').checked`));
+  await run(`click('${releaseField}'); change('[data-path=manual_policy]', 'service_only', 'change'); click('[data-save]')`);
+  await waitFor(() => run("!!pick('.notice') && !!pick('[data-settings-view=priorities]')"), "restore lab manual preferences");
+  assert.equal((await ws("admin/get")).admin.preferences.release_detected_manual_on_mode, false);
+
   await run("click('[data-settings-view=general]')");
   await waitFor(() => run("!!pick('[data-save]:enabled')"), "the general settings");
   assert.ok(await run("pick('[data-admin-boolean=show_sidebar]').checked"));

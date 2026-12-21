@@ -11,10 +11,12 @@ from typing import Any
 from ..const import (
     CONF_MANUAL_POLICY,
     CONF_MIN_COMMAND_INTERVAL,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
     CONF_SHOW_SIDEBAR,
     CONF_TIE_BREAKER,
     DEFAULT_MANUAL_POLICY,
     DEFAULT_MIN_COMMAND_INTERVAL,
+    DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
     DEFAULT_SHOW_SIDEBAR,
     DEFAULT_TIE_BREAKER,
 )
@@ -24,6 +26,7 @@ ENGINE_DEFAULTS = {
     CONF_TIE_BREAKER: DEFAULT_TIE_BREAKER,
     CONF_MANUAL_POLICY: DEFAULT_MANUAL_POLICY,
     CONF_MIN_COMMAND_INTERVAL: DEFAULT_MIN_COMMAND_INTERVAL,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE: DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
 }
 PREFERENCE_DEFAULTS = {CONF_SHOW_SIDEBAR: DEFAULT_SHOW_SIDEBAR, **ENGINE_DEFAULTS}
 CONF_RECOVERY = "recovery"
@@ -107,6 +110,12 @@ def validate_preferences(kind: str, values: Mapping[str, Any]) -> dict[str, Any]
     manual = values.get(CONF_MANUAL_POLICY)
     if tie not in tuple(TieBreaker) or manual not in MANUAL_POLICIES:
         raise PreferenceError("invalid_engine_preference")
+    release_on_mode = {}
+    if CONF_RELEASE_DETECTED_MANUAL_ON_MODE in values:
+        release = values[CONF_RELEASE_DETECTED_MANUAL_ON_MODE]
+        if type(release) is not bool:
+            raise PreferenceError("invalid_engine_preference")
+        release_on_mode[CONF_RELEASE_DETECTED_MANUAL_ON_MODE] = release
     interval = values.get(CONF_MIN_COMMAND_INTERVAL)
     if (
         type(interval) not in (int, float)
@@ -120,6 +129,7 @@ def validate_preferences(kind: str, values: Mapping[str, Any]) -> dict[str, Any]
         CONF_TIE_BREAKER: tie,
         CONF_MANUAL_POLICY: manual,
         CONF_MIN_COMMAND_INTERVAL: round(interval, 2),
+        **release_on_mode,
     }
 
 

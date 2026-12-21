@@ -21,6 +21,8 @@ export const SETTINGS_TEXT = {
     manualGroup: "Control manual", manualLabel: "¿Qué ocurre cuando alguien cambia una luz manualmente?",
     manualChoices: { service_only: "Solo mediante una acción manual explícita", respect: "Respetar cambios manuales detectados", temporary: "Respetar cambios detectados durante 15 minutos" },
     manualExplain: { service_only: "Los cambios directos de una luz no crean una solicitud manual. Usa la acción de control manual explícito.", respect: "Un cambio detectado puede crear una solicitud manual persistente.", temporary: "Un cambio detectado puede crear una solicitud manual con vencimiento de 15 minutos." },
+    releaseDetectedManualOnMode: "Liberar control manual detectado al activar un modo",
+    releaseDetectedManualOnModeHelp: "Cuando se active un modo de iluminación, Smart LED Manager retirará el control manual detectado de las luces incluidas en ese modo.",
     detectionLimit: "La detección depende del cambio de estado y del contexto que publique Home Assistant. La atribución puede variar por dispositivo o integración.",
     network: "Protección de la red (avanzado)", interval: "Intervalo mínimo entre órdenes por luz (segundos)",
     intervalHelp: "Valor inicial 0,75 s. Afecta a la frecuencia de los efectos y al tiempo de respuesta.",
@@ -93,6 +95,8 @@ export const SETTINGS_TEXT = {
     manualGroup: "Manual control", manualLabel: "What happens when someone changes a light manually?",
     manualChoices: { service_only: "Only through an explicit manual action", respect: "Respect detected manual changes", temporary: "Respect detected changes for 15 minutes" },
     manualExplain: { service_only: "Direct light changes do not create a manual request. Use the explicit manual control action.", respect: "A detected change can create a persistent manual request.", temporary: "A detected change can create a manual request that expires after 15 minutes." },
+    releaseDetectedManualOnMode: "Release detected manual control when activating a mode",
+    releaseDetectedManualOnModeHelp: "When a lighting mode is activated, Smart LED Manager will release detected manual control for the lights included in that mode.",
     detectionLimit: "Detection relies on state changes and context reported by Home Assistant. Attribution can vary by device or integration.",
     network: "Network protection (advanced)", interval: "Minimum interval between commands per light (seconds)",
     intervalHelp: "Initial value 0.75 s. It affects effect frequency and response time.",
@@ -176,7 +180,12 @@ function preferenceForm({ view, t, draft, status, version, ready, canSave, savin
       <p class="slm-settings-note">${t.tieExample[draft.tie_breaker] ?? t.noData}</p></section>
     <section class="slm-settings-section"><h2>${t.manualGroup}</h2>
       ${selectField(t.manualLabel, "manual_policy", optionRows(t.manualChoices), draft.manual_policy)}
-      <p>${t.manualExplain[draft.manual_policy] ?? t.noData}</p><p class="slm-settings-hint">${t.detectionLimit}</p></section>
+      <p>${t.manualExplain[draft.manual_policy] ?? t.noData}</p>
+      ${draft.manual_policy === "respect" ? `
+        <label class="slm-check"><input type="checkbox" data-admin-boolean="release_detected_manual_on_mode"
+          aria-describedby="slm-release-detected-manual-help" ${draft.release_detected_manual_on_mode ? "checked" : ""}>${t.releaseDetectedManualOnMode}</label>
+        <p id="slm-release-detected-manual-help" class="slm-settings-hint">${t.releaseDetectedManualOnModeHelp}</p>` : ""}
+      <p class="slm-settings-hint">${t.detectionLimit}</p></section>
     <details class="slm-picker" data-admin-expanded="network" ${networkOpen ? "open" : ""}>
       <summary>${t.network}</summary>
       ${numberField(t.interval, "min_command_interval", draft.min_command_interval, 'min="0.1" max="10" step="0.05" required')}

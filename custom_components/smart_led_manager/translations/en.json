@@ -52,7 +52,11 @@
         "data": {
           "tie_breaker": "Equal-priority tie-breaker",
           "min_command_interval": "Minimum interval per light",
-          "manual_policy": "Direct manual-control policy"
+          "manual_policy": "Direct manual-control policy",
+          "release_detected_manual_on_mode": "Release detected manual control when activating a mode"
+        },
+        "data_description": {
+          "release_detected_manual_on_mode": "When a lighting mode is activated, Smart LED Manager will release detected manual control for the lights included in that mode. Applies when respecting detected manual changes."
         }
       },
       "advanced": {
@@ -60,7 +64,11 @@
         "data": {
           "tie_breaker": "Equal-priority tie-breaker",
           "min_command_interval": "Minimum interval per light",
-          "manual_policy": "Direct manual-control policy"
+          "manual_policy": "Direct manual-control policy",
+          "release_detected_manual_on_mode": "Release detected manual control when activating a mode"
+        },
+        "data_description": {
+          "release_detected_manual_on_mode": "When a lighting mode is activated, Smart LED Manager will release detected manual control for the lights included in that mode. Applies when respecting detected manual changes."
         },
         "sections": {
           "recovery": {

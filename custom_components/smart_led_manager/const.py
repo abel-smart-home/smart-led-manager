@@ -19,11 +19,13 @@ CONF_SHOW_SIDEBAR: Final = "show_sidebar"
 CONF_TIE_BREAKER: Final = "tie_breaker"
 CONF_MIN_COMMAND_INTERVAL: Final = "min_command_interval"
 CONF_MANUAL_POLICY: Final = "manual_policy"
+CONF_RELEASE_DETECTED_MANUAL_ON_MODE: Final = "release_detected_manual_on_mode"
 
 DEFAULT_PRIORITY: Final = 50
 DEFAULT_MIN_COMMAND_INTERVAL: Final = 0.75
 DEFAULT_TIE_BREAKER: Final = "newest"
 DEFAULT_MANUAL_POLICY: Final = "service_only"
+DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE: Final = False
 DEFAULT_SHOW_SIDEBAR: Final = True
 
 RULE_TYPE_STATE: Final = "state"

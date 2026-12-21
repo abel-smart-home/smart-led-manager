@@ -81,6 +81,15 @@ o recarga temporal no elimina registros.
   explícita. `respect` y `temporary` habilitan atribución conservadora basada
   en contexto; esta detección es experimental en la alfa y debe probarse con
   cada integración de luz.
+- Con `respect`, **Liberar control manual detectado al activar un modo**
+  permite que una activación explícita retire las solicitudes detectadas
+  de las luces autorizadas de ese modo. La opción comienza desactivada
+  también en instalaciones existentes. Una orden para el mismo modo
+  tiene el mismo efecto si Core la recibe, incluso si su interruptor ya
+  está encendido. Se conservan el control manual explícito, las reglas y
+  los avisos, así como la posibilidad de detectar cambios manuales
+  posteriores. Editar, simular, desactivar y restaurar modos durante una
+  recarga o un reinicio conserva los controles manuales vigentes.
 
 ## Regla de estado
 

@@ -110,6 +110,9 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         coordinator._started = True
         coordinator._manual_activated = {}
         coordinator._manual_tasks = set()
+        coordinator._manual_mode_epochs = {}
+        coordinator.manual_policy = "service_only"
+        coordinator.release_detected_manual_on_mode = False
         coordinator._persisted_request_ids = set()
         coordinator._persistence_pending = False
         coordinator._recovery_tasks = {}

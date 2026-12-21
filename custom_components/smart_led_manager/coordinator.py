@@ -27,11 +27,13 @@ from .const import (
     CONF_MANUAL_POLICY,
     CONF_MIN_COMMAND_INTERVAL,
     CONF_MODES,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
     CONF_RULES,
     CONF_TIE_BREAKER,
     CONF_ZONES,
     DEFAULT_MANUAL_POLICY,
     DEFAULT_MIN_COMMAND_INTERVAL,
+    DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
     DEFAULT_TIE_BREAKER,
     DOMAIN,
     EVENT_MODE_CHANGED,
@@ -164,6 +166,13 @@ class SmartLEDCoordinator:
             reconcile_timed=self._async_reconcile_timed_targets,
         )
         self.manual_policy = str(options.get(CONF_MANUAL_POLICY, DEFAULT_MANUAL_POLICY))
+        self.release_detected_manual_on_mode = (
+            options.get(
+                CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
+                DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
+            )
+            is True
+        )
         self.history: deque[dict[str, Any]] = deque(maxlen=MAX_ACTIVITY_ITEMS)
         self.last_error: str | None = catalog_error
         self._diagnostic_issue = {"kind": "invalid_catalog"} if catalog_error else None
@@ -174,6 +183,7 @@ class SmartLEDCoordinator:
         self._unsub_lights: Callable[[], None] | None = None
         self._manual_activated: dict[str, Any] = {}
         self._manual_tasks: set[asyncio.Task[None]] = set()
+        self._manual_mode_epochs: dict[str, int] = {}
         self._manual_runtime = uuid4().hex
         self._manual_revisions: dict[str, str] = {}
         self._manual_release_pending: set[str] = set()
@@ -432,13 +442,54 @@ class SmartLEDCoordinator:
         async with self._mutation_lock:
             if not self._started:
                 raise ModeValidationError("mode_entry_not_ready")
-            mutation = await self.modes.async_set_zone_mode(zone_id, mode_id)
+            retired: dict[str, str] = {}
+            if (
+                mode_id is not None
+                and self.manual_policy == "respect"
+                and self.release_detected_manual_on_mode
+            ):
+                mode = self.modes.mode(mode_id)
+                if mode.zone_id != zone_id:
+                    raise ModeValidationError("mode_not_in_zone")
+                targets = self.targets.resolve(mode.targets)
+                retired = {
+                    target: request.request_id
+                    for request in await self.engine.async_requests()
+                    for target in request.targets.intersection(targets)
+                    if request.request_id == f"manual:detected:{target}"
+                    and request.targets == {target}
+                    and request.module == MODULE_MANUAL
+                    and request.source == "physical_state_change"
+                }
+                # A state event already queued before this activation must not
+                # recreate an earlier manual intent after the mutation lock opens.
+                for target in targets:
+                    self._manual_mode_epochs[target] = (
+                        self._manual_mode_epochs.get(target, 0) + 1
+                    )
+            mutation = await self.modes.async_set_zone_mode(
+                zone_id, mode_id, retire_request_ids=frozenset(retired.values())
+            )
             if not mutation.changed:
                 if self._persistence_pending:
-                    await self._async_after_mutation(save=True)
+                    await self._async_after_mutation(
+                        save=True, confirm=bool(self._manual_release_pending)
+                    )
                 return
-            await self._async_apply_changes(mutation.changes)
-            await self._async_after_mutation(save=True)
+            if retired:
+                for target in retired:
+                    self._manual_activated.pop(target, None)
+                    self._manual_revisions[target] = uuid4().hex
+                self._manual_release_pending.update(retired)
+                self._persistence_pending = True
+            if retired:
+                try:
+                    await self._async_apply_changes(mutation.changes)
+                finally:
+                    await self._async_after_mutation(save=True, confirm=True)
+            else:
+                await self._async_apply_changes(mutation.changes)
+                await self._async_after_mutation(save=True)
             self.hass.bus.async_fire(EVENT_MODE_CHANGED, {})
 
     async def async_clear_notifications(
@@ -658,6 +709,7 @@ class SmartLEDCoordinator:
             "tie_breaker": policy.value,
             "minimum_command_interval": self.controller.minimum_interval,
             "manual_policy": self.manual_policy,
+            CONF_RELEASE_DETECTED_MANUAL_ON_MODE: self.release_detected_manual_on_mode,
             "request_count": len(requests),
             "requests": [request.to_dict() for request in requests],
             "request_decisions": decisions,
@@ -1127,7 +1179,9 @@ class SmartLEDCoordinator:
             self._schedule_recovery(target, "reassert")
             return
         task = self.hass.async_create_task(
-            self._async_detect_manual(target, new_state),
+            self._async_detect_manual(
+                target, new_state, mode_epoch=self._manual_mode_epochs.get(target, 0)
+            ),
             f"smart_led_manager_manual_{target}",
         )
         self._manual_tasks.add(task)
@@ -1334,9 +1388,14 @@ class SmartLEDCoordinator:
                 exc_info=error,
             )
 
-    async def _async_detect_manual(self, target: str, state) -> None:
+    async def _async_detect_manual(
+        self, target: str, state, *, mode_epoch: int | None = None
+    ) -> None:
         async with self._mutation_lock:
-            if not self._started:
+            if not self._started or (
+                mode_epoch is not None
+                and mode_epoch != self._manual_mode_epochs.get(target, 0)
+            ):
                 return
             now = utc_now()
             activated = self._manual_activated.setdefault(target, now)

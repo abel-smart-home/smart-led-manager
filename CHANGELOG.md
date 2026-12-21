@@ -7,6 +7,19 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 
 ## [0.1.0-alpha.3] — Sin publicar
 
+### Liberación manual al activar un modo — D.4.5-R.1
+
+- Nueva preferencia opcional en **Configuración → Prioridades**, bajo la
+  política de respetar cambios manuales detectados. Desactivada por
+  defecto. Una activación explícita, incluso del mismo modo, puede
+  retirar las solicitudes manuales detectadas de sus luces autorizadas
+  y aplicar únicamente el ganador final de cada luz. Se conservan las
+  solicitudes manuales explícitas, las reglas y los avisos.
+- El 21 de diciembre de 2026, tras 143 h 13 min de uso, Abel informó
+  funcionamiento aparentemente correcto y la limitación de usabilidad
+  que motivó esta intervención. D.4.5 sigue pendiente de cierre.
+  [Registro y cuatro comprobaciones focalizadas](docs/haos-d45-mr-checks.md).
+
 ### Cierre de D.4.4.1 y preparación de estabilidad
 
 - Abel aprobó 10/10 comprobaciones R.2/C.3 sobre `2a530a0`, cerró

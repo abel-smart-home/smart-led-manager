@@ -1720,6 +1720,23 @@ El alcance de red conserva la limitación de observación sin medición
 de paquetes Zigbee. D.4.3 sigue aplazada.
 [Aprobación de Abel](design/d441-usability/c-evidence/c3/aprobacion-propietario.md).
 
-D.4.5 está autorizada con el candidato congelado. El inicio se registrará
-cuando Abel confirme la fecha y hora efectiva en America/Tijuana.
+D.4.5 está autorizada con el candidato congelado.
 [Protocolo de 72 horas](haos-d45-protocolo.md) · [Plantilla](haos-d45-resultados-plantilla.md).
+
+### Observación y corrección focalizada de D.4.5
+
+Inicio confirmado el 15 de diciembre de 2026 a las 14:20 (America/Tijuana).
+El 21 de diciembre de 2026 a las 13:33, tras 143 h 13 min, Abel informó
+uso activo aparentemente correcto de la integración y una limitación de
+usabilidad: bajo la política `respect`, un cambio manual detectado
+con prioridad 60 seguía imponiéndose tras solicitar un modo de menor
+prioridad por Alexa. La duración comunicada no acredita el conjunto de
+criterios de D.4.5. El candidato de ese recorrido sigue siendo
+`2a530a0814b6e6efb33f54078d75a0d322bd133c`.
+
+D.4.5-R.1 implementa una preferencia voluntaria para liberar el
+control manual detectado de las luces del modo solicitado. La nueva
+validación física consta de cuatro comprobaciones pendientes; se
+evaluará después la necesidad de una ventana adicional. D.4.3 permanece
+aplazada, D42-11 parcial y F4-06 no reproducida.
+[Guía y matriz MR](haos-d45-mr-checks.md).

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { renderSettings, SETTINGS_TEXT } from "../../custom_components/smart_led_manager/frontend/settings-views.mjs";
 
 import {
   cssGradient,
@@ -21,6 +22,26 @@ const points = [
   { value: 24, rgb: [0, 255, 0] },
   { value: 36, rgb: [255, 0, 0] },
 ];
+
+test("manual release preference is shown only with the respect policy", () => {
+  const field = 'data-admin-boolean="release_detected_manual_on_mode"';
+  const draft = {
+    tie_breaker: "newest", min_command_interval: 0.75,
+    manual_policy: "respect", release_detected_manual_on_mode: false,
+  };
+  for (const t of Object.values(SETTINGS_TEXT)) {
+    const render = (changes) => renderSettings({
+      view: "priorities", t, draft: { ...draft, ...changes }, ready: true, canSave: true,
+    });
+    assert.ok(render({}).includes(t.releaseDetectedManualOnMode));
+    assert.ok(render({}).includes(t.releaseDetectedManualOnModeHelp));
+    assert.doesNotMatch(render({}), new RegExp(field + '[^>]*checked'));
+    assert.match(render({ release_detected_manual_on_mode: true }), new RegExp(field + '[^>]*checked'));
+    for (const manual_policy of ["temporary", "service_only"]) {
+      assert.ok(!render({manual_policy, release_detected_manual_on_mode: true}).includes(field));
+    }
+  }
+});
 
 test("point creation, edit, deletion and sorting are deterministic", () => {
   assert.deepEqual(nextPoint(points), { value: 48, rgb: [255, 0, 0] });

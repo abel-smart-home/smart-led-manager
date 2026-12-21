@@ -21,12 +21,14 @@ from .const import (
     CONF_MANUAL_POLICY,
     CONF_MIN_COMMAND_INTERVAL,
     CONF_MODES,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
     CONF_RULES,
     CONF_SHOW_SIDEBAR,
     CONF_TIE_BREAKER,
     CONF_ZONES,
     DEFAULT_MANUAL_POLICY,
     DEFAULT_MIN_COMMAND_INTERVAL,
+    DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
     DEFAULT_TIE_BREAKER,
     DOMAIN,
     NAME,
@@ -302,6 +304,7 @@ class SmartLEDManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_TIE_BREAKER: DEFAULT_TIE_BREAKER,
                         CONF_MIN_COMMAND_INTERVAL: DEFAULT_MIN_COMMAND_INTERVAL,
                         CONF_MANUAL_POLICY: DEFAULT_MANUAL_POLICY,
+                        CONF_RELEASE_DETECTED_MANUAL_ON_MODE: DEFAULT_RELEASE_DETECTED_MANUAL_ON_MODE,
                     },
                 )
 
@@ -516,6 +519,10 @@ class SmartLEDManagerOptionsFlow(OptionsFlow):
                             translation_key="manual_policy",
                         )
                     ),
+                    probatio.Optional(
+                        CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
+                        default=options[CONF_RELEASE_DETECTED_MANUAL_ON_MODE],
+                    ): selector.BooleanSelector(),
                     **(
                         {probatio.Optional(CONF_RECOVERY): _recovery_section(recovery)}
                         if step_id == "advanced"

@@ -372,8 +372,11 @@ parciales en sus entornos, con recorrido físico y aprobación
 integral pendientes. [Evidencias de C](design/d441-usability/c-evidence/README.md).
 [Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
 [Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
-Las 72 horas de D.4.5 quedan después de aprobar el candidato actualizado
-y autorizar el recorrido. La consolidación final queda pendiente.
+D.4.5 comenzó el 15/12/2026 a las 14:20 (America/Tijuana). El seguimiento
+del 21/12 a las 13:33, con 143 h 13 min de uso, registró una limitación de
+usabilidad que motivó D.4.5-R.1. Sus cuatro pruebas físicas y el cierre
+integral de D.4.5 siguen pendientes. La consolidación final queda pendiente.
+[Registro y validación focalizada](haos-d45-mr-checks.md).
 [Diseño D.4.4.1](design/d441-usability/README.md) ·
 [Cierre y contrato técnico D.4.4.1-A](design/d441-usability/research/closure.md) ·
 [Seguimiento CI](design/d44-evidence/README.md#seguimiento-de-browser_update-de-la-consolidación-d44).

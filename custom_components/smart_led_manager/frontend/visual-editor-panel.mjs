@@ -1197,7 +1197,8 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     const draft = this._draft;
     if (this._adminDraft === "general") return typeof draft.show_sidebar === "boolean";
     if (this._adminDraft === "priorities") return validInterval(draft.min_command_interval) &&
-      Object.hasOwn(this._t.tieChoices, draft.tie_breaker) && Object.hasOwn(this._t.manualChoices, draft.manual_policy);
+      Object.hasOwn(this._t.tieChoices, draft.tie_breaker) && Object.hasOwn(this._t.manualChoices, draft.manual_policy) &&
+      typeof draft.release_detected_manual_on_mode === "boolean";
     if (this._adminDraft === "recovery") return this._dirty() && validRecovery(draft);
     if (this._adminDraft === "lights") return draft.targets.length > 0;
     if (this._adminDraft === "zone") return Boolean(draft.name.trim() && draft.targets.length);

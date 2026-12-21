@@ -52,7 +52,11 @@
         "data": {
           "tie_breaker": "Desempate de igual prioridad",
           "min_command_interval": "Intervalo mínimo por luz",
-          "manual_policy": "Política de control manual directo"
+          "manual_policy": "Política de control manual directo",
+          "release_detected_manual_on_mode": "Liberar control manual detectado al activar un modo"
+        },
+        "data_description": {
+          "release_detected_manual_on_mode": "Cuando se active un modo de iluminación, Smart LED Manager retirará el control manual detectado de las luces incluidas en ese modo. Se aplica con la política Respetar cambios manuales detectados."
         }
       },
       "advanced": {
@@ -60,7 +64,11 @@
         "data": {
           "tie_breaker": "Desempate de igual prioridad",
           "min_command_interval": "Intervalo mínimo por luz",
-          "manual_policy": "Política de control manual directo"
+          "manual_policy": "Política de control manual directo",
+          "release_detected_manual_on_mode": "Liberar control manual detectado al activar un modo"
+        },
+        "data_description": {
+          "release_detected_manual_on_mode": "Cuando se active un modo de iluminación, Smart LED Manager retirará el control manual detectado de las luces incluidas en ese modo. Se aplica con la política Respetar cambios manuales detectados."
         },
         "sections": {
           "recovery": {

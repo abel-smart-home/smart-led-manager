@@ -175,6 +175,43 @@ async def test_masked_release_keeps_notice_deadline_and_follows_current_intent(r
     runtime.controller.async_apply.assert_not_awaited()
 
 
+async def test_mode_release_repairs_an_unconfirmed_write_without_resending(runtime):
+    runtime.manual_policy = "respect"
+    runtime.release_detected_manual_on_mode = True
+    await runtime.async_activate_mode("off")
+    await runtime._async_detect_manual(A, runtime.hass.states.get(A))
+    assert (await runtime.engine.async_winner(A)).request_id == DETECTED
+    before = await runtime.storage.async_load()
+    runtime.controller.async_apply.reset_mock()
+    with patch.object(
+        AtomicWriter, "commit", side_effect=OSError("injected Store failure")
+    ):
+        with pytest.raises(StorageWriteError):
+            await runtime.async_activate_mode("off")
+        assert await runtime.storage.async_load() == before
+        assert runtime.persistence_pending
+        assert (await runtime.engine.async_winner(A)).request_id == MODE
+    runtime.controller.async_apply.assert_awaited_once()
+    await runtime.async_activate_mode("off")
+    runtime.controller.async_apply.assert_awaited_once()
+    assert not runtime.persistence_pending
+    assert {item["request_id"] for item in await runtime.storage.async_load()} == {MODE}
+
+
+async def test_mode_release_ignores_pre_activation_queued_manual_event(runtime):
+    runtime.manual_policy = "respect"
+    runtime.release_detected_manual_on_mode = True
+    epoch = runtime._manual_mode_epochs.get(A, 0)
+    state = runtime.hass.states.get(A)
+    await runtime.async_activate_mode("off")
+    await runtime._async_detect_manual(A, state, mode_epoch=epoch)
+    assert (await runtime.engine.async_winner(A)).request_id == MODE
+    await runtime._async_detect_manual(
+        A, state, mode_epoch=runtime._manual_mode_epochs[A]
+    )
+    assert (await runtime.engine.async_winner(A)).request_id == DETECTED
+
+
 @pytest.mark.parametrize("ids", [(EXPLICIT,), (DETECTED,), (EXPLICIT, DETECTED)])
 async def test_unconfirmed_store_and_deliberate_repair_after_ids_leave_ram(
     runtime, ids

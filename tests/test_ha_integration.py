@@ -48,6 +48,7 @@ from custom_components.smart_led_manager.const import (
     CONF_MANUAL_POLICY,
     CONF_MIN_COMMAND_INTERVAL,
     CONF_MODES,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
     CONF_RULES,
     CONF_SHOW_SIDEBAR,
     CONF_TIE_BREAKER,
@@ -113,6 +114,7 @@ async def test_config_flow_creates_allowlisted_entry(hass) -> None:
     assert result["options"][CONF_MODES] == []
     assert result["options"][CONF_TIE_BREAKER] == "newest"
     assert result["options"][CONF_MANUAL_POLICY] == "service_only"
+    assert result["options"][CONF_RELEASE_DETECTED_MANUAL_ON_MODE] is False
     assert result["options"][CONF_MIN_COMMAND_INTERVAL] > 0
 
 
@@ -1437,6 +1439,7 @@ async def test_panel_and_native_preferences_share_revision_and_live_ranking(
         CONF_TIE_BREAKER: "oldest",
         CONF_MANUAL_POLICY: "respect",
         CONF_MIN_COMMAND_INTERVAL: 0.45,
+        CONF_RELEASE_DETECTED_MANUAL_ON_MODE: False,
     }
     assert panels[PANEL_PATH].sidebar_title is None
     now = utc_now() - timedelta(seconds=10)
@@ -1492,16 +1495,25 @@ async def test_panel_and_native_preferences_share_revision_and_live_ranking(
         CONF_TIE_BREAKER: "newest",
         CONF_MANUAL_POLICY: "temporary",
         CONF_MIN_COMMAND_INTERVAL: 1.05,
+        CONF_RELEASE_DETECTED_MANUAL_ON_MODE: True,
     }
     invalid = await save(
         "priorities", {**desired, CONF_MIN_COMMAND_INTERVAL: 1.04}, initial["revision"]
     )
     assert invalid["error"]["code"] == "invalid_command_interval"
+    invalid_release = await save(
+        "priorities",
+        {**desired, CONF_RELEASE_DETECTED_MANUAL_ON_MODE: "true"},
+        initial["revision"],
+    )
+    assert invalid_release["error"]["code"] == "invalid_engine_preference"
     changed = await save("priorities", {**desired, CONF_RULES: []}, initial["revision"])
     assert changed["success"], changed
     await hass.async_block_till_done()
     assert entry.runtime_data.options_revision == changed["result"]["revision"]
     assert entry.options[CONF_RULES] == rules
+    assert entry.options[CONF_RELEASE_DETECTED_MANUAL_ON_MODE] is True
+    assert entry.runtime_data.release_detected_manual_on_mode is True
     assert not entry.options[CONF_SHOW_SIDEBAR]
     assert (await read("admin/diagnostics"))["runtime"]["winners"][
         "light.strip"
@@ -1522,12 +1534,20 @@ async def test_panel_and_native_preferences_share_revision_and_live_ranking(
     )
     assert invalid_native["errors"]["base"] == "invalid_command_interval"
     saved_native = await hass.config_entries.options.async_configure(
-        native_flow["flow_id"], {**desired, CONF_TIE_BREAKER: "lexical"}
+        native_flow["flow_id"],
+        {
+            **desired,
+            CONF_TIE_BREAKER: "lexical",
+            CONF_RELEASE_DETECTED_MANUAL_ON_MODE: False,
+        },
     )
     assert saved_native["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     current = await read("admin/get")
     assert current["admin"]["preferences"][CONF_TIE_BREAKER] == "lexical"
+    assert (
+        current["admin"]["preferences"][CONF_RELEASE_DETECTED_MANUAL_ON_MODE] is False
+    )
     assert (await read("admin/diagnostics"))["runtime"]["winners"][
         "light.strip"
     ] == "a-middle"
@@ -1542,6 +1562,290 @@ async def test_panel_and_native_preferences_share_revision_and_live_ranking(
     assert entry.options[CONF_TIE_BREAKER] == "lexical"
     assert entry.options[CONF_RULES] == rules
     await client.close()
+
+
+@pytest.fixture
+async def manual_mode_setup(hass):
+    """Create a real entry with one partly overlapping zone and a separate zone."""
+    a, b, c = "light.strip", "light.side", "light.desk"
+    attributes = {
+        ATTR_SUPPORTED_COLOR_MODES: ["rgb"],
+        "color_mode": "rgb",
+        ATTR_BRIGHTNESS: 180,
+    }
+    for target in (a, b, c):
+        hass.states.async_set(
+            target, STATE_ON, {**attributes, "rgb_color": [0, 255, 0]}
+        )
+    commands = []
+
+    async def apply(call):
+        target = call.data["entity_id"]
+        commands.append((target, tuple(call.data["rgb_color"])))
+        hass.states.async_set(
+            target,
+            STATE_ON,
+            {
+                **attributes,
+                "rgb_color": call.data["rgb_color"],
+                ATTR_BRIGHTNESS: call.data.get(ATTR_BRIGHTNESS, 180),
+            },
+            context=call.context,
+        )
+
+    hass.services.async_register("light", SERVICE_TURN_ON, apply)
+
+    async def setup(policy, enabled):
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_LIGHTS: [a, b, c]},
+            options={
+                CONF_MANUAL_POLICY: policy,
+                CONF_MIN_COMMAND_INTERVAL: 0.1,
+                CONF_ZONES: [
+                    {"zone_id": "room", "name": "Room", "targets": [a, b]},
+                    {"zone_id": "office", "name": "Office", "targets": [c]},
+                ],
+                CONF_MODES: [
+                    {
+                        "mode_id": "base",
+                        "zone_id": "room",
+                        "name": "Base",
+                        "targets": [a, b],
+                        "rgb_color": [0, 0, 255],
+                        "priority": 40,
+                    },
+                    {
+                        "mode_id": "reading",
+                        "zone_id": "room",
+                        "name": "Reading",
+                        "targets": [a],
+                        "rgb_color": [255, 0, 0],
+                        "priority": 45,
+                        "expose_switch": True,
+                    },
+                ],
+                **(
+                    {CONF_RELEASE_DETECTED_MANUAL_ON_MODE: enabled}
+                    if enabled is not None
+                    else {}
+                ),
+            },
+            minor_version=2,
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        return entry
+
+    async def detect(*targets, color=(170, 40, 210)):
+        for target in targets:
+            hass.states.async_set(target, STATE_ON, {**attributes, "rgb_color": color})
+        await hass.async_block_till_done()
+
+    return setup, detect, commands, a, b, c
+
+
+@pytest.mark.parametrize(
+    ("route", "same_mode", "policy", "enabled"),
+    [
+        ("action", False, "respect", None),
+        ("switch", True, "respect", False),
+        ("action", False, "temporary", True),
+        ("panel", False, "respect", True),
+        ("selector", True, "respect", True),
+        ("switch", True, "respect", True),
+        ("action", False, "respect", True),
+        ("zone_action", True, "respect", True),
+        ("script", True, "respect", True),
+    ],
+)
+async def test_mode_activation_releases_only_detected_manual_in_its_targets(
+    hass, hass_ws_client, manual_mode_setup, route, same_mode, policy, enabled
+):
+    setup, detect, commands, a, b, c = manual_mode_setup
+    entry = await setup(policy, enabled)
+    runtime = entry.runtime_data
+    await runtime.async_activate_mode("reading" if same_mode else "base")
+    await detect(a, b, c)
+    detected = f"manual:detected:{a}"
+    assert (await runtime.engine.async_winner(a)).request_id == detected
+    originals = {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    }
+    assert originals[detected].priority == 60
+    commands.clear()
+
+    registry = er.async_get(hass)
+    switch = registry.async_get_entity_id(
+        "switch", DOMAIN, mode_switch_unique_id(entry.entry_id, "reading")
+    )
+    select = registry.async_get_entity_id(
+        "select", DOMAIN, zone_select_unique_id(entry.entry_id, "room")
+    )
+    if same_mode and route == "switch":
+        # A native turn_on must reach the entity even when its state is already on.
+        assert hass.states.get(switch).state == STATE_ON
+
+    async def activate():
+        if route == "panel":
+            client = await hass_ws_client()
+            await client.send_json(
+                {
+                    "id": 1,
+                    "type": f"{DOMAIN}/admin/mode",
+                    "entry_id": entry.entry_id,
+                    "revision": options_revision(entry.options),
+                    "mode_id": "reading",
+                    "active": True,
+                }
+            )
+            response = await client.receive_json()
+            await client.close()
+            assert response["success"], response
+        else:
+            service_domain, service, data = {
+                "selector": (
+                    "select",
+                    "select_option",
+                    {"entity_id": select, "option": "Reading"},
+                ),
+                "switch": ("switch", "turn_on", {"entity_id": switch}),
+                "action": (DOMAIN, "activate_mode", {"mode_id": "reading"}),
+                "zone_action": (
+                    DOMAIN,
+                    "set_zone_mode",
+                    {"zone_id": "room", "mode_id": "reading"},
+                ),
+                "script": ("script", "manual_mode", {}),
+            }[route]
+            await hass.services.async_call(service_domain, service, data, blocking=True)
+        await hass.async_block_till_done()
+
+    if route == "script":
+        assert await async_setup_component(
+            hass,
+            "script",
+            {
+                "script": {
+                    "manual_mode": {
+                        "sequence": [
+                            {
+                                "action": f"{DOMAIN}.activate_mode",
+                                "data": {"mode_id": "reading"},
+                            }
+                        ]
+                    }
+                }
+            },
+        )
+    await activate()
+    effective = bool(enabled and policy == "respect")
+    mode_id = runtime.modes.request_id("reading")
+    assert runtime.modes.is_selected("reading")
+    assert (await runtime.engine.async_winner(a)).request_id == (
+        mode_id if effective else detected
+    )
+    saved = {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    }
+    assert (detected not in saved) == effective
+    for target in (b, c):
+        request_id = f"manual:detected:{target}"
+        assert saved[request_id] == originals[request_id]
+    assert commands == ([(a, (255, 0, 0))] if effective else [])
+    if effective and same_mode:
+        assert saved[mode_id] == originals[mode_id]
+    commands.clear()
+    await activate()
+    assert not commands
+    assert {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    } == saved
+
+    if route == "switch" and effective:
+        assert detected not in {
+            item["request_id"] for item in await runtime.storage.async_load()
+        }
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        runtime = entry.runtime_data
+        assert runtime.release_detected_manual_on_mode is True
+        assert (await runtime.engine.async_winner(a)).request_id == mode_id
+        await detect(a, color=(100, 180, 30))
+        assert (await runtime.engine.async_winner(a)).request_id == detected
+        # A new, legitimate override survives an ordinary reload; mode restore
+        # is not an explicit activation.
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert (await entry.runtime_data.engine.async_winner(a)).request_id == detected
+
+
+async def test_mode_manual_release_keeps_explicit_rule_and_notice_intents(
+    hass, manual_mode_setup
+):
+    setup, detect, commands, a, b, c = manual_mode_setup
+    entry = await setup("respect", True)
+    runtime = entry.runtime_data
+    await runtime.async_activate_mode("base")
+    await detect(a, b, c)
+    await runtime.async_set_manual_override(
+        frozenset({a}),
+        enabled=True,
+        command=LightCommand(color=(255, 255, 0)),
+        priority=65,
+    )
+    now = utc_now()
+    rule = Request(
+        request_id="rule:test",
+        source="test",
+        name="Rule",
+        module="rule",
+        targets=frozenset({a}),
+        priority=55,
+        command=LightCommand(color=(255, 0, 255)),
+        activated_at=now,
+        updated_at=now,
+    )
+    await runtime.async_submit(rule)
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_NOTIFY,
+        {
+            "request_id": "mr-notice",
+            "targets": [a],
+            "rgb_color": [0, 255, 255],
+            "priority": 95,
+            "duration": 120,
+        },
+        blocking=True,
+    )
+    previous = {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    }
+    assert previous[f"manual:detected:{a}"].priority == 60
+    await runtime.async_deactivate_mode("base")
+    assert f"manual:detected:{a}" in {
+        request.request_id for request in await runtime.engine.async_requests()
+    }
+    commands.clear()
+    await runtime.async_activate_mode("reading")
+    current = {
+        request.request_id: request for request in await runtime.engine.async_requests()
+    }
+    assert f"manual:detected:{a}" not in current
+    for key in (
+        f"manual:{a}",
+        f"manual:detected:{b}",
+        f"manual:detected:{c}",
+        rule.request_id,
+        "mr-notice",
+    ):
+        assert current[key] == previous[key]
+    assert not commands
+    assert (await runtime.engine.async_winner(a)).request_id == "mr-notice"
+    await runtime.async_cancel("mr-notice")
+    assert (await runtime.engine.async_winner(a)).request_id == f"manual:{a}"
 
 
 async def test_template_unit_is_validated_and_persisted_through_the_existing_catalog(

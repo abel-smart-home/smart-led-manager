@@ -423,7 +423,11 @@ class ModeManager:
         return await self.async_set_zone_mode(mode.zone_id, None)
 
     async def async_set_zone_mode(
-        self, zone_id: str, mode_id: str | None
+        self,
+        zone_id: str,
+        mode_id: str | None,
+        *,
+        retire_request_ids: frozenset[str] = frozenset(),
     ) -> ModeMutation:
         """Atomically replace or clear the managed mode request for one zone."""
         self.zone(zone_id)
@@ -449,6 +453,11 @@ class ModeManager:
                     updated_at=existing[0].updated_at,
                 )
                 if existing[0] == canonical:
+                    if retire_request_ids:
+                        changes = await self._engine.async_cancel_matching(
+                            lambda item: item.request_id in retire_request_ids
+                        )
+                        return ModeMutation(changes, True)
                     return ModeMutation((), False)
 
         now = self._clock()
@@ -458,7 +467,8 @@ class ModeManager:
             else None
         )
         changes = await self._engine.async_replace_matching(
-            lambda item: self._request_belongs_to_zone(item, zone_id),
+            lambda item: self._request_belongs_to_zone(item, zone_id)
+            or item.request_id in retire_request_ids,
             request,
             reason="mode_selection",
         )

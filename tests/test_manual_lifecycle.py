@@ -47,10 +47,10 @@ async def test_manual_events_cannot_outlive_their_coordinator(tmp_path, policy, 
     detector = old._async_detect_manual
     original_transport_shutdown = old.controller.async_shutdown
 
-    async def detect(target, state):
+    async def detect(target, state, **kwargs):
         detector_started.set()
         await allow_detection.wait()
-        await detector(target, state)
+        await detector(target, state, **kwargs)
 
     async def apply(*args, **kwargs):
         delivery_started.set()

@@ -17,6 +17,7 @@ from custom_components.smart_led_manager.const import (
     CONF_AREA_ID,
     CONF_LIGHTS,
     CONF_MODES,
+    CONF_RELEASE_DETECTED_MANUAL_ON_MODE,
     CONF_RULES,
     CONF_SHOW_SIDEBAR,
     CONF_ZONES,
@@ -25,6 +26,7 @@ from custom_components.smart_led_manager.modules.configuration import (
     CONF_RECOVERY,
     RECOVERY_DEFAULTS,
     PreferenceError,
+    read_preferences,
     read_recovery,
     validate_preferences,
 )
@@ -58,6 +60,30 @@ def _flow(
 
 
 class RecoveryOptionsTests(unittest.IsolatedAsyncioTestCase):
+    async def test_release_preference_is_opt_in_and_old_payloads_keep_it(self) -> None:
+        key = CONF_RELEASE_DETECTED_MANUAL_ON_MODE
+        choices = {
+            "tie_breaker": "newest",
+            "manual_policy": "respect",
+            "min_command_interval": 0.75,
+        }
+        self.assertIs(read_preferences({})[key], False)
+        flow, _ = _flow(options={key: True})
+        form = await flow.async_step_advanced()
+        fields = probatio.to_field_list(
+            form["data_schema"], custom_serializer=custom_serializer
+        )
+        field = next(item for item in fields if item["name"] == key)
+        self.assertIs(field["default"], True)
+        self.assertIn("boolean", field["selector"])
+        self.assertIs((await flow.async_step_advanced(choices))["data"][key], True)
+        self.assertIs(
+            (await flow.async_step_advanced({**choices, key: False}))["data"][key],
+            False,
+        )
+        with self.assertRaisesRegex(PreferenceError, "invalid_engine_preference"):
+            validate_preferences("priorities", {**choices, key: 1})
+
     def test_legacy_and_profile_defaults(self) -> None:
         self.assertEqual(read_recovery({}), RECOVERY_DEFAULTS)
         saved = validate_preferences(
