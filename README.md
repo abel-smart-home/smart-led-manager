@@ -1,164 +1,120 @@
 # Smart LED Manager
 
-Smart LED Manager es una integración personalizada y completamente local para
-Home Assistant. Coordina solicitudes de color, brillo, escenas y avisos sobre
-entidades `light` existentes, y decide cuál debe verse en cada luz mediante un
-motor de prioridades determinista.
+<img src="custom_components/smart_led_manager/brand/icon@2x.png" alt="Smart LED Manager" width="112">
 
-> **Estado:** `0.1.0-alpha.3` en desarrollo. Es un candidato experimental para
-> validación física, no una release publicada. Conserva la base alpha.1 probada
-> con HAOS/ZHA/GLEDOPTO. La validación consolidada de alpha.2 registra 16 casos
-> M completos, 3 parciales y M-06 pendiente con dos controladores Zigbee reales,
-> combinando evidencia física y de laboratorio HAOS con luces Demo. No equivale
-> a 16 pruebas completas sobre Zigbee ni autoriza la publicación. El propietario
-> aprobó 8/8 pruebas del Bloque A, 10/10 del Bloque B y 10/10 del Bloque B.1
-> en HAOS VirtualBox: 28/28 acumuladas. B.1 se comprobó sobre
-> `6ad79e0c3c388f714f08c727ba17f315807310a4`; el antecedente
-> `MappingProxyType`, corregido inicialmente en `9ba3b0c`, permanece en el
-> registro. Son resultados comunicados por el propietario, no pruebas de CI ni
-> pruebas ejecutadas por Codex. La validación manual del Bloque C y la
-> repetición en Raspberry Pi/ZHA/GLEDOPTO siguen pendientes.
+**Organiza tus tiras LED en Home Assistant y deja que cada luz muestre la iluminación que corresponde en cada momento.**
 
-## Qué hace esta alfa
+Smart LED Manager es una integración comunitaria de funcionamiento local. Aprovecha
+las entidades de luz que ya tienes en Home Assistant y coordina modos, reglas,
+avisos y cambios manuales según tus preferencias. Toda la configuración habitual
+se realiza desde la interfaz gráfica.
 
-- Controla únicamente las luces que el usuario autoriza en el flujo gráfico.
-- Resuelve cada luz por separado con prioridades `0..100` y desempate
-  configurable (`newest`, `oldest` o `lexical`).
-- Conserva y actualiza solicitudes de prioridad inferior mientras están
-  ocultas, para mostrar la vigente al terminar la solicitud superior.
-- Admite reglas de estado, numéricas y de eventos. Las numéricas separan la
-  activación por umbral/histéresis del color fijo, interpolado o por rangos.
-- Combina destinos individuales, zonas, áreas, etiquetas, grupos transparentes
-  y todas las luces administradas, siempre dentro de la lista autorizada.
-- Evalúa condiciones AND/OR/NOT, estado, números, horarios/días y permanencia
-  mínima; `unknown` y `unavailable` nunca se vuelven verdaderos por negación.
-- Administra reglas desde el Options Flow: editar sin cambiar su identificador,
-  duplicar como copia inicialmente deshabilitada, activar/desactivar y eliminar.
-  Los puntos numéricos se agregan, editan, ordenan y colorean con controles
-  nativos, sin escribir cadenas RGB.
-- Incluye un centro de administración local y exclusivo para administradores,
-  con acceso opcional desde la barra lateral y ruta estable. Su catálogo
-  unificado permite crear, editar, duplicar, habilitar y eliminar reglas, y
-  conserva el editor de puntos y el simulador exacto sin órdenes físicas. El
-  Options Flow continúa disponible como alternativa compatible. La
-  [guía de laboratorio del Bloque C](docs/haos-block-c-walkthrough.md) explica
-  cómo ejecutar cada caso sobre el panel C.1.
-- Permite crear zonas no superpuestas y modos persistentes por zona. Cada zona
-  expone un `select`; un modo puede exponer además un `switch` opcional para
-  paneles o puentes, sin depender de Alexa o Matter.
-- Expone acciones para activar, desactivar y cancelar solicitudes, enviar
-  avisos, fijar escenas, limpiar avisos y establecer control manual explícito.
-- Proyecta la intención RGB sobre las capacidades declaradas por cada entidad,
-  con deduplicación, límite de frecuencia, cancelación de trabajo obsoleto y
-  recuperación al volver de `unavailable`.
-- Persiste únicamente las solicitudes marcadas para ello y vuelve a resolver el
-  estado actual al iniciar; no restaura snapshots antiguos a ciegas.
-- Incluye animaciones iniciales fija, parpadeo y pulsación.
+> **Versión `0.1.0-alpha.3` · Pre-release.** Es la primera publicación
+> preliminar autorizada del proyecto. Haz una copia de seguridad antes de
+> instalar o actualizar. Consulta las [limitaciones](#limitaciones-actuales) y
+> los [resultados de validación](docs/haos-d46-consolidacion.md).
 
-Smart LED Manager no controla hardware directamente: actúa sobre integraciones
-de luz ya configuradas, como ZHA, Matter, ESPHome o WLED. Tampoco es un sistema
-certificado de alarma, incendio o emergencia.
+## Qué puedes hacer
 
-Home Assistant la clasifica como integración de tipo `service`: una entrada
-representa el servicio local de administración de iluminación. No es un
-Ayudante individual, aunque proporcione entidades auxiliares para controlarlo.
-La clasificación en **Integraciones** y el Options Flow en `es-419` fueron
-confirmados por el propietario con `8e21b28`; no se realizó una prueba física
-independiente del perfil `es`.
+- **Modos y zonas.** Organiza tus luces por habitación y guarda ambientes como Cine,
+  Lectura o Luz ambiente con colores, brillo y efectos.
+- **Reglas inteligentes.** Vincula temperaturas, humedad, energía, presencia y
+  otras entidades de Home Assistant a cambios de iluminación.
+- **Prioridades y avisos temporales.** Un aviso puede interrumpir un modo y,
+  al terminar, se muestra la solicitud que siga vigente para cada luz.
+- **Control manual.** Decide cómo respetar los cambios manuales. Puedes habilitar
+  la liberación del control manual detectado cuando solicites un modo de nuevo.
+- **Automatizaciones y voz.** Activa modos y avisos desde scripts y
+  automatizaciones. Los interruptores opcionales de modos pueden exponerse
+  a Alexa mediante Matter Hub, cuando el puente está configurado para ello.
+- **Administración centralizada.** Gestiona las luces autorizadas, zonas, modos,
+  reglas y preferencias desde un panel con diagnóstico y simulación de reglas.
 
-## Compatibilidad objetivo
+![Centro de administración de Smart LED Manager](docs/design/d45-evidence/desktop-home.png)
 
-| Componente | Versión de esta alfa |
-|---|---|
-| Home Assistant | `2026.11.0` o posterior |
-| Versión del manifest/release | `0.1.0-alpha.3` |
-| Versión de paquete Python | `0.1.0a3` |
-| Configuración ordinaria | Interfaz gráfica; YAML no requerido |
-| Operación | Local, asíncrona y sin servicio externo |
+## Requisitos
 
-La compatibilidad mínima queda condicionada a que la matriz de CI y las
-validaciones de Marketplace terminen correctamente antes de publicar.
+| | |
+| --- | --- |
+| Home Assistant | 2026.11.0 o posterior. Matriz automatizada: 2026.11.0, 2026.11.2 y 2026.11.3. |
+| Luces | Al menos una entidad `light` configurada y autorizada. Las funciones dependen de las capacidades de esa entidad. |
+| Instalación | Marketplace integrado desde 2026.11 o instalación manual. |
+| Cuenta | Administrador de Home Assistant. GitHub para añadir el repositorio a Marketplace. |
 
-## Instalación y primera configuración
+Se ha validado físicamente con una Raspberry Pi 5, HAOS, ZHA y un controlador
+RGB GLEDOPTO GL-C-007P, así como en laboratorio HAOS con luces Demo.
+Las funciones de Smart LED Manager se ejecutan localmente, sin un servicio
+propio en la nube. La distribución desde Marketplace y los puentes de voz
+pueden requerir sus propias conexiones.
 
-Mientras no exista una release autorizada, la instalación manual se reserva a
-desarrollo y pruebas. Copia
-`custom_components/smart_led_manager` dentro de `config/custom_components/`,
-reinicia Home Assistant y agrega **Smart LED Manager** desde **Ajustes >
-Dispositivos y servicios > Añadir integración**. Selecciona sólo las luces que
-quieras delegar al motor. Después abre **Configurar > Zonas** y **Configurar >
-Modos de iluminación** o **Configurar > Reglas inteligentes** para crear el
-catálogo; no hace falta YAML ni introducir puntos RGB como texto.
+## Instalar desde Marketplace
 
-Para administrar gráficamente las reglas, abre **Smart LED Manager** en la
-barra lateral con una cuenta administradora, visita
-`/smart-led-manager-editor` o usa el enlace de **Configurar > Centro de
-administración**. La misma pantalla permite mostrar u ocultar el acceso lateral
-sin deshabilitar la ruta. **Configurar > Reglas inteligentes > Abrir editor
-gráfico avanzado** conserva otro enlace al centro; Home Assistant no ofrece una
-API pública para redirigir automáticamente desde el Options Flow. El panel, sus
-módulos JavaScript y el backend WebSocket se sirven localmente: no usa CDN,
-nube ni un paso de compilación para el usuario.
+[![Abrir Smart LED Manager en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=abel-smart-home&repository=smart-led-manager&category=integration)
 
-Cuando haya una release compatible, Marketplace de Home Assistant 2026.11+
-será el canal previsto. Consulta la [guía de instalación](docs/installation.md)
-y la [guía de configuración](docs/configuration.md) antes de probarla.
+1. Abre **Ajustes → Marketplace → Agregar desde enlace**.
+2. Introduce `https://github.com/abel-smart-home/smart-led-manager` y conecta
+   GitHub si se solicita. Selecciona el tipo **Integración** si es necesario.
+3. En **Ajustes → Dispositivos y servicios → Marketplace**, habilita la
+   entidad **Pre-release** del repositorio y enciende su interruptor para
+   mostrar versiones preliminares.
+4. Abre Smart LED Manager en Marketplace y selecciona `0.1.0-alpha.3`.
+   Instálala y reinicia Core cuando se solicite.
+5. Ve a **Ajustes → Dispositivos y servicios → Añadir integración**,
+   busca **Smart LED Manager** y selecciona tus luces.
 
-## Ejemplo de acción
+El canal de distribución es el repositorio personalizado. Consulta las
+[releases](https://github.com/abel-smart-home/smart-led-manager/releases) y la
+[guía de instalación y actualización](docs/installation.md) para usar el ZIP
+manual o conservar una configuración existente.
 
-Las acciones aparecen en el editor visual de Home Assistant. El YAML
-equivalente de un aviso temporal es:
+## Primeros pasos
 
-```yaml
-action: smart_led_manager.notify
-data:
-  request_id: lavadora_terminada
-  targets:
-    - light.tira_cocina
-  priority: 70
-  rgb_color: [0, 255, 0]
-  brightness: 180
-  duration: 5
-  animation: pulse
-  period: 1
-```
+1. Abre **Smart LED Manager** desde la barra lateral.
+2. Crea una zona con las luces que quieres administrar.
+3. Guarda un modo habitual y actívalo. Añade otros modos o reglas según tus
+   necesidades.
+4. Ajusta las prioridades y el control manual desde **Configuración**.
 
-`light.tira_cocina` debe estar incluida en las luces administradas. Reutilizar
-`request_id` actualiza la misma intención; omitirlo genera uno nuevo. Todas las
-acciones y campos están documentados en [acciones](docs/actions.md).
+![Modos de iluminación](docs/design/d45-evidence/desktop-modes.png)
 
-## Documentación
+## Ejemplos cotidianos
 
-- [Instalación](docs/installation.md)
-- [Configuración y reglas](docs/configuration.md)
-- [Acciones](docs/actions.md)
-- [Solución de problemas](docs/troubleshooting.md)
-- [Arquitectura](docs/architecture.md)
-- [Requisitos y aceptación](docs/requirements.md)
-- [Hoja de ruta](docs/roadmap.md)
-- [Plan de prueba física en HAOS](docs/haos-test-plan.md)
-- [Marketplace y compatibilidad](docs/marketplace.md)
-- [Proceso de release](docs/release.md)
-- [Auditoría comunitaria](docs/community-audit.md)
+| Necesidad | Configuración |
+| --- | --- |
+| «Alexa, enciende Cine» | Crea un modo Cine y expón su interruptor a través de Matter Hub. |
+| Color según la temperatura | Usa una regla inteligente con el sensor de temperatura, puntos de color y prioridad. |
+| Aviso de lavadora terminada | Crea un aviso temporal verde de mayor prioridad desde la automatización de la lavadora. |
+| Recuperar la iluminación habitual | Al vencer el aviso, el motor recupera la solicitud vigente por prioridad. |
+| Alternar ambiente y control manual | En Prioridades, selecciona respetar cambios manuales detectados y habilita la liberación al activar un modo. |
 
-## Desarrollo y validación
+![Regla de temperatura](docs/design/d45-evidence/desktop-temperature.png)
 
-```powershell
-py -3.14 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements_test.txt
-.venv\Scripts\ruff check .
-.venv\Scripts\pytest --cov
-node --test tests/frontend/*.test.mjs
-```
+Las [capturas del componente instalado](docs/design/d45-evidence/README.md)
+corresponden al candidato aprobado `ff5408c` en Core 2026.11.3 con datos de
+laboratorio.
 
-Además de Ruff y pytest con cobertura de ramas, CI ejecuta hassfest y HACS
-Action/Marketplace. Las pruebas automatizadas no sustituyen el plan físico de
-HAOS, Zigbee, GLEDOPTO, Alexa o Matter. Consulta [CONTRIBUTING.md](CONTRIBUTING.md)
-antes de proponer cambios.
+## Limitaciones actuales
 
-## Seguridad, privacidad y licencias
+- El arbitraje se realiza por entidad de luz autorizada. El control específico
+  de segmentos y píxeles de tiras direccionables, WLED y ESPHome Addressable
+  Light está previsto para etapas futuras.
+- La validación Zigbee física con un segundo controlador sigue aplazada.
+  Algunas variantes de recuperación de disponibilidad y las mediciones de
+  tráfico Zigbee siguen pendientes.
+- La detección de control manual y las órdenes de voz dependen de los cambios
+  de estado y órdenes que realmente reciba Home Assistant.
+- El producto es preliminar y no constituye un sistema certificado de alarma,
+  incendio o emergencia.
 
-El proyecto no requiere nube ni telemetría propia. Reporta vulnerabilidades de
-forma privada según [SECURITY.md](SECURITY.md). El código se distribuye bajo
-Apache License 2.0; los proyectos estudiados y las decisiones de atribución se
-registran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Documentación y soporte
+
+- [Instalación y actualización](docs/installation.md) · [Configuración](docs/configuration.md) · [Acciones](docs/actions.md)
+- [Diagnóstico y solución de problemas](docs/troubleshooting.md) · [Reportar un problema](https://github.com/abel-smart-home/smart-led-manager/issues)
+- [Validación de alpha.3](docs/haos-d46-consolidacion.md) · [Historial de cambios](CHANGELOG.md) · [Hoja de ruta](docs/roadmap.md)
+- [Arquitectura](docs/architecture.md) · [Requisitos](docs/requirements.md) · [Contribuir](CONTRIBUTING.md)
+
+## Licencia
+
+Apache License 2.0. Consulta [LICENSE](LICENSE), los
+[avisos de terceros](THIRD_PARTY_NOTICES.md) y la
+[política de seguridad](SECURITY.md).

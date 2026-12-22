@@ -1,5 +1,15 @@
 # Arquitectura de Smart LED Manager
 
+La arquitectura de alpha.3 corresponde al componente físicamente aprobado
+`ff5408c`. D.4.5-R.1 añade la preferencia
+`release_detected_manual_on_mode` (por defecto desactivada). Bajo
+`respect`, el coordinador retira solicitudes individuales de manual
+detectado de los destinos autorizados del modo, dentro del mismo bloqueo
+y mutación del motor que resuelve la selección. La reactivación conserva
+la solicitud del modo y evita reiniciar animaciones cuando el ganador
+permanece igual. El almacenamiento confirmado, los identificadores y las
+rutas de recuperación permanecen comunes. [Validación](haos-d45-mr-checks.md).
+
 ## Propósito y límites
 
 Smart LED Manager es una capa local de arbitraje sobre entidades `light` ya existentes. No sustituye ZHA, Matter, ESPHome, WLED ni el controlador físico. Recibe intenciones de diferentes orígenes, decide una ganadora por tira y proyecta esa intención únicamente a luces autorizadas.

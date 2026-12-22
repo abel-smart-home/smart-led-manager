@@ -1,5 +1,9 @@
 # Matriz integral de D.4.4.1-C
 
+La matriz conserva los resultados del cierre de D.4.4.1-C. D.4.5 y
+D.4.5-R.1 tienen aprobaciones posteriores sobre sus propios candidatos,
+recogidas en la [consolidación D.4.6](../../../haos-d46-consolidacion.md).
+
 **25/25 casos completos, 0/25 parciales, 0 fallidos vigentes y 0 íntegramente sin ejecutar.** Quedan acreditadas 78/78 variantes en sus respectivos SHA, con 23/23 automatizadas, 43/43 de laboratorio y 12/12 físicas agrupadas. La aprobación física F1–F4 pertenece a `dab1c5e`. Abel aprobó el cierre integral el 15 de diciembre de 2026 y confirmó 10/10 comprobaciones complementarias R.2/C.3 en `2a530a0`. [Aprobación definitiva de Abel](c3/aprobacion-propietario.md).
 
 Cada columna indica el resultado de variantes distintas de ese nivel.

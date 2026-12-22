@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- Home Assistant `2026.11.0` o posterior para el objetivo de esta alfa.
+- Home Assistant `2026.11.0` o posterior, mínimo declarado para alpha.3.
 - Al menos una entidad `light` ya configurada y operativa.
 - Copia de seguridad reciente de la configuración de Home Assistant.
 
@@ -12,26 +12,39 @@ WLED u otra integración de dispositivo.
 
 ## Marketplace
 
-Marketplace de Home Assistant 2026.11+ es el canal previsto, pero sólo estará
-disponible cuando el propietario publique una release y autorice el alta del
-repositorio. No interpretes la presencia de `hacs.json` como prueba de que la
-versión ya está publicada o aprobada.
+Marketplace de Home Assistant 2026.11+ es el canal autorizado por
+**repositorio personalizado**. Usa la pre-release `0.1.0-alpha.3`
+disponible en [GitHub Releases](https://github.com/abel-smart-home/smart-led-manager/releases).
 
-Cuando exista una release:
+[![Abrir Smart LED Manager en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=abel-smart-home&repository=smart-led-manager&category=integration)
 
-1. Abre **Ajustes > Marketplace**.
-2. Busca **Smart LED Manager** e instala la versión compatible.
-3. Reinicia Home Assistant si Marketplace lo solicita.
-4. Ve a **Ajustes > Dispositivos y servicios > Añadir integración**.
-5. Busca **Smart LED Manager** y selecciona las luces autorizadas.
+1. Abre **Ajustes > Marketplace > Agregar desde enlace**.
+2. Introduce `https://github.com/abel-smart-home/smart-led-manager` y
+   conecta GitHub si Marketplace lo solicita.
+3. Agrega el repositorio como integración. En **Ajustes > Dispositivos y
+   servicios > Marketplace**, abre el dispositivo del repositorio y
+   habilita la entidad Pre-release, deshabilitada de inicio. Enciende
+   su interruptor.
+4. Abre la ficha del repositorio y selecciona `0.1.0-alpha.3`.
+   Instálala y reinicia Core si Marketplace lo solicita.
+5. Ve a **Ajustes > Dispositivos y servicios > Añadir integración**.
+   Busca Smart LED Manager y selecciona las luces autorizadas.
 
-En instalaciones anteriores a Home Assistant 2026.11, HACS sólo será un canal
-secundario si la release declara y prueba esa compatibilidad.
+Para actualizar una instalación registrada en Marketplace, crea un
+respaldo, aplica la actualización desde **Ajustes > Actualizaciones**
+y reinicia Core. Conserva la entrada existente.
+[Documentación oficial de Marketplace](https://www.home-assistant.io/integrations/marketplace/).
 
-## Instalación manual para desarrollo
+Si la integración ya fue instalada manualmente, conserva un respaldo de
+la entrada y de `.storage`; verifica que Marketplace registra la
+instalación y que la versión es la esperada antes de gestionar sus futuras
+actualizaciones por ese canal. Consulta el
+[registro de validación focalizada](marketplace-validacion.md).
 
-1. Descarga o clona el commit que vas a probar; no uses una rama desconocida en
-   una instalación productiva.
+## Instalación manual mediante ZIP
+
+1. Descarga el ZIP manual de la pre-release publicada. Compara su SHA-256
+   con el archivo de huellas adjunto a la release y descomprímelo.
 2. Copia la carpeta completa:
 
    ```text
@@ -51,8 +64,12 @@ secundario si la release declara y prueba esa compatibilidad.
 
 ## Actualización manual
 
-Para actualizar desde alpha.2 o desde los Bloques A/B/B.1 de alpha.3 al Bloque C
-sin perder la entrada:
+Para actualizar a alpha.3 desde una instalación manual, crea un respaldo,
+conserva la ConfigEntry y reemplaza la carpeta del componente completa por
+la del ZIP verificado con Core detenido. Inicia Core, refresca el navegador
+y confirma catálogo, entidades y comportamiento habitual. Las comprobaciones
+históricas detalladas de una actualización desde alpha.2 o los Bloques A/B/B.1
+al Bloque C se mantienen como referencia:
 
 1. Crea una copia de seguridad de Home Assistant y conserva una copia de la
    carpeta instalada.

@@ -2,13 +2,13 @@
 
 ## Versiones con soporte
 
-El proyecto aún está en fase `0.1.0-alpha.1` sin release publicada. Mientras se
-prepara la primera versión, las correcciones se realizan en la rama activa y no
-se garantiza soporte de versiones anteriores.
+El proyecto se encuentra en fase preliminar `0.1.0-alpha.3`. Las
+correcciones se gestionan en la rama activa de desarrollo. Esta fase
+no ofrece garantías de soporte de snapshots anteriores.
 
 | Versión | Estado |
 |---|---|
-| `0.1.0-alpha.1` en desarrollo | Correcciones durante revisión |
+| `0.1.0-alpha.3` pre-release | Correcciones durante revisión |
 | Cualquier snapshot anterior | Sin soporte |
 
 ## Reportar una vulnerabilidad

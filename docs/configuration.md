@@ -1,5 +1,11 @@
 # Configuración y reglas
 
+La versión preliminar alpha.3 ofrece el centro de administración en la
+barra lateral de Home Assistant y el Options Flow. Comienza con luces
+autorizadas, zonas y modos, y agrega reglas o avisos según tu necesidad.
+El [registro de D.4.5-R.1](haos-d45-mr-checks.md) confirma la nueva
+preferencia de liberación manual en cuatro comprobaciones físicas.
+
 ## Luces administradas
 
 La primera pantalla pide una lista explícita de entidades `light`. Esa lista es

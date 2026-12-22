@@ -4,6 +4,27 @@ Este documento describe el camino; no autoriza ninguna acción. Fusionar a
 `main`, crear una etiqueta, publicar una release o enviar el catálogo de
 Marketplace requiere aprobación explícita del propietario.
 
+## Publicación autorizada de alpha.3 (D.4.6)
+
+El propietario autorizó la fusión y publicación preliminar tras las
+puertas de publicación. El candidato aprobado es `ff5408c`, árbol del
+componente `958576722f12d94a2c0ebe91849cb991b1061e8d`. Comprueba la
+identidad de los 48 archivos antes y después de fusionar.
+
+1. Revisar los checks ordinarios del PR y la rama documental. Presentar al
+   propietario cualquier check requerido que permanezca fallido.
+2. Actualizar el PR #3, retirarlo de borrador y fusionar conservando los
+   commits históricos y las ramas usadas para evidencias.
+3. Confirmar `main`, el árbol del componente y la ausencia de conflicto
+   de tag/release. Crear el tag exacto `0.1.0-alpha.3` y su GitHub
+   pre-release, con notas y ZIP manual verificado contra Git y SHA-256.
+4. Comprobar el enlace My Home Assistant, el contenido del tag y la
+   [instalación focalizada por repositorio personalizado](marketplace-validacion.md).
+
+[Matriz de consolidación y pendientes](haos-d46-consolidacion.md). Los
+registros siguientes conservan las puertas y decisiones de las etapas
+anteriores.
+
 ## Identidad de `0.1.0-alpha.3`
 
 | Lugar | Valor |
@@ -373,9 +394,11 @@ integral pendientes. [Evidencias de C](design/d441-usability/c-evidence/README.m
 [Validación de B.1](design/d441-usability/b1-evidence/owner-results.md) ·
 [Validación de B.2](design/d441-usability/b2-evidence/owner-results.md).
 D.4.5 comenzó el 15/12/2026 a las 14:20 (America/Tijuana). El seguimiento
-del 21/12 a las 13:33, con 143 h 13 min de uso, registró una limitación de
-usabilidad que motivó D.4.5-R.1. Sus cuatro pruebas físicas y el cierre
-integral de D.4.5 siguen pendientes. La consolidación final queda pendiente.
+del 21/12 a las 13:33, con 143 h 13 min de uso sobre `2a530a0`, registró
+una limitación de usabilidad que motivó D.4.5-R.1. El propietario aprobó
+las cuatro pruebas físicas sobre `ff5408c`, confirmó el funcionamiento
+habitual y cerró ambas etapas. D.4.6 y la publicación preliminar están
+autorizadas.
 [Registro y validación focalizada](haos-d45-mr-checks.md).
 [Diseño D.4.4.1](design/d441-usability/README.md) ·
 [Cierre y contrato técnico D.4.4.1-A](design/d441-usability/research/closure.md) ·

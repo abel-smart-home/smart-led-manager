@@ -1,6 +1,6 @@
 # Marketplace, compatibilidad y publicación
 
-Fecha de verificación: 20 de noviembre de 2026.
+Fecha de revisión para D.4.6: 21 de diciembre de 2026.
 
 Este documento fija los criterios de distribución de Smart LED Manager como
 integración personalizada de Home Assistant. Las decisiones se basan en la
@@ -30,17 +30,17 @@ Fuentes oficiales:
 
 ## Decisiones para Smart LED Manager
 
-| Tema | Decisión para `v0.1.0-alpha.3` |
+| Tema | Decisión para `0.1.0-alpha.3` |
 |---|---|
 | Tipo de repositorio | Un repositorio público para una integración personalizada. |
 | Dominio | `smart_led_manager`; no debe cambiar después de publicar. |
 | Tipo de integración | `service`, porque coordina localmente la administración de iluminación sobre entidades existentes. |
 | Clase IoT | `calculated`, porque el resultado se calcula dentro de Home Assistant y no se conecta a una nube o dispositivo propio. |
 | Instancias | Una sola entrada de configuración mediante `single_config_entry`. |
-| Configuración | Exclusivamente gráfica mediante config flow, options flow y, cuando se incorporen, config subentries. |
-| Canal principal | Marketplace integrado de Home Assistant 2026.11 o posterior. |
-| Versión mínima provisional | Home Assistant `2026.11.0`, por ser la primera versión que incluye Marketplace. Debe validarse en CI antes de publicarla en `hacs.json`. |
-| Versión de prueba actual | Home Assistant y `pytest-homeassistant` `2026.11.2`, último parche disponible al redactar este documento. |
+| Configuración | Gráfica mediante config flow, options flow y el centro de administración. |
+| Canal principal | Marketplace integrado de Home Assistant 2026.11 o posterior, mediante repositorio personalizado. |
+| Versión mínima | Home Assistant `2026.11.0`, acreditada en la matriz automatizada de 2026.11.0, .2 y .3 y declarada en `hacs.json`. |
+| Versión de prueba | Home Assistant y `pytest-homeassistant` fijados a `2026.11.2` para desarrollo, con matriz CI en tres versiones. |
 | Versión del proyecto | `0.1.0-alpha.3` en manifest y release; `0.1.0a3` es su representación PEP 440 en `pyproject.toml`. |
 | Idiomas iniciales | Inglés completo como fallback obligatorio y español completo. |
 | Dependencias externas | Ninguna para el funcionamiento inicial; se utilizan únicamente API incluidas en Home Assistant. |
@@ -149,15 +149,12 @@ Una etiqueta de Git no basta: Marketplace y el catálogo requieren una release
 de GitHub publicada. Para una integración, la versión del `manifest.json` debe
 corresponder a la versión de la release.
 
-Flujo de `v0.1.0-alpha.3`:
+Flujo de `0.1.0-alpha.3`:
 
 1. Completar código, documentación y pruebas en una rama de desarrollo.
 2. Ejecutar pytest, Ruff, hassfest y HACS Action sin exclusiones.
 3. Revisar el diff y fusionar sólo con autorización del propietario.
-4. Etiquetar el commit aprobado usando una convención única. Para coincidir de
-   forma literal con el manifest, se recomienda `0.1.0-alpha.3`; si se conserva
-   `v0.1.0-alpha.3`, debe comprobarse previamente la normalización con HACS
-   Action y Marketplace.
+4. Etiquetar el commit aprobado con `0.1.0-alpha.3`, igual al manifest.
 5. Crear una **pre-release** de GitHub con notas completas. No publicar sólo la
    etiqueta.
 
@@ -310,6 +307,22 @@ Fuentes:
 - [Cómo ejecutar pruebas y cobertura](https://contributors.home-assistant.io/core/development/testing/)
 
 ## Lista previa a publicación
+
+En D.4.6 se verifican las puertas del candidato definitivo según
+[la consolidación](haos-d46-consolidacion.md). La distribución usa el
+tag `0.1.0-alpha.3`, igual al manifest, como pre-release por repositorio
+personalizado. Marketplace descarga los archivos del tag. El ZIP manual
+es un asset adicional, por lo que `hacs.json` conserva su estructura
+sin `zip_release`.
+
+El botón My Home Assistant y la opción Agregar desde enlace están en
+[Instalación](installation.md). Habilitar la entidad y el interruptor
+Pre-release permite seleccionar versiones preliminares. La comprobación
+real de visibilidad, descarga, registro de la instalación y actualizaciones
+queda recogida en [la validación focalizada](marketplace-validacion.md).
+Fuentes: [guía de releases](https://contributors.home-assistant.io/marketplace/guides/releases/),
+[enlace personalizado](https://contributors.home-assistant.io/marketplace/guides/catalog/),
+[ayuda para usuarios](https://www.home-assistant.io/integrations/marketplace/).
 
 - [ ] El dominio del manifest coincide con la carpeta.
 - [ ] Manifest y release contienen la misma versión lógica.

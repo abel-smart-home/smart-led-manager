@@ -5,7 +5,19 @@ y usa versionado semántico. La versión del manifest conserva la forma de
 pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 (`0.1.0a3`).
 
-## [0.1.0-alpha.3] — Sin publicar
+## [0.1.0-alpha.3] — Pre-release
+
+### Consolidación de D.4 y publicación preliminar
+
+- El propietario confirmó el funcionamiento habitual, continuidad de la
+  configuración e inventario y restauración de la iluminación tras D.4.5.
+  El seguimiento de 143 h 13 min pertenece a `2a530a0`. D.4.5-R.1
+  quedó aprobada con VF-MR-01 a VF-MR-04 (4/4) en `ff5408c`.
+- D.4.6 reúne la evidencia y las guías para distribuir alpha.3 desde
+  Marketplace mediante repositorio personalizado y ZIP manual. D.4.3
+  continúa aplazada, D42-11 parcial, F4-06 no reproducida y el tráfico
+  Zigbee sin medición independiente.
+  [Consolidación](docs/haos-d46-consolidacion.md).
 
 ### Liberación manual al activar un modo — D.4.5-R.1
 
@@ -17,7 +29,8 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
   solicitudes manuales explícitas, las reglas y los avisos.
 - El 21 de diciembre de 2026, tras 143 h 13 min de uso, Abel informó
   funcionamiento aparentemente correcto y la limitación de usabilidad
-  que motivó esta intervención. D.4.5 sigue pendiente de cierre.
+  que motivó esta intervención. El cierre posterior está registrado en
+  la consolidación de D.4.
   [Registro y cuatro comprobaciones focalizadas](docs/haos-d45-mr-checks.md).
 
 ### Cierre de D.4.4.1 y preparación de estabilidad

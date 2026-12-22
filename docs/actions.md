@@ -118,6 +118,13 @@ En la interfaz, elige la zona y desmarca la casilla del modo. El selector muestr
 todos los modos cualificados. Home Assistant y Smart LED Manager conservan
 el ID enviado y el backend rechaza un modo de otra zona.
 
+Con la opción **Liberar control manual detectado al activar un modo**
+habilitada bajo `respect`, `activate_mode` y `set_zone_mode` con un
+`mode_id` retiran el manual detectado de las luces autorizadas de ese
+modo, incluso en una reactivación explícita del mismo modo. Se conservan
+las solicitudes explícitas de `set_manual_override`, reglas y avisos.
+La desactivación y **Sin modo** conservan el control manual.
+
 ```yaml
 action: smart_led_manager.set_zone_mode
 data:

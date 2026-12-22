@@ -1,5 +1,14 @@
 # Avisos de terceros
 
+## Revisión para 0.1.0-alpha.3
+
+La consolidación D.4.6 mantiene los avisos existentes y la licencia
+Apache-2.0. Las capturas del README muestran el componente instalado
+en Home Assistant con datos de laboratorio y se atribuyen a su
+[ejecución de CI](docs/design/d45-evidence/README.md). Se conserva la
+marca propia del componente y se enlaza el botón oficial My Home Assistant.
+La consolidación documental no incorpora código de terceros al componente.
+
 ## Estado para v0.1.0-alpha.1
 
 Smart LED Manager `v0.1.0-alpha.1` no incorpora, copia, adapta ni distribuye

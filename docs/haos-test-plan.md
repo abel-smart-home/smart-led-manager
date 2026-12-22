@@ -4,6 +4,12 @@ Este plan debe ejecutarlo el propietario sobre su instalación y hardware. Las
 pruebas unitarias, los mocks y la simulación de estados no constituyen evidencia
 de HAOS, Zigbee, GLEDOPTO, Alexa o Matter Hub.
 
+**Estado consolidado de alpha.3:** D.4.5 y D.4.5-R.1 cerradas por el
+propietario. El componente aprobado es `ff5408c`. Consulta la
+[matriz D.4.6](haos-d46-consolidacion.md) para el estado actual y los
+pendientes históricos; los apartados siguientes conservan sus fechas,
+entornos y candidatos originales.
+
 ## Registro de ejecución
 
 | Campo | Valor |
@@ -1734,9 +1740,12 @@ prioridad por Alexa. La duración comunicada no acredita el conjunto de
 criterios de D.4.5. El candidato de ese recorrido sigue siendo
 `2a530a0814b6e6efb33f54078d75a0d322bd133c`.
 
-D.4.5-R.1 implementa una preferencia voluntaria para liberar el
-control manual detectado de las luces del modo solicitado. La nueva
-validación física consta de cuatro comprobaciones pendientes; se
-evaluará después la necesidad de una ventana adicional. D.4.3 permanece
-aplazada, D42-11 parcial y F4-06 no reproducida.
+D.4.5-R.1 implementó una preferencia voluntaria para liberar el
+control manual detectado de las luces del modo solicitado. Abel confirmó
+las cuatro comprobaciones físicas (4/4) sobre `ff5408c`, el funcionamiento
+habitual, inventario sin cambios, conservación de configuración y
+restauración. D.4.5 y D.4.5-R.1 quedan cerradas. Las 143 h 13 min pertenecen
+al candidato original, y los hitos no documentados conservan esa condición.
+D.4.3 permanece aplazada, D42-11 parcial y F4-06 no reproducida.
 [Guía y matriz MR](haos-d45-mr-checks.md).
+[Consolidación D.4.6](haos-d46-consolidacion.md).

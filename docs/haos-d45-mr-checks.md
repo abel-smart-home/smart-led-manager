@@ -60,7 +60,13 @@ y [móvil](design/c26-evidence/mobile-priorities.png). Se conserva la
 disposición existente y se añade la casilla bajo la política manual,
 visible al seleccionar respetar cambios manuales.
 
-## Instalación y cuatro comprobaciones físicas
+## Resultado físico definitivo sobre `ff5408c`
+
+Abel confirmó 4/4 casos y el funcionamiento excelente al alternar modos
+predefinidos y control manual, con las automatizaciones conservadas.
+La observación de usabilidad queda atendida satisfactoriamente. La fecha
+y hora de cada caso y los registros individuales no fueron aportados.
+Se conserva a continuación el procedimiento original con su resultado.
 
 Conserva un respaldo de Home Assistant. Descomprime el ZIP del candidato
 y actualiza únicamente `custom_components/smart_led_manager` en la
@@ -73,10 +79,10 @@ comprueba que se conserva al reabrir Prioridades.
 
 | Caso | Acción y resultado esperado | Estado |
 | --- | --- | --- |
-| VF-MR-01 | Activa un modo mediante Alexa, cambia manualmente color o brillo de la tira y solicita otro modo por voz. El nuevo modo recupera el control de sus luces cuando gana por prioridad. | Pendiente |
-| VF-MR-02 | Cambia manualmente la tira y solicita por Alexa el mismo modo que ya estaba seleccionado. Si Core recibe la activación, debe recuperar el control. Si no sucede, registra si la orden de activación llegó a Core (el interruptor puede estar ya encendido); una orden nativa equivalente permite distinguir el comportamiento de la integración del reenvío del puente. | Pendiente |
-| VF-MR-03 | Desactiva y guarda la opción. Cambia la tira manualmente y solicita un modo de menor prioridad. Debe respetarse el cambio. Vuelve a activar y guardar la opción. | Pendiente |
-| VF-MR-04 | Tras haber liberado el manual detectado, recarga la integración o reinicia Core. Comprueba que la preferencia sigue activa, que no reaparece la solicitud retirada y que el uso habitual continúa correctamente. | Pendiente |
+| VF-MR-01 | Activa un modo mediante Alexa, cambia manualmente color o brillo de la tira y solicita otro modo por voz. El nuevo modo recupera el control de sus luces cuando gana por prioridad. | Aprobada por Abel |
+| VF-MR-02 | Cambia manualmente la tira y solicita por Alexa el mismo modo que ya estaba seleccionado. Si Core recibe la activación, debe recuperar el control. Si no sucede, registra si la orden de activación llegó a Core (el interruptor puede estar ya encendido); una orden nativa equivalente permite distinguir el comportamiento de la integración del reenvío del puente. | Aprobada por Abel |
+| VF-MR-03 | Desactiva y guarda la opción. Cambia la tira manualmente y solicita un modo de menor prioridad. Debe respetarse el cambio. Vuelve a activar y guardar la opción. | Aprobada por Abel |
+| VF-MR-04 | Tras haber liberado el manual detectado, recarga la integración o reinicia Core. Comprueba que la preferencia sigue activa, que no reaparece la solicitud retirada y que el uso habitual continúa correctamente. | Aprobada por Abel |
 
 Registra el SHA instalado, Core, fecha y hora local, resultado de cada
 caso y cualquier incidencia. Si una regla, aviso o manual explícito gana
@@ -86,11 +92,8 @@ exposición de Alexa/Matter.
 
 ## Evaluación de estabilidad
 
-Se recomienda resolver primero VF-MR-01 a VF-MR-04. El cambio es
-voluntario, acotado a activaciones explícitas y reutiliza el arbitraje
-y la persistencia existentes. Si las cuatro pruebas aprueban, revisar
-los hitos y registros originales de D.4.5 antes de decidir si basta una
-observación focalizada de uso habitual o si hace falta otra ventana.
-El tiempo transcurrido y las pruebas automatizadas no acreditan por sí
-solos el cierre físico. D.4.3 sigue aplazada, D42-11 parcial y F4-06
-no reproducida. D.4.6 queda pendiente de autorización.
+El propietario confirmó el uso habitual y aprobó las cuatro comprobaciones.
+El cambio voluntario reutiliza el arbitraje y la persistencia existentes.
+D.4.5 y D.4.5-R.1 quedan cerradas con evidencias atribuidas a sus SHA
+respectivos. D.4.3 sigue aplazada, D42-11 parcial y F4-06 no reproducida.
+D.4.6 está autorizada. [Consolidación](haos-d46-consolidacion.md).

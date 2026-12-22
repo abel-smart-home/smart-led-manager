@@ -1,5 +1,16 @@
 # Requisitos funcionales y criterios de aceptación
 
+## Estado de aceptación de alpha.3
+
+La publicación preliminar autorizada en D.4.6 conserva el componente
+`ff5408c`. VF-MR-01 a VF-MR-04 aprobaron físicamente la preferencia
+opcional de liberación manual detectada y su persistencia. La cobertura
+específica MR-01 a MR-06 se documenta en
+[la matriz de D.4.5-R.1](haos-d45-mr-checks.md). Consulta
+el [estado consolidado](haos-d46-consolidacion.md) para distinguir casos
+aprobados y variantes parciales o aplazadas. Los requisitos para la
+versión regular conservan su alcance.
+
 ## Alcance del producto `0.1.0`
 
 La versión regular debe satisfacer el alcance aprobado: múltiples tiras/habitaciones/áreas/etiquetas/grupos, reglas sobre entidades y eventos, prioridades `0..100`, sensores numéricos genéricos, seguridad, notificaciones, escenas, horarios, iluminación adaptativa, animaciones, control manual y acciones accesibles desde la interfaz. Las funciones direccionables por píxel/segmento están deliberadamente fuera de `0.1.0`, pero la arquitectura debe admitirlas después.

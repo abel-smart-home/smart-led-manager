@@ -1,5 +1,13 @@
 # Solución de problemas
 
+## Marketplace no muestra la versión alpha.3
+
+Agrega el repositorio por enlace, conecta GitHub y habilita la entidad y
+el interruptor **Pre-release** de su dispositivo Marketplace. Abre el
+repositorio y selecciona `0.1.0-alpha.3`. Comprueba Home Assistant
+2026.11.0 o posterior, la conexión a GitHub y la ficha de la release.
+Consulta [instalación](installation.md) para el procedimiento completo.
+
 ## La integración no aparece
 
 Comprueba que la ruta sea exactamente
@@ -72,6 +80,12 @@ más predecible. La atribución de cambios directos depende de cómo la integrac
 física propague `Context` y eco de estado; `respect`/`temporary` requieren
 validación específica del dispositivo.
 
+Si un modo de prioridad inferior no recupera el control después de un
+cambio manual detectado, selecciona `respect` y activa la preferencia
+opcional **Liberar control manual detectado al activar un modo**. Comprueba
+en Diagnóstico el ganador y la entrega. Si la petición por voz del mismo
+modo no produce una activación, compara con su acción nativa de HA.
+
 ## Animaciones lentas o entrecortadas
 
 El periodo de la animación no puede eludir el intervalo mínimo por luz. Zigbee
@@ -80,6 +94,13 @@ varias animaciones rápidas simultáneas y no uses parpadeos como señal de
 emergencia. No reduzcas protecciones de frecuencia sin medir el dispositivo.
 
 ## Diagnósticos e informe útil
+
+En **Smart LED Manager → Configuración → Diagnóstico** puedes consultar
+la intención vigente por luz, el estado de envío, temporizadores,
+actividad reciente y solicitudes manuales. El control manual individual
+puede liberarse desde esa vista. Si un cambio de estado no llega al
+dispositivo, distingue el ganador calculado del resultado de entrega
+antes de modificar las prioridades.
 
 Descarga el diagnóstico desde la entrada de la integración, revísalo para
 detectar nombres o identificadores que no quieras compartir y adjunta al issue:
