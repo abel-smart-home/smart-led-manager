@@ -1,0 +1,67 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "persist",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-10/L03: reapertura y raw en el Core ya reiniciado",
+      "readings": [
+        {
+          "id": "8fecac2ffdfb4a3a88969ea00411a96c",
+          "before": 1,
+          "percent": 1,
+          "after": 1,
+          "afterRestart": 1,
+          "nativePercent": 1
+        },
+        {
+          "id": "1093da48d0374371aa5797dfafd4653c",
+          "before": 2,
+          "percent": 1,
+          "after": 2,
+          "afterRestart": 2,
+          "nativePercent": 1
+        },
+        {
+          "id": "a14306ba187d4a809ccd1107e0e88082",
+          "before": 127,
+          "percent": 50,
+          "after": 127,
+          "afterRestart": 127,
+          "nativePercent": 50
+        },
+        {
+          "id": "afd31b78c1fb4047a91ff191a7745810",
+          "before": 128,
+          "percent": 50,
+          "after": 128,
+          "afterRestart": 128,
+          "nativePercent": 50
+        },
+        {
+          "id": "5056c768c220481f84e762ed888c753f",
+          "before": 254,
+          "percent": 100,
+          "after": 254,
+          "afterRestart": 254,
+          "nativePercent": 100
+        },
+        {
+          "id": "012815ab018e4dd9ae133e25ff4a3fe2",
+          "before": 255,
+          "percent": 100,
+          "after": 255,
+          "afterRestart": 255,
+          "nativePercent": 100
+        }
+      ],
+      "restartBeforeThisSession": true,
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

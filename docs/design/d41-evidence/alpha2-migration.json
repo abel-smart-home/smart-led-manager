@@ -1,0 +1,74 @@
+{
+  "platform": "HAOS VirtualBox independiente, configuración inicial vacía",
+  "core": "2026.11.3",
+  "phases": [
+    {
+      "name": "alpha.2 a14d9afb465c698c0354d18892ecac3537d5f6b4",
+      "entry": "01M91JRM22QM1N002AY2YR6MSP",
+      "zoneId": "a06a0aabd3564d4f969b76826c456e2d",
+      "modeId": "533c152f0bfb455685706b62e18ca616",
+      "switch": {
+        "id": "switch.smart_led_manager_cine_historico_d41",
+        "unique": "01M91JRM22QM1N002AY2YR6MSP_mode_533c152f0bfb455685706b62e18ca616",
+        "customName": "Cine personalizado D41",
+        "aliases": [
+          "Migración alias D41"
+        ]
+      },
+      "scriptPreserved": true
+    },
+    {
+      "name": "D.4.1 51256f5d3ad8d696c85be5972f0da5e6f8863486",
+      "entry": "01M91JRM22QM1N002AY2YR6MSP",
+      "zoneId": "a06a0aabd3564d4f969b76826c456e2d",
+      "modeId": "533c152f0bfb455685706b62e18ca616",
+      "switch": {
+        "id": "switch.smart_led_manager_cine_historico_d41",
+        "unique": "01M91JRM22QM1N002AY2YR6MSP_mode_533c152f0bfb455685706b62e18ca616",
+        "customName": "Cine personalizado D41",
+        "aliases": [
+          "Migración alias D41"
+        ]
+      },
+      "scriptPreserved": true,
+      "migratedAreaDefault": true,
+      "catalogRulePreserved": true,
+      "legacyModeTurnOn": true,
+      "selectedModePreserved": true
+    },
+    {
+      "name": "alpha.2 con respaldo completo compatible",
+      "entry": "01M91JRM22QM1N002AY2YR6MSP",
+      "zoneId": "a06a0aabd3564d4f969b76826c456e2d",
+      "modeId": "533c152f0bfb455685706b62e18ca616",
+      "switch": {
+        "id": "switch.smart_led_manager_cine_historico_d41",
+        "unique": "01M91JRM22QM1N002AY2YR6MSP_mode_533c152f0bfb455685706b62e18ca616",
+        "customName": "Cine personalizado D41",
+        "aliases": [
+          "Migración alias D41"
+        ]
+      },
+      "scriptPreserved": true
+    },
+    {
+      "name": "D.4.1 con respaldo completo compatible",
+      "entry": "01M91JRM22QM1N002AY2YR6MSP",
+      "zoneId": "a06a0aabd3564d4f969b76826c456e2d",
+      "modeId": "533c152f0bfb455685706b62e18ca616",
+      "switch": {
+        "id": "switch.smart_led_manager_cine_historico_d41",
+        "unique": "01M91JRM22QM1N002AY2YR6MSP_mode_533c152f0bfb455685706b62e18ca616",
+        "customName": "Cine personalizado D41",
+        "aliases": [
+          "Migración alias D41"
+        ]
+      },
+      "scriptPreserved": true,
+      "migratedAreaDefault": true,
+      "catalogRulePreserved": true,
+      "legacyModeTurnOn": true,
+      "selectedModePreserved": true
+    }
+  ]
+}

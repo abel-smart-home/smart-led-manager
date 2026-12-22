@@ -1,0 +1,66 @@
+{
+  "core": "2026.11.3",
+  "chromium": "158.0.8127.108",
+  "os": "Official Linux Core container on isolated VirtualBox VM",
+  "functionalSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "componentVersion": "0.1.0-alpha.3",
+  "ui": [
+    {
+      "name": "referenced_mode_reopen",
+      "before": [
+        "D441 Base 0185937 — D441 Sala renombrada 0185937"
+      ],
+      "revision": "3fa2ef53468dd45ebe319e7374b556d2f3e42290caa565bac1404c65ce92c8c8",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Referenced 0261429 — D441 Sala renombrada 0185937",
+            "value": "cd654f10fe05439dbdece93955da9ef7"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 0185937",
+            "value": "98bae2c2614f4cecbe27e2acdc8b02fb"
+          }
+        ],
+        "notice": [
+          {
+            "value": "2b22c73f789e4280b3007e2430b0c50e",
+            "label": "D441 Aviso base 0185937"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Base 0185937 — D441 Sala renombrada 0185937"
+      ],
+      "reopenAction": [
+        "D441 Base 0185937 — D441 Sala renombrada 0185937"
+      ],
+      "listPath": "/config/script/dashboard",
+      "reopenEditor": [
+        "D441 Base 0185937 — D441 Sala renombrada 0185937"
+      ],
+      "getServicesBeforeReload": [],
+      "existingAutomationActivatedMode": true,
+      "existingScriptActivatedMode": true,
+      "deletedModeInvocation": "service_validation_error"
+    }
+  ],
+  "lifecycle": [
+    {
+      "referenceModeId": "cd654f10fe05439dbdece93955da9ef7",
+      "refsAfterRename": [
+        "cd654f10fe05439dbdece93955da9ef7",
+        "cd654f10fe05439dbdece93955da9ef7"
+      ],
+      "refsAfterDelete": [
+        "cd654f10fe05439dbdece93955da9ef7",
+        "cd654f10fe05439dbdece93955da9ef7"
+      ],
+      "selectedAfterDelete": null
+    }
+  ],
+  "officialEvents": [],
+  "pass": true
+}

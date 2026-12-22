@@ -1,0 +1,2288 @@
+{
+  "fecha_local": "2026-12-14",
+  "zona_horaria": "America/Tijuana",
+  "institucion_responsable": "Smart LED Manager",
+  "suite_ordinaria_sha": "5e507df585a233cf4be58d94b07270e5240e3303",
+  "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "denominador_integral": 25,
+  "totales": {
+    "Aprobada": 25,
+    "Parcial": 0,
+    "Fallida": 0,
+    "No ejecutada": 0
+  },
+  "aprobacion_integral": "aprobada por Abel el 2026-12-15",
+  "variantes_F_ejecutadas": 12,
+  "casos": [
+    {
+      "caso": "D441-01",
+      "titulo": "Manual solicitado",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Liberación conjunta y confirmación durable",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_manual_release.py y tests/test_ha_integration.py · liberación conjunta y backend",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Liberación desde Diagnóstico con ganador vigente",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-manual-release.mjs · confirmar UI, ausencia de solicitud y retorno al ganador",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Liberación P60 con Base P20 y dos zonas Demo",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-01-03-04/two-Demo-zones · UI y diagnóstico del ganador actual",
+          "evidencia": "evidence/haos-lifecycle.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F04",
+          "nivel": "F",
+          "variante": "Manual explícito P60 y recuperación observada",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F1-01",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-02",
+      "titulo": "Manual detectado",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Opt-in, dos orígenes y atribución de eventos",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_manual_release.py, tests/test_manual_lifecycle.py y tests/test_ha_integration.py",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Cambio de estado externo simulado y los dos orígenes",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-manual-release.mjs · se liberan ambos desde Diagnóstico",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": "Cambio de estado simulado en Core con Demo.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Detección externa y dos manuales",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F1-02-A y F1-02-B",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": true
+        }
+      ]
+    },
+    {
+      "caso": "D441-03",
+      "titulo": "Manual desplazado por aviso",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Vencimiento y ganador tras liberación",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_masked_release_keeps_notice_deadline_and_follows_current_intent",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Aviso guardado y solapamiento con manual",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-manual-release.mjs · conserva deadline, regresa al modo tras caducidad natural",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "P90 ad hoc con manual P60 desplazado",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-01-03-04/two-Demo-zones · activación y vencimiento intactos, retorno natural al ganador",
+          "evidencia": "evidence/haos-lifecycle.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F04",
+          "nivel": "F",
+          "variante": "Aviso P90 con manual desplazado",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F1-03",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-04",
+      "titulo": "Aislamiento y permisos",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Destino no autorizado, permisos y revisión",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_release_manual_websocket_permissions_and_store_result · cliente real del backend de pruebas de HA",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Dos controles independientes y tercera luz",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-manual-release.mjs · control de B y estado de C comparados antes y después",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": "Core oficial con fixture Demo.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Dos luces autorizadas y una tercera ajena",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-01-03-04/two-Demo-zones · igualdad de la solicitud B y estado C tras liberar A",
+          "evidencia": "evidence/haos-lifecycle.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-05",
+      "titulo": "Errores y glosario",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Store parcial, repair_only, desconexión, revisión y ES/EN",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_manual_release.py, tests/test_ha_integration.py y visual-editor-model.test.mjs",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Conflicto por revisión y diagnóstico fiel",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-manual-release.mjs · cambia revisión y conserva manual hasta una nueva decisión",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Fallo de Store inyectado en HAOS y pérdida de socket en el navegador instalado",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Store de solicitudes en fallo, diagnóstico técnico descargado con estado pendiente por luz y conteo de todas las conexiones WebSocket; reparación deliberada acreditada en C.2.",
+          "evidencia": "r3/evidence/D441-05-store.json; r3/evidence/D441-05-diagnostico-descargado.json; evidence/c2/faults.json",
+          "sonda": null,
+          "limitacion": "La primera sonda buscó runtime en el nivel equivocado. El diagnóstico descargado durante la misma ejecución permite comprobar el dato.",
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Fallo de Store inyectado en HAOS y pérdida de socket en el navegador instalado",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/faults.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Fallo del Store instalado y desconexión real. Reparación deliberada confirmada y diagnóstico consultable. Falta contador en todos los sockets y descarga técnica.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-06",
+      "titulo": "Modos porcentuales",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Conversión de 1, 50, 75 y 100 %",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_brightness_contract.py y brightness.test.mjs",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Creación y edición del control porcentual",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-panel-brightness.mjs · slider, raw, guardado y relectura",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Respuesta cualitativa con 1 %, 50 %, 75 % y 100 %",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F1-04-A a F1-04-D",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-07",
+      "titulo": "Brillo en reglas",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Estado, numérica, horarios, condiciones y simulación",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_rule_schema.py, tests/test_conditions.py, rule-controls.test.mjs, visual-editor-model.test.mjs",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Edición gráfica de reglas sencillas, avanzadas y temporales",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Creación o edición gráfica, guardado, correlación rule:<id>, brillo raw, simulación sin despacho y activación instalada en las rutas ejecutadas. Incluye evento de entidad, pulsador, bus, transición de estado y disparador de dispositivo con entidad resuelta en el registro nativo.",
+          "evidencia": "r3/evidence/D441-07-reglas.json; r3/evidence/D441-07-seguimiento.json; evidence/c2/catalog.json; r3/evidence/D441-07-dispositivo.json",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Edición gráfica de reglas sencillas, avanzadas y temporales",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-browser.mjs y ha-panel-brightness.mjs · flujos de guardar, editar y simular",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Guardado gráfico y raw 191 en el catálogo. Falta acreditar activación e inventario completo.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-08",
+      "titulo": "Plantillas y avisos",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Plantilla, pausa y límites absolutos",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_ha_integration.py · plantilla y temporales; tests/test_temporal.py",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Plantilla de temperatura y controles de avisos",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Aviso fijo ejecutado en dos luces Demo. Otra solicitud enmascaró una luz, su temporizador se detuvo y la otra avanzó; ambas terminaron por separado.",
+          "evidencia": "r3/evidence/D441-08-aviso.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Plantilla de temperatura y controles de avisos",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-panel-brightness.mjs · plantilla y aviso, catálogo y simulación de aviso en Core",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Plantilla °C, brillo, duración, pulso, simulación y aviso instalado probados. Falta pausa y reanudación completas en ejecución.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Aviso fijo, animado, pausa y reanudación",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F2-01-A y F2-01-B",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-09",
+      "titulo": "Formularios y acciones nativas",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Acciones históricas, ambos campos, omitidos e inválidos",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_brightness_action_templates_keep_legacy_values_and_validate_before_io",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Scripts históricos y defaults",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-brightness-upgrade.mjs · ocho scripts y automatizaciones B.1 → B.2, YAML leído y comparado",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Formulario nativo con mantener, convertir y conservar",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Tres intenciones de modo, edición nativa de reglas de estado, numéricas y por evento, y ejecución de scripts legados con brightness raw.",
+          "evidencia": "r3/evidence/D441-09-intento-inicial.json; r3/evidence/D441-09-reglas-nativas.json; r3/evidence/D441-09-modo-nativo.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": "Sigue sin atribución el HTTP 400 de la sonda histórica de C.2.",
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Formulario nativo con mantener, convertir y conservar",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-native-brightness.mjs · edición de modo, acciones gráficas y validación",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Esquema instalado con las tres decisiones del modo. Envío HTTP 400 en la sonda; falta reproducción gráfica y resto del recorrido.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-10",
+      "titulo": "Conservar los seis valores raw",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Todos los raw y edición no efectiva",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_brightness_contract.py y brightness.test.mjs",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Seis valores raw, dos guardados gráficos por modo y reinicio",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-10/graphic-non-brightness-save · raw 1, 2, 127, 128, 254 y 255 con sus IDs",
+          "evidencia": "evidence/haos-raw.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Edición nativa repetida",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Igualdad exacta de 1, 2, 127, 128, 254 y 255 antes y después del guardado nativo y del reinicio observado de Core; reapertura por los mismos IDs.",
+          "evidencia": "r3/evidence/D441-10-persistencia.json; r3/evidence/D441-10-seguimiento.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": "La primera vuelta al panel agotó la espera tras el reinicio. La nueva sesión leyó y reabrió los seis registros sin volver a guardarlos ni reiniciar otra vez.",
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Edición nativa repetida",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-native-brightness.mjs · raw 127 y conservación en formularios de modo",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Doce guardados no relacionados por Options Flow, con los seis raw exactos. Falta reinicio específico y recorrido gráfico.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-11",
+      "titulo": "Extremos, null y Apagada",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Mínimos/máximos, inválidos, null y aviso sobre Apagada",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_brightness_action_templates_keep_legacy_values_and_validate_before_io y test_off_mode_ranks_and_preserves_notice_lifetime",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Conservar brillo, Apagada y opciones visuales",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-panel-brightness.mjs y ha-mode-deletion.mjs",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Conservar brillo, 1 %, Apagada y aviso sobre Apagada",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F1-05-A y F1-05-B",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": "Conservación física aprobada. OBS-D441-C-01 afecta a la representación visual del brillo.",
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-12",
+      "titulo": "Unidades y rangos",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Límites, decimales, unidades de origen y fuente inválida",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_rule_schema.py, tests/test_ha_integration.py · temperatura y unidades, rule-controls.test.mjs",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Controles con unidades nativas",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Límites, decimales y reapertura de transición, ciclo, prioridad, intervalo, duración y retardos; validación de fuente y seis unidades nativas reutilizadas.",
+          "evidencia": "r3/evidence/D441-12-modos-e-intervalo.json; r3/evidence/D441-12-avisos-y-retardos.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L02",
+              "nivel": "L",
+              "variante": "Controles con unidades nativas",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "ha-browser.mjs · temperatura, humedad, potencia y energía; REF-D441-07/08/14",
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Seis unidades nativas, estados decimales y separación de intensidad, prioridad y transición. Faltan límites y persistencia de la matriz completa.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-13",
+      "titulo": "Alta de modo con editor abierto",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Catálogo, etiqueta y revisión del alta",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_b5_publishes_selector_metadata_for_all_catalog_mutations",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Alta y recarga normal en selector",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia anterior reutilizada y justificada",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS VirtualBox y móvil del propietario",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-11",
+          "procedimiento": "B5-03 y nivel C del informe del propietario",
+          "evidencia": "../b5-evidence/owner-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": true,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Alta en segunda pestaña con el script abierto",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-13/new-mode-while-native-script-open · revisión, ID y tres selectores; A/B ausente, C visible, script intacto",
+          "evidencia": "evidence/haos-selector.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-14",
+      "titulo": "Renombre, baja e identidad",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "ID, nombre de zona y catálogo de acciones",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_b5_publishes_selector_metadata_for_all_catalog_mutations",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Renombre de modo, ejecución con ID y baja",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-selector-refresh.mjs · get_services, ejecución histórica, configuración igual y service_validation_error tras baja",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Renombre de modo y zona con script histórico",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-14/zone-and-mode-renaming · etiquetas de get_services y ejecución con el ID anterior",
+          "evidencia": "evidence/haos-lifecycle.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-15",
+      "titulo": "Zonas, avisos y homónimos",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Altas, renombres, bajas y homónimos en zonas distintas",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_b5_publishes_selector_metadata_for_all_catalog_mutations",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Zonas y avisos en el alcance reportado",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia anterior reutilizada y justificada",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS VirtualBox y móvil del propietario",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-11",
+          "procedimiento": "B5-04, aprobación del propietario",
+          "evidencia": "../b5-evidence/owner-results.md",
+          "sonda": null,
+          "limitacion": "El reporte del propietario no desglosa niveles y caché para cada mutación.",
+          "responsable": "Abel",
+          "reutilizada": true,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Alta, renombre y baja de aviso con editor de automatización",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-browser.mjs · comparación de opciones en el editor abierto, nueva navegación y metadatos",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": "Ruta de zonas/homónimos acreditada en A; falta protocolo por cada combinación gráfica de zona.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L04",
+          "nivel": "L",
+          "variante": "Protocolo gráfico por cada mutación de zona con referencias abiertas",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Alta, renombre y baja con referencia de script y borrador nativo abiertos. Cotejo por IDs, metadatos y documentos guardados y nueva recarga normal.",
+          "evidencia": "r3/evidence/D441-15-zonas.json; evidence/c2/catalog.json",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L04",
+              "nivel": "L",
+              "variante": "Protocolo gráfico por cada mutación de zona con referencias abiertas",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/catalog.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Alta, renombre y baja gráficas. ID, borrador y script conservados. Falta repetir con el selector nativo abierto en cada mutación.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-16",
+      "titulo": "Versiones y recarga",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "L01",
+          "nivel": "L",
+          "variante": "Renombre y baja en 2026.11.3 y 2026.12.2",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-selector-refresh.mjs · A y B obsoletos, C suficiente",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "F5 en HAOS 2026.12.2",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia anterior reutilizada y justificada",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS VirtualBox y móvil del propietario",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-11",
+          "procedimiento": "B5-03/B5-04 y nivel C confirmado",
+          "evidencia": "../b5-evidence/owner-results.md",
+          "sonda": null,
+          "limitacion": "Evidencia anterior de la misma revisión funcional.",
+          "responsable": "Abel",
+          "reutilizada": true,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Alta en script abierto con recarga normal 2026.12.2",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-13/new-mode-while-native-script-open · nivel C",
+          "evidencia": "evidence/haos-selector.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": "No cubre otras versiones ni otras mutaciones.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L04",
+          "nivel": "L",
+          "variante": "Matriz gráfica .11.0, .11.2 y .12.0, navegación, perfil nuevo y borrador nativo",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.12.0"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "Borradores modificados y recarga normal acreditados en 2026.11.0 y 2026.11.2. Se reutiliza la comprobación equivalente de 2026.12.0.",
+          "evidencia": "r3/evidence/D441-16-core-2026.11.0.json; r3/evidence/D441-16-core-2026.11.2.json; evidence/c2/matrix-12-0.json",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L04",
+              "nivel": "L",
+              "variante": "Matriz gráfica .11.0, .11.2 y .12.0, navegación, perfil nuevo y borrador nativo",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "Contenedores oficiales alojados en la VM HAOS, Chromium, datos Demo",
+              "core": [
+                "2026.11.0",
+                "2026.11.2",
+                "2026.12.0"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "Abrir selector nativo en un perfil nuevo, actualizar catálogo en otra pestaña, comprobar ID y recargar normalmente",
+              "evidencia": "laboratory-c2.md",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "La protección de un borrador modificado se ejercitó en 2026.12.0. En 2026.11.0 y 2026.11.2 se conservó el script pero falta ejercitar el borrador modificado.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-17",
+      "titulo": "Eliminar modo inactivo",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Eliminar por ID sin afectar selección",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_ha_integration.py · mutación por revisión y eliminación",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Eliminar desde la tarjeta y conservar otras intenciones",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-mode-deletion.mjs · confirmación y estado persistido",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Base seleccionado y eliminación de una copia inactiva",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F2-02",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-18",
+      "titulo": "Eliminar modo activo y Apagada",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Apagada seleccionada, reevaluación y aviso",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_b4_deletes_off_mode_without_restarting_the_notice",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Selección activa, Apagada y reevaluación durante aviso",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-mode-deletion.mjs · selección válida y eliminación con variantes",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Activo o Apagada con y sin ganador alternativo",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F2-03-A y F2-03-B",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-19",
+      "titulo": "Eliminar modo enmascarado",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Handoff, temporización, destinos y no resurrección",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "test_b4_handoff_survives_an_intermediate_revision_and_does_not_expand_targets y test_b4_handoff_does_not_revive_or_overwrite_ad_hoc_notices",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Avisos guardado y ad hoc mantienen ID y vencimiento",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-mode-deletion.mjs · vencimientos originales, la selección eliminada no regresa",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Avisos guardado y ad hoc, retirar modo y probar P20 al final",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F2-04-A y F2-04-B",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": "F2-04-A figuraba inicialmente como no ejecutada. El propietario confirmó después su aprobación.",
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-20",
+      "titulo": "Eliminar con dependencias",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Eliminación por ID y ciclo de vida de interruptor",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_ha_integration.py · catálogo y pruebas de switches",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Switch propio, referencias externas y error de ID obsoleto",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-mode-deletion.mjs y ha-selector-refresh.mjs · script/automatización externos y acciones nativas",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "Interruptor opcional y dependencias creadas exclusivamente para la prueba",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F2-05",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-21",
+      "titulo": "Cancelación, foco y conflictos",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Fallos, revisión, recibo y borrador",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_ha_integration.py y visual-editor-model.test.mjs · pérdida de respuesta, reconciliación y protección",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Cancelar, Escape y selección concurrente",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-mode-deletion.mjs · diálogo y siguiente foco lógico",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Inyección instalada de fallo de persistencia al borrar",
+          "resultado": "Aprobada",
+          "modalidad": "Reutilizada de R.2",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox y Chromium, ensayo R.2",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "R.2 acredita la corrección de DEF-D441-C-01 sobre e18bdc1. R.3 incorpora el resultado vigente al registro acumulado.",
+          "evidencia": "r2/haos-d441-21.json",
+          "sonda": null,
+          "limitacion": "El falso éxito tras fallo de escritura conserva su resultado histórico fallido en dab1c5e.",
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L03",
+              "nivel": "L",
+              "variante": "Inyección instalada de fallo de persistencia al borrar",
+              "resultado": "Fallida",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "HAOS VirtualBox 18.4, Chromium y fixtures Demo",
+              "core": [
+                "2026.12.2"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": null,
+              "evidencia": "evidence/c2/faults.json",
+              "sonda": "probes/haos-c2.mjs",
+              "limitacion": "Home Assistant registró fallo real de escritura de core.config_entries. El panel mostró éxito y retiró el modo del catálogo en memoria.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-22",
+      "titulo": "Comparación visual",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "L01",
+          "nivel": "L",
+          "variante": "REF-D441-01 a 12 en cuatro combinaciones",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "48 pares, 1280 × 900 y 390 × 844, rótulos, botones, jerarquía y foco",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": "El error de REF-12 corresponde a conflicto de revisión. REF-13 y REF-14 son referencias complementarias.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-23",
+      "titulo": "Navegación, accesibilidad y borradores",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Aislamiento de sesión, recibos y navegación",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "visual-editor-model.test.mjs · permisos de sesión y guardado conflictivo",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Cinco secciones, teclado, menú, salida y conflicto",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "ha-browser.mjs y ha-panel-navigation.mjs · abrir cajón real, Mapa, regreso, descartar y guardar",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "Chrome móvil, Companion App y recuperación alternativa",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia anterior reutilizada y justificada",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS VirtualBox y móvil del propietario",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-11",
+          "procedimiento": "B5-05 a B5-10, recuperación en el mismo documento ante salida no cancelable",
+          "evidencia": "../b5-evidence/owner-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Abel",
+          "reutilizada": true,
+          "condicionada": false
+        },
+        {
+          "id": "L04",
+          "nivel": "L",
+          "variante": "Cajón nativo abierto con animación terminada",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-23/native-drawer-stable · viewport 390 × 844, oscuro y enlace Mapa visible",
+          "evidencia": "evidence/haos-selector.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L05",
+          "nivel": "L",
+          "variante": "Lector de pantalla dedicado",
+          "resultado": "Aprobada",
+          "modalidad": "Evidencia acumulada con comprobaciones nuevas",
+          "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "sha_pruebas": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+          "arbol_funcional": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+          "entorno": "HAOS en VirtualBox desechable, Home Assistant Demo y Chromium",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-14",
+          "procedimiento": "NVDA real anunció las cinco secciones, Volver e Inicio, el diálogo de cambios y la alerta de conflicto. Escape conservó el borrador y devolvió el foco.",
+          "evidencia": "r3/evidence/D441-23-nvda.json; evidence/c2/reader.json",
+          "sonda": null,
+          "limitacion": "El primer intento no activó botones con el evento Enter de la sonda. El recorrido válido usó Espacio y el registro de habla de NVDA.",
+          "responsable": "Codex",
+          "reutilizada": true,
+          "condicionada": false,
+          "historial": [
+            {
+              "id": "L05",
+              "nivel": "L",
+              "variante": "Lector de pantalla dedicado",
+              "resultado": "Parcial",
+              "modalidad": "C.2 sobre candidato instalado",
+              "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+              "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+              "entorno": "NVDA portátil 2026.3.2, Chrome y Core en contenedor de la VM",
+              "core": [
+                "2026.12.0"
+              ],
+              "fecha_local": "2026-12-12",
+              "procedimiento": "Abrir Modos en Chrome y cotejar el anuncio en el registro de habla de NVDA",
+              "evidencia": "evidence/c2/reader.json",
+              "sonda": null,
+              "limitacion": "Faltan el recorrido completo, borrador y anuncio de error. Narrador carecía de captura de audio en la sesión.",
+              "responsable": "Codex",
+              "reutilizada": false,
+              "condicionada": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caso": "D441-24",
+      "titulo": "Actualización, recarga, reinicio y reversión",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Persistencia y migración de ConfigEntry",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "tests/test_ha_integration.py y tests/test_rule_schema.py · preservación y recarga",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Perfil y caché conservados en actualizaciones históricas",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "browser_update · once fases y datos del candidato",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": "La trayectoria específica ea39287 está separada en HAOS.",
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L03",
+          "nivel": "L",
+          "variante": "ea39287 → dab1c5e → ea39287 → dab1c5e",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "HAOS 18.4 VirtualBox 7.2.0, Core 2026.12.2, Chrome y Demo, laboratorio aislado",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "D441-24/historical-fixture, upgrade, rollback y return · TAR comprobado, mismo perfil/configuración extraída y nuevos hashes de frontend",
+          "evidencia": "evidence/haos-lifecycle.json",
+          "sonda": "probes/haos-integral.mjs",
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F04",
+          "nivel": "F",
+          "variante": "Origen real, catálogo, recarga y reinicio con configuración restaurada",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "Preparación F1, F4-01 a F4-03 y F4-07",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": "F4-01 reutiliza la actualización de F1. Los diagnósticos originales de recarga, reinicio y restauración no se confirmaron como conservados.",
+          "responsable": "Abel",
+          "reutilizada": true,
+          "condicionada": false
+        }
+      ]
+    },
+    {
+      "caso": "D441-25",
+      "titulo": "Regresión, restauración y voz",
+      "resultado_global": "Aprobada",
+      "variantes": [
+        {
+          "id": "A01",
+          "nivel": "A",
+          "variante": "Suite de prioridades, desempate, expiración, recuperación y deduplicación",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "GitHub Actions Linux, pytest con HA y Node",
+          "core": [
+            "2026.11.0",
+            "2026.11.2",
+            "2026.11.3"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "391 Python por Core, 44 Node y regresiones de D.1–D.4.4",
+          "evidencia": "automated-results.md",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "L02",
+          "nivel": "L",
+          "variante": "Core instalado, modos, avisos y caché",
+          "resultado": "Aprobada",
+          "modalidad": "Ejecutada ahora",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "5e507df585a233cf4be58d94b07270e5240e3303",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Contenedores oficiales Core y Chromium con datos Demo",
+          "core": [
+            "2026.11.3",
+            "2026.12.2"
+          ],
+          "fecha_local": "2026-12-12",
+          "procedimiento": "Chromium .11.3/.12.2 y browser_update completas. Perfil único y replay de YAML",
+          "evidencia": "https://github.com/abel-smart-home/smart-led-manager/actions/runs/48986812427/artifacts/16621877950",
+          "sonda": null,
+          "limitacion": null,
+          "responsable": "Codex",
+          "reutilizada": false,
+          "condicionada": false
+        },
+        {
+          "id": "F03",
+          "nivel": "F",
+          "variante": "ZHA, Matter Hub y Alexa, una orden por ejecución, recuperación y restauración",
+          "resultado": "Aprobada",
+          "modalidad": "Confirmada por el propietario en el alcance físico acreditado",
+          "sha_funcional": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "sha_pruebas": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+          "arbol_funcional": "1de2fd0726d74941ebbccd0af535c0ba4128f2ef",
+          "entorno": "Raspberry Pi 5, HAOS 18.5, ZHA y GLEDOPTO",
+          "core": [
+            "2026.12.2"
+          ],
+          "fecha_local": null,
+          "procedimiento": "F3-01 a F3-05, F4-04, F4-05-A a F4-05-D y F4-07",
+          "evidencia": "owner-physical-results.md",
+          "sonda": null,
+          "limitacion": "F4-06 no reproducida. La luz no pasó naturalmente a unavailable. La protección de red se observó sin contar paquetes Zigbee. Los contadores de voz se conciliaron con el propietario, sin sustituir trazas originales.",
+          "responsable": "Abel",
+          "reutilizada": false,
+          "condicionada": true
+        }
+      ]
+    }
+  ],
+  "sha_funcional_historico": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+  "base_documental": "237907c62272f9872f2d8d09772d43c51c7beb4e",
+  "vigencia": "Acumulada por variante y SHA. F1–F4 corresponden exclusivamente a dab1c5e.",
+  "recuento_previo_r2": {
+    "Aprobada": 16,
+    "Parcial": 9,
+    "Fallida": 0,
+    "A": {
+      "acreditadas": 23,
+      "total": 23
+    },
+    "L": {
+      "acreditadas": 34,
+      "total": 43
+    },
+    "F": {
+      "acreditadas": 12,
+      "total": 12
+    }
+  },
+  "variantes_vigentes": {
+    "A": {
+      "acreditadas": 23,
+      "total": 23
+    },
+    "L": {
+      "acreditadas": 43,
+      "total": 43
+    },
+    "F": {
+      "acreditadas": 12,
+      "total": 12
+    }
+  },
+  "cierre_fisico_r2_c3": {
+    "fecha_local": "2026-12-15",
+    "zona_horaria": "America/Tijuana",
+    "origen_integral": "dab1c5e47c059128683573c060bcf80fa783e8ba",
+    "sha": "2a530a0814b6e6efb33f54078d75a0d322bd133c",
+    "arbol": "74b60b7a69a178c9c33e124276467a7ad965206f",
+    "core": "2026.12.2",
+    "responsable": "Abel",
+    "casos": [
+      "VF-01",
+      "VF-02",
+      "VF-03",
+      "VF-04",
+      "VF-05",
+      "VF-06",
+      "VF-07",
+      "VF-08",
+      "VF-09",
+      "VF-10"
+    ],
+    "aprobadas": 10,
+    "fallidas": 0,
+    "observaciones_nuevas": 0,
+    "instalacion_correcta": true,
+    "inventario_conservado": true,
+    "vf05": {
+      "raw_antes": 77,
+      "raw_despues": 77,
+      "cambio_color": "correcto",
+      "intensidad_percibida": "similar"
+    },
+    "obs-d441-c-01": "cerrada",
+    "evidencia": "c3/aprobacion-propietario.md"
+  }
+}

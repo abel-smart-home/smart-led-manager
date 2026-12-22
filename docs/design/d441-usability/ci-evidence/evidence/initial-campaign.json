@@ -1,0 +1,316 @@
+{
+  "revision": "15d61b782ee8115da7b986beddc77b9bca9f0612",
+  "scope": "Resumen de eventos retenidos, no recuento del recorrido completo",
+  "artifacts": [
+    {
+      "run": 48945267261,
+      "artifact": 16603878919,
+      "archiveSha256": "62ba155bf4b5cacd6827a345bf1a83e2aa1ec365ef2b2bc1a411ada4c64343af",
+      "files": [
+        {
+          "file": "ci-browser.json",
+          "sha256": "577e54186487247481db9399be39e2b66c83321ad92276a6a2436b29a276ea47",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser",
+            "run": "48945267261",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.launch": 408,
+            "chromium.spawn": 408,
+            "chromium.port": 574,
+            "chromium.version": 601,
+            "chromium.target": 623,
+            "chromium.ready": 644,
+            "chromium.profile-removed": 187604
+          },
+          "versions": [
+            "Chrome/158.0.8127.88"
+          ],
+          "core_image": [
+            [
+              "ghcr.io/home-assistant/home-assistant:2026.11.3",
+              "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+            ]
+          ],
+          "dropped": 65033,
+          "worker": 0,
+          "disk": 484,
+          "native": {
+            "200": 541
+          },
+          "failures": []
+        },
+        {
+          "file": "core-2026.12.2-ci-browser.json",
+          "sha256": "4513de9d42a10de25729cdbc737e727bb3e55bf91bfd334b773a3f427d7933ed",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser",
+            "run": "48945267261",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.launch": 37443,
+            "chromium.spawn": 37444,
+            "chromium.port": 38094,
+            "chromium.version": 38155,
+            "chromium.target": 38202,
+            "chromium.ready": 38235,
+            "chromium.profile-removed": 45842
+          },
+          "versions": [
+            "Chrome/158.0.8127.88"
+          ],
+          "core_image": [
+            [
+              "",
+              "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+            ]
+          ],
+          "dropped": 1922,
+          "worker": 0,
+          "disk": 487,
+          "native": {
+            "200": 547
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "run": 48945271633,
+      "artifact": 16603923879,
+      "archiveSha256": "74141e232bd816612c06f3dbdef83d86ef859ca838ab8451fd1eaa8011547c77",
+      "files": [
+        {
+          "file": "ci-browser.json",
+          "sha256": "dfb52add2db77ee6eb1f1542a10268c1eb5bc35a68394f49c3f3e6ad31b0dfd4",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser",
+            "run": "48945271633",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.launch": 434,
+            "chromium.spawn": 435,
+            "chromium.port": 597,
+            "chromium.version": 640,
+            "chromium.target": 663,
+            "chromium.ready": 684,
+            "chromium.profile-removed": 189960
+          },
+          "versions": [
+            "Chrome/158.0.8127.88"
+          ],
+          "core_image": [
+            [
+              "ghcr.io/home-assistant/home-assistant:2026.11.3",
+              "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+            ]
+          ],
+          "dropped": 65061,
+          "worker": 0,
+          "disk": 484,
+          "native": {
+            "200": 541
+          },
+          "failures": []
+        },
+        {
+          "file": "core-2026.12.2-ci-browser.json",
+          "sha256": "6c5c106fe9e92be248a2c4c8eb5123ad3a3e95dbb9b5a3d9d6050809f8dba970",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser",
+            "run": "48945271633",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.launch": 27772,
+            "chromium.spawn": 27772,
+            "chromium.port": 34512,
+            "chromium.version": 36022,
+            "chromium.target": 36222,
+            "chromium.ready": 36389,
+            "chromium.profile-removed": 45988
+          },
+          "versions": [
+            "Chrome/158.0.8127.88"
+          ],
+          "core_image": [
+            [
+              "",
+              "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d"
+            ]
+          ],
+          "dropped": 1900,
+          "worker": 0,
+          "disk": 486,
+          "native": {
+            "200": 546
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "run": 48945267261,
+      "artifact": 16604378810,
+      "archiveSha256": "de26fc42000ff7900d4d2ba077671f7d6752ac8d06b3348514eee7451261eb23",
+      "files": [
+        {
+          "file": "ci-browser-update.json",
+          "sha256": "264c212b6e505d55570c5404c8f16f4e2da7591da3e100e3a2b8b86845783b23",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser_update",
+            "run": "48945267261",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.profile-removed": 357685
+          },
+          "versions": [],
+          "core_image": [
+            [
+              "ghcr.io/home-assistant/home-assistant:2026.11.3",
+              "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+            ]
+          ],
+          "dropped": 8740,
+          "worker": 608,
+          "disk": 608,
+          "native": {
+            "200": 608
+          },
+          "failures": [
+            {
+              "phase": "broken",
+              "kind": "historical-panelNavigation",
+              "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+              "where": "Runtime.exceptionThrown"
+            }
+          ]
+        },
+        {
+          "file": "upgrade.json",
+          "phases": [
+            "C.2.5 warm",
+            "warm update from C.2.5",
+            "normal reload",
+            "rollback to C.2.5",
+            "original C.2.6 defect",
+            "second update",
+            "approved C.2.6 to D.1 with rollback and repeated upgrade",
+            "approved D.1 to D.2 with rollback and repeated upgrade",
+            "approved D.2 to D.3 with rollback and repeated upgrade",
+            "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+            "B.1 to B.2 with unchanged native scripts and automations"
+          ]
+        }
+      ]
+    },
+    {
+      "run": 48945271633,
+      "artifact": 16604114771,
+      "archiveSha256": "e9762745d925700b7fca1c13a739579f70ac2cc4a11cd37e946499930f68761b",
+      "files": [
+        {
+          "file": "ci-browser-update.json",
+          "sha256": "9caca99f1fd9000a93b7bf5a2de2243729973f53f31772c04c795e9a997a4b31",
+          "env": {
+            "node": "v24.22.3",
+            "platform": "linux",
+            "arch": "x64",
+            "release": "7.0.0-1020-azure",
+            "runnerOS": "Linux",
+            "runnerArch": "X64",
+            "image": "ubuntu26",
+            "imageVersion": "20261129.15.1",
+            "job": "browser_update",
+            "run": "48945271633",
+            "attempt": "1"
+          },
+          "startup": {
+            "chromium.profile-removed": 281802
+          },
+          "versions": [],
+          "core_image": [
+            [
+              "ghcr.io/home-assistant/home-assistant:2026.11.3",
+              "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+            ]
+          ],
+          "dropped": 8604,
+          "worker": 610,
+          "disk": 610,
+          "native": {
+            "200": 610
+          },
+          "failures": [
+            {
+              "phase": "broken",
+              "kind": "historical-panelNavigation",
+              "path": "/smart_led_manager_frontend/visual-editor-panel.mjs",
+              "where": "Runtime.exceptionThrown"
+            }
+          ]
+        },
+        {
+          "file": "upgrade.json",
+          "phases": [
+            "C.2.5 warm",
+            "warm update from C.2.5",
+            "normal reload",
+            "rollback to C.2.5",
+            "original C.2.6 defect",
+            "second update",
+            "approved C.2.6 to D.1 with rollback and repeated upgrade",
+            "approved D.1 to D.2 with rollback and repeated upgrade",
+            "approved D.2 to D.3 with rollback and repeated upgrade",
+            "D.3 to D.3.1 with isolated compatible D.3 and D.3.1 configuration restores",
+            "B.1 to B.2 with unchanged native scripts and automations"
+          ]
+        }
+      ]
+    }
+  ]
+}

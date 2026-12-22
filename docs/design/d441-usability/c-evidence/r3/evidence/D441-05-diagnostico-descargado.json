@@ -1,0 +1,15 @@
+{
+  "sha_funcional": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "core": "2026.12.2",
+  "fixture": "Home Assistant Demo",
+  "ruta_observada": "data.runtime.manual_release",
+  "manual_release": {
+    "light.bed_light": {
+      "persistence_pending": true
+    },
+    "light.ceiling_lights": {
+      "persistence_pending": false
+    }
+  },
+  "nota": "Proyección del diagnóstico descargado. La primera sonda buscó runtime en el nivel exterior y falló después de la descarga."
+}

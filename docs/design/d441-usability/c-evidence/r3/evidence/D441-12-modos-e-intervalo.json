@@ -1,0 +1,64 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "limits",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-12/L02: transición, ciclo y prioridad de modos",
+      "controls": {
+        "transition": {
+          "min": "0",
+          "max": "300",
+          "label": "Transición (s)"
+        },
+        "period": {
+          "min": "0.5",
+          "max": "60",
+          "label": "Duración del ciclo (s)"
+        },
+        "priority": {
+          "min": "0",
+          "max": "100",
+          "label": "Prioridad (0–100)"
+        }
+      },
+      "reopened": [
+        1.25,
+        1.75,
+        61
+      ],
+      "boundary": [
+        300,
+        0.5,
+        0
+      ],
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-12/L02: intervalo por luz",
+      "control": {
+        "min": "0.1",
+        "max": "10",
+        "label": "Intervalo mínimo entre órdenes por luz (segundos)"
+      },
+      "reopened": 0.85,
+      "restored": 0.75,
+      "result": "Acreditada en esta comprobación"
+    },
+    {
+      "id": "D441-12/L02: duración, ciclo y transición en aviso",
+      "result": "No acreditada",
+      "error": "TypeError: Cannot read properties of null (reading 'click')\n    at window.click (<anonymous>:17:50)\n    at <anonymous>:1:1"
+    },
+    {
+      "id": "D441-12/L02: fuente inválida y retardos decimales",
+      "result": "No acreditada",
+      "error": "TypeError: Cannot read properties of null (reading 'click')\n    at window.click (<anonymous>:17:50)\n    at <anonymous>:1:1"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

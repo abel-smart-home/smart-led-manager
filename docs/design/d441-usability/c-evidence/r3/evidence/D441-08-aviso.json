@@ -1,0 +1,135 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "notice",
+  "core": "2026.12.2",
+  "results": [
+    {
+      "id": "D441-08/L02: pausa y reanudación instaladas por luz",
+      "targets": {
+        "a": "light.bed_light",
+        "b": "light.ceiling_lights"
+      },
+      "installedNoticeId": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+      "brightness": 77,
+      "initial": {
+        "lights": {
+          "light.bed_light": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+          "light.ceiling_lights": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85"
+        },
+        "timers": [
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.bed_light",
+            "state": "active",
+            "remaining": 10.436,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          },
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.ceiling_lights",
+            "state": "active",
+            "remaining": 10.436,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          }
+        ]
+      },
+      "paused": {
+        "lights": {
+          "light.bed_light": "r3-aviso-superior",
+          "light.ceiling_lights": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85"
+        },
+        "timers": [
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.bed_light",
+            "state": "paused",
+            "remaining": 9.379,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          },
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.ceiling_lights",
+            "state": "active",
+            "remaining": 9.37,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          }
+        ]
+      },
+      "held": {
+        "lights": {
+          "light.bed_light": "r3-aviso-superior",
+          "light.ceiling_lights": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85"
+        },
+        "timers": [
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.bed_light",
+            "state": "paused",
+            "remaining": 9.379,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          },
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.ceiling_lights",
+            "state": "active",
+            "remaining": 6.767,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          }
+        ]
+      },
+      "resumed": {
+        "lights": {
+          "light.bed_light": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+          "light.ceiling_lights": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85"
+        },
+        "timers": [
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.bed_light",
+            "state": "active",
+            "remaining": 9.354,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          },
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.ceiling_lights",
+            "state": "active",
+            "remaining": 6.73,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          }
+        ]
+      },
+      "bEnd": {
+        "lights": {
+          "light.bed_light": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85"
+        },
+        "timers": [
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.bed_light",
+            "state": "active",
+            "remaining": 2.588,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          },
+          {
+            "request_id": "smart_led_manager:notice:1b14ecd010f54458958e915216cabc85",
+            "target": "light.ceiling_lights",
+            "state": "finished",
+            "remaining": 0,
+            "deadline": "2026-12-15T05:10:27.594417+00:00"
+          }
+        ]
+      },
+      "end": {
+        "lights": {},
+        "timers": []
+      },
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

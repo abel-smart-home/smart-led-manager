@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Propuesta de confirmación de eliminación · Smart LED Manager</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;--base:#f4f5f6;--card:#fff;--text:#1d2226;--muted:#49545d;--edge:#cbd0d3;--primary:#007c96;--tint:#e6f3f8;--issue:#942f28;--issue-bg:#fff0ee}
+@media(prefers-color-scheme:dark){:root{--base:#151719;--card:#232628;--text:#eee;--muted:#c0c5c8;--edge:#535c62;--primary:#008ba7;--tint:#173740;--issue:#ffa89c;--issue-bg:#462422}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text)}
+header{border-block-end:1px solid var(--edge);padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card)}
+header p{margin:0}.muted{color:var(--muted)}
+main{max-width:760px;margin:clamp(18px,5vw,48px) auto;padding-inline:16px}
+h1{margin:14px 0 20px;font-size:clamp(26px,4vw,34px);line-height:1.2}
+h2{margin:0 0 12px;font-size:21px}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;min-height:42px}
+button:focus-visible,select:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+button:disabled{opacity:.55}
+nav{display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:clamp(16px,3vw,26px)}
+p{margin:10px 0}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.feedback{margin:16px 0;padding:12px 14px;border-inline-start:4px solid var(--primary);border-radius:6px;background:var(--tint)}
+.feedback[role=alert]{background:var(--issue-bg);border-color:var(--issue)}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.danger{color:white;background:#952b25;border-color:#952b25}
+@media(max-width:520px){.actions button{flex:1 1 max-content}}
+</style>
+</head>
+<body>
+<header>
+  <p><strong>Propuesta de confirmación</strong><br><span class="muted">Maqueta local con datos de ejemplo</span></p>
+  <div class="controls">
+    <label for="scenario">Estado</label>
+    <select id="scenario">
+      <option value="initial">Antes de confirmar</option>
+      <option value="pending">Confirmando cambios</option>
+      <option value="applied">Guardado sin confirmar</option>
+      <option value="uncertain">Resultado incierto</option>
+      <option value="rejected">Rechazada</option>
+      <option value="stored">Confirmación durable futura</option>
+    </select>
+  </div>
+</header>
+<main>
+  <nav aria-label="Navegación del panel"><button type="button" disabled>← Volver</button><button type="button" disabled>Inicio</button></nav>
+  <h1>Modos de iluminación</h1>
+  <section class="card" aria-labelledby="title" aria-describedby="description">
+    <h2 id="title">Eliminar modo</h2>
+    <p id="description"><strong>Cine</strong> · Sala</p>
+    <p>Modo inactivo.</p>
+    <p>Los scripts y las automatizaciones que usan este modo conservan su referencia.</p>
+    <div id="feedback" class="feedback" role="status" tabindex="-1" hidden></div>
+    <div class="actions" id="actions"></div>
+  </section>
+</main>
+<script>
+const states = {
+  initial: {buttons:[["Cancelar","initial"],["Eliminar","pending","danger"]]},
+  pending: {message:"Confirmando cambios…", buttons:[["Comprobar estado","applied"]]},
+  applied: {
+    title:"Guardado sin confirmar",
+    message:"El modo se quitó del catálogo actual. Home Assistant no confirma si seguirá eliminado tras reiniciar.",
+    buttons:[["Cerrar y descartar borrador","initial"],["Comprobar estado","checked","primary"]],
+  },
+  checked: {
+    title:"Guardado sin confirmar",
+    message:"El catálogo actual sigue sin el modo. Esta consulta no confirma el guardado.",
+    buttons:[["Cerrar y descartar borrador","initial"],["Comprobar estado","checked","primary"]],
+  },
+  uncertain: {
+    title:"Resultado incierto",
+    message:"No se pudo confirmar el resultado. Tu borrador sigue disponible.",
+    buttons:[["Cerrar","initial"],["Comprobar estado","seen","primary"]],
+  },
+  seen: {
+    title:"Modo presente",
+    message:"El modo está en el catálogo actual. Revisa los cambios antes de confirmar otra eliminación.",
+    buttons:[["Cerrar","initial"],["Comprobar estado","seen","primary"]],
+  },
+  rejected: {
+    title:"No se pudo aplicar el cambio",
+    message:"La selección del modo cambió. Revisa el catálogo antes de intentar eliminarlo.",
+    alert:true,
+    buttons:[["Cerrar","initial"]],
+  },
+  stored: {
+    title:"Modo eliminado correctamente",
+    message:"Estado reservado para una API que confirme la persistencia de la revisión. La propuesta actual no ofrece esta confirmación.",
+    buttons:[["Cerrar","initial"]],
+  },
+};
+const scenario = document.querySelector("#scenario");
+const feedback = document.querySelector("#feedback");
+const actions = document.querySelector("#actions");
+function render(value, focus = false) {
+  const state = states[value];
+  feedback.replaceChildren();
+  feedback.hidden = !state.message;
+  feedback.setAttribute("role", state.alert ? "alert" : "status");
+  if (state.title) {
+    const heading = document.createElement("strong");
+    heading.textContent = state.title;
+    feedback.append(heading, document.createElement("br"));
+  }
+  if (state.message) feedback.append(state.message);
+  actions.replaceChildren(...state.buttons.map(([label,next,style]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    if (style) button.className = style;
+    button.addEventListener("click", () => render(next,true));
+    return button;
+  }));
+  if ([...scenario.options].some((option) => option.value === value)) scenario.value = value;
+  if (focus) (state.message ? feedback : actions.firstElementChild).focus();
+}
+scenario.addEventListener("change", () => render(scenario.value));
+function renderLocation() {
+  const start = location.hash.slice(1);
+  render(Object.hasOwn(states,start) ? start : "applied");
+}
+window.addEventListener("hashchange", renderLocation);
+renderLocation();
+</script>
+</body>
+</html>

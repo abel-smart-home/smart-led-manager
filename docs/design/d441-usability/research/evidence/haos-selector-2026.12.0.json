@@ -1,0 +1,414 @@
+{
+  "core": "2026.12.0",
+  "chromium": "158.0.8127.108",
+  "os": "HAOS 18.4 VirtualBox",
+  "functionalSha": "ea39287f7a8f508966c4c48f68470ad6b024684e",
+  "componentVersion": "0.1.0-alpha.3",
+  "ui": [
+    {
+      "name": "mode_create",
+      "before": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692"
+      ],
+      "revision": "ffd31e58aeb190d35e9690ec2427e210fb66abeb8a1548b1d42dff459826b6da",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala 3730692",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala 3730692",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          },
+          {
+            "label": "D441 Nuevo 9355340 — D441 Sala 3730692",
+            "value": "64e8781aa01b451bb15eaceba7b16e6b"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala 3730692",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Nuevo 9355340 — D441 Sala 3730692"
+      ],
+      "normalReload": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Nuevo 9355340 — D441 Sala 3730692"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "mode_rename",
+      "before": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Nuevo 9355340 — D441 Sala 3730692"
+      ],
+      "revision": "b1116011b19bf0b84e95cfe27b7f879a96cd8913c5f3c23069e28716de9dc53a",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala 3730692",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala 3730692",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          },
+          {
+            "label": "D441 Renombrado 9451473 — D441 Sala 3730692",
+            "value": "64e8781aa01b451bb15eaceba7b16e6b"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala 3730692",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Nuevo 9355340 — D441 Sala 3730692"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Renombrado 9451473 — D441 Sala 3730692"
+      ],
+      "normalReload": [
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Renombrado 9451473 — D441 Sala 3730692"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "zone_rename",
+      "before": [
+        "D441 Sala 3730692",
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Renombrado 9451473 — D441 Sala 3730692"
+      ],
+      "revision": "606d35c8eee01ffe090a2491382343108b4d7f91c22f87bc15ae13cbefd10dea",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          },
+          {
+            "label": "D441 Renombrado 9451473 — D441 Sala renombrada 9451473",
+            "value": "64e8781aa01b451bb15eaceba7b16e6b"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Sala 3730692",
+        "D441 Base 3730692 — D441 Sala 3730692",
+        "D441 Base 9355340 — D441 Sala 3730692",
+        "D441 Renombrado 9451473 — D441 Sala 3730692"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Sala renombrada 9451473",
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473",
+        "D441 Renombrado 9451473 — D441 Sala renombrada 9451473"
+      ],
+      "normalReload": [
+        "D441 Sala renombrada 9451473",
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473",
+        "D441 Renombrado 9451473 — D441 Sala renombrada 9451473"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "mode_delete",
+      "before": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473",
+        "D441 Renombrado 9451473 — D441 Sala renombrada 9451473"
+      ],
+      "revision": "3cd58d47bea5d5ae365d183338a7d36dc498d3ceaf0830eb204b0b002e6e3970",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473",
+        "D441 Renombrado 9451473 — D441 Sala renombrada 9451473"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "normalReload": [
+        "D441 Base 3730692 — D441 Sala renombrada 9451473",
+        "D441 Base 9355340 — D441 Sala renombrada 9451473"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "notice_create",
+      "before": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340"
+      ],
+      "revision": "c34f1aec2a46025314918742a1f72fd9f27199de0c4ce68e54eb9b6157113a04",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          },
+          {
+            "value": "dfed4b0279474d8cb7b706182811a30b",
+            "label": "D441 Aviso nuevo 9451473"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso nuevo 9451473"
+      ],
+      "normalReload": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso nuevo 9451473"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "notice_rename",
+      "before": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso nuevo 9451473"
+      ],
+      "revision": "5a5357a0dd4f554be2a164ac8f389da2917c07a00b0efbd00a695dc1bb4d0d01",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          },
+          {
+            "value": "dfed4b0279474d8cb7b706182811a30b",
+            "label": "D441 Aviso renombrado 9451473"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso nuevo 9451473"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso renombrado 9451473"
+      ],
+      "normalReload": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso renombrado 9451473"
+      ],
+      "observed": "C suffices; B untested"
+    },
+    {
+      "name": "notice_delete",
+      "before": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso renombrado 9451473"
+      ],
+      "revision": "3cd58d47bea5d5ae365d183338a7d36dc498d3ceaf0830eb204b0b002e6e3970",
+      "server": {
+        "mode": [
+          {
+            "label": "D441 Base 3730692 — D441 Sala renombrada 9451473",
+            "value": "0bfadd1a641f436195a821ceb51457ce"
+          },
+          {
+            "label": "D441 Base 9355340 — D441 Sala renombrada 9451473",
+            "value": "85ec7717ae274fe3b47696125550ce9c"
+          }
+        ],
+        "zone": [
+          {
+            "label": "D441 Sala renombrada 9451473",
+            "value": "f5095ca777114bf4913d5dbba55e354f"
+          }
+        ],
+        "notice": [
+          {
+            "value": "01f7844724ec44769d311b7c0ddc10cd",
+            "label": "D441 Aviso base 3730692"
+          },
+          {
+            "value": "05fec3a6f3094d85810e4f8709052c44",
+            "label": "D441 Aviso base 9355340"
+          }
+        ]
+      },
+      "alreadyOpen": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340",
+        "D441 Aviso renombrado 9451473"
+      ],
+      "getServicesOnOriginalDocument": [],
+      "sameProfileNewTab": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340"
+      ],
+      "normalReload": [
+        "D441 Aviso base 3730692",
+        "D441 Aviso base 9355340"
+      ],
+      "observed": "C suffices; B untested"
+    }
+  ],
+  "lifecycle": [
+    {
+      "existingScriptAndAutomationStillUseModeId": "0bfadd1a641f436195a821ceb51457ce"
+    }
+  ],
+  "officialEvents": [],
+  "automationVisible": [
+    "D441 Base 3730692 — D441 Sala renombrada 9451473",
+    "D441 Base 9355340 — D441 Sala renombrada 9451473"
+  ],
+  "pass": true
+}

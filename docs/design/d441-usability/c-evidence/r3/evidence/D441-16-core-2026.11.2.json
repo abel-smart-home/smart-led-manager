@@ -1,0 +1,29 @@
+{
+  "sha": "e18bdc14735d52d5b8c6e1c6687395e2400c071c",
+  "tree": "7921a73f24dad8ee8c368c8529464283af7fa0a6",
+  "suite": "matrix",
+  "core": "2026.11.2",
+  "results": [
+    {
+      "id": "D441-16/L04: borrador nativo en 2026.11.2",
+      "mutations": [
+        {
+          "op": "renombrar desde segunda pestaña",
+          "draft": "10ca7b66179c4264a953b819ad56271c",
+          "savedMode": "e3e570be84fd4217ad9d1e699388b6c6",
+          "published": "Modo original R3 — Zona referencia renombrada R3",
+          "selectorOpen": "Modo original R3 — Zona referencia R3",
+          "zone": "4727707507e7442ca65a874b8e99f801",
+          "revision": "3b23df49bb96a013c890eb987ae088967f725e8c9ef2695e9a3fbfb644b4fc8d"
+        }
+      ],
+      "normalReload": "Modo original R3 — Zona referencia renombrada R3",
+      "savedId": "e3e570be84fd4217ad9d1e699388b6c6",
+      "result": "Acreditada en esta comprobación"
+    }
+  ],
+  "assets": {
+    "visual-editor-panel.mjs": "6b0e62606283263dc34b02312a6321dabc46539ab1c499055ea7237839834739",
+    "admin-views.mjs": "997ad25d657116da2138555ff663d56fabd17ab5cd2500b51bda67405a33d31f"
+  }
+}

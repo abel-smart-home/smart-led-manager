@@ -1,0 +1,319 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index af780e7..ee621c6 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,16 @@ pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
+ 
+ ## [0.1.0-alpha.3] — Sin publicar
+ 
++### Confirmación de cambios del editor — C.2-R.2
++
++- Al eliminar un modo, el panel informa que se retiró de la configuración
++  actual solo después de comprobar el recibo, la revisión aplicada y la
++  ausencia del modo. El aviso indica que Home Assistant no confirma el
++  guardado permanente. Las confirmaciones genéricas del editor también
++  distinguen cambios aplicados de guardado permanente sin confirmar.
++- Si el resultado de una eliminación es incierto, se conserva el borrador y
++  se puede consultar el estado disponible sin reenviar la eliminación.
++
+ ### Consolidación física de D.4.4.1-C
+ 
+ - Abel confirmó 32/32 comprobaciones físicas obligatorias en `dab1c5e`
+diff --git a/custom_components/smart_led_manager/frontend/admin-views.mjs b/custom_components/smart_led_manager/frontend/admin-views.mjs
+index 4025739..18c000f 100644
+--- a/custom_components/smart_led_manager/frontend/admin-views.mjs
++++ b/custom_components/smart_led_manager/frontend/admin-views.mjs
+@@ -75,7 +75,7 @@ export const ADMIN_TEXT = {
+     deleteModeDependents: "Los scripts, automatizaciones y rutinas externas que lo utilicen podrían dejar de funcionar.",
+     deleteModeSelected: "Este modo está seleccionado. Se retirará su intención de iluminación y el sistema reevaluará los controles vigentes.",
+     deleteModeInactive: "Modo inactivo", deleteModeSwitch: "Se retirará el interruptor de este modo de Home Assistant.",
+-    deletingMode: "Eliminando modo…", modeDeleted: "Modo eliminado correctamente.",
++    deletingMode: "Eliminando modo…", modeRemoved: "Modo retirado de la configuración actual.",
+     modeUnavailable: "El modo ya no está disponible.",
+     deleteModeChanged: "La configuración o la selección cambió. Consulta el estado vigente y confirma de nuevo.",
+     deleteModeUncertain: "No se pudo confirmar la eliminación. Actualiza el estado antes de volver a intentarlo.",
+@@ -176,7 +176,7 @@ export const ADMIN_TEXT = {
+     deleteModeDependents: "Scripts, automations, and external routines that use this mode may stop working.",
+     deleteModeSelected: "This mode is selected. Its lighting intent will be removed and the system will reevaluate current controls.",
+     deleteModeInactive: "Inactive mode", deleteModeSwitch: "This mode's switch will be removed from Home Assistant.",
+-    deletingMode: "Deleting mode…", modeDeleted: "Mode deleted.",
++    deletingMode: "Deleting mode…", modeRemoved: "Mode removed from the current configuration.",
+     modeUnavailable: "This mode is no longer available.",
+     deleteModeChanged: "The configuration or selection changed. Review the current status and confirm again.",
+     deleteModeUncertain: "The deletion could not be confirmed. Refresh the status before trying again.",
+@@ -409,7 +409,7 @@ function modeGroups(data, t, ready) {
+   }).join("");
+ }
+ 
+-export function renderModeDeletion(t, deletion, { ready, pending, sending, feedback }) {
++export function renderModeDeletion(t, deletion, { ready, pending, sending, canCheck, feedback }) {
+   if (!deletion) return "";
+   return `<dialog data-mode-delete-dialog aria-labelledby="mode-delete-title" aria-describedby="mode-delete-description">
+     <h2 id="mode-delete-title">${t.deleteModeTitle}</h2>
+@@ -421,7 +421,7 @@ export function renderModeDeletion(t, deletion, { ready, pending, sending, feedb
+     ${feedback ? `<p data-mode-delete-status tabindex="-1" role="status">${esc(feedback)}</p>` : ""}
+     <div class="actions">
+       <button data-mode-delete-cancel autofocus ${pending ? "disabled" : ""}>${t.cancel}</button>
+-      ${pending && !sending ? `<button data-mode-delete-refresh>${t.checkStatus}</button>` : ""}
++      ${pending && !sending ? `<button data-mode-delete-refresh ${canCheck ? "" : "disabled"}>${t.checkStatus}</button>` : ""}
+       <button class="slm-delete-solid" data-mode-delete-confirm ${pending || !ready ? "disabled" : ""}>${t.deleteMode}</button>
+     </div></dialog>`;
+ }
+diff --git a/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs b/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
+index 99022f4..b43c0d2 100644
+--- a/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
++++ b/custom_components/smart_led_manager/frontend/visual-editor-panel.mjs
+@@ -137,7 +137,8 @@ const TEXT = {
+     restore: "Restaurar borrador",
+     save: "Guardar",
+     saving: "Guardando…",
+-    saved: "Configuración guardada.",
++    changesApplied: "Cambios aplicados.",
++    persistenceUnconfirmed: "Guardado permanente sin confirmar por Home Assistant.",
+     unsaved: "Cambios sin guardar",
+     unsavedPrompt: "Has modificado la configuración. ¿Qué deseas hacer?",
+     unsavedNavigation: "Tienes cambios sin guardar antes de ir a otra página de Home Assistant.",
+@@ -251,7 +252,8 @@ const TEXT = {
+     restore: "Restore draft",
+     save: "Save",
+     saving: "Saving…",
+-    saved: "Configuration saved.",
++    changesApplied: "Changes applied.",
++    persistenceUnconfirmed: "Permanent save not confirmed by Home Assistant.",
+     unsaved: "Unsaved changes",
+     unsavedPrompt: "You changed the configuration. What would you like to do?",
+     unsavedNavigation: "You have unsaved changes before going to another Home Assistant page.",
+@@ -648,7 +650,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+       return;
+     }
+     this._error = undefined;
+-    this._notice = this._t.saved;
++    this._notice = this._appliedNotice(this._t.changesApplied);
+     if (pending.draft && this._draft === pending.draft) {
+       if (pending.stamp === this._draftStamp()) {
+         this._exitEditor(pending.destination);
+@@ -670,7 +672,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+         }
+         this._creating = false;
+         this._revision = revision;
+-        this._notice = this._t.changedAfterSave;
++        this._notice = this._appliedNotice(this._t.changedAfterSave);
+       }
+     }
+   }
+@@ -679,6 +681,10 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+     return JSON.stringify([this._draft, [...this._pointInput], this._eventPairs, this._searches.get("switchAlias")]);
+   }
+ 
++  _appliedNotice(message) {
++    return [message, this._t.persistenceUnconfirmed].join("\n");
++  }
++
+   _openModeDelete(id) {
+     if (!this._canWrite() || !this._catalogRevision) return;
+     const mode = this._admin?.modes.find((item) => item.mode_id === id);
+@@ -714,8 +720,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+       receipt.revision === revision && exists === false;
+     if (!confirmed) {
+       this._closeModeDelete(deletion);
+-      this._error = exists === false ? this._t.modeUnavailable :
+-        receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
++      this._error = receipt ? this._t.deleteModeChanged : this._t.deleteModeUncertain;
+       return;
+     }
+     if (pending.draft && this._draft === pending.draft && this._draft.mode_id === deletion.id) {
+@@ -723,7 +728,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+     }
+     this._closeModeDelete(deletion, true);
+     this._error = undefined;
+-    this._notice = this._t.modeDeleted;
++    this._notice = this._appliedNotice(this._t.modeRemoved);
+   }
+ 
+   _restoreModeDeleteFocus() {
+@@ -1612,6 +1617,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+     .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--divider-color)}.rule:last-child{border:0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--secondary-text-color);font-size:13px}
+     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}label{display:flex;flex-direction:column;gap:6px;font-weight:600}input,select,textarea{width:100%;padding:9px;border:1px solid var(--divider-color);border-radius:7px;background:var(--input-fill-color,var(--card-background-color));color:var(--primary-text-color)}textarea{min-height:105px;font-family:monospace}.check{flex-direction:row;align-items:center}.check input{width:auto}.multi{min-height:105px}
+     .message{padding:11px;border-radius:8px;margin:12px 0}.error{background:color-mix(in srgb,var(--error-color) 12%,transparent);color:var(--error-color)}.notice{background:color-mix(in srgb,var(--success-color) 12%,transparent);color:var(--success-color)}
++    .message[role="status"]{white-space:pre-line}
+     .picker{display:grid;gap:6px;min-width:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border-radius:999px;text-align:left}.chips label{font-weight:400}.condition{min-width:0;border:1px solid var(--divider-color);border-radius:8px;margin:10px 0;padding:12px}.condition .condition{border-left:3px solid var(--primary-color)}.rule-color{margin-top:9px;height:8px;max-width:220px;border-radius:5px;border:1px solid var(--divider-color)}.editor-fields{padding:0;margin:0;border:0;min-width:0}
+     .visual{position:relative;margin:20px 0 8px;padding-top:18px}.colorbar{height:34px;border-radius:8px;border:1px solid var(--divider-color)}.marker{position:absolute;top:0;width:30px;height:30px;padding:0;border-radius:50%;border:3px solid var(--card-background-color);box-shadow:0 0 0 1px var(--primary-text-color);transform:translateX(-50%)}
+     .axis{width:100%;min-height:120px;overflow:visible}.axis text{fill:var(--primary-text-color);font-size:12px}.axis .baseline{stroke:var(--secondary-text-color);stroke-width:2}.axis .curve{stroke-width:14;stroke-linecap:round}.axis .graph-point{cursor:pointer}.axis .graph-point:focus{outline:none}.axis .graph-point:focus circle{stroke:var(--primary-color);stroke-width:5}.axis circle{stroke:var(--card-background-color);stroke-width:3}
+@@ -2113,9 +2119,12 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
+         : ["rules", "notifications"].includes(this._view) ? this._renderList()
+           : this._view === "home" ? this._renderHome() : renderSmartMenu(this._t, this._view);
+     const deletion = this._pendingMutation?.deletion;
++    const waitingForDeletion = this._sending || this._loading;
+     const deleteDialog = renderModeDeletion(this._t, this._modeDelete, {
+       ready: this._canWrite(), pending: Boolean(deletion), sending: this._sending,
+-      feedback: deletion && (this._error || this._runtimeMessage() || this._t.deletingMode),
++      canCheck: !this._loading && this._runtimeStatus !== "offline",
++      feedback: deletion && (waitingForDeletion
++        ? this._error || this._runtimeMessage() || this._t.deletingMode : this._t.deleteModeUncertain),
+     });
+     this.shadowRoot.innerHTML = `<style>${this._styles()}${ADMIN_STYLES}${SMART_STYLES}${SETTINGS_STYLES}${TIMING_STYLES}</style>${content}${this._renderExitDialog()}${deleteDialog}`; this._bind();
+     const dialog = this.shadowRoot.querySelector("[data-exit-dialog], [data-mode-delete-dialog]");
+diff --git a/docs/architecture.md b/docs/architecture.md
+index b147ccd..36a8afc 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -295,10 +295,13 @@ recarga ya probada por el Bloque B.
+ 
+ Desde C.2.1 el coordinador registra la revisión de las opciones con las que se
+ construyó. El WebSocket de administrador `smart_led_manager/editor/status`
+-informa la revisión guardada, la cargada y el estado de la ConfigEntry. Los
++informa la revisión actual de las opciones, la cargada y el estado de la ConfigEntry. Los
+ eventos y la reconexión del cliente motivan lecturas de estado. El frontend
+-confirma el guardado al leer el catálogo de la misma revisión que el runtime
+-aplicó. Las lecturas durante una recarga tienen un número acotado de intentos.
++confirma la aplicación al cotejar el recibo con el catálogo de la misma
++revisión que el coordinador aplicó. Cuando se elimina un modo, también comprueba
++que el modo ya no esté en ese catálogo. Desde C.2-R.2 el panel indica que
++Home Assistant no confirma el guardado permanente. Las lecturas durante
++una recarga tienen un número acotado de intentos.
+ La entrada en transición rechaza escrituras y previsualizaciones con
+ `entry_not_loaded`. Para estos comandos, un ID inexistente devuelve
+ `entry_not_found`.
+diff --git a/docs/roadmap.md b/docs/roadmap.md
+index f63cf19..a82f351 100644
+--- a/docs/roadmap.md
++++ b/docs/roadmap.md
+@@ -197,6 +197,13 @@ adaptativa permanecen en beta.1.
+ | D.4.5 | Estabilidad prolongada durante 72 horas. Pendiente de un candidato actualizado aprobado y de autorización expresa para iniciar. |
+ | D.4.6 | Consolidación final de evidencias, incidencias y estados. Pendiente de autorización. |
+ 
++C.2-R.2 corrige el mensaje de eliminación y las confirmaciones genéricas del
++editor. La aplicación de la revisión se acredita con el mecanismo existente.
++La persistencia de la ConfigEntry sigue bajo responsabilidad de Home Assistant.
++El candidato queda sujeto a auditoría independiente. El fallo de D441-21/L03
++sigue registrado sobre `dab1c5e`, las nueve variantes parciales siguen abiertas
++y C.3 permanece detenido. [Investigación de C.2-R.1](design/d441-usability/c-evidence/r1/README.md).
++
+ [Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
+ 
+ ## `0.1.0-beta.1` — módulos funcionales
+diff --git a/tests/frontend/ha-mode-deletion.mjs b/tests/frontend/ha-mode-deletion.mjs
+index 819d0f9..dbb8da5 100644
+--- a/tests/frontend/ha-mode-deletion.mjs
++++ b/tests/frontend/ha-mode-deletion.mjs
+@@ -51,7 +51,10 @@ export async function checkModeDeletion({ api, run, send, ws, mutate, saveAdmin,
+     await visible(confirm + ":enabled");
+     await click(confirm);
+     await waitFor(() => run(`!pick(${JSON.stringify(dialog)}) &&
+-      pick('.notice')?.textContent.includes('Modo eliminado correctamente')`), `confirmed deletion ${id}`);
++      pick('.notice')?.textContent.includes('Modo retirado de la configuración actual.')`), `applied deletion ${id}`);
++    const status = await run("pick('.notice')?.textContent");
++    assert.match(status, /Guardado permanente sin confirmar por Home Assistant\./);
++    assert.doesNotMatch(status, /Modo eliminado correctamente/);
+     assert.ok(!(await ws("admin/get")).admin.modes.some((mode) => mode.mode_id === id));
+   }
+ 
+diff --git a/tests/frontend/visual-editor-model.test.mjs b/tests/frontend/visual-editor-model.test.mjs
+index ad8e3bc..04b8670 100644
+--- a/tests/frontend/visual-editor-model.test.mjs
++++ b/tests/frontend/visual-editor-model.test.mjs
+@@ -378,9 +378,67 @@ test("mode deletion uses saved identity, preserves drafts and verifies a recover
+   assert.equal(editor._modeDelete, undefined);
+   assert.equal(editor._draft, undefined);
+   assert.deepEqual(editor._modeDeleteFocus.deletion.neighbors, ["neighbor"]);
+-  assert.match(editor.shadowRoot.innerHTML, /Modo eliminado correctamente/);
++  assert.match(editor.shadowRoot.innerHTML, /Modo retirado de la configuración actual\.\s+Guardado permanente sin confirmar por Home Assistant\./);
++  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Modo eliminado correctamente/);
+ });
+ 
++for (const modePresent of [true, false]) {
++  test(`a deletion without a receipt preserves the draft even when the mode is ${modePresent ? "present" : "absent"}`, async () => {
++    const Panel = await panelComponent();
++    const editor = new Panel();
++    const mode = {
++      mode_id: "cine", zone_id: "room", name: "Cine", targets: [manualLight], priority: 60, switch_aliases: [],
++    };
++    const admin = {
++      managed: [manualLight], available: [manualLight], lights: [], switch_names: {},
++      zones: [{ zone_id: "room", name: "Sala", targets: [manualLight] }],
++      modes: [mode], status: {},
++    };
++    const calls = [];
++    let reachable = false;
++    let mutationId;
++    const revision = modePresent ? "before" : "other-session";
++    editor.panel = { config: { entry_id: "fixture" } };
++    editor.hass = { locale: { language: "es" }, user: { is_admin: true }, callWS: async (message) => {
++      calls.push(message);
++      if (message.type.endsWith("admin/mutate")) {
++        mutationId = message.mutation_id;
++        throw 3; // Home Assistant WebSocket client connection-lost error.
++      }
++      if (message.type.endsWith("editor/status")) {
++        assert.ok(mutationId);
++        assert.equal(message.mutation_id, mutationId);
++        return reachable ? { status: "ready", applied_revision: revision, mutation: null } : { status: "failed" };
++      }
++      assert.equal(message.type, "smart_led_manager/admin/get");
++      return { revision, admin: { ...admin, modes: modePresent ? [mode] : [] } };
++    } };
++    editor._view = "modes";
++    editor._runtimeStatus = "ready";
++    editor._applyCatalog({ revision: "before", admin });
++    editor._editAdmin(mode.mode_id);
++    editor._draft.name = "Borrador sin confirmar";
++    editor._openModeDelete(mode.mode_id);
++    const deletion = editor._modeDelete;
++    const submit = () => editor._mutate("delete", { item_id: deletion.id, selected: deletion.selected }, "modes", "mode", deletion);
++    await submit();
++    assert.equal(editor._pendingMutation.id, mutationId);
++    assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la eliminación/);
++    assert.match(editor.shadowRoot.innerHTML, /data-mode-delete-refresh[^>]*>Comprobar estado/);
++    await submit();
++    reachable = true;
++    await editor._load();
++    assert.deepEqual(calls.map(({ type }) => type.split("/").slice(1).join("/")), [
++      "admin/mutate", "editor/status", "editor/status", "admin/get",
++    ]);
++    assert.equal(editor._pendingMutation, undefined);
++    assert.equal(editor._draft.name, "Borrador sin confirmar");
++    assert.equal(editor._admin.modes.some(({ mode_id }) => mode_id === mode.mode_id), modePresent);
++    assert.match(editor.shadowRoot.innerHTML, /No se pudo confirmar la eliminación/);
++    assert.doesNotMatch(editor.shadowRoot.innerHTML, /Modo retirado|Guardado permanente|eliminado correctamente/);
++  });
++}
++
+ test("manual release waits for confirmation and reads the new manual without sending twice", async () => {
+   const calls = [];
+   let respond;
+@@ -577,7 +635,7 @@ test("panel renders unified rules and uses preview/CRUD contracts", async () =>
+   assert.equal(editor._draft, undefined);
+   assert.equal(editor._view, "rules");
+   assert.equal(editor._dirty(), false);
+-  assert.match(editor.shadowRoot.innerHTML, /Configuración guardada/);
++  assert.match(editor.shadowRoot.innerHTML, /Cambios aplicados\.\s+Guardado permanente sin confirmar por Home Assistant\./);
+ 
+   const callsBeforeEmptyPreview = calls.length;
+   editor._selected = { rule: { id: "temperature" } };
+@@ -728,7 +786,7 @@ test("an accepted save stays a draft until a status read confirms the applied re
+   assert.equal(editor._draft.name, "Puerta");
+   assert.equal(editor._revision, "before");
+   assert.match(editor.shadowRoot.innerHTML, /todavía no las aplica/);
+-  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Configuración guardada/);
++  assert.doesNotMatch(editor.shadowRoot.innerHTML, /Cambios aplicados|Guardado permanente|Configuración guardada/);
+   await editor._save();
+   assert.equal(writes, 1);
+ 
+@@ -737,7 +795,7 @@ test("an accepted save stays a draft until a status read confirms the applied re
+   await editor._load();
+   assert.equal(editor._draft, undefined);
+   assert.equal(editor._rules[0].rule.id, rule.id);
+-  assert.match(editor.shadowRoot.innerHTML, /Configuración guardada/);
++  assert.match(editor.shadowRoot.innerHTML, /Cambios aplicados\.\s+Guardado permanente sin confirmar por Home Assistant\./);
+ });
+ 
+ test("an interrupted save is recovered by its receipt without resending a mutation", async () => {
+@@ -775,7 +833,7 @@ test("an interrupted save is recovered by its receipt without resending a mutati
+   assert.equal(statusReads, 2);
+   assert.equal(editor._draft, undefined);
+   assert.equal(editor._rules[0].rule.id, rule.id);
+-  assert.match(editor.shadowRoot.innerHTML, /Configuration saved/);
++  assert.match(editor.shadowRoot.innerHTML, /Changes applied\.\s+Permanent save not confirmed by Home Assistant\./);
+ });
+ 
+ test("a reload between the status read and catalog read keeps the draft revision", async () => {

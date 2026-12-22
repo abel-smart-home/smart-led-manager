@@ -1,0 +1,13 @@
+{
+  "test": "tests/test_brightness_contract.py::test_python_and_panel_javascript_agree_for_every_input",
+  "ejecucion": "Cotejo dirigido del caso existente. Subprocesos locales con y sin Node en PATH, sin carga automática de plugins externos.",
+  "verificacion": {
+    "con_node": [
+      "1 passed, 7 warnings in 2.88s"
+    ],
+    "sin_node": [
+      "SKIPPED [1] tests\\test_brightness_contract.py:92: Node is required to compare both implementations",
+      "1 skipped, 7 warnings in 2.82s"
+    ]
+  }
+}
