@@ -768,7 +768,7 @@ class VisualEditorSurfaceTests(unittest.IsolatedAsyncioTestCase):
             register_panel.await_args.kwargs["sidebar_title"], "Smart LED Manager"
         )
         self.assertEqual(
-            register_panel.await_args.kwargs["config"]["version"], "0.1.0-alpha.3"
+            register_panel.await_args.kwargs["config"]["version"], "0.1.0"
         )
         self.assertEqual(
             register_panel.await_args.kwargs["frontend_url_path"], PANEL_PATH

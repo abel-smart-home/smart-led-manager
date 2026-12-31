@@ -2,7 +2,8 @@
 
 ## Requisitos
 
-- Home Assistant `2026.11.0` o posterior, mínimo declarado para alpha.3.
+- Home Assistant `2026.11.0` o posterior. La matriz de CI prueba también
+  `2026.11.2`, `2026.11.3` y `2026.12.3`.
 - Al menos una entidad `light` ya configurada y operativa.
 - Copia de seguridad reciente de la configuración de Home Assistant.
 
@@ -12,27 +13,35 @@ WLED u otra integración de dispositivo.
 
 ## Marketplace
 
-Marketplace de Home Assistant 2026.11+ es el canal autorizado por
-**repositorio personalizado**. Usa la pre-release `0.1.0-alpha.3`
-disponible en [GitHub Releases](https://github.com/abel-smart-home/smart-led-manager/releases).
+Marketplace de Home Assistant 2026.11+ instala la estable `0.1.0` desde el
+**repositorio personalizado**. La instalación manual está disponible en
+[GitHub Releases](https://github.com/abel-smart-home/smart-led-manager/releases/tag/0.1.0).
 
 [![Abrir Smart LED Manager en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=abel-smart-home&repository=smart-led-manager&category=integration)
 
 1. Abre **Ajustes > Marketplace > Agregar desde enlace**.
 2. Introduce `https://github.com/abel-smart-home/smart-led-manager` y
    conecta GitHub si Marketplace lo solicita.
-3. Agrega el repositorio como integración. En **Ajustes > Dispositivos y
-   servicios > Marketplace**, abre el dispositivo del repositorio y
-   habilita la entidad Pre-release, deshabilitada de inicio. Enciende
-   su interruptor.
-4. Abre la ficha del repositorio y selecciona `0.1.0-alpha.3`.
-   Instálala y reinicia Core si Marketplace lo solicita.
+3. Agrega el repositorio como integración.
+4. Abre su ficha e instala `0.1.0`. Reinicia Core si Marketplace lo
+   solicita. El canal estable funciona con Pre-release desactivado.
 5. Ve a **Ajustes > Dispositivos y servicios > Añadir integración**.
    Busca Smart LED Manager y selecciona las luces autorizadas.
 
-Para actualizar una instalación registrada en Marketplace, crea un
-respaldo, aplica la actualización desde **Ajustes > Actualizaciones**
-y reinicia Core. Conserva la entrada existente.
+### Actualizar desde alpha.3 o `25495e1`
+
+1. Crea un respaldo de Home Assistant.
+2. Conserva el repositorio personalizado y la entrada de Smart LED Manager.
+3. Actualiza a `0.1.0` desde **Ajustes > Actualizaciones** o desde la ficha
+   del repositorio en Marketplace. Si aún aparece el SHA, usa **Actualizar
+   información** en el menú de la ficha.
+4. Reinicia Core según indique Marketplace. Comprueba `0.1.0` en la ficha
+   y en el panel. Revisa las luces autorizadas, zonas, modos, reglas y
+   entidades existentes.
+
+Ambos orígenes conservan el dominio, la entrada, los identificadores y el
+formato de almacenamiento. Si necesitas volver al estado anterior, restaura
+el respaldo.
 [Documentación oficial de Marketplace](https://www.home-assistant.io/integrations/marketplace/).
 
 Si la integración ya fue instalada manualmente, conserva un respaldo de
@@ -43,7 +52,7 @@ actualizaciones por ese canal. Consulta el
 
 ## Instalación manual mediante ZIP
 
-1. Descarga el ZIP manual de la pre-release publicada. Compara su SHA-256
+1. Descarga `smart-led-manager-0.1.0.zip` de la release estable. Compara su SHA-256
    con el archivo de huellas adjunto a la release y descomprímelo.
 2. Copia la carpeta completa:
 
@@ -64,12 +73,15 @@ actualizaciones por ese canal. Consulta el
 
 ## Actualización manual
 
-Para actualizar a alpha.3 desde una instalación manual, crea un respaldo,
+Para actualizar a `0.1.0` desde una instalación manual, crea un respaldo,
 conserva la ConfigEntry y reemplaza la carpeta del componente completa por
 la del ZIP verificado con Core detenido. Inicia Core, refresca el navegador
-y confirma catálogo, entidades y comportamiento habitual. Las comprobaciones
-históricas detalladas de una actualización desde alpha.2 o los Bloques A/B/B.1
-al Bloque C se mantienen como referencia:
+y confirma catálogo, entidades y comportamiento habitual.
+
+### Referencia histórica de migración a alpha.3
+
+Estas comprobaciones corresponden a alpha.2 y a los bloques A/B/B.1 del
+desarrollo de alpha.3.
 
 1. Crea una copia de seguridad de Home Assistant y conserva una copia de la
    carpeta instalada.

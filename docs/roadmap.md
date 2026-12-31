@@ -215,7 +215,19 @@ Core 2026.12.3 se incorpora a las pruebas automatizadas junto a las variantes
 2026.11. Beta.1 permanece aplazada.
 [Registro de mantenimiento y pendientes](mantenimiento-alpha3.md).
 
-## `0.1.0-beta.1` — módulos funcionales
+## `0.1.0` — primera versión estable
+
+`0.1.0` promueve el alcance funcional de alpha.3 dentro de los entornos
+acreditados. La [publicación](release.md) conserva las configuraciones y las
+entidades de alpha.3. Los pendientes históricos continúan en el
+[registro D.4.6](haos-d46-consolidacion.md).
+
+## Después de `0.1.0`
+
+Las siguientes mejoras quedan sin fecha ni versión asignadas.
+Los planes anteriores de beta.1 y rc.1 sirven como referencia histórica.
+
+### Módulos funcionales
 
 - Ampliaciones de escenas y ambientes que excedan los modos representados en el prototipo v1.0.
 - Alternancia multicolor, respiración, transiciones graduales y secuencias personalizadas accesibles.
@@ -224,7 +236,7 @@ Core 2026.12.3 se incorpora a las pruebas automatizadas junto a las variantes
 - Iluminación adaptativa local sin dependencia obligatoria de otra integración.
 - Rate limit global y estrategia explícita para grupos Zigbee/multicast.
 
-## `0.1.0-rc.1` — estabilización
+### Estabilización y compatibilidad futuras
 
 - Migraciones reales desde todas las pre-releases.
 - Pruebas de carga, carreras, reinicio, descarga, actualización y datos corruptos.
@@ -233,12 +245,6 @@ Core 2026.12.3 se incorpora a las pruebas automatizadas junto a las variantes
 - Revisión de accesibilidad, traducciones, seguridad, privacidad y documentación.
 - Hassfest, HACS/Marketplace Action, Ruff, pytest y cobertura en verde.
 
-## `0.1.0` — versión regular
-
-Se publica únicamente tras cerrar los requisitos aprobados de la versión regular, registrar la prueba física y recibir autorización expresa para fusionar, etiquetar y crear la release.
-
-## Después de `0.1.0`
-
 - Dashboard operativo general sólo si las superficies nativas dejan necesidades
   adicionales justificadas. El editor especializado B.1 conserva su alcance.
 
@@ -246,7 +252,7 @@ Se publica únicamente tras cerrar los requisitos aprobados de la versión regul
 
 | Estado | Alcance |
 | --- | --- |
-| Implementado en alpha.3 | Arbitraje por entidad `light` autorizada y proyección de intenciones RGB sobre sus capacidades en Home Assistant. La instalación física aprobada en D.4.2 usó una tira RGB controlada por ZHA. |
+| Disponible en 0.1.0 | Arbitraje por entidad `light` autorizada y proyección de intenciones RGB sobre sus capacidades en Home Assistant. La instalación física aprobada en D.4.2 usó una tira RGB controlada por ZHA. |
 | Previsto en la arquitectura | Un controlador futuro podrá traducir intenciones a destinos direccionables sin introducir protocolos ni píxeles en el motor de prioridades. Una entidad `light` expuesta por otra integración sigue el contrato genérico de Home Assistant. |
 | Desarrollo futuro | Controladores específicos para WLED y ESPHome Addressable Light, tiras WS2812B, WS2815, SK6812 y otros dispositivos compatibles. Segmentos, píxeles individuales, efectos y señales simultáneas por segmento. Estas funciones aún no están implementadas. |
 | Pruebas físicas | Aplazadas por el propietario. Quedan pendientes las pruebas con el hardware, controladores y destinos direccionables previstos. |

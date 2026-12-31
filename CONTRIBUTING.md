@@ -69,8 +69,9 @@ GLEDOPTO, Alexa o Matter Hub.
   español.
 - Actualiza `CHANGELOG.md` y la hoja de ruta ante cambios visibles o alcance
   aprobado diferido.
-- Mantén sincronizados manifest, changelog, tag, release y paquete Python.
-  Para alpha.3 los valores son `0.1.0-alpha.3` y `0.1.0a3`.
+- Mantén sincronizados manifest, constante de versión, changelog, paquete
+  Python, ZIP, tag y release. La primera estable usa `0.1.0`.
+  [Procedimiento de publicación](docs/release.md).
 - Usa las restricciones de `constraints_test.txt` para reproducir la
   matriz de Home Assistant, sin añadir dependencias al manifest.
 - Revisa [docs/community-audit.md](docs/community-audit.md) antes de reutilizar

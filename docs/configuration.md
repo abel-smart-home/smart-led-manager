@@ -1,6 +1,6 @@
 # Configuración y reglas
 
-La versión preliminar alpha.3 ofrece el centro de administración en la
+Smart LED Manager 0.1.0 ofrece el centro de administración en la
 barra lateral de Home Assistant y el Options Flow. Comienza con luces
 autorizadas, zonas y modos, y agrega reglas o avisos según tu necesidad.
 El [registro de D.4.5-R.1](haos-d45-mr-checks.md) confirma la nueva
@@ -58,7 +58,7 @@ selección. Smart LED Manager no se comunica directamente con Matter Hub ni con
 Alexa, y el estado del `switch` expresa intención lógica, no confirmación del
 color físico.
 
-Alpha.3 crea un dispositivo virtual por zona. El dispositivo central Smart LED
+Cada zona tiene un dispositivo virtual. El dispositivo central Smart LED
 Manager conserva el sensor del motor; **Sala**, por ejemplo, contiene su
 selector **Modo** y switches breves como **Cine** o **Lectura**. La combinación
 oficial de nombre de dispositivo y `has_entity_name` aporta contexto sin cambiar
@@ -85,8 +85,8 @@ o recarga temporal no elimina registros.
   reciente sustituye trabajo pendiente obsoleto.
 - **Política de control manual directo:** `service_only` sólo acepta la acción
   explícita. `respect` y `temporary` habilitan atribución conservadora basada
-  en contexto; esta detección es experimental en la alfa y debe probarse con
-  cada integración de luz.
+  en contexto. Esta detección requiere validación para cada integración
+  de luz y debe habilitarse de forma explícita.
 - Con `respect`, **Liberar control manual detectado al activar un modo**
   permite que una activación explícita retire las solicitudes detectadas
   de las luces autorizadas de ese modo. La opción comienza desactivada

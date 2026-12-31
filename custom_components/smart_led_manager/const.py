@@ -8,7 +8,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "smart_led_manager"
 NAME: Final = "Smart LED Manager"
-VERSION: Final = "0.1.0-alpha.3"
+VERSION: Final = "0.1.0"
 
 CONF_LIGHTS: Final = "lights"
 CONF_ZONES: Final = "zones"

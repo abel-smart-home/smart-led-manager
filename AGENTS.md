@@ -6,7 +6,8 @@ These instructions apply to the whole repository and are permanent project polic
 
 - The canonical repository is `https://github.com/abel-smart-home/smart-led-manager` and the default branch is `main`.
 - Fetch and inspect the current remote state before development. Never replace newer repository code with an older local copy.
-- Develop on a branch. Do not push ordinary development directly to `main`.
+- Develop on a branch for ordinary development. For the owner-authorized
+  `0.1.0` release, use a direct, locally validated fast-forward on `main`.
 - Do not merge, create a tag, publish a release, or submit the Marketplace catalog entry without the owner's explicit approval.
 - Preserve unrelated user changes. Never hide a failing check or claim a remote/physical action happened when it did not.
 
@@ -60,10 +61,11 @@ See [architecture](docs/architecture.md), [requirements](docs/requirements.md), 
 - Keep user-facing documentation in Spanish first, with UI strings in both Spanish and English.
 - Update `CHANGELOG.md` and the roadmap for user-visible changes or deferred approved scope.
 - Review `docs/community-audit.md` before borrowing from another project. Preserve required license and copyright notices and update `THIRD_PARTY_NOTICES.md`.
-- The published manifest version `0.1.0-alpha.3`, Python package form
-  `0.1.0a3`, changelog, archive name, release and tag must describe the same
-  release. Record maintenance of test dependencies separately.
-- Never call a placeholder or untested path “implemented.” Mark incomplete work explicitly and state the path to the regular `0.1.0` release.
+- The manifest, runtime and Python package versions for the first stable
+  release are `0.1.0`. Keep the changelog, archive name, release and tag
+  aligned. Preserve the alpha.3 pre-release and its verification assets.
+- Mark incomplete work explicitly. Use the roadmap for work after `0.1.0`
+  and the HAOS records for owner-confirmed physical results.
 
 ## Product UX and visual reference
 - Follow `docs/design/README.md` and linked requirements; use the approved HTML and reference screenshots as the source for layout, labels, hierarchy, navigation, and interaction. Preserve the five top-level sections and keep scenes/effects inside lighting modes.

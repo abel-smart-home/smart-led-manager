@@ -1,11 +1,12 @@
 # Solución de problemas
 
-## Marketplace no muestra la versión alpha.3
+## Marketplace no muestra 0.1.0
 
-Agrega el repositorio por enlace, conecta GitHub y habilita la entidad y
-el interruptor **Pre-release** de su dispositivo Marketplace. Abre el
-repositorio y selecciona `0.1.0-alpha.3`. Comprueba Home Assistant
-2026.11.0 o posterior, la conexión a GitHub y la ficha de la release.
+Abre la ficha del repositorio personalizado y usa **Actualizar información**
+en su menú. Comprueba Home Assistant 2026.11.0 o posterior, la conexión a
+GitHub y la ficha de la release. El canal estable ofrece `0.1.0` con el
+interruptor de versiones preliminares desactivado. Si la ficha muestra
+`25495e1`, conserva el repositorio y la entrada al actualizar.
 Consulta [instalación](installation.md) para el procedimiento completo.
 
 ## La integración no aparece
@@ -37,7 +38,7 @@ de copiar la carpeta completa, reinicia Core y recarga el frontend sin caché.
 
 Sólo pueden usarse entidades elegidas en **Smart LED Manager > Configurar >
 Luces administradas**. La selección de un área, un grupo o “todas” no expande
-automáticamente permisos en esta alfa. Autoriza la entidad física concreta o
+automáticamente permisos. Autoriza la entidad física concreta o
 retírala de la acción.
 
 ## La luz no cambia de color

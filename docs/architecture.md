@@ -1,7 +1,7 @@
 # Arquitectura de Smart LED Manager
 
-La arquitectura de alpha.3 corresponde al componente físicamente aprobado
-`ff5408c`. D.4.5-R.1 añade la preferencia
+La versión 0.1.0 conserva la arquitectura y los esquemas del componente
+físicamente aprobado en `ff5408c`. D.4.5-R.1 añadió la preferencia
 `release_detected_manual_on_mode` (por defecto desactivada). Bajo
 `respect`, el coordinador retira solicitudes individuales de manual
 detectado de los destinos autorizados del modo, dentro del mismo bloqueo

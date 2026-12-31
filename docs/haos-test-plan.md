@@ -4,16 +4,18 @@ Este plan debe ejecutarlo el propietario sobre su instalación y hardware. Las
 pruebas unitarias, los mocks y la simulación de estados no constituyen evidencia
 de HAOS, Zigbee, GLEDOPTO, Alexa o Matter Hub.
 
-**Estado consolidado de alpha.3:** D.4.5 y D.4.5-R.1 cerradas por el
+**Base física de 0.1.0.** D.4.5 y D.4.5-R.1 cerradas por el
 propietario. El componente aprobado es `ff5408c`. Consulta la
 [matriz D.4.6](haos-d46-consolidacion.md) para el estado actual y los
 pendientes históricos; los apartados siguientes conservan sus fechas,
 entornos y candidatos originales.
 
-La [validación automatizada posterior a alpha.3](mantenimiento-alpha3.md)
-incorpora Core 2026.12.3 y conserva la matriz anterior. Se realizó sobre
-archivos instalables idénticos a la publicación. Los resultados físicos
-y sus pendientes siguen asociados a los candidatos originales.
+La promoción a 0.1.0 cambia las declaraciones de versión del componente.
+La [matriz de mantenimiento](mantenimiento-alpha3.md) incorpora Core
+2026.12.3 y conserva 2026.11.0, 2026.11.2 y 2026.11.3. Las pruebas físicas
+siguen asociadas a sus candidatos originales. El [registro de Marketplace](marketplace-validacion.md)
+distingue la comprobación automatizada de distribución del laboratorio con
+luces Demo.
 
 ## Registro de ejecución
 

@@ -4,13 +4,42 @@ Este documento describe el camino; no autoriza ninguna acción. Fusionar a
 `main`, crear una etiqueta, publicar una release o enviar el catálogo de
 Marketplace requiere aprobación explícita del propietario.
 
-En el mantenimiento posterior a alpha.3, compara en CI la matriz completa,
-la cobertura total y la específica de ramas, y comprueba el árbol instalable
-y el SHA-256 del ZIP contra el tag publicado. Con archivos instalables y
-metadatos de Marketplace idénticos, esta campaña conserva la pre-release
-existente. [Registro de mantenimiento](mantenimiento-alpha3.md).
+## Primera versión estable 0.1.0
 
-## Publicación autorizada de alpha.3 (D.4.6)
+La base autorizada es el commit de mantenimiento
+`25495e1a479ada7272fe883c526533e778340c3b`. La promoción conserva el
+alcance funcional probado en alpha.3. Las declaraciones del manifest,
+la constante y el proyecto Python coinciden en `0.1.0`.
+
+1. Validar localmente la consistencia de versiones y revisar el diff del
+   componente. Publicar el commit por avance rápido en `main` según la
+   autorización específica de esta release.
+2. Confirmar la CI del SHA definitivo en Core 2026.11.0, 2026.11.2,
+   2026.11.3 y 2026.12.3. Comparar conteos y las dos métricas de cobertura
+   con la [base de mantenimiento](mantenimiento-alpha3.md). Conservar los
+   resultados de Chromium, `browser_update`, Hassfest, HACS y `pip check`.
+3. Crear el tag anotado `0.1.0` sobre ese SHA. Preservar los tags
+   `0.1.0-alpha.3` y `archive/ci-r1-ci-r2-2026-12`.
+4. Generar el ZIP de instalación manual y comparar el SHA-256 de cada
+   archivo del ZIP con los blobs del tag. Guardar la huella del ZIP en
+   `SHA256SUMS.txt`.
+5. Publicar **Smart LED Manager 0.1.0** como release estable Latest con
+   sus notas y archivos. La pre-release alpha.3 conserva sus propios assets.
+6. Verificar el repositorio personalizado y registrar la prueba de
+   actualización en [Marketplace](marketplace-validacion.md).
+
+Genera el ZIP desde el commit aprobado. El directorio de destino debe
+estar fuera de la carpeta del componente.
+
+```bash
+git archive --format=zip --output=smart-led-manager-0.1.0.zip 0.1.0 custom_components/smart_led_manager
+sha256sum smart-led-manager-0.1.0.zip > SHA256SUMS.txt
+```
+
+Marketplace usa el árbol del tag con `hacs.json`. El ZIP adjunto se
+ofrece para instalación manual.
+
+## Registro histórico de la publicación alpha.3 (D.4.6)
 
 El propietario autorizó la fusión y publicación preliminar tras las
 puertas de publicación. El candidato aprobado es `ff5408c`, árbol del
@@ -44,7 +73,7 @@ La etiqueta final debe usar la convención aprobada y comprobarse con HACS
 Action/Marketplace. No crees una etiqueta aislada: Marketplace consume una
 release de GitHub cuyo contenido corresponde al mismo commit y versión.
 
-## Puertas del candidato
+## Puertas históricas de alpha.3
 
 - [x] La rama alpha.3 parte del SHA alpha.2 verificado
       `a14d9afb465c698c0354d18892ecac3537d5f6b4`, no de `main`.
@@ -410,8 +439,8 @@ autorizadas.
 [Cierre y contrato técnico D.4.4.1-A](design/d441-usability/research/closure.md) ·
 [Seguimiento CI](design/d44-evidence/README.md#seguimiento-de-browser_update-de-la-consolidación-d44).
 
-## Camino a `0.1.0`
+## Alcance posterior a `0.1.0`
 
-La alfa no equivale a la versión regular. `0.1.0` sólo puede publicarse cuando
-el alcance de [requirements.md](requirements.md), la estabilización de la hoja
-de ruta, las migraciones y la matriz física estén cerrados y aprobados.
+Las ampliaciones de funciones y las comprobaciones físicas pendientes quedan
+en la [hoja de ruta](roadmap.md). La autorización de esta release corresponde
+al alcance acreditado, con las limitaciones de [D.4.6](haos-d46-consolidacion.md).

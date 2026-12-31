@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import json
+import tomllib
 from pathlib import Path
 from typing import Any
 
-INTEGRATION_ROOT = Path(__file__).parents[1] / "custom_components" / "smart_led_manager"
+from awesomeversion import AwesomeVersion
+
+from custom_components.smart_led_manager.const import VERSION
+
+REPO_ROOT = Path(__file__).parents[1]
+INTEGRATION_ROOT = REPO_ROOT / "custom_components" / "smart_led_manager"
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -32,7 +38,16 @@ def test_manifest_classifies_manager_as_service() -> None:
 
     assert manifest["integration_type"] == "service"
     assert manifest["single_config_entry"] is True
-    assert manifest["version"] == "0.1.0-alpha.3"
+
+
+def test_stable_release_version_is_consistent() -> None:
+    """Home Assistant, the runtime and the package agree on the stable version."""
+    manifest = _load_json(INTEGRATION_ROOT / "manifest.json")
+    with (REPO_ROOT / "pyproject.toml").open("rb") as metadata:
+        project = tomllib.load(metadata)["project"]
+
+    assert manifest["version"] == VERSION == project["version"] == "0.1.0"
+    assert AwesomeVersion(VERSION) > AwesomeVersion("0.1.0-alpha.3")
 
 
 def test_latin_american_spanish_catalog_is_complete() -> None:

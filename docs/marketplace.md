@@ -30,9 +30,9 @@ Fuentes oficiales:
 - [Cómo funciona Marketplace](https://contributors.home-assistant.io/marketplace/how-it-works/)
 - [Marketplace para usuarios](https://www.home-assistant.io/integrations/marketplace/)
 
-## Decisiones para Smart LED Manager
+## Decisiones para Smart LED Manager 0.1.0
 
-| Tema | Decisión para `0.1.0-alpha.3` |
+| Tema | Decisión para `0.1.0` |
 |---|---|
 | Tipo de repositorio | Un repositorio público para una integración personalizada. |
 | Dominio | `smart_led_manager`; no debe cambiar después de publicar. |
@@ -43,7 +43,7 @@ Fuentes oficiales:
 | Canal principal | Marketplace integrado de Home Assistant 2026.11 o posterior, mediante repositorio personalizado. |
 | Versión mínima | Home Assistant `2026.11.0`, declarada en `hacs.json` y cubierta por la matriz automatizada. |
 | Versiones de prueba | Core 2026.11.0, 2026.11.2, 2026.11.3 y 2026.12.3. Los pines de desarrollo de Core y `pytest-homeassistant` usan 2026.12.3. |
-| Versión del proyecto | `0.1.0-alpha.3` en manifest y release; `0.1.0a3` es su representación PEP 440 en `pyproject.toml`. |
+| Versión del proyecto | `0.1.0` en manifest, constante, `pyproject.toml`, tag y release. |
 | Idiomas iniciales | Inglés completo como fallback obligatorio y español completo. |
 | Dependencias externas | Ninguna para el funcionamiento inicial; se utilizan únicamente API incluidas en Home Assistant. |
 
@@ -109,10 +109,8 @@ El manifest actual conserva `helpers` como categoría de catálogo y
 `lighting.led_strips_controllers` como categoría secundaria; estas categorías
 no determinan si la entrada aparece en **Integraciones** o **Ayudantes**. Esa
 clasificación de ejecución depende de `integration_type`. También identifica al
-mantenedor verificado `@Platibolo` en `codeowners` y conserva
-`0.1.0-alpha.3` como versión del candidato. Antes de publicar sólo queda
-confirmar esas decisiones mediante hassfest/HACS Action y mantener la versión
-sincronizada con el commit que eventualmente se etiquete.
+mantenedor verificado `@Platibolo` en `codeowners`. El manifest indica
+`0.1.0` y los validadores verifican la estructura del repositorio.
 
 Las categorías son opcionales para una integración personalizada, pero HACS
 Action avisa cuando faltan y Marketplace las utiliza para presentar el proyecto
@@ -138,10 +136,9 @@ No incluye claves obsoletas como `render_readme`. La matriz de CI debe demostrar
 que el mínimo declarado `2026.11.0` y el parche fijado funcionan antes de que
 esa declaración se use en una release.
 
-No se necesita `zip_release` mientras Marketplace pueda instalar directamente
-la carpeta de la integración desde el archivo de la release. Si en el futuro se
-genera un ZIP, `zip_release` y `filename` deberán describir exactamente el
-asset publicado.
+Marketplace instala desde el árbol del tag. El ZIP adjunto es para
+instalación manual. `hacs.json` conserva su estructura y el mínimo
+`2026.11.0`.
 
 Fuente: [referencia vigente de `hacs.json`](https://contributors.home-assistant.io/marketplace/reference/hacs-json/).
 
@@ -151,14 +148,8 @@ Una etiqueta de Git no basta: Marketplace y el catálogo requieren una release
 de GitHub publicada. Para una integración, la versión del `manifest.json` debe
 corresponder a la versión de la release.
 
-Flujo de `0.1.0-alpha.3`:
-
-1. Completar código, documentación y pruebas en una rama de desarrollo.
-2. Ejecutar pytest, Ruff, hassfest y HACS Action sin exclusiones.
-3. Revisar el diff y fusionar sólo con autorización del propietario.
-4. Etiquetar el commit aprobado con `0.1.0-alpha.3`, igual al manifest.
-5. Crear una **pre-release** de GitHub con notas completas. No publicar sólo la
-   etiqueta.
+El [procedimiento de publicación](release.md) describe los checks de
+`main`, el tag `0.1.0`, el ZIP manual y la release estable marcada Latest.
 
 Marketplace ofrece una pre-release únicamente a usuarios que habilitaron el
 interruptor de versiones preliminares para el repositorio, y sólo mientras esa
@@ -307,16 +298,13 @@ Fuentes:
 
 ## Lista previa a publicación
 
-En D.4.6 se verifican las puertas del candidato definitivo según
-[la consolidación](haos-d46-consolidacion.md). La distribución usa el
-tag `0.1.0-alpha.3`, igual al manifest, como pre-release por repositorio
-personalizado. Marketplace descarga los archivos del tag. El ZIP manual
-es un asset adicional, por lo que `hacs.json` conserva su estructura
-sin `zip_release`.
+El repositorio personalizado distribuye `0.1.0` desde su tag estable.
+El [registro D.4.6](haos-d46-consolidacion.md) conserva la validación del
+candidato alpha.3. El ZIP manual es un asset adicional.
 
 El botón My Home Assistant y la opción Agregar desde enlace están en
-[Instalación](installation.md). Habilitar la entidad y el interruptor
-Pre-release permite seleccionar versiones preliminares. La comprobación
+[Instalación](installation.md). El canal estable se recibe con el
+interruptor Pre-release apagado. La comprobación
 real de visibilidad, descarga, registro de la instalación y actualizaciones
 queda recogida en [la validación focalizada](marketplace-validacion.md).
 Fuentes: [guía de releases](https://contributors.home-assistant.io/marketplace/guides/releases/),
@@ -335,6 +323,6 @@ Fuentes: [guía de releases](https://contributors.home-assistant.io/marketplace/
 - [ ] Ruff, pytest y cobertura terminan correctamente.
 - [ ] hassfest termina correctamente.
 - [ ] HACS Action termina correctamente, sin `ignore`.
-- [ ] La release contiene notas, es una pre-release y no es sólo una etiqueta.
+- [ ] La release estable contiene notas, el ZIP verificado y el archivo SHA-256, y figura como Latest.
 - [ ] No se afirma que las pruebas físicas en HAOS pasaron hasta que el
   propietario las ejecute.
