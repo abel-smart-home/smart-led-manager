@@ -36,7 +36,7 @@ se realiza desde la interfaz gráfica.
 
 | | |
 | --- | --- |
-| Home Assistant | 2026.11.0 o posterior. Matriz automatizada: 2026.11.0, 2026.11.2 y 2026.11.3. |
+| Home Assistant | Mínimo 2026.11.0. Matriz automatizada de `main`: 2026.11.0, 2026.11.2, 2026.11.3 y 2026.12.3. |
 | Luces | Al menos una entidad `light` configurada y autorizada. Las funciones dependen de las capacidades de esa entidad. |
 | Instalación | Marketplace integrado desde 2026.11 o instalación manual. |
 | Cuenta | Administrador de Home Assistant. GitHub para añadir el repositorio a Marketplace. |
@@ -107,6 +107,9 @@ laboratorio.
   incendio o emergencia.
 
 ## Documentación y soporte
+
+La [campaña de mantenimiento posterior a alpha.3](docs/mantenimiento-alpha3.md)
+registra las dependencias de desarrollo y los resultados de CI.
 
 - [Instalación y actualización](docs/installation.md) · [Configuración](docs/configuration.md) · [Acciones](docs/actions.md)
 - [Diagnóstico y solución de problemas](docs/troubleshooting.md) · [Reportar un problema](https://github.com/abel-smart-home/smart-led-manager/issues)

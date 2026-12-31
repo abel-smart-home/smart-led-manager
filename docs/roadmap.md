@@ -208,6 +208,13 @@ y mantiene `brightness: null`, la precisión raw y las confirmaciones de R.2.
 
 [Inventario consolidado por etapa](haos-test-plan.md#comprobaciones-para-d4).
 
+### Mantenimiento posterior a alpha.3
+
+El trabajo activo se limita al entorno de desarrollo, CI y documentación.
+Core 2026.12.3 se incorpora a las pruebas automatizadas junto a las variantes
+2026.11. Beta.1 permanece aplazada.
+[Registro de mantenimiento y pendientes](mantenimiento-alpha3.md).
+
 ## `0.1.0-beta.1` — módulos funcionales
 
 - Ampliaciones de escenas y ambientes que excedan los modos representados en el prototipo v1.0.

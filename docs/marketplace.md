@@ -1,6 +1,8 @@
 # Marketplace, compatibilidad y publicación
 
 Fecha de revisión para D.4.6: 21 de diciembre de 2026.
+La [campaña de mantenimiento](mantenimiento-alpha3.md) actualiza la matriz
+automatizada de `main`.
 
 Este documento fija los criterios de distribución de Smart LED Manager como
 integración personalizada de Home Assistant. Las decisiones se basan en la
@@ -39,8 +41,8 @@ Fuentes oficiales:
 | Instancias | Una sola entrada de configuración mediante `single_config_entry`. |
 | Configuración | Gráfica mediante config flow, options flow y el centro de administración. |
 | Canal principal | Marketplace integrado de Home Assistant 2026.11 o posterior, mediante repositorio personalizado. |
-| Versión mínima | Home Assistant `2026.11.0`, acreditada en la matriz automatizada de 2026.11.0, .2 y .3 y declarada en `hacs.json`. |
-| Versión de prueba | Home Assistant y `pytest-homeassistant` fijados a `2026.11.2` para desarrollo, con matriz CI en tres versiones. |
+| Versión mínima | Home Assistant `2026.11.0`, declarada en `hacs.json` y cubierta por la matriz automatizada. |
+| Versiones de prueba | Core 2026.11.0, 2026.11.2, 2026.11.3 y 2026.12.3. Los pines de desarrollo de Core y `pytest-homeassistant` usan 2026.12.3. |
 | Versión del proyecto | `0.1.0-alpha.3` en manifest y release; `0.1.0a3` es su representación PEP 440 en `pyproject.toml`. |
 | Idiomas iniciales | Inglés completo como fallback obligatorio y español completo. |
 | Dependencias externas | Ninguna para el funcionamiento inicial; se utilizan únicamente API incluidas en Home Assistant. |
@@ -191,15 +193,16 @@ los archivos a su estado anterior.
 
 ### Revisión de los workflows actuales
 
-`actions/checkout@v7` y `actions/setup-python@v7` son versiones vigentes que
-ejecutan sobre Node.js 24, por lo que no dependen de los runtimes antiguos que
-se desea evitar. El uso de `home-assistant/actions/hassfest@master` y
+`actions/checkout@v7`, `actions/setup-python@v7` y `actions/setup-node@v7`
+usan el runtime Node.js 24. Los jobs de frontend y navegador solicitan
+Node 24. El uso de `home-assistant/actions/hassfest@master` y
 `hacs/action@main` coincide con los ejemplos oficiales actuales. Dependabot ya
 vigila el ecosistema `github-actions`.
 
 Los workflows actuales validan cada `push`, pull request y ejecución manual;
 mantienen `contents: read`, desactivan el comentario de HACS Action y prueban
-Home Assistant `2026.11.0`, `2026.11.2` y `2026.11.3`. La mejora pendiente no bloqueante es
+Home Assistant `2026.11.0`, `2026.11.2`, `2026.11.3` y `2026.12.3` con
+`pip check` en cada entorno. La mejora pendiente es
 fijar acciones de terceros a SHA inmutables cuando el flujo de actualización
 adoptado lo permita, dejando la versión legible en un comentario. Dependabot
 ya vigila esas referencias.
@@ -280,15 +283,11 @@ ambos aportan fixtures solapados.
 
 Revisión de `requirements_test.txt`:
 
-- `homeassistant==2026.11.2` coincide con el parche vigente al redactar este
-  documento.
-- `pytest-homeassistant==2026.11.2` está fijado para que sus fixtures coincidan
-  exactamente con Home Assistant.
-- Puede conservarse el pin explícito de ambos paquetes para que la relación sea
-  visible, aunque `pytest-homeassistant` ya depende de la versión de Home
-  Assistant correspondiente.
-- Las restricciones mayores de pytest, pytest-asyncio, pytest-cov y Ruff son
-  razonables, pero Dependabot debe mantenerlas actualizadas.
+- `homeassistant==2026.12.3` y `pytest-homeassistant==2026.12.3` se actualizan
+  juntos. CI empareja sus versiones para cada variante.
+- `constraints_test.txt` conserva `habluetooth==9.0.0`.
+- Las restricciones de pytest, pytest-asyncio y pytest-cov se conservan.
+  Ruff usa el rango `>=0.17.8,<0.18`.
 
 Las pruebas de integración deben atravesar las interfaces públicas de Home
 Assistant: configurar mediante config entries, consultar la state machine,

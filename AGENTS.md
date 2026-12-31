@@ -47,6 +47,9 @@ See [architecture](docs/architecture.md), [requirements](docs/requirements.md), 
 
 - Add focused tests with every behavior change. Test observable Home Assistant behavior where practical and keep exhaustive engine tests independent of HA.
 - Minimum local/CI gates: Ruff, pytest with branch coverage, Hassfest, and HACS/Marketplace validation.
+- Keep Home Assistant and `pytest-homeassistant` at the same version in each
+  test environment. Run `pip check` in the Linux CI matrix and report total
+  coverage with branch measurement separately from the branch coverage rate.
 - Cover priorities, ties, masked updates, expiration, cancellation, unavailable devices, rate limiting, deduplication, persistence/migration, config flow, unload, and restart recovery.
 - Prefer a controllable UTC clock in tests. Persist wall-clock UTC timestamps; use monotonic time only for in-process delays/rate limiting.
 - Run `ruff check .` and `pytest --cov` before requesting review. Record any check that could not run and why.
@@ -57,7 +60,9 @@ See [architecture](docs/architecture.md), [requirements](docs/requirements.md), 
 - Keep user-facing documentation in Spanish first, with UI strings in both Spanish and English.
 - Update `CHANGELOG.md` and the roadmap for user-visible changes or deferred approved scope.
 - Review `docs/community-audit.md` before borrowing from another project. Preserve required license and copyright notices and update `THIRD_PARTY_NOTICES.md`.
-- The `0.1.0-alpha.1` manifest version, Python package form `0.1.0a1`, changelog, archive name, and eventual release tag must describe the same release.
+- The published manifest version `0.1.0-alpha.3`, Python package form
+  `0.1.0a3`, changelog, archive name, release and tag must describe the same
+  release. Record maintenance of test dependencies separately.
 - Never call a placeholder or untested path “implemented.” Mark incomplete work explicitly and state the path to the regular `0.1.0` release.
 
 ## Product UX and visual reference
