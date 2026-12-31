@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import unittest
+from asyncio import to_thread
 from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
@@ -229,7 +230,7 @@ async def test_real_store_reports_interrupted_atomic_replace(tmp_path: Path):
         ):
             await storage.async_save([new])
         assert len(interrupted) == 1
-        assert not Path(interrupted[0]).exists()
+        assert not await to_thread(Path(interrupted[0]).exists)
         assert path.read_bytes() == before
     finally:
         await hass.async_stop(force=True)
