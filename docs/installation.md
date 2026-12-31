@@ -32,9 +32,11 @@ Marketplace de Home Assistant 2026.11+ instala la estable `0.1.0` desde el
 
 1. Crea un respaldo de Home Assistant.
 2. Conserva el repositorio personalizado y la entrada de Smart LED Manager.
-3. Actualiza a `0.1.0` desde **Ajustes > Actualizaciones** o desde la ficha
-   del repositorio en Marketplace. Si aún aparece el SHA, usa **Actualizar
-   información** en el menú de la ficha.
+3. Desde alpha.3, aplica `0.1.0` en **Ajustes > Actualizaciones**. Si la
+   instalación aparece como `25495e1` o sigue `main`, abre la ficha del
+   repositorio, elige **Actualizar información** y después **Instalar otra
+   versión** para seleccionar `0.1.0`. Así la instalación pasa a seguir
+   la release estable.
 4. Reinicia Core según indique Marketplace. Comprueba `0.1.0` en la ficha
    y en el panel. Revisa las luces autorizadas, zonas, modos, reglas y
    entidades existentes.

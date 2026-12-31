@@ -22,7 +22,7 @@ usan el mismo dominio y los mismos esquemas de ConfigEntry y Store.
 | --- | --- |
 | MP-01 | Añadir el repositorio por enlace y comprobar que `0.1.0` se ofrece como estable con Pre-release desactivado. |
 | MP-02 | En la instalación alpha.3, aplicar la estable, reiniciar Core y comprobar la misma entrada y entidades. |
-| MP-03 | Repetir la actualización desde el estado identificado por `25495e1`, conservando el inventario y las opciones. |
+| MP-03 | Desde el estado identificado por `25495e1`, seleccionar `0.1.0` con **Instalar otra versión** y conservar el inventario y las opciones. |
 | MP-04 | Verificar tras reiniciar el modo existente, la luz Demo, el panel, el diagnóstico y el estado de actualización. |
 
 Registrar el resultado, Core, entorno y referencias ensayadas. La

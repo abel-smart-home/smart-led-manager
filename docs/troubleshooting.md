@@ -6,7 +6,8 @@ Abre la ficha del repositorio personalizado y usa **Actualizar información**
 en su menú. Comprueba Home Assistant 2026.11.0 o posterior, la conexión a
 GitHub y la ficha de la release. El canal estable ofrece `0.1.0` con el
 interruptor de versiones preliminares desactivado. Si la ficha muestra
-`25495e1`, conserva el repositorio y la entrada al actualizar.
+`25495e1`, usa **Instalar otra versión** y selecciona `0.1.0` sobre el
+repositorio y la entrada existentes.
 Consulta [instalación](installation.md) para el procedimiento completo.
 
 ## La integración no aparece

@@ -67,8 +67,9 @@ El canal de distribución es el repositorio personalizado. Consulta las
 [guía de instalación y actualización](docs/installation.md) para usar el ZIP
 manual o conservar una configuración existente.
 
-Desde alpha.3 o la instalación identificada como `25495e1`, aplica la
-actualización de Marketplace sobre la entrada existente.
+Desde alpha.3, aplica la actualización sobre la entrada existente. Si
+Marketplace identifica la instalación como `25495e1`, abre **Instalar
+otra versión** en la ficha y selecciona `0.1.0` explícitamente.
 
 ## Primeros pasos
 
