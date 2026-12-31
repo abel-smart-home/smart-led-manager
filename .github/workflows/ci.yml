@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        homeassistant: ["2026.11.0", "2026.11.2", "2026.11.3"]
+        homeassistant: ["2026.11.0", "2026.11.2", "2026.11.3", "2026.12.3"]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -32,10 +32,23 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements_test.txt
           python -m pip install -c constraints_test.txt --upgrade --force-reinstall "homeassistant==${{ matrix.homeassistant }}" "pytest-homeassistant==${{ matrix.homeassistant }}"
+          python -m pip check
+          python -m pip list --format=freeze | grep -Ei '^(homeassistant|pytest-homeassistant|pytest|pytest-asyncio|habluetooth|zeroconf|ruff)=='
       - name: Lint
         run: ruff check .
       - name: Test
         run: pytest --cov --cov-report=term-missing --cov-report=xml
+      - name: Report exact branch coverage
+        run: |
+          python - <<'PY'
+          from xml.etree.ElementTree import parse
+
+          coverage = parse("coverage.xml").getroot().attrib
+          print(
+              f"Branch coverage: {coverage['branches-covered']}/{coverage['branches-valid']} "
+              f"({float(coverage['branch-rate']):.2%})"
+          )
+          PY
 
   frontend:
     runs-on: ubuntu-latest

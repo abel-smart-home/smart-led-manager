@@ -5,6 +5,16 @@ y usa versionado semántico. La versión del manifest conserva la forma de
 pre-release (`0.1.0-alpha.3`) y `pyproject.toml` usa su equivalente PEP 440
 (`0.1.0a3`).
 
+## Mantenimiento de `main` posterior a alpha.3
+
+- La CI usa `actions/setup-node@v7` con Node 24 y Ruff 0.17.x desde
+  0.17.8. La excepción de `ASYNC240` se limita a una sonda histórica.
+- Core y `pytest-homeassistant` usan pines coincidentes. Se añade
+  Core 2026.12.3 a la matriz, conservando las tres variantes 2026.11.
+- La CI comprueba la resolución con `pip check` e informa la cobertura
+  específica de ramas. La versión distribuida sigue siendo
+  `0.1.0-alpha.3`. [Registro de mantenimiento](docs/mantenimiento-alpha3.md).
+
 ## [0.1.0-alpha.3] — Pre-release
 
 ### Consolidación de D.4 y publicación preliminar

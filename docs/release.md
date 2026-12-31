@@ -4,6 +4,12 @@ Este documento describe el camino; no autoriza ninguna acción. Fusionar a
 `main`, crear una etiqueta, publicar una release o enviar el catálogo de
 Marketplace requiere aprobación explícita del propietario.
 
+En el mantenimiento posterior a alpha.3, compara en CI la matriz completa,
+la cobertura total y la específica de ramas, y comprueba el árbol instalable
+y el SHA-256 del ZIP contra el tag publicado. Con archivos instalables y
+metadatos de Marketplace idénticos, esta campaña conserva la pre-release
+existente. [Registro de mantenimiento](mantenimiento-alpha3.md).
+
 ## Publicación autorizada de alpha.3 (D.4.6)
 
 El propietario autorizó la fusión y publicación preliminar tras las

@@ -10,6 +10,11 @@ la solicitud del modo y evita reiniciar animaciones cuando el ganador
 permanece igual. El almacenamiento confirmado, los identificadores y las
 rutas de recuperación permanecen comunes. [Validación](haos-d45-mr-checks.md).
 
+El entorno de pruebas se mantiene fuera de los archivos instalables.
+Core y su plugin de pruebas se emparejan por versión y se resuelven en CI;
+Marketplace distribuye el componente con `requirements: []`.
+[Mantenimiento posterior a alpha.3](mantenimiento-alpha3.md).
+
 ## Propósito y límites
 
 Smart LED Manager es una capa local de arbitraje sobre entidades `light` ya existentes. No sustituye ZHA, Matter, ESPHome, WLED ni el controlador físico. Recibe intenciones de diferentes orígenes, decide una ganadora por tira y proyecta esa intención únicamente a luces autorizadas.

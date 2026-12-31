@@ -10,6 +10,11 @@ propietario. El componente aprobado es `ff5408c`. Consulta la
 pendientes históricos; los apartados siguientes conservan sus fechas,
 entornos y candidatos originales.
 
+La [validación automatizada posterior a alpha.3](mantenimiento-alpha3.md)
+incorpora Core 2026.12.3 y conserva la matriz anterior. Se realizó sobre
+archivos instalables idénticos a la publicación. Los resultados físicos
+y sus pendientes siguen asociados a los candidatos originales.
+
 ## Registro de ejecución
 
 | Campo | Valor |

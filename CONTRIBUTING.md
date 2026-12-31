@@ -18,15 +18,19 @@ de Marketplace sin autorización expresa del propietario.
 
 ## Entorno local
 
-Se requiere Python `3.14.2` o posterior para esta línea de Home Assistant.
+La suite completa usa Linux con Python `3.14.2` o posterior. Los pines
+predeterminados son Core y `pytest-homeassistant` 2026.12.3.
 
-```powershell
-py -3.14 -m venv .venv
-.venv\Scripts\python -m pip install --upgrade pip
-.venv\Scripts\python -m pip install -r requirements_test.txt
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements_test.txt
+.venv/bin/python -m pip check
 ```
 
-En Linux/macOS sustituye `.venv\Scripts\python` por `.venv/bin/python`.
+Para probar otra variante, instala Core y el plugin con la misma versión
+y conserva `constraints_test.txt`. La matriz incluye 2026.11.0, 2026.11.2,
+2026.11.3 y 2026.12.3. [Registro y reproducción](docs/mantenimiento-alpha3.md).
 
 ## Reglas de implementación
 
@@ -44,16 +48,16 @@ En Linux/macOS sustituye `.venv\Scripts\python` por `.venv/bin/python`.
 
 ## Puertas locales
 
-```powershell
-.venv\Scripts\ruff format --check .
-.venv\Scripts\ruff check .
-.venv\Scripts\pytest --cov
+```bash
+.venv/bin/ruff format --check .
+.venv/bin/ruff check .
+.venv/bin/python -m pytest --cov
+node --test tests/frontend/*.test.mjs
 ```
 
-En Windows, la carga completa del paquete oficial de pruebas de Home Assistant
-puede depender de componentes POSIX. Si una prueba no puede ejecutarse por la
-plataforma, registra el motivo y deja que la matriz Linux de CI la ejecute; no
-la marques como aprobada ni ocultes la falla.
+En Windows nativo el paquete oficial importa `fcntl`, que requiere una
+plataforma POSIX. Registra esa limitación cuando uses Windows para Ruff
+o frontend y usa la matriz Linux para acreditar la suite completa.
 
 El pull request también debe superar hassfest y HACS Action sin exclusiones.
 Una prueba o simulación no cuenta como resultado físico de HAOS, Zigbee,
