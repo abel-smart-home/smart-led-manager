@@ -31,5 +31,9 @@ src = ["custom_components", "tests"]
 select = ["ASYNC", "B", "C4", "E", "F", "I", "PIE", "RUF", "SIM", "UP"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# Keep the archived validation probe byte-for-byte.
+"docs/design/d441-usability/research/evidence/core-probe.py" = ["ASYNC240"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["custom_components.smart_led_manager"]
