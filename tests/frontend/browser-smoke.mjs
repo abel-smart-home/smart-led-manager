@@ -88,7 +88,7 @@ editor.hass = {
     };
     if (message.type.endsWith("/admin/get")) return { revision, admin: structuredClone(admin) };
     if (message.type.endsWith("/admin/diagnostics")) return {
-      runtime:{version:"0.1.0-alpha.3", status:"active", managed_targets:admin.managed, winners:{"light.living":"sample"},
+      runtime:{version:"0.1.0", status:"active", managed_targets:admin.managed, winners:{"light.living":"sample"},
         requests:[{request_id:"sample",name:"Cine",priority:60}],
         request_decisions:{sample:{winning_targets:["light.living"],masked_targets:[]}},
         animation_targets:[],pending_controller_targets:[],history:[],last_error:null,

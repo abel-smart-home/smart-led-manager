@@ -17,6 +17,10 @@ import { diagnosticPath, withCiTrace } from "./ha-ci-trace.mjs";
 const origin = "http://127.0.0.1:8123";
 const [chrome, output] = process.argv.slice(2);
 assert.ok(chrome && output, "Pass the browser executable and an output directory");
+const { version: integrationVersion } = JSON.parse(await readFile(
+  new URL("../../custom_components/smart_led_manager/manifest.json", import.meta.url),
+  "utf8",
+));
 await checkB5Core(chrome, output);
 const light = "light.office";
 const kitchenWindow = "cover.kitchen_window";
@@ -531,7 +535,7 @@ async function runBrowser(trace) {
             } catch (error) { if (error.code !== "ENOENT") throw error; }
           }, "the downloaded diagnostics");
           assert.equal(diagnostic.data.runtime.winners[light], "sample-alert");
-          assert.equal(diagnostic.data.runtime.version, "0.1.0-alpha.3");
+          assert.equal(diagnostic.data.runtime.version, integrationVersion);
           assert.deepEqual(diagnostic.data.runtime.pending_controller_targets, []);
           assert.deepEqual(diagnostic.data.runtime.retained_controller_targets, [light]);
           assert.deepEqual(diagnostic.data.runtime.unavailable_managed_targets, [light]);

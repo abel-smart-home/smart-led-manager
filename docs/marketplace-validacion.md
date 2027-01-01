@@ -14,7 +14,8 @@ usan el mismo dominio y los mismos esquemas de ConfigEntry y Store.
 - Comparar el manifest del tag, el ZIP manual y su SHA-256. Verificar que
   el árbol del tag incluye `hacs.json` y todos los archivos instalables.
 - Comparar el árbol funcional con alpha.3 y `25495e1`. Los cambios de
-  versión se limitan a las declaraciones del manifest y la constante.
+  versión se limitan al manifest, la constante y el valor de respaldo
+  del panel.
 
 ### Recorrido en Home Assistant de laboratorio
 

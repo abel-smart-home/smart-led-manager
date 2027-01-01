@@ -520,7 +520,7 @@ class SmartLEDManagerVisualEditor extends HTMLElement {
     if (this._readsCatalog() || this._pendingMutation) this._load();
   }
   get _entryId() { return this._panel?.config?.entry_id; }
-  get _version() { return this._panel?.config?.version ?? "0.1.0-alpha.3"; }
+  get _version() { return this._panel?.config?.version ?? "0.1.0"; }
   get _t() {
     const language = this._hass?.locale?.language ?? this._hass?.language ?? "en";
     const locale = String(language).toLowerCase().startsWith("es") ? "es" : "en";

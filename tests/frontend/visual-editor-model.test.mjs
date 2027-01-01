@@ -592,10 +592,11 @@ test("panel renders unified rules and uses preview/CRUD contracts", async () => 
       return { revision, rules: savedRule ? [{ rule: savedRule }] : [], selections: {} };
     },
   };
-  editor._panel = { config: { entry_id: "entry-1", version: "0.1.0-alpha.3" } };
+  assert.equal(editor._version, "0.1.0");
+  editor._panel = { config: { entry_id: "entry-1", version: "0.1.0" } };
   editor._render();
   assert.match(editor.shadowRoot.innerHTML, /Centro de administración/);
-  assert.match(editor.shadowRoot.innerHTML, /0\.1\.0-alpha\.3/);
+  assert.match(editor.shadowRoot.innerHTML, /<p class="slm-version">0\.1\.0<\/p>/);
   assert.match(editor.shadowRoot.innerHTML, /Luces administradas[\s\S]*Zonas[\s\S]*Modos de iluminación[\s\S]*Iluminación inteligente[\s\S]*Configuración/);
   editor._openView("settings");
   assert.match(editor.shadowRoot.innerHTML, /General[\s\S]*Prioridades[\s\S]*Recuperación[\s\S]*Diagnóstico[\s\S]*Configuración nativa/);
